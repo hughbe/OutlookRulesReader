@@ -27,7 +27,7 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
 
-Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all.
+Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither does Outlook 2016.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 
@@ -58,7 +58,7 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 **Outlook 2010** runs the same code. It creates the same rule, still with VersionStamp 1200000, and sets, keeps or clears the bit in the same cases.
 
-**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds.
+**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds. Outlook 2016 doesn't make the rule either: it has no `AcceptCategories` value. Whether it loads and saves the field wasn't traced.
 
 ### 2.3 Outlook 98's junk filter
 
