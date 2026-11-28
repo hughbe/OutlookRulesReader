@@ -28,19 +28,19 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
 
-Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016, 2019, 2021 and 2024.
+Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 
 ### 1.1 The ClientRules message
 
-Outlook 2019, 2021 and 2024 can keep a second hidden message next to the rules message. Its class is `IPM.RuleOrganizer.ClientRules`, its subject is also `Outlook Rules Organizer`, and it holds a rules stream in the same format. Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAPI32.DLL` defines them as `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short), which is on by default, and `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`), which is off by default; Office's settings can change either. With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, through a new routine, and doesn't use the `ClientRules` message. With both flags off, it works as Outlook 2016 does.
+Outlook 2019–2024 and Microsoft 365 can keep a second hidden message next to the rules message. Its class is `IPM.RuleOrganizer.ClientRules`, its subject is also `Outlook Rules Organizer`, and it holds a rules stream in the same format. Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAPI32.DLL` defines them as `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short), which is on by default, and `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`), which is off by default; Office's settings can change either. With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, through a new routine, and doesn't use the `ClientRules` message. With both flags off, it works as Outlook 2016 does.
 
 **In Outlook 2021 both flags are on by default** (Office's settings can still turn them off). So by default Outlook 2021 works as described below: the `ClientRules` message is part of how it keeps its rules. **In Outlook 2024 they are always on**: its `OLMAPI32.DLL` no longer has their names, and answers their IDs with a gate that is always true. **Microsoft 365** (November 2026) is the same: its build numbers the two features differently, but answers them through the same always-true gate ([Decompilation §15.2](Decompilation.md#152-the-clientrules-message)).
 
 With both flags on:
 
-* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold: rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. New: disabled rules go to the server too.
+* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold: rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. Unlike before, disabled rules go to the server too.
 * **Saving.** Outlook also writes all its rules to the `ClientRules` message, exactly as it writes them to the rules message ([Rules §9.2](Rules.md#92-a-rules-own-version)). When a disabled rule has gone to the server, it deletes the `IPM.RuleOrganizer` message instead of saving it.
 * **Loading.** If the store has no `IPM.RuleOrganizer` message, Outlook loads the `ClientRules` message. When it takes the server's rules after a conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), it first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds, and then adds the server's rules. When the local rules win but there are none, it loads the `ClientRules` message.
 
@@ -57,7 +57,7 @@ Outlook creates some rules by itself: junk-mail rules and a Download Options rul
 * **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter. Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*"). It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 * **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)).
 * **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule whose name starts with `#NET`, which includes the `#NET FOLDERS#` rule. Outlook 2007 doesn't. (An earlier version of this document said only a rule named exactly `#NET FOLDERS#`.)
-* **Outlook 2013, 2016, 2019, 2021 and 2024** do the same as Outlook 2010.
+* **Outlook 2013–2024** do the same as Outlook 2010.
 
 ### 2.2 The "Clear categories on mail" rule
 
@@ -73,8 +73,15 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 **Outlook 2010** runs the same code. It creates the same rule, still with VersionStamp 1200000, and sets, keeps or clears the bit in the same cases.
 
-**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds. Outlook 2016, 2019, 2021 and 2024 are the same: they load and save the field, have no `AcceptCategories` value and don't make the rule.
+**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds. Outlook 2016–2024 are the same: they load and save the field, have no `AcceptCategories` value and don't make the rule. Microsoft 365 has no `AcceptCategories` value either.
 
 ### 2.3 Outlook 98's junk filter
 
-Outlook 98 keeps its junk filter as a hidden rule that it builds in memory rather than saving: one "perform a custom action" element (`0x013F`) whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`. `OUTLAS.DLL` (an Exchange client extension exporting `ScanMessage` and `HrGetAntiSpamList`) turns its built-in keyword lists into MAPI restrictions: `SUBJECT` tests `PR_NORMALIZED_SUBJECT`, `BODY` `PR_BODY`, `HEADER` `PR_TRANSPORT_MESSAGE_HEADERS` and `FROM` `PR_SENDER_EMAIL_ADDRESS`, grouped with `BEGIN_AND`/`BEGIN_OR` tokens, one list for junk and one for adult content. The file `filters.txt` on the CD describes the same lists in prose. The sender lists are the files `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`, edited through `OUTLAS.DLL`'s dialogs.
+Outlook 98 keeps its junk filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform a custom action" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
+
+`OUTLAS.DLL` is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns its built-in keyword lists, one for junk and one for adult content, into MAPI restrictions:
+
+* `SUBJECT` tests `PR_NORMALIZED_SUBJECT`, `BODY` tests `PR_BODY`, `HEADER` tests `PR_TRANSPORT_MESSAGE_HEADERS` and `FROM` tests `PR_SENDER_EMAIL_ADDRESS`.
+* `BEGIN_AND` and `BEGIN_OR` tokens group the tests.
+
+The file `filters.txt` on the CD describes the same lists in prose. The sender lists are the files `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`, which the user edits through `OUTLAS.DLL`'s dialogs.

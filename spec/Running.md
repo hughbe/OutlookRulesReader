@@ -38,15 +38,15 @@ Every trigger first sets a **run mode**, which says what kind of message is bein
 The event test matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4` ([Rules §8.1](Rules.md#81-eventparameter)). The move and copy actions also check the message's store, but only in modes `0` and `4`.
 
 * **Outlook 2003**'s Cached Exchange Mode trigger passes `4` ([§1.1](#11-cached-exchange-mode)), one trigger passes `2`, and the others `0`.
-* **Outlook 2007, 2010 and 2013** have four triggers: new mail (mode `0`, **[Inferred]** in Outlook 2007), a sent message (`2`), deferred action messages (`0`, or `4` when the cleanup routine has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), and messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
-* **Outlook 2016, 2019, 2021 and 2024** have the same four triggers, passing the same modes, and the same folder run.
+* **Outlook 2007–2013** have four triggers: new mail (mode `0`, **[Inferred]** in Outlook 2007), a sent message (`2`), deferred action messages (`0`, or `4` when the cleanup routine has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), and messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
+* **Outlook 2016–2024** have the same four triggers, passing the same modes, and the same folder run. Microsoft 365 has the same four triggers and modes ([Decompilation §15.5](Decompilation.md#155-running-client-rules)).
 * Outlook 97–2002 weren't traced.
 
 ### 1.1 Cached Exchange Mode
 
 * **Outlook 2003** exports a function, `HrTriggerCachedExchangeRules`, that Office 2003's Exchange store provider (`EMSMDB32.DLL`) calls to run the client rules on newly arrived items in the default store's Inbox. Outlook runs the job on its main thread. The store provider also gets this computer's 33-character ID from Outlook's `HrGetRulesMachineID`, and uses it to restrict the server's rules table to three providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`). For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly. The rules themselves are stored and read exactly as in online mode.
 * **Outlook 2007** no longer exports the trigger, but still exports `HrGetRulesMachineID`. It already handles cached mode as Outlook 2010 does.
-* **Outlook 2010, 2013, 2016, 2019, 2021 and 2024** export neither function and have no separate trigger for Cached Exchange Mode. Their cached-mode work is in their handling of deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
+* **Outlook 2010–2024 and Microsoft 365** export neither function and have no separate trigger for Cached Exchange Mode. Their cached-mode work is in their handling of deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 
 ## 2. Processing the rules
 
@@ -54,14 +54,14 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
 
 1. The run stops if it was aborted or a rule stopped processing.
 2. Rules Outlook can't run are skipped: rules newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), and rules it has marked in memory (not in the file's Flags).
-3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it. Such a rule is skipped while Outlook is online. In Outlook 2010, 2013, 2016, 2019, 2021 and 2024 "online" is the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit; in Outlook 2003 it is **[Inferred]** the same. When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`). Outlook 2002–2024 have this check; Outlook 98 and 2000 don't have it in this form.
+3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it. Such a rule is skipped while Outlook is online. In Outlook 2010–2024 "online" is the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit; in Outlook 2003 it is **[Inferred]** the same. When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`). Outlook 2002–2024 have this check; Outlook 98 and 2000 don't have it in this form.
 4. Disabled rules are skipped.
 5. The conditions and exceptions are tested in order, and testing stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)). If they all pass, the actions run in order ([§4](#4-actions)), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
 6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2003 and 2007, the Net Folders action (`0x0141`) set it. So do "delete it" and "permanently delete", which also mark the message as gone, so deleting a message always ends processing.
 
 When the run finishes, Outlook saves the rules if any action failed and reported its own error, as the script and redirect actions do, so that the save records the changed RunError.
 
-Outlook 2010 and 2013 run the same steps. In Outlook 2016, steps 3 and 5 were checked and are the same; the others weren't traced. In Outlook 2019, 2021 and 2024, steps 3, 4 and 5 were checked and are the same; its run also has the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID.
+Outlook 2010 and 2013 run the same steps. In Outlook 2016, steps 3 and 5 were checked and are the same; the others weren't traced. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same. Their runs also have the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID. Microsoft 365's run has the same constants as Outlook 2024's, apart from one trace tag fewer.
 
 ## 3. Condition tests
 
@@ -103,7 +103,7 @@ Each condition is a test on the message being processed. Exceptions are tested a
 * **Outlook 2010** has the same tests as Outlook 2007. `0x00E7` (Net Folders) and `0x00E9`–`0x00EC` share a test that always fails. Outlook 2010 RTM still has a test for `0x00ED` ("with a relevance *in a specific range*").
 * **Outlook 2013** is the same as Outlook 2010, except that `0x00ED` ("with a relevance *in a specific range*") now shares the failing test.
 * **Outlook 2016** puts every condition into the same groups as Outlook 2013, but no longer tests the InfoPath form type. The test that `0x00F4` and its exception `0x0218` call is a stub, so "of the *specific* form type" never matches and "except if it is of the *specific* form type" never excludes a message. (This corrects an earlier note, which compared only the groups.)
-* **Outlook 2019, 2021 and 2024** are the same as Outlook 2016. They send `0x00F4` to the default case, which never matches, and `0x0218` to the case of `0x0064`, which always passes.
+* **Outlook 2019–2024** are the same as Outlook 2016. They send `0x00F4` to the default case, which never matches, and `0x0218` to the case of `0x0064`, which always passes. Microsoft 365 puts every condition into the same groups as Outlook 2024.
 
 ### 3.1 Words
 
@@ -111,7 +111,9 @@ How Outlook matches a word condition ([Rules §8.3](Rules.md#83-wordparameter)).
 
 * **Outlook 97** matches the whole phrase as a substring of the subject or body, ignoring case.
 * **Outlook 98** lowercases the text and the word and searches for the word in the text.
-* **Outlook 2002–2013** match if any parameter occurs anywhere in the text. They compare upper-cased characters through Office's string search; Outlook 2010 and 2013 slide the word along the text (Outlook 2016, 2019, 2021 and 2024 use a routine in `Mso30Win32Client.dll`, also with mode `1`) and compare it at each position. An empty or missing subject or body never matches (Outlook 2003, 2007 and 2010). For "subject or body" (`0x00CF`), Outlook tests the subject first, then the body (Outlook 2003 and 2010).
+* **Outlook 2002–2013** match if any parameter occurs anywhere in the text, comparing upper-cased characters through Office's string search. Outlook 2010 and 2013 slide the word along the text and compare it at each position. Outlook 2016–2024 do this through a routine in `Mso30Win32Client.dll`, also with mode `1`.
+* In Outlook 2003–2010, an empty or missing subject or body never matches.
+* For "subject or body" (`0x00CF`), Outlook 2003 and 2010 test the subject first, then the body.
 
 ### 3.2 Document properties
 
@@ -128,11 +130,13 @@ Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_
 
 ### 3.3 Junk mail
 
-Outlook 98–2002 don't read the parameter. For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") they check that the message's property `0x1083` (`PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2`. `0x00E9` ("from senders on my *Exception List*") never matches. Outlook reads property `0x1083` from the message with `GetProps`, so it is a property stored on the message. No code in `OUTLLIB.DLL` or `OUTLAS.DLL` writes it: its tag appears only in Outlook's list of properties to fetch. What sets it was not found in these binaries. Outlook 2003–2013 never match any of the four.
+Outlook 98–2002 don't read the parameter. For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") they check that the message's property `0x1083` (`PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2`. `0x00E9` ("from senders on my *Exception List*") never matches.
+
+Outlook reads property `0x1083` from the message with `GetProps`, so it is a property stored on the message. No code in `OUTLLIB.DLL` or `OUTLAS.DLL` writes it: its tag appears only in Outlook's list of properties to fetch. What sets it was not found in these binaries. Outlook 2003–2013 never match any of the four.
 
 ### 3.4 Accounts
 
-Accounts are matched by ID, not by name. Outlook 2003 reads the message's account from the named properties `0x8580` (account name) and `0x8581` (account stamp) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's property `0x00030003` with the number the AccountParameter gives. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 do the same. Not traced in Outlook 2000, 2002 or 2007.
+Accounts are matched by ID, not by name. Outlook 2003 reads the message's account from the named properties `0x8580` (account name) and `0x8581` (account stamp) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's property `0x00030003` with the number the AccountParameter gives. Outlook 2010–2024 do the same. Not traced in Outlook 2000, 2002 or 2007.
 
 ### 3.5 This computer
 
@@ -140,11 +144,11 @@ Accounts are matched by ID, not by name. Outlook 2003 reads the message's accoun
 
 ### 3.6 Address books
 
-Outlook 2003 tests the condition by taking the sender's address (`PR_SENDER_EMAIL_ADDRESS`), opening the chosen container, and looking for an entry with that `PR_EMAIL_ADDRESS` and `PR_ADDRTYPE`. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 do the same with the Unicode properties: `PR_SENDER_EMAIL_ADDRESS_W` (`0x0C1F001F`), `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`. Not traced in Outlook 2002 or 2007.
+Outlook 2003 tests the condition by taking the sender's address (`PR_SENDER_EMAIL_ADDRESS`), opening the chosen container, and looking for an entry with that `PR_EMAIL_ADDRESS` and `PR_ADDRTYPE`. Outlook 2010–2024 do the same with the Unicode properties: `PR_SENDER_EMAIL_ADDRESS_W` (`0x0C1F001F`), `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`. Not traced in Outlook 2002 or 2007.
 
 ### 3.7 Alert E-mail
 
-For "which is an *Alert E-mail*" (`0x00F3`), Outlook splits the parameter's Name ([Rules §8.18](Rules.md#818-alertparameter)) at the last U+0001. It shows the part before it as the alert's name, and looks for the part after it in the message's transport headers (`PR_TRANSPORT_MESSAGE_HEADERS`) (Outlook 2003–2024). On the client, Outlook 2010, 2013, 2016, 2019, 2021 and 2024 use `wcsstr`, which is case-sensitive; on the server, Outlook 2003 uses a substring test that ignores case ([Server rules §3](ServerRules.md#3-server-forms-of-elements)).
+For "which is an *Alert E-mail*" (`0x00F3`), Outlook splits the parameter's Name ([Rules §8.18](Rules.md#818-alertparameter)) at the last U+0001. It shows the part before it as the alert's name, and looks for the part after it in the message's transport headers (`PR_TRANSPORT_MESSAGE_HEADERS`) (Outlook 2003–2024). On the client, Outlook 2010–2024 use `wcsstr`, which is case-sensitive; on the server, Outlook 2003 uses a substring test that ignores case ([Server rules §3](ServerRules.md#3-server-forms-of-elements)).
 
 ## 4. Actions
 
@@ -188,7 +192,7 @@ The actions collect their changes to the message and save them together.
 * **Outlook 2007** adds the follow-up flag (`0x0151`, [§4.1](#41-follow-up-flags)) and "clear message's categories" (`0x0152`), which removes the message's `Keywords`. `0x014D` ("have server reply using *a specific message*") still runs like "reply using a template", `0x014E` ("notify me using a .NET notification") still has no handler, and `0x0141` (Net Folders) and `0x0142` ("stop processing more rules") still set the stop flag.
 * **Outlook 2010** adds the retention policy (`0x0153`, [§4.2](#42-retention-policies)). `0x0141` (Net Folders) no longer stops processing: like `0x0143` ("do not search message for commercial or adult content"), it does nothing. `0x014D` ("have server reply using *a specific message*") now has no handler, like `0x0134`, `0x0135`, `0x013D`, `0x0140` (hidden, no text) and `0x014E` ("notify me using a .NET notification"). The custom action (`0x013F`) still runs. "Stop processing more rules" sets the stop flag, and "delete it" also marks the message as deleted and stops.
 * **Outlook 2013** no longer runs the custom action: `0x013F` ("perform *a custom action*") joins the actions without a handler. "Add to relevance" (`0x0145`) does nothing, like `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content"). The other actions run as in Outlook 2010.
-* **Outlook 2016, 2019, 2021 and 2024** run every action as Outlook 2013 does.
+* **Outlook 2016–2024** run every action as Outlook 2013 does. Microsoft 365 sends every action to the same case as Outlook 2024.
 
 ### 4.1 Follow-up flags
 
@@ -210,7 +214,7 @@ What "flag message for follow up" (`0x0151`, [Rules §8.27](Rules.md#827-flagfor
 
 ### 4.2 Retention policies
 
-"Apply retention policy" (`0x0153`) sets the message's `PR_POLICY_TAG` (`0x30190102`) to the parameter's PolicyId, and `PR_RETENTION_PERIOD` (`0x301A0003`) to the policy's retention period. On the server it is two `OP_TAG` actions for the same two properties ([Server rules §3](ServerRules.md#3-server-forms-of-elements)). (Outlook 2010, 2013, 2016, 2019, 2021 and 2024, [Rules §8.28](Rules.md#828-retentionpolicyparameter).)
+"Apply retention policy" (`0x0153`) sets the message's `PR_POLICY_TAG` (`0x30190102`) to the parameter's PolicyId, and `PR_RETENTION_PERIOD` (`0x301A0003`) to the policy's retention period. On the server it is two `OP_TAG` actions for the same two properties ([Server rules §3](ServerRules.md#3-server-forms-of-elements)). (Outlook 2010–2024, [Rules §8.28](Rules.md#828-retentionpolicyparameter).)
 
 ### 4.3 Scripts
 
@@ -218,7 +222,7 @@ What "flag message for follow up" (`0x0151`, [Rules §8.27](Rules.md#827-flagfor
 
 ### 4.4 Server reply
 
-When Outlook runs "have server reply using *a specific message*" (`0x0146`) itself, rather than leaving it to the server, it uses its "reply using a template" handler: Outlook 2000, 2002, 2003, 2007, 2010 and 2013.
+When Outlook 2000, 2002, 2003, 2007, 2010 or 2013 runs "have server reply using *a specific message*" (`0x0146`) itself, rather than leaving it to the server, it uses its "reply using a template" handler.
 
 ## 5. Errors
 
@@ -229,8 +233,8 @@ How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over tim
 * **Outlook 97** gives new rules `0`. It copies and saves the field but never reads it.
 * **Outlook 98** runs the actions one by one. After each, it sets RunError to the action's HRESULT, so a failure stores an error code such as `0x80004005` rather than `1`, and sets Enabled to whether the action succeeded. A failure also shows an error naming the rule. The remaining actions still run, and a later success resets both fields.
 * **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.
-* **Outlook 2002, 2003 and 2007** run the actions one by one and, after each, set RunError to whether that action failed. When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message. Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.
-* **Outlook 2010, 2013, 2016, 2019, 2021 and 2024** do the same, but no longer keep RunError as a separate number. Like Enabled, it is a bit of the rule's state in memory. Loading sets the bit for any non-zero value, and saving writes `1` or `0`. So an older error code, such as the `0x80004005` Outlook 98 stores, is written back as `1`.
+* **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed. When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message. Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.
+* **Outlook 2010–2024** do the same, but no longer keep RunError as a separate number. Like Enabled, it is a bit of the rule's state in memory. Loading sets the bit for any non-zero value, and saving writes `1` or `0`. So an older error code, such as the `0x80004005` Outlook 98 stores, is written back as `1`.
 * **Outlook 2010 updates** (14.0.7261), **Outlook 2016 updates** (16.0.5149.1000), **Outlook 2019**, **Outlook 2021** and **Outlook 2024** also mark a rule as failed when it contains an element that the update no longer allows ([§6](#6-unsafe-actions)): such a rule is saved with RunError `1`, and gets the RunError bit when it is loaded.
 
 ## 6. Unsafe actions
@@ -241,4 +245,4 @@ Outlook 2013 RTM and its update 15.0.4517.1509 don't have the value. It came wit
 
 Outlook 2016 RTM (16.0.4266.1001) doesn't have it either. Its update 16.0.5149.1000 (March 2021) does, and treats it as Outlook 2010's updates do for "perform a custom action", "start application" and "run a script": unless the value is non-zero, Outlook refuses them, the wizard won't use them, and a rule that contains one is saved with RunError `1` and gets the RunError bit when it is loaded. It doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. The update also adds a definition method that picks out exactly these three actions; what uses it wasn't traced ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
 
-Outlook 2019 (16.0.12026.20320) already has the value and handles it as Outlook 2016's update does. In Outlook 2019 the new definition method is used by a routine that finds a rule's unsafe elements; two routines next to it log diagnostic events (**[Inferred]**) ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters)). Outlook 2021 (16.0.14334.21048) and Outlook 2024 (16.0.17932.21140) have the same code ([Decompilation §13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters)).
+Outlook 2019 (16.0.12026.20320) already has the value and handles it as Outlook 2016's update does. In Outlook 2019 the new definition method is used by a routine that finds a rule's unsafe elements. **[Inferred]** Two routines next to it log diagnostic events ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters)). Outlook 2021 (16.0.14334.21048) and Outlook 2024 (16.0.17932.21140) have the same code ([Decompilation §13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters)), and Microsoft 365's definition method is byte-identical to Outlook 2024's ([§15.3](Decompilation.md#153-definitions-and-parameters)).
