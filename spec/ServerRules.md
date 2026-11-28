@@ -102,7 +102,7 @@ Each condition becomes a MAPI restriction and each server action a MAPI action (
 | `0x00D0` flagged for action | `PR_FLAG_STATUS` |
 | `0x00D2`, `0x00D3` importance, sensitivity | `PR_IMPORTANCE`, `PR_SENSITIVITY` = value |
 | `0x00D4`, `0x00D5` meeting conditions | `PR_MESSAGE_CLASS` and `PR_MESSAGE_TO_ME` |
-| `0x00DC` Out of Office message | `PR_MESSAGE_CLASS` (Outlook 2013: a content restriction that ignores case) |
+| `0x00DC` Out of Office message | `PR_MESSAGE_CLASS` (Outlook 2013 and 2016: a content restriction that ignores case) |
 | `0x00DE` has an attachment | `PR_MESSAGE_FLAGS` |
 | `0x00E0` size | `PR_MESSAGE_SIZE` range |
 | `0x00E1` received date | `PR_MESSAGE_DELIVERY_TIME` range |

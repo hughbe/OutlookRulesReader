@@ -39,7 +39,7 @@ The event test matches a rule whose `0x0190` ("apply this rule *after the messag
 
 * **Outlook 2003**'s Cached Exchange Mode trigger passes `4` ([§1.1](#11-cached-exchange-mode)), one trigger passes `2`, and the others `0`.
 * **Outlook 2007, 2010 and 2013** have four triggers: new mail (mode `0`, **[Inferred]** in Outlook 2007), a sent message (`2`), deferred action messages (`0`, or `4` when the cleanup routine has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), and messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
-* **Outlook 2016**'s folder run is the same as Outlook 2013's; its triggers weren't traced.
+* **Outlook 2016** has the same four triggers, passing the same modes, and the same folder run.
 * Outlook 97–2002 weren't traced.
 
 ### 1.1 Cached Exchange Mode
@@ -191,7 +191,7 @@ The actions collect their changes to the message and save them together.
 
 ### 4.1 Follow-up flags
 
-What "flag message for follow up" (`0x0151`, [Rules §8.27](Rules.md#827-flagforfollowupparameter)) does (Outlook 2007–2013):
+What "flag message for follow up" (`0x0151`, [Rules §8.27](Rules.md#827-flagforfollowupparameter)) does (Outlook 2007–2016):
 
 * **Every value:**
   * the flag text (PidLidFlagRequest) is set from Action;
