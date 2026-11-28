@@ -20,12 +20,14 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 **Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`.
 
-**Migrating older rules** (Outlook 2003 and 2007; not traced in Outlook 2010 or 2013). When a store has no rules message, and a per-store "already migrated" setting is still clear, Outlook looks for older rules to import:
+**Migrating older rules** (Outlook 2003 and 2007). When a store has no rules message, and a per-store "already migrated" setting is still clear, Outlook looks for older rules to import:
 
 1. It reads the profile name (`PR_PROFILE_NAME`) from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep.
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
+
+Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 

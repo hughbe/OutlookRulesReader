@@ -214,7 +214,7 @@ What "flag message for follow up" (`0x0151`, [Rules §8.27](Rules.md#827-flagfor
 
 ### 4.4 Server reply
 
-When Outlook runs "have server reply using *a specific message*" (`0x0146`) itself, rather than leaving it to the server, it uses its "reply using a template" handler: Outlook 2000, 2002, 2003, 2010 and 2013 (not traced in Outlook 2007).
+When Outlook runs "have server reply using *a specific message*" (`0x0146`) itself, rather than leaving it to the server, it uses its "reply using a template" handler: Outlook 2000, 2002, 2003, 2007, 2010 and 2013.
 
 ## 5. Errors
 
