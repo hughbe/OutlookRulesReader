@@ -130,3 +130,5 @@ How the user interface changed, version by version. Dialog numbers are resource 
 **Outlook 2021.** Every rules dialog (234, 2300–2307, 2310, 2321, 2322, 2326, 2330, 3002, 3662, 3663, 1361 and 13000) and the four Exchange assistant dialogs in `MAPIR.DLL` are byte-identical to Outlook 2019's, and the element texts are all there ([Decompilation §13.7](Decompilation.md#137-rules-and-alerts-dialogs)). `OUTLLIBR.DLL` is much smaller because its bitmaps and icons moved out.
 
 **Outlook 2024.** The same dialogs and element texts as Outlook 2021, byte for byte ([Decompilation §14.7](Decompilation.md#147-rules-and-alerts-dialogs)).
+
+**Microsoft 365** (November 2026). The same dialogs and strings as Outlook 2024, byte for byte ([Decompilation §15.7](Decompilation.md#157-rules-and-alerts-dialogs)).

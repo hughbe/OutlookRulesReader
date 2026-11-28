@@ -81,3 +81,4 @@ A criterion whose value is a list (`VT_BLOB` of strings) becomes one word parame
 * **Outlook 2019** has none either: none of its 77 exports is about rules, and it has no `ImportRules` or `impmail` string.
 * **Outlook 2021** is the same: 77 exports, none about rules.
 * **Outlook 2024** has 78 exports, none about rules.
+* **Microsoft 365** (November 2026) has 77, none about rules.
