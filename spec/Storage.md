@@ -27,7 +27,7 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
 
-Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all.
+Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither does Outlook 2016.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 
@@ -41,8 +41,8 @@ Outlook creates some rules by itself: junk-mail rules and a Download Options rul
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags. Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)).
 * **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter. Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*"). It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 * **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)).
-* **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. It also deletes any rule named `#NET FOLDERS#` when it saves. Outlook 2007 doesn't.
-* **Outlook 2013** does the same as Outlook 2010.
+* **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule whose name starts with `#NET`, which includes the `#NET FOLDERS#` rule. Outlook 2007 doesn't. (An earlier version of this document said only a rule named exactly `#NET FOLDERS#`.)
+* **Outlook 2013 and 2016** do the same as Outlook 2010.
 
 ### 2.2 The "Clear categories on mail" rule
 
@@ -58,7 +58,7 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 **Outlook 2010** runs the same code. It creates the same rule, still with VersionStamp 1200000, and sets, keeps or clears the bit in the same cases.
 
-**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds.
+**Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds. Outlook 2016 is the same: it loads and saves the field, has no `AcceptCategories` value and doesn't make the rule.
 
 ### 2.3 Outlook 98's junk filter
 
