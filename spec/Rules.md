@@ -141,9 +141,9 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
 
   ![Rules Stream](assets/RulesStream.png)
 
-* **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`. Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)). When a store has no rules message yet, Outlook 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
+* **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`. Outlook 97 keeps the file in the Windows directory instead, at `<Windows directory>\<ProfileName>.rwz`, and makes the profile name a safe file name first ([Storage §3](Storage.md#3-outlook-97s-rules-file)). Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)). When a store has no rules message yet, Outlook 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
 
-Users can also export rules to a `.rwz` file and import them again. When exporting, Outlook 2003 and later offer to write the file in the current format or in a format for Outlook 2002, 2000 or 98 ([§9.4](#94-exporting-to-older-formats)):
+Users can also export rules to a `.rwz` file and import them again. Outlook 97 exports and imports only its bare G0 layout ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)). When exporting, Outlook 2003 and later offer to write the file in the current format or in a format for Outlook 2002, 2000 or 98 ([§9.4](#94-exporting-to-older-formats)):
 
 ![Rules Export](assets/RulesExport.png)
 
@@ -259,7 +259,7 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. **[Inferred]** Later versions write the same bytes. No sample has a count of 65535 or more, so the 6-byte form has never been observed.
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. **[Inferred]** Later versions write the same bytes. No sample has a count of 65535 or more, so the 6-byte form has never been observed. Outlook 97 also reads the 6-byte form of a small count, for rules and for elements, and writes it back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ### 2.2 String
 
@@ -314,6 +314,7 @@ MFC can also emit `0x7FFF` (big object tag) and object back-references (`0x0001`
 
 How Outlook handles tags:
 
+* **Reading in Outlook 97.** Outlook 97 reads tags as MFC does. It refuses the stream when a class reference names an entry that doesn't exist, or an entry that is an object rather than a class ([Storage §3](Storage.md#3-outlook-97s-rules-file)). An object back-reference to the class entry (`0x0001`) makes it fail without a message. The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 2000–2013 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking the name, and they treat **any** other tag as a reference to `CRuleElement`.
 * **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
 * **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Their own readers would then misread it: Outlook 2010 doesn't accept that tag when reading. No sample contains one.
@@ -378,7 +379,7 @@ Stamps 960706–970811 also cover pre-release builds whose footer or folder fiel
 
 How each version of Outlook recognises a stream:
 
-* **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other.
+* **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102.
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
 * **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
@@ -559,7 +560,9 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 | DataSize | 4 | G2 | Number of bytes from the end of this field to the end of the rule: NumberOfElements, every object tag, and every element. Matched exactly in all 116 G2 rules. `0` means the rule has **no element list** ([§5.5](#55-rules-from-newer-versions)). Readers MUST accept a DataSize of `0`. |
 | NumberOfElements | 2 (or 6) | all | Number of elements in this rule, as a Count ([§2.1](#21-count)). Absent when DataSize is `0`. |
 
-**Name and template.** Outlook 97 writes `<rule name>` TAB `<template name>`, where the template is the wizard template the rule was made from, for example `Forward within 20 days\tBuild as I go`. Every Outlook 97 sample has the tab, and samples from later versions sometimes do. Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name. (Outlook 98 still keeps it in memory.)
+**Name and template.** Outlook 97 writes `<rule name>` TAB `<template name>`, where the template is the wizard template the rule was made from, for example `Forward within 20 days\tBuild as I go`. Every Outlook 97 sample has the tab, and samples from later versions sometimes do. Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it. Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name. (Outlook 98 still keeps it in memory.)
+
+**Enabled, RunError and ServerRule in Outlook 97.** Outlook 97 keeps any value of these three fields, for example `2` or `0xFFFFFFFF`, and writes it back unchanged.
 
 **RunError.** Outlook 98 stores the failing action's HRESULT here, Outlook 2000–2007 store `1`, and Outlook 2010 and later write `0` or `1` whatever they read. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
 
@@ -605,9 +608,9 @@ Parameter counts:
 * Word-list elements ([§8.3](#83-wordparameter)) have **one parameter per word or phrase**. The condition matches if any of them matches.
 * A simple element with a non-zero count is invalid.
 
-**NumberOfParameters over time.** Outlook 97 and 98 write `1` if the element has a parameter and `0` if not, and read any non-zero value as "has a parameter"; Outlook 98's word parameter holds a single string. From Outlook 2000 on, Outlook **reads the field as a count** and reads that many parameters. Outlook 2000–2024 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later **[Inferred]**.
+**NumberOfParameters over time.** Outlook 97 and 98 write `1` if the element has a parameter and `0` if not, and read any non-zero value as "has a parameter"; Outlook 98's word parameter holds a single string. Outlook 97 saves a non-zero value as `1`. Given `0` on an element that has a parameter, it reads the parameter's first bytes as the next element's object tag, so writers MUST NOT write `0` there ([§2.5](#25-object-tag)). From Outlook 2000 on, Outlook **reads the field as a count** and reads that many parameters. Outlook 2000–2024 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later **[Inferred]**.
 
-**Elements Outlook doesn't know.** In Outlook 2000–2024, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)). Outlook 2010–2024 no longer define `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), so a stream containing either fails to load in them. A reader can't skip an unknown element on its own, because its parameter layout is unknown. In G2 it can skip the whole rule using DataSize ([§5.5](#55-rules-from-newer-versions)).
+**Elements Outlook doesn't know.** Outlook 97 refuses the whole stream when an identifier isn't in its tables ([Storage §3](Storage.md#3-outlook-97s-rules-file)). In Outlook 2000–2024, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)). Outlook 2010–2024 no longer define `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), so a stream containing either fails to load in them. A reader can't skip an unknown element on its own, because its parameter layout is unknown. In G2 it can skip the whole rule using DataSize ([§5.5](#55-rules-from-newer-versions)).
 
 **Elements Outlook drops.** Outlook 2003 and 2007 also drop some elements they know when loading: those whose rule-set mask lacks bit `0x2`, which are only `0x014D` ("have server reply using *a specific message*") and `0x014E` ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Outlook 2010 and 2013 drop none.
 
@@ -651,9 +654,9 @@ The footer is absent in G0. After the footer the stream MUST end: no sample has 
 
 Outlook 97 reads each footer field only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). Every stream with a version stamp is newer than that, so all three are always present. Outlook 98–2024 apply the same three checks. G0s streams (version 0) are the one case where they matter: Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
-**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. Outlook 2000–2024 read at most 260 characters. If the length is larger, they don't skip the rest, and the following fields are read from the wrong place.
+**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Outlook 2000–2024 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
 
-**Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 97 writes the timestamp but never compares it. Outlook 2002–2013 keep it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200), use `0x5AE980E0` for "none", and write that value as a null OleDateTime.
+**Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 97 writes the timestamp but never compares it. For a stream too old to have one (before 960820), it writes a valid timestamp of `0.0` (1899-12-30), not a null one. Outlook 2002–2013 keep it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200), use `0x5AE980E0` for "none", and write that value as a null OleDateTime.
 
 Observed values:
 
@@ -1100,7 +1103,7 @@ This is a serialized MAPI `ADRLIST`. For each `ADRENTRY`, Outlook 97 writes `ulR
 | NumberOfValues | 4 | `ADRENTRY.cValues`. |
 | BlockSize | 4 | Size in bytes of the block that follows: the PropValue array plus the data area. |
 | PropValues | 16 × NumberOfValues | SPropValue records. |
-| Data | variable | Strings and binary values referenced by offsets. Offsets are measured from the first byte of PropValues. |
+| Data | variable | Strings and binary values referenced by offsets. Offsets are measured from the first byte of PropValues. The values follow one another in property order, with no padding between them, which is how MAPI packs a property block on x86: a 55-byte entry ID is followed directly by the next string. |
 
 **SPropValue (16 bytes)**
 
@@ -1204,7 +1207,7 @@ Used by `0x00DF` ("with *selected properties* of documents or forms") and `0x020
 | Unknown1 | 4 | **[Unknown]** Always `1`. Outlook 97–2016 write `1` in every record they create, including those made in the Document or Form Properties dialog, and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](#appendix-a-open-questions)). |
 | DateMatch | 4 | `0` = before, `1` = after. |
 | DateValue | 12 | OleDateTime. Defaults to the current time. |
-| MatchIfMissing | 4 | `1`: if the message lacks this property, test the next property instead; any other value: a missing property fails the condition ([§8.9.1](#891-matchifmissing)). Only present when the stream's version is 970102 or later: every format except G0s, which is version 0. G0 streams count as 970102. Always `0` in the samples, none of which uses a document property. |
+| MatchIfMissing | 4 | `1`: if the message lacks this property, test the next property instead; any other value: a missing property fails the condition ([§8.9.1](#891-matchifmissing)). Only present when the stream's version is 970102 or later: every format except G0s, which is version 0. G0 streams count as 970102. Outlook 97 keeps any value it reads, and writes `0` for a stream too old to have the field. Always `0` in the samples, including the three records of Outlook 98's sample of this condition. |
 
 **Which match field applies.** StringMatch, NumberMatch, BoolMatch and DateMatch apply by the type in PropTag: strings use StringMatch, integers NumberMatch (NumberValue1 for `PT_I2`, NumberValue2 for `PT_LONG`), booleans BoolMatch, and `PT_SYSTIME` DateMatch. The unused fields are written as zero or null. How Outlook compares the values is in [Running §3.2](Running.md#32-document-properties).
 
@@ -1269,7 +1272,7 @@ Used by `0x00E1` ("received *in a specific date span*") and `0x020D` ("except if
 | HasBefore | 4 | Non-zero if the "before" bound applies. |
 | Before | 12 | OleDateTime. |
 
-After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times ([Running rules §3](Running.md#3-condition-tests)).
+Outlook 97 matches a message received after the end of the After day (23:59:59) and no later than the start of the Before day (00:00:00), so "after 1 January" starts on 2 January and "before 1 January" ends at its first second ([Running rules §3](Running.md#3-condition-tests)). After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times ([Running rules §3](Running.md#3-condition-tests)).
 
 ### 8.12 FormTypeParameter
 Used by `0x00E4` ("uses the *form name* form"), `0x0210` ("except if it uses the *form name* form"), `0x00F4` ("of the *specific* form type (InfoPath)") and `0x0218` ("except if it is of the *specific* form type (InfoPath)").
@@ -1347,6 +1350,8 @@ Used by `0x012C` ("move it to the *specified* folder") and `0x0139` ("move a cop
 | StoreEntryID | variable | Counted entry ID of the store that holds the folder. |
 | FolderName | variable | String. Display name. |
 | SecondaryStore | 4 | Added in version 970718, so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 check the version; Outlook 2010 sets the field to `0` when loading an older stream. **[Unknown]** Always `1` observed. |
+
+Outlook 97 checks the folder when its Rules Wizard dialog shows the rule. It sets FolderName to the folder's current display name, or the store's for the top of the store's folders. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)).
 
 ### 8.20 PathParameter / MessageParameter
 Used by `0x012F` (template path), `0x0130` (alert message text), `0x0136` (sound file) and `0x0149` (application path). Outlook 2003's and 2007's hidden action `0x014D` ("have server reply using *a specific message*") uses the same layout.
