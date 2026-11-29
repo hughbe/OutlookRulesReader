@@ -65,7 +65,11 @@ public struct RuleElement: CustomDebugStringConvertible {
         self.parameters = parameters
     }
     
-    func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
+    /// `firstParameterOnly` writes at most the first parameter, for the formats of Outlook 97 and 98, which read only
+    /// one (spec §5.3).
+    func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion, firstParameterOnly: Bool = false) {
+        let parameters = firstParameterOnly ? Array(self.parameters.prefix(1)) : self.parameters
+
         /// Identifier (4 bytes)
         dataStream.write(identifier.rawValue, endianess: .littleEndian)
         

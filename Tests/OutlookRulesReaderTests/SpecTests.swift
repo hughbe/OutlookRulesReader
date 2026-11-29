@@ -334,6 +334,37 @@ final class SpecTests: XCTestCase {
         XCTAssertNil(folder.secondaryStore)
     }
 
+    /// Outlook 97 and 98 read one parameter per element, so their formats get only the first (spec §5.3). Outlook 2007's
+    /// own "for Outlook 98" export of the same two-word rule has only the first word too.
+    func testOneParameterForOutlook97And98() throws {
+        let file = try OutlookRules(data: try getData(name: "Outlook2007_BodyContains_Default", fileExtension: "rwz"))
+        let words = try XCTUnwrap(file.rules[0].conditions.first { $0.parameters.count == 2 })
+
+        func element(in version: OutlookRulesVersion) throws -> RuleElement {
+            let reread = try OutlookRules(data: file.getData(version: version))
+            return try XCTUnwrap(reread.rules[0].conditions.first { $0.identifier == words.identifier })
+        }
+
+        for version in [OutlookRulesVersion.outlook97, .outlook97Profile, .outlook98] {
+            let written = try element(in: version)
+            XCTAssertEqual(1, written.parameters.count, "\(version)")
+            XCTAssertEqual("\(words.parameters[0])", "\(written.parameters[0])", "\(version)")
+        }
+        XCTAssertEqual(2, try element(in: .outlook2000).parameters.count)
+
+        let exported = try OutlookRules(data: try getData(name: "Outlook2007_BodyContains_98", fileExtension: "rwz"))
+        let exportedWords = try XCTUnwrap(exported.rules[0].conditions.first { $0.identifier == words.identifier })
+        XCTAssertEqual("\(exportedWords)", "\(try element(in: .outlook98))")
+
+        // A stream at 970812 with both words, as Outlook 2007 can write, keeps them when written back unchanged.
+        // 980413 has the same layout as 970812 (spec §3.3), so the Outlook 2000 stream with its stamp changed is one.
+        var stamped = file.getData(version: .outlook2000)
+        stamped.replaceSubrange(0..<4, with: [0x3C, 0xD0, 0x0E, 0x00])
+        let outlook98 = try OutlookRules(data: stamped)
+        XCTAssertEqual(stamped, outlook98.getData())
+        XCTAssertEqual(2, try OutlookRules(data: outlook98.getData()).rules[0].conditions.first { $0.identifier == words.identifier }?.parameters.count)
+    }
+
     /// Formats are identified by version-stamp range, and an unrecognised stamp is kept (spec §3).
     func testVersionStampRanges() throws {
         var data = try getData(name: "RedirectToPeopleOrPublicGroup", fileExtension: "rwz")
