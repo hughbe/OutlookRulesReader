@@ -12,6 +12,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read](#4-outlook-20022024-write-an-empty-slot-that-outlook-2010-cant-read)
 * [5. Outlook 2016 compares the date span in UTC](#5-outlook-2016-compares-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
+* [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -70,3 +71,13 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **Checked.** This was seen by running Outlook 97's own code.
 
 **Evidence.** [`0x00E0`](Elements/0x00E0.md#on-the-exchange-server), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 7. Outlook 97 forwards a message twice
+
+**Versions.** Outlook 97. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
+
+**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs *all* its rules on the message again, including the forward, so a second copy is sent. "Delete it" also runs again.
+
+**Checked.** Outlook 97's side was seen by running its own code: it uploaded the forward rule with `OP_FORWARD`, and running a deferred action message for the other rule sent a forward. **[Inferred]** The server also sends one, as its rule says.
+
+**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
