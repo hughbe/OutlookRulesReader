@@ -12,6 +12,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.2 Provider name](#22-provider-name)
   * [2.3 Recording the upload](#23-recording-the-upload)
   * [2.4 Keeping the server up to date](#24-keeping-the-server-up-to-date)
+  * [2.5 Writing the rules in one batch](#25-writing-the-rules-in-one-batch)
 * [3. Server forms of elements](#3-server-forms-of-elements)
 * [4. Client-only parts and deferred actions](#4-client-only-parts-and-deferred-actions)
 * [5. Reading server rules back](#5-reading-server-rules-back)
@@ -79,7 +80,7 @@ Outlook 2003 also reads the field in one other place. When the junk-mail options
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently. When it reads the server's rules, it notes every ID in use, and a new server rule gets the lowest number that no server rule has. Only when there is no gap does it take the number after the highest. So the ID of a deleted rule goes to the next new rule. A rule without a ServerRuleId (`0`) is matched to its server rule by the server's `PR_RULE_SEQUENCE` instead: Outlook keeps the sequence in memory after saving the rule, or when it rebuilds the rule from the server, and never writes it to the file. Importing still clears ServerRuleId, and so does loading the `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)).
 
-**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds two steps when it writes the rules to the server. If a rule matches a server rule whose provider data has no ServerRuleId, as happens when Outlook 2019 matched it only by `PR_RULE_SEQUENCE`, and an Office setting allows it, Outlook gives the rule a new ServerRuleId and builds its provider data again with that number. And for a rule that is being removed (deleted, or disabled while the `ClientRules` features aren't both on), it now finds the rule's server copy and clears the rule's ServerRuleId. Both steps also log a diagnostic event. The setting is named "Rules conflict server bug fix".
+**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds a step when it writes the rules to the server. If a rule matches a server rule whose provider data has no ServerRuleId, as happens when Outlook 2019 matched it only by `PR_RULE_SEQUENCE`, and an Office setting allows it, Outlook removes that server rule and writes the rule again as a new server rule with a new ServerRuleId. The step also logs a diagnostic event. The setting is named "Rules conflict server bug fix". (An earlier version of this section said that Outlook 2021 also began to remove the server copy of a rule being deleted or disabled, and to clear that rule's ServerRuleId. Both are older: they are part of the batch write ([§2.5](#25-writing-the-rules-in-one-batch)).)
 
 **ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, but the repair no longer depends on that setting: it always runs. So does Microsoft 365 (November 2026), where two of the repair's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
 
@@ -91,6 +92,33 @@ The rules header records how Outlook 97–2000 keep the server up to date ([Rule
 
 * **ServerRulesOutOfDate** is set when the rules or options change, or when an upload fails for lack of server space, and cleared after a successful upload. When updates are automatic, Outlook uploads at startup if it is set (Outlook 97).
 * **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button: `1` = Manually (only when the user clicks "Update Now"), `2` = Automatically. Switching from Manually to Automatically triggers an immediate upload. `0` means not set, as written by Outlook 2002 and later.
+
+### 2.5 Writing the rules in one batch
+
+Outlook 2019 has a second way of writing its rules to the server. It uses it when the first of the two `ClientRules` feature flags, `RulesWizard.BatchedUpdate`, is on, which is the default ([Storage §1.1](Storage.md#11-the-clientrules-message)). Outlook 2021, 2024 and Microsoft 365 have the same steps.
+
+**The older way**, which Outlook 2019 keeps for when the flag is off:
+
+* After "Client" or "Server" was chosen in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook first removes every rule in the server's rules table.
+* Otherwise it removes the server copy of each deleted or disabled rule that has a ServerRuleId, and clears that rule's ServerRuleId.
+* It then writes each rule to the server on its own. A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again. For any other rule, only the server copy's `PR_RULE_SEQUENCE` is changed. The sequence is the rule's position in Outlook's list plus 10.
+* A rule whose write fails is turned off at once, and Outlook shows an error message at the end.
+* Rules on the server that Outlook doesn't have are left alone.
+
+**The batch way:**
+
+1. Only after "Client" was chosen in a conflict, Outlook first removes every rule in the server's rules table, whatever its provider.
+2. Outlook reads the server's rules again and works out which server rule belongs to which of its own rules: by ServerRuleId, by `PR_RULE_SEQUENCE` for a rule without one, and by name for a rule below version 1000000.
+3. A deleted rule, or a disabled rule when the two `ClientRules` flags aren't both on, isn't sent. If it has a server copy, Outlook removes that copy and clears the rule's ServerRuleId.
+4. If two of Outlook's rules match the same server rule, the second is treated as a new rule.
+5. Server rules that none of Outlook's rules matched are kept. These are rules that exist only on the server. Each one keeps its place: Outlook puts it just before the first of its own rules whose server copy came after it on the server.
+6. Outlook numbers the whole list, its own rules in their order with the kept server rules among them. The first gets `PR_RULE_SEQUENCE` 10, the next 11, and so on. Each kept server rule gets its new sequence and nothing else.
+7. Outlook's own rules are written in two passes: enabled rules first, then, only when both flags are on, disabled ones. A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again in full. In some cases, depending on a state bit whose meaning wasn't traced, Outlook updates only the server copy's sequence, ServerRuleId and timestamp instead. Any other rule with a server copy only gets its new sequence. A rule without a server copy that hasn't changed isn't sent.
+8. All of these changes go to the server together, in one call. Then Outlook reads the server's rules once more. A rule that should be on the server but isn't is turned off, its ServerRule is set to `0`, and Outlook shows the same error message as the older way.
+
+So with the batch way, rules that only the server has keep their place in the order, and every rule on the server is numbered again from 10.
+
+**[Inferred]** "Changed since it was last written" is a state bit Outlook keeps in memory for each rule. New rules start with it, only rules that have it are built again, and Outlook 2021 sets it when it gives a rule a new ServerRuleId.
 
 ## 3. Server forms of elements
 
@@ -136,11 +164,11 @@ These have no server form: the conditions `0x00D1`, `0x00D7` (category), `0x00DA
 
 **By version.** Outlook 98 already has the same conditions without a server form as Outlook 2002, and sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions. Outlook 2000 and 2002 add redirect, server reply and forward as attachment. Outlook 2003 adds the meeting and Alert E-mail conditions, Outlook 2007 the category and RSS conditions and "clear message's categories", and Outlook 2010 the retention policy.
 
-**Identifiers outside the definition tables.** The code that builds server rules and runs rules also has cases for identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
+**Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also handles identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
 
 * the conditions `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`. Outlook 98, 2000 and 2003 send `0x00D6` and `0x00D8` to the server as "from", and Outlook 98 and 2003 send `0x00D9` as "words in the body" (Outlook 2000 has a separate case for it). Outlook 98, 2002 and 2003 have no client test for any of the five ([Running §3](Running.md#3-condition-tests));
-* the exceptions `0x0202`, `0x0204` and `0x0205` (Outlook 2003's server-rule code);
-* the actions `0x0134`, which the server-rule code of Outlook 98–2024 treats as move, and `0x0135`, treated as forward. Neither has a client handler;
+* the exceptions `0x0202`, `0x0204` and `0x0205` (when Outlook 2003 builds server rules);
+* the actions `0x0134`, which Outlook 98–2024 build on the server as a move, and `0x0135`, treated as forward. Neither has a client handler;
 * the action `0x013D`, which Outlook 98 makes when it converts an Inbox Assistant rule whose action it can't express ([§7](#7-inbox-assistant-and-out-of-office-rules)). It has no handler either.
 
 Rebuilding a rule from a server rule can also ask for `0x00DD` ([§5](#5-reading-server-rules-back)), which then fails.
@@ -156,7 +184,7 @@ A rule with client-only parts still goes to the server, which hands each message
 
 **Running deferred actions.** For a rule that the server matched and handed back, Outlook 2003 runs a shorter version of the run ([Running §2](Running.md#2-processing-the-rules)). It skips the rule if it is disabled or can't be run, and retests only the conditions and exceptions that are client-only, apart from "on this computer only". If there are none, it runs the actions without testing anything, because the server has already matched the rest. Outlook 2007–2024 also retest the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed").
 
-**Cleaning up** (Outlook 2007–2024). In Cached Exchange Mode, a routine named `HrCleanupDAM` opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`). If the message can't be found, it deletes the deferred action message. Otherwise it reads the message's property `0x0E2E0003`. When bit `0x1` of that property is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)). When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
+**Cleaning up** (Outlook 2007–2024). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`). If the message can't be found, it deletes the deferred action message. Otherwise it reads the message's property `0x0E2E0003`. When bit `0x1` of that property is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)). When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
 
 ## 5. Reading server rules back
 
@@ -205,7 +233,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * an `OP_DEFER_ACTION` whose data starts with `n` becomes "play *a sound*" when the number that starts at its fourth character isn't `0`, and "display *a specific message* in the New Item Alert window" when its second character is `T` (it can become both);
   * `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE` and `OP_MARK_AS_READ` still have no element.
 
-  Outlook 2016's routine keeps the branch that, when its caller asks for it, turns any `OP_TAG` straight into `0x0131`, but no caller in Outlook 2016 asks for it, so the branch is dead code. Outlook 2019–2024 no longer have that branch. Apart from it, Outlook 2019's routine uses the same element IDs and property tags as Outlook 2016's, and Outlook 2021 and 2024 use the same routine as Outlook 2019. Outlook 2019–2024 also read the server's `PR_RULE_SEQUENCE` for a rule without a ServerRuleId ([§2.3](#23-recording-the-upload)), and copy at most 4 bytes of provider data into Flags.
+  Outlook 2016 never turns an `OP_TAG` straight into `0x0131`, and Outlook 2019–2024 can't ([Decompilation §12.4](Decompilation.md#124-exchange-server-rules)). Otherwise Outlook 2019–2024 use the same element IDs and property tags as Outlook 2016. Outlook 2019–2024 also read the server's `PR_RULE_SEQUENCE` for a rule without a ServerRuleId ([§2.3](#23-recording-the-upload)), and copy at most 4 bytes of provider data into Flags.
 
 ## 6. Client and server rules conflict
 
@@ -221,7 +249,7 @@ From Outlook 98, Outlook compares the rules it has with the rules on the server,
 * **Outlook 2003 and 2007** keep that prompt. Outlook 2007 rewords it: "The rules on this computer do not match the rules on Microsoft Exchange. …".
   * Outlook counts the local rules that can go to the server and compares the footer Timestamp with the newest server timestamp. Any difference counts, whichever side is newer. If neither side has anything, nothing happens.
   * If the two differ, Outlook shows the prompt, but only on its main thread; elsewhere it gives up. The prompt's buttons are Client (keep the local rules and this timestamp), Server (take the server's rules and timestamp) and Cancel (give up).
-  * The comparison takes flags from its caller. One skips the check, one marks a call from saving, and one changes what happens when a side is empty. The routine that loads a store's rules always sets that last flag itself, and saving clears it (Outlook 2003–2024 and Microsoft 365). (This corrects an earlier note, which said no caller sets it, so that the prompt appeared only when the server had rules.) What the flag changes, from Outlook 2007's code:
+  * The comparison can skip the check, can be part of saving, and can change what happens when a side is empty. Loading a store's rules always uses that last setting, and saving doesn't (Outlook 2003–2024 and Microsoft 365). (This corrects an earlier note, which said nothing uses it, so that the prompt appeared only when the server had rules.) What it changes, traced in Outlook 2007:
     * Without it (when saving): if the server has rules, Outlook asks when the timestamps differ; if only the local side has rules, it keeps them without asking.
     * With it (when loading): if some local rules can go to the server, Outlook asks when the server has none or when the timestamps differ. If none can but the server has rules, Outlook asks when there are other local rules, and takes the server's rules without asking when there are no local rules at all.
 * **Outlook 2010 and 2013** keep the reworded prompt and the same logic. A further flag, also tested by Outlook 2007, makes the comparison give up instead of asking. If the first load of the rules fails, they load them again with the flag that skips the comparison cleared. Outlook 2013 also skips the comparison in a store without Exchange server rules, such as a PST. Outlook 2016's comparison has the same branches as Outlook 2013's.
@@ -252,14 +280,14 @@ From Outlook 98, Outlook compares the rules it has with the rules on the server,
 
 `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions are skipped. Actions are converted by MAPI action type: `OP_MOVE` and `OP_COPY` to move or copy, `OP_REPLY` to a reply, `OP_DEFER_ACTION` to an alert or sound, `OP_FORWARD` to forward, `OP_TAG` to a tag action, and `OP_DELETE` to "delete it" (`0x012D`). `OP_OOF_REPLY`, `OP_BOUNCE` and any unknown type become `0x013D`, an action no definition table has, so Outlook 98 can't run them ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). `OP_DELEGATE` adds no element.
 
-**Out of Office rules** are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. They are created by Exchange's Out of Office Assistant, not by the code that reads and writes this format, and are never stored in it:
+**Out of Office rules** are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. They are created by Exchange's Out of Office Assistant, not by Outlook's rules, and are never stored in it:
 
 * **Outlook 2003** has no Out of Office Assistant: neither `OUTLLIB.DLL` nor its resources have its dialogs. Outlook only recognises the provider name on deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)), and through the Exchange store provider's cached-mode query ([Storage §1](Storage.md#1-the-rules-message)).
 * **Outlook 2007**'s "Out of Office Assistant" dialog is Exchange 2007's: on or off, a time range, and the reply text. It has no rule editor. Its only use of the provider name is the same deferred-action test.
 * **Outlook 2010**'s Out of Office dialog is "Automatic Replies", which has a "Rules..." button. `OUTLOOK.EXE` has no rule editor for it. The Exchange assistants' dialogs are in `MAPIR.DLL`, the resources of Office 2010's MAPI: an older "Automatic Replies" dialog with a rule list, "Inbox Assistant" and two "Edit Rule" dialogs. Their conditions are From, Sent To, Sent directly to me, Copied (Cc) to me, Subject and Message body. Their actions include Alert, Delete, Move, Copy, Forward, Reply with template and Return to Sender. The provider names `MSFT:TDX OOF Rules` and `MSFT:TDX Rules` are in `OLMAPI32.DLL`. **[Inferred]** The "Rules..." button opens that editor, which keeps its rules on the server under those providers rather than in this format. `OUTLOOK.EXE` still uses the provider names only in the deferred-action test.
 * **Outlook 2013–2024** are the same as Outlook 2010: the same "Automatic Replies" dialog, the same four Exchange assistant dialogs in `MAPIR.DLL`, and the provider names used only in the deferred-action test. Microsoft 365's dialogs are the same as Outlook 2024's.
 
-No code in Outlook 2003 or 2007 creates an element with ID `0x014D` ("have server reply using *a specific message*") or `0x014E` ("notify me using a .NET notification"), or a rule with rule-set mask `1`, and Outlook 2010 and 2013 no longer define those elements or the mask ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). So the guess that mask bit `0x1` marks Out of Office or other server-only rules is not supported by anything in Outlook 2003 or 2007. If those elements were meant for Out of Office rules, the code that would use them was never shipped in these versions.
+Outlook 2003 and 2007 never create an element with ID `0x014D` ("have server reply using *a specific message*") or `0x014E` ("notify me using a .NET notification"), or a rule with rule-set mask `1`, and Outlook 2010 and 2013 no longer define those elements or the mask ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). So the guess that mask bit `0x1` marks Out of Office or other server-only rules is not supported by anything in Outlook 2003 or 2007. If those elements were meant for Out of Office rules, nothing that would use them shipped in these versions.
 
 ## 8. Rules Outlook can't show
 
