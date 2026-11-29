@@ -21,6 +21,7 @@ What Outlook does with rules is described alongside it:
 - [spec/Storage.md](spec/Storage.md): where Outlook keeps its copy of the rules, and the rules it creates itself.
 - [spec/RulesWizard.md](spec/RulesWizard.md): the Rules Wizard and its dialogs.
 - [spec/Import.md](spec/Import.md): importing rules from Outlook Express.
+- [spec/OutlookBugs.md](spec/OutlookBugs.md): mistakes in Outlook's handling of rules.
 
 The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). Earlier experimental notes are in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf).
 

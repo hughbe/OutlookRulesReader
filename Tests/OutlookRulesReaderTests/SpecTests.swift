@@ -683,6 +683,26 @@ final class SpecTests: XCTestCase {
         XCTAssertTrue(file.rules[0].exceptions[0].parameters.isEmpty)
         XCTAssertEqual(data, file.getData())
     }
+
+    /// The Outlook 97 samples made by running Outlook 97's own Export Rules (spec/Decompilation.md §3.6): every exception
+    /// Outlook 97 defines, document properties and "mark it as sensitivity".
+    func testOutlook97ExportedByTheHarness() throws {
+        let exceptions = try OutlookRules(data: try getData(name: "Outlook97_Exceptions", fileExtension: "rwz"))
+        let ids = exceptions.rules.flatMap { $0.elements.map { $0.identifier.rawValue } }.filter { $0 >= 0x01F4 }
+        XCTAssertEqual([0x01F4, 0x01F5, 0x01F6, 0x01F7, 0x01F8, 0x01F9, 0x01FA, 0x01FB, 0x01FC, 0x01FE, 0x01FF, 0x0203, 0x0208,
+                        0x020A, 0x020B, 0x020C, 0x020D, 0x020E, 0x020F, 0x0210, 0x0211, 0x0212], ids)
+        XCTAssertEqual(22, exceptions.rules.count)
+        XCTAssertEqual("except 0x01F4", exceptions.rules[0].name)
+
+        let properties = try OutlookRules(data: try getData(name: "Outlook97_WithSelectedPropertiesOfDocumentsOrForms", fileExtension: "rwz"))
+        XCTAssertEqual([.eventFlags, .itemType, .withSelectedPropertiesOfDocumentOrFormsCondition],
+                       properties.rules[0].elements.map { $0.identifier })
+
+        let sensitivity = try OutlookRules(data: try getData(name: "Outlook97_MarkAsSensitivity", fileExtension: "rwz"))
+        let parameter = try XCTUnwrap(sensitivity.rules[0].elements.last?.parameter as? SensitivityParameter)
+        XCTAssertEqual(.markSensitivityAction, sensitivity.rules[0].elements.last?.identifier)
+        XCTAssertEqual(2, parameter.rawSensitivity)
+    }
 }
 
 private extension Data {

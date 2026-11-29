@@ -13,6 +13,7 @@ This document covers what is needed to read and write rules files. What Outlook 
 * [Outlook's copy of the rules](Storage.md): the rules message in the mailbox, and the rules Outlook creates and deletes itself.
 * [The Rules Wizard](RulesWizard.md): which elements the editor offers, and its dialogs in each version.
 * [Importing from Outlook Express](Import.md): how Outlook 2002–2010 turn Outlook Express rules into Outlook rules.
+* [Outlook bugs](OutlookBugs.md): mistakes in how Outlook reads, writes, converts or runs rules.
 * [Decompilation notes](Decompilation.md): the evidence from Outlook's code, with the address of every function cited.
 
 ## Contents

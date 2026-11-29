@@ -43,12 +43,12 @@ Outlook writes each rule to the Inbox's server rules table as a MAPI rule ([MS-O
 Running Outlook 97's Rules Wizard showed how it uploads:
 
 * **Where.** Only to an Exchange mailbox: the first message store in the profile whose `PR_MDB_PROVIDER` is Exchange's private store (`{5494A1C0-297F-101B-A587-08002B2A2517}`). The mailbox must also have a Deferred Action Folder (`PR_IPM_DAF_ENTRYID`).
-* **When.** The Rules Wizard window uploads only if ServerUpdateMode isn't `0`: when the window saves and updates are automatic, and when the user clicks Update Now ([§2.4](#24-keeping-the-server-up-to-date)).
+* **When.** Only the Rules Wizard window uploads, and only if ServerUpdateMode isn't `0`: when it opens, if ServerRulesOutOfDate is set and updates are automatic; when the user clicks OK after changing the rules and updates are automatic (the rules are uploaded, then saved); and when the user clicks Update Now ([§2.4](#24-keeping-the-server-up-to-date)). Nothing in the Rules Wizard uploads when Outlook starts.
 * **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone.
 * **Which rules.** It skips rules that are turned off and rules that run "after I send the message". Each other rule is added with a change of its own.
 * **Properties.** `PR_RULE_SEQUENCE` numbers the uploaded rules from `0`, in their order in the file. `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it". `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
 * **Its condition and actions** are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
-* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it in the profile as property `0x60020048`, and sets property `0x6001000B` to true. **[Unknown]** What reads them.
+* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it in the profile section that holds its rules, as property `0x60020048`, with property `0x6001000B` set to true; later uploads read it back. It keeps the GUID, as 32 hex digits, in the part of Outlook 97 that handles deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)). **[Unknown]** What uses it: nothing read it while uploading, saving or running rules, and deferred action messages weren't run.
 
 ### 2.1 Provider data
 
@@ -100,7 +100,12 @@ Outlook 2003 also reads the field in one other place. When the junk-mail options
 
 The rules header records how Outlook 97–2000 keep the server up to date ([Rules §4.4](Rules.md#44-server-settings)):
 
-* **ServerRulesOutOfDate** is set when the rules or options change, or when an upload fails for lack of server space, and cleared after a successful upload. When the Rules Wizard window updates the server, Outlook 97 clears it afterwards even if an upload failed. When updates are automatic, Outlook uploads at startup if it is set (Outlook 97).
+* **ServerRulesOutOfDate.** Running Outlook 97 showed:
+  * it is set when the user clicks OK in the Options dialog, and when an update can't open an Exchange mailbox's rules table;
+  * it is cleared after an update that reaches the mailbox, even if rules failed to upload;
+  * it is read only when the Rules Wizard window opens: if it is set and updates are automatic, the window updates the server then.
+
+  Closing the window after changing the rules doesn't set it, even with updates set to Manually. (An earlier version of this section said that it is set when the rules change or an upload fails for lack of space, and that Outlook uploads at start-up if it is set.) The Rules Wizard has one more upload, reached from its command when the command object's field `+8` is set, which wasn't run: there, a failed upload shows the longer message of [§7](#7-inbox-assistant-and-out-of-office-rules) and sets ServerRulesOutOfDate ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 * **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button: `1` = Manually (only when the user clicks "Update Now"), `2` = Automatically. Switching from Manually to Automatically triggers an immediate upload. `0` means not set, as written by Outlook 2002 and later.
 
 ### 2.5 Writing the rules in one batch
@@ -136,7 +141,7 @@ Each condition becomes a MAPI restriction and each server action a MAPI action (
 
 Elements without a server form say so on their pages ([Elements](Elements/README.md)).
 
-**By version.** Outlook 97 sends move (`0x012C`), copy (`0x0139`), delete (`0x012D`, as a move to Deleted Items) and forward (`0x012E`) as actions. It builds a restriction for each condition that was tried, every one it can create but `0x00DF` (document properties), except the client-only `0x00D7` (category) and `0x00E5` (words in the recipient's address), and every exception becomes `RES_NOT` around its condition's. This was seen by running it; each element's page gives the form. Outlook 98 already has the same conditions without a server form as Outlook 2002, and sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions. Outlook 2000 and 2002 add redirect, server reply and forward as attachment. Outlook 2003 adds the meeting and Alert E-mail conditions, Outlook 2007 the category and RSS conditions and "clear message's categories", and Outlook 2010 the retention policy.
+**By version.** Outlook 97 sends move (`0x012C`), copy (`0x0139`), delete (`0x012D`, as a move to Deleted Items) and forward (`0x012E`) as actions. It builds a restriction for every condition it can create except the client-only `0x00D7` (category), `0x00DF` (document properties) and `0x00E5` (words in the recipient's address), and every exception becomes `RES_NOT` around its condition's, except that the size range's exception negates a strict range ([Outlook bugs §6](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds)). The hidden action `0x0140` becomes `OP_DEFER_ACTION` with the one byte `"0"`, and the rule isn't embedded. This was seen by running it; each element's page gives the form. Outlook 98 already has the same conditions without a server form as Outlook 2002, and sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions. Outlook 2000 and 2002 add redirect, server reply and forward as attachment. Outlook 2003 adds the meeting and Alert E-mail conditions, Outlook 2007 the category and RSS conditions and "clear message's categories", and Outlook 2010 the retention policy.
 
 **Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also handles identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
 
@@ -264,7 +269,7 @@ How it converts an action:
 | `OP_DEFER_ACTION` `"1"` | nothing |
 | `OP_TAG` | `0x0131` ("flag message"), with no parameter, whatever property it tags |
 | `OP_DELEGATE` | nothing |
-| `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_MARK_AS_READ` | an element with no definition. When Outlook 97 shows the rule, it reads that element's definition through a null pointer. **[Inferred]** Outlook 97 crashes. |
+| `OP_OOF_REPLY`, `OP_BOUNCE`, and any type above `OP_DELETE` such as `OP_MARK_AS_READ` | `0x013D`, which Outlook 97's definition table doesn't have. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, and nothing in the Rules Wizard catches the error. **[Inferred]** Outlook 97 crashes ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97)). |
 
 **Converting Inbox Assistant rules** (Outlook 98). When Outlook 98 finds active Inbox Assistant rules on the server, and the option in [Rules §4.5](Rules.md#45-inbox-assistant-settings) is on, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead". Converted rules are deleted from the server. Rules that can't be converted are reported one by one, with a reason:
 
