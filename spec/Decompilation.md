@@ -746,6 +746,9 @@ Supports [Running rules](Running.md), [Exchange server rules](ServerRules.md), [
 | Element definition table, built in code | `0x1000629A`–`0x10008437` |
 | Element ID → definition lookup | `0x1004A866` |
 | Upload of rules to the Exchange server (sets ServerRule) | `0x10043185`, `0x10035A8D` |
+| The Rules Wizard window's server update | `0x1003A9AF` |
+| Uploading one rule: its restriction and actions | `0x10042E2F` |
+| Counting and converting the Inbox Assistant's rules | `0x10044800`, `0x10044842` |
 
 ### 3.1 Element definitions
 
@@ -910,6 +913,27 @@ This table used to call the first row "Save to the profile" and give the loader 
 * Every Outlook 97 sample imported into an empty dialog and exported again came back byte for byte: 37 at first, and the two folder samples once their store and folder were in the profile. The library's G0 output of all 330 samples imported too; the files that hold rules came back unchanged apart from the tab added to rule names.
 
 **Folders** ([FolderParameter](Parameters/FolderParameter.md)). The check is `0x1001B68B`. It gets the session (`IExchExtCallback::GetSession`, `0x1001B772`) and opens the store from the parameter's store entry ID (`IMAPISession::OpenMsgStore`, flags `0x31`, `0x1001B797`), then the folder from its entry ID (`IMsgStore::OpenEntry` with `MAPI_MODIFY`, `0x1001B7C0`). It goes on only if the folder's `PR_ACCESS` has bit `0x1` (`MAPI_ACCESS_MODIFY`, `0x1001B7F9`). It compares the store's `PR_IPM_SUBTREE_ENTRYID` with the folder's `PR_ENTRYID` through MAPI32 ordinal 80 (`0x1001B865`), whose two property-value arguments and zero result for "equal" match `LPropCompareProp`, and reads `PR_DISPLAY_NAME` from the store when they are equal and from the folder otherwise (`0x1001B871`–`0x1001B881`, `0x1001B959`). It then copies the name and both entry IDs into the parameter. Run with no store, with the folder in its store, renamed, as the top of the store, and read-only: the folder was kept (with the name the store gave) in the second to fourth cases, and emptied, with the rule disabled and RunError set, in the first and last. A rule loaded from Outlook 97's own copy kept a folder whose store was gone, and lost it when the dialog opened.
+
+**Updating the Exchange server** ([Server rules §2](ServerRules.md#2-uploading-rules)). The harness gives the profile an Exchange mailbox with a rules table, opens the Rules Wizard window and calls its update, `0x1003A9AF`. The update returns at once when ServerUpdateMode (application `+0xE0`, read by `0x1003DC4A`) is `0`. Otherwise it builds a helper (constructor `0x1004177D`, given the extension's `IExchExtCallback`) and opens the mailbox (`0x1004199B`):
+
+* `0x10041812` reads the stores table (`PR_DEFAULT_STORE`, `PR_ENTRYID`) and opens each store (flags `0x38`). It keeps the first whose `PR_MDB_PROVIDER` equals the GUID at `0x10084264` (`pbExchangeProviderPrimaryUserGuid`; compared by `0x10018EC4`), and caches the answer, even none, in `0x100880A0`–`0x100880A8`.
+* `IMsgStore::GetReceiveFolder` gives the Inbox (`0x10041A2F`), and `0x100353EE` opens its `PR_RULES_TABLE` as `IExchangeModifyTable`.
+* The old rows are found with a restriction on `PR_RULE_PROVIDER`, `FL_FULLSTRING | FL_IGNORECASE`, for `RuleOrganizer` (`0x100843B0`), and removed one per `ModifyTable` call.
+* For each rule in the window's list (`+0x168`, an MFC list holding the `CRule` objects by value; Enabled, RunError and ServerRule are at `+0x58`, `+0x5C` and `+0x60`) that is turned on and runs on arriving mail, `0x10042E2F` builds the restriction (a switch on the element ID from `0x100431DD`) and the actions, and adds the row (`ModifyTable`, `0x10042FFF`).
+* A non-zero result means the rule failed: its ServerRule stays `0`, and when the rule's vtable method `+0x30` is true it is turned off through `+0x28`, which writes Enabled (`0x1003AB2F`–`0x1003AB3C`). After the loop, if a rule failed and `+0x184` is clear, message `0xE890`; if `+0x184` is set, `0x1003B161` instead, which opens the table for `MSFT:TDX Rules` (`0x10084D74`), and the run showed message `0xE748`. Then ServerRulesOutOfDate (application `+0xDC`) is set to `0` (`0x1003AB7B`, setter `0x1003DC29`), whatever happened.
+* The first upload calls `CoCreateGuid` (`0x10016C09`) and stores the GUID in the profile with `SetProps` as property `0x60020048`, with `0x6001000B` set to true. `0x10016D15` works out the time 1,440 hours (`0x5A0`) from now with MAPI's `FtMulDw` and `FtAddFt` (MAPI32 ordinals 124 and 123).
+* The flagged condition's named property comes from `GetIDsFromNames` on the object `IExchExtCallback::GetObject` gives (`0x1002A23D`), for `Keywords` in `PS_PUBLIC_STRINGS` (`0x100848D4`, GUID `0x10071C38`) and ID `0x8530` in `PSETID_Common` (`PidLidFlagRequest`).
+
+Every Outlook 97 sample was uploaded. The rows the harness recorded are in [Server rules §2–§4](ServerRules.md#2-uploading-rules) and on the element pages.
+
+**Converting Inbox Assistant rules** ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The window's start-up (`0x10037D14`) builds the helper with the provider `all` (`0x10084D88`) and counts the Assistant's rules with `0x10044800`, a restriction `FL_PREFIX | FL_IGNORECASE` on `MSFT:TDX Rules`. If the count isn't `0` and the prompt flag (`0x1003DC5E`) is set, it shows dialog `0x913` with MFC's `DoModal` (`0x1005E383`; the harness answers it). The dialog's choice is at `+0xB0` (`0` = Yes), set from ConvertInboxAssistantRules through `0x1002725C` and read through `0x10027250`. "Do not prompt me again" is at `+0xAC`. On OK the start-up saves the choice (`0x1003DC65`) and the prompt flag (`0x1003DC51`). On Yes:
+
+* It shows dialog `0x915` when there are 10 rules or more.
+* It converts with `0x10044842`, which calls `0x10044240`. That reads each row and its `PR_RULE_PROVIDER_DATA` through `0x10035DD3`; a row whose provider data starts with `2` is read as an embedded rule (`0x100442DF`).
+* It turns each row off with `0x1003587F`, which clears `ST_ENABLED` in the row's `PR_RULE_STATE` and writes it back with `ROW_MODIFY`.
+* It sets the window's `+0x184` and the application's changed flag (`+0x12C`).
+
+The messages are `0xE88A`–`0xE88E` (the five reasons), `0xE741` ("Inbox Assistant rule #%d") and `0xE78B` ("Some Inbox Assistant rules could not be converted."). For `OP_OOF_REPLY`, `OP_BOUNCE` and `OP_MARK_AS_READ` the converted element has no definition, and the routine that describes an element (`0x1003B690`) reads through it at `0x1003B7CB`.
 ## 4. Outlook 98
 
 `OUTLLIB.DLL` comes from `EN/OL98/CORE*.CAB` on the Outlook 98 CD. Its Rules Wizard extension is registered in `rwiz1.ecf` (`Path="OUTLLIB.DLL"`, `Entry Point=ExchEntryPoint`). The file is LZX-compressed across four cabinets and was extracted with `cabextract`.

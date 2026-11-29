@@ -464,15 +464,15 @@ Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 20
 ### 4.4 Server settings
 
 * **ServerRulesOutOfDate** is `1` when the copy of the rules on the Exchange server needs updating ([Server rules §2](ServerRules.md#2-uploading-rules)).
-* **ServerUpdateMode** records the "Update server" setting of Outlook 97–2000: `1` = Manually, `2` = Automatically, `0` = not set.
+* **ServerUpdateMode** records the "Update server" setting of Outlook 97–2000: `1` = Manually, `2` = Automatically, `0` = not set. With `0`, Outlook 97's Rules Wizard window never updates the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
 * **Outlook 2002–2024** discard both fields when loading and write `0` for both. No "Update server" option was found in Outlook 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's or 2024's resources.
 
 ### 4.5 Inbox Assistant settings
 
 Before Outlook, Exchange users kept server rules with the Exchange client's *Inbox Assistant*. Outlook offers to convert them into its own rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
-* **PromptToConvertInboxAssistantRules** is the option "Prompt to convert Inbox Assistant rules" of Outlook 97 and 98: `1` = ask whether to convert the Inbox Assistant rules found on the server.
-* **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No.
+* **PromptToConvertInboxAssistantRules** is the option "Prompt to convert Inbox Assistant rules" of Outlook 97 and 98: `1` = ask whether to convert the Inbox Assistant rules found on the server. With `0`, Outlook 97 never converts them.
+* **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No. Outlook 97 starts the prompt on that answer.
 * **Outlook 2002–2016** only keep both fields: they load, save and copy them unchanged. No such option was found in Outlook 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's or 2024's resources.
 * **Outlook 2019–2024** keep each field as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. So a value other than `0` or `1` doesn't survive a save.
 
