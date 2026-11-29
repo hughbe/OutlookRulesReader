@@ -1,0 +1,124 @@
+# FormParameter
+
+FormParameter holds form names, document properties and message classes.
+
+| | |
+|---|---|
+| Used by | [`0x00DF`](../Elements/0x00DF.md) ("with *selected properties* of documents or forms") and `0x020B` ("except if it has *selected properties* of documents or forms") |
+| Fields after Reserved | String, document properties, message classes |
+| In this library | `FormParameter` |
+
+## Contents
+
+* [Layout](#layout)
+* [MatchIfMissing](#matchifmissing)
+* [Office document properties](#office-document-properties)
+* [Document properties](#document-properties)
+* [Versions](#versions)
+* [Evidence](#evidence)
+
+## Layout
+
+| Field | Size | Description |
+|---|---|---|
+| Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
+| Forms | variable | String. Form display names separated by `;`. |
+| NumberOfProperties | 2 (or 6) | Number of DocumentProperty records that follow, as a Count ([Rules §2.1](../Rules.md#21-count)). It is narrower than NumberOfClasses because Outlook 97 writes it as an MFC count. |
+| Properties | variable | DocumentProperty records. |
+| NumberOfClasses | 4 | Number of message classes that follow. This count is a `u32`. |
+| Classes | variable | String8 (ANSI in every generation). Message classes, for example `IPM.Appointment`. |
+
+**DocumentProperty**
+
+| Field | Size | Description |
+|---|---|---|
+| Field | variable | String. Display name of the property, for example `Author`. Outlook limits it to 32 characters. |
+| PropTag | 4 | A property tag. Observed IDs are named-property IDs (≥ `0x8000`, for example `0x81A2001F` and `0x8308001F`), which are **mapped per store**. The ID is not portable between stores; Field identifies the property (below). |
+| StringMatch | 4 | `0` = contains, `1` = is exactly, `2` = does not contain. |
+| StringValue | variable | String. |
+| NumberMatch | 4 | `0` = equals, `1` = not equal to, `2` = at most, `3` = at least, `4` = more than, `5` = less than. |
+| NumberValue1 | 4 | `i32`. Compared with 16-bit (`PT_I2`) properties. |
+| NumberValue2 | 4 | `i32`. Compared with 32-bit (`PT_LONG`) properties. |
+| BoolMatch | 4 | `0` = yes / true, `1` = no / false. |
+| Unknown1 | 4 | **[Unknown]** Always `1`. Outlook 97–2016 write `1` in every record they create, including those made in the Document or Form Properties dialog, and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](../Rules.md#appendix-a-open-questions)). |
+| DateMatch | 4 | `0` = before, `1` = after. |
+| DateValue | 12 | OleDateTime. Defaults to the current time. |
+| MatchIfMissing | 4 | `1`: if the message lacks this property, test the next property instead; any other value: a missing property fails the condition ([MatchIfMissing](#matchifmissing)). Only present when the stream's version is 970102 or later: every format except G0s, which is version 0. G0 streams count as 970102. Outlook 97 keeps any value it reads, and writes `0` for a stream too old to have the field. Always `0` in the samples, including the three records of Outlook 98's sample of this condition. |
+
+**Which match field applies.** StringMatch, NumberMatch, BoolMatch and DateMatch apply by the type in PropTag: strings use StringMatch, integers NumberMatch (NumberValue1 for `PT_I2`, NumberValue2 for `PT_LONG`), booleans BoolMatch, and `PT_SYSTIME` DateMatch. The unused fields are written as zero or null. How Outlook compares the values is in [Document properties](#document-properties).
+
+**Property IDs are remapped when loading.** When writing a format older than 1000000, Outlook 2002–2024 change a `PT_UNICODE` type in PropTag to `PT_STRING8`. When loading, Outlook 2002 maps Field back to a property ID in the current store by name, so the stored ID only matters if the name isn't found. Outlook 2003–2013 look Field up, ignoring case, in a table of the 26 Office document properties' menu texts ([Office document properties](#office-document-properties)). On a match they use the property's internal name, and otherwise Field itself. They then call `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox for that name in `PS_PUBLIC_STRINGS`, and replace PropTag's ID with the result, keeping its type. With `MAPI_CREATE` the name always gets an ID, so the stored ID is always replaced when the lookup succeeds.
+
+## MatchIfMissing
+
+* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. Outlook 97 always creates it as `0`, and the dialog has no control for it, but when running rules it honours a non-zero value.
+* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98, although only Outlook 2003 and later create pairs.
+* **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
+
+## Office document properties
+
+The document properties Outlook 2003 and later offer are named properties in `PS_PUBLIC_STRINGS` (`{00020329-0000-0000-C000-000000000046}`), each under two names: Office's internal name and its display name. The pair below is what MatchIfMissing links:
+
+| Internal name | Display name | Type |
+|---|---|---|
+| `Author` | `Author` | `PT_UNICODE` |
+| `ByteCount` | `Bytes` | `PT_LONG` |
+| `Category` | `Category` | `PT_UNICODE` |
+| `CharCount` | `Characters` | `PT_LONG` |
+| `Comments` | `Comments` | `PT_UNICODE` |
+| `Company` | `Company` | `PT_UNICODE` |
+| `CreateDtmRo` | `Created` | `PT_SYSTIME` |
+| `Subject` | `Document Subject` | `PT_UNICODE` |
+| `EditTime` | `Edit Time` | `PT_UNICODE` |
+| `HiddenCount` | `Hidden Slides` | `PT_LONG` |
+| `Keywords` | `Keywords` | `PT_MV_UNICODE` |
+| `LastAuthor` | `Last Saved By` | `PT_UNICODE` |
+| `LastSaveDtm` | `Modified` | `PT_SYSTIME` |
+| `LineCount` | `Lines` | `PT_LONG` |
+| `Manager` | `Manager` | `PT_UNICODE` |
+| `MMClipCount` | `Multimedia Clips` | `PT_LONG` |
+| `NoteCount` | `Notes` | `PT_LONG` |
+| `PageCount` | `Pages` | `PT_LONG` |
+| `ParCount` | `Paragraphs` | `PT_LONG` |
+| `PresFormat` | `Presentation Format` | `PT_UNICODE` |
+| `LastPrinted` | `Printed` | `PT_SYSTIME` |
+| `RevNumber` | `Revision Number` | `PT_UNICODE` |
+| `SlideCount` | `Slides` | `PT_LONG` |
+| `Template` | `Template` | `PT_UNICODE` |
+| `Title` | `Title` | `PT_UNICODE` |
+| `WordCount` | `Words` | `PT_LONG` |
+
+The first property of a pair has the internal name's tag, and Field holds the menu text. The menu texts differ slightly from the display names, for example `Creation Time` and `Last Author`. Outlook 2007's, 2010's and 2013's tables are identical to Outlook 2003's.
+
+## Document properties
+
+A document property condition compares each property of the message with the values in its DocumentProperty record. How Outlook 2003 compares each type:
+
+* Strings (`PT_UNICODE`): "contains" and "does not contain" use `wcsstr`, which is case-sensitive; "is exactly" uses `_wcsicmp`, which ignores case. A multi-valued string (`PT_MV_UNICODE`, for example Keywords) is joined with `;` first.
+* Integers: `PT_I2` properties are compared with NumberValue1 and `PT_LONG` properties with NumberValue2, as signed numbers.
+* Booleans: BoolMatch `0` matches a non-zero value and `1` matches zero.
+* Dates (`PT_SYSTIME`): DateMatch `0` matches dates before DateValue and `1` dates after it.
+
+Which match field applies to each type is [above](#layout).
+
+Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. A `PT_ERROR` value, which is what Outlook gets for a property the message doesn't have, records that the property is missing, for MatchIfMissing (Outlook 2010). Every branch of Outlook 2007's and Outlook 2013's matchers was compared with Outlook 2010's, and they are the same: NumberMatch's six tests on signed numbers, the three string tests (a `PT_MV_UNICODE` value joined with `;` first), BoolMatch, DateMatch, and a missing property with MatchIfMissing.
+
+## Versions
+
+The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
+
+| Version | Format it writes | Strings | This layout |
+|---|---|---|---|
+| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
+| Outlook 98 | G1, 970812 | ANSI | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
+| Outlook 2000 | G1, 970812 or 980413 | ANSI | Checked ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | G2, 1100000 | UTF-16 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. |
+| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## Evidence
+
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.6](../Decompilation.md#36-checked-by-running-it), [§7.2](../Decompilation.md#72-definitions-and-parameters), [§8.8](../Decompilation.md#88-unchanged-from-outlook-2003), [§9.2](../Decompilation.md#92-definitions-and-parameters), [§9.7](../Decompilation.md#97-unchanged-from-outlook-2007), [§10.2](../Decompilation.md#102-definitions-and-parameters), [§Appendix](../Decompilation.md#appendix-open-questions).

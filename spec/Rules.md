@@ -61,35 +61,6 @@ This document covers what is needed to read and write rules files. What Outlook 
   * [7.7 Element definitions](#77-element-definitions)
   * [7.8 Element names and server support](#78-element-names-and-server-support)
 * [8. Parameters](#8-parameters)
-  * [8.1 EventParameter](#81-eventparameter)
-  * [8.2 ItemTypeParameter](#82-itemtypeparameter)
-  * [8.3 WordParameter](#83-wordparameter)
-  * [8.4 AddressParameter](#84-addressparameter)
-  * [8.5 FlaggedForActionParameter](#85-flaggedforactionparameter)
-  * [8.6 ImportanceParameter](#86-importanceparameter)
-  * [8.7 SensitivityParameter](#87-sensitivityparameter)
-  * [8.8 CategoryParameter](#88-categoryparameter)
-  * [8.9 FormParameter](#89-formparameter)
-  * [8.10 SizeParameter](#810-sizeparameter)
-  * [8.11 TimeParameter](#811-timeparameter)
-  * [8.12 FormTypeParameter](#812-formtypeparameter)
-  * [8.13 SendersListParameter](#813-senderslistparameter)
-  * [8.14 RelevanceRangeParameter](#814-relevancerangeparameter)
-  * [8.15 AccountParameter](#815-accountparameter)
-  * [8.16 ProfileStampParameter](#816-profilestampparameter)
-  * [8.17 AddressBookParameter](#817-addressbookparameter)
-  * [8.18 AlertParameter](#818-alertparameter)
-  * [8.19 FolderParameter](#819-folderparameter)
-  * [8.20 PathParameter / MessageParameter](#820-pathparameter--messageparameter)
-  * [8.21 FlagParameter](#821-flagparameter)
-  * [8.22 DeferParameter](#822-deferparameter)
-  * [8.23 CustomActionParameter](#823-customactionparameter)
-  * [8.24 RelevanceParameter](#824-relevanceparameter)
-  * [8.25 ServerReplyParameter](#825-serverreplyparameter)
-  * [8.26 ScriptParameter](#826-scriptparameter)
-  * [8.27 FlagForFollowUpParameter](#827-flagforfollowupparameter)
-  * [8.28 RetentionPolicyParameter](#828-retentionpolicyparameter)
-  * [8.29 FlagColorParameter](#829-flagcolorparameter)
 * [9. Versions and compatibility](#9-versions-and-compatibility)
   * [9.1 Version words](#91-version-words)
   * [9.2 A rule's own version](#92-a-rules-own-version)
@@ -210,10 +181,10 @@ The oldest layout, Outlook 97's exports, has no header or footer: only the rule 
 | Outlook 98 | `970812` | Adds the rule Flags field and the folder's SecondaryStore ([§3.4](#34-version-dependent-fields)), and elements for the message header, junk mail, Net Folders and "stop processing more rules" ([§7.1](#71-identifiers)). Drops the template from rule names, and stores a failed action's HRESULT in RunError ([§5.1](#51-ruleheader)). |
 | Outlook 2000 | `970812`, or `980413` once a rule needs it | Writes 980413 only once a rule needs it ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Several words per word condition ([§5.3](#53-element)). Adds the account, relevance, redirect, server reply, forward as attachment, print, start application and permanently delete elements ([§7.1](#71-identifiers)). Marks the rules it creates itself with Flags ([§5.2](#52-rule-flags)). |
 | Outlook 2002 | `1000000` | The G2 layout: UTF-16 strings, a version word and extra data in the header, and a version, server ID and size in each rule ([§3.1](#31-generations)). Keeps rules from newer versions unparsed ([§5.5](#55-rules-from-newer-versions)). Adds "on this computer only", the address book, scripts and "mark it as read" ([§7.1](#71-identifiers)). Adds rules upgrades and three export file types ([§9.3](#93-upgrading-rules), [§9.4](#94-exporting-to-older-formats)). |
-| Outlook 2003 | `1100000` | Adds meeting invitations, Alert E-mail, Desktop Alerts and coloured flags ([§7.1](#71-identifiers)). Reads and writes each rule at its own version ([§9.2](#92-a-rules-own-version)). Four export file types, one of which can write a version-0 stream by accident ([§3.5](#35-version-0-streams-g0s)). Writes MatchIfMissing pairs ([§8.9.1](#891-matchifmissing)). |
+| Outlook 2003 | `1100000` | Adds meeting invitations, Alert E-mail, Desktop Alerts and coloured flags ([§7.1](#71-identifiers)). Reads and writes each rule at its own version ([§9.2](#92-a-rules-own-version)). Four export file types, one of which can write a version-0 stream by accident ([§3.5](#35-version-0-streams-g0s)). Writes MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)). |
 | Outlook 2007 | `1200000` | Adds InfoPath forms, RSS feeds, "any category", follow-up flags and "clear message's categories" ([§7.1](#71-identifiers)). Sets ClearCategoriesRuleCreated ([§4.3](#43-clearcategoriesrulecreated)). Starts new rules at 1000000 ([§9.2](#92-a-rules-own-version)). |
 | Outlook 2010 | `0x140000` (1310720) | Adds the retention policy action and drops two hidden actions ([§7.1](#71-identifiers)). Writes RunError as `0` or `1` ([§5.1](#51-ruleheader)). Caps the default export at `0x140000` ([§9.4](#94-exporting-to-older-formats)). |
-| Outlook 2013 | `0x140000` (1310720) | No new stamp. Reads the relevance elements' parameters as plain Strings ([§8.14](#814-relevancerangeparameter)). |
+| Outlook 2013 | `0x140000` (1310720) | No new stamp. Reads the relevance elements' parameters as plain Strings ([RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md)). |
 | Outlook 2016 | `0x140000` (1310720) | No new stamp, and the same format as Outlook 2013. Its later updates refuse "start application" and "run a script" unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)). |
 | Outlook 2019 | `0x140000` (1310720) | No new stamp, and the same layout. Keeps the header's Inbox Assistant fields and the footer's Unknown as `0` or `1` ([§4.5](#45-inbox-assistant-settings), [§6](#6-rulesfooter)). Can keep a second rules message, `IPM.RuleOrganizer.ClientRules`, behind two feature flags, one of them off by default ([Storage §1.1](Storage.md#11-the-clientrules-message)). Refuses "start application" and "run a script" unless unsafe actions are allowed, as Outlook 2016's later updates do. |
 | Outlook 2021 | `0x140000` (1310720) | No new stamp, and the same format and behaviour as Outlook 2019, except that the `ClientRules` message is used by default: both feature flags are on by default ([Storage §1.1](Storage.md#11-the-clientrules-message)). |
@@ -426,8 +397,8 @@ Within a generation, a few fields are present only from a given version. Outlook
 | 960723 | Footer TemplateDirectory | [§6](#6-rulesfooter) |
 | 960820 | Footer Timestamp | [§6](#6-rulesfooter) |
 | 960925 | Footer Unknown | [§6](#6-rulesfooter) |
-| 970102 | DocumentProperty MatchIfMissing | [§8.9](#89-formparameter) |
-| 970718 | Folder parameter SecondaryStore | [§8.19](#819-folderparameter) |
+| 970102 | DocumentProperty MatchIfMissing | [FormParameter](Parameters/FormParameter.md) |
+| 970718 | Folder parameter SecondaryStore | [FolderParameter](Parameters/FolderParameter.md) |
 | 970812 | RuleHeader Flags | [§5.1](#51-ruleheader) |
 
 Unsigned (G0) streams count as version 970102. G0s streams are version 0, so they have none of these fields except the footer, which Outlook 2003 always writes but reads only from 960723 ([§3.5](#35-version-0-streams-g0s)).
@@ -605,7 +576,7 @@ Parameter counts:
 
 * "Simple" elements, such as "sent only to me" and "delete it", have **0** parameters.
 * Most elements have **1** parameter.
-* Word-list elements ([§8.3](#83-wordparameter)) have **one parameter per word or phrase**. The condition matches if any of them matches.
+* Word-list elements ([WordParameter](Parameters/WordParameter.md)) have **one parameter per word or phrase**. The condition matches if any of them matches.
 * A simple element with a non-zero count is invalid.
 
 **NumberOfParameters over time.** Outlook 97 and 98 write `1` if the element has a parameter and `0` if not, and read any non-zero value as "has a parameter"; Outlook 98's word parameter holds a single string. Outlook 97 saves a non-zero value as `1`. Given `0` on an element that has a parameter, it reads the parameter's first bytes as the next element's object tag, so writers MUST NOT write `0` there ([§2.5](#25-object-tag)). From Outlook 2000 on, Outlook **reads the field as a count** and reads that many parameters. Outlook 2000–2024 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later **[Inferred]**.
@@ -618,8 +589,8 @@ Parameter counts:
 
 Every rule observed starts with:
 
-1. `0x0190`: when the rule runs, "Apply this rule *after the message arrives*" ([§8.1](#81-eventparameter)), and
-2. `0x0064` ("for each *message*"): which kinds of item it applies to, "for each *message*" ([§8.2](#82-itemtypeparameter)).
+1. `0x0190`: when the rule runs, "Apply this rule *after the message arrives*" ([EventParameter](Parameters/EventParameter.md)), and
+2. `0x0064` ("for each *message*"): which kinds of item it applies to, "for each *message*" ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
 These are followed by conditions, then actions, then exceptions, in the order the user added them. Readers SHOULD NOT depend on this order. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
 
@@ -701,128 +672,105 @@ Outlook 97 also defines `0x0064` ("for each *message*") and `0x0190` ("apply thi
 
 For conditions `0x00C8`–`0x00E6`, the matching exception is the condition's identifier + 300 (`0x012C`). After that the exception numbers are assigned in sequence and the +300 relationship breaks: `0x00E8` ("with *specific words* in the message header") → `0x0213` ("except if the message header contains *specific words*"), `0x00EE` ("through the *specified* account") → `0x0214` ("except through the *specified* account"), `0x00F0` ("sender is in *specified* Address Book") → `0x0215` ("except if sender is in *specified* Address Book"), and so on ([§7.5](#75-exceptions)).
 
-The columns of the tables below:
-
-* **UI text:** the Rules Wizard's English wording, with the parameter in italics.
-* **Param:** the parameter's section in [§8](#8-parameters); "—" means the element has no parameters.
-* **Client:** ✓ marks elements that make a rule client-only ([§7.8](#78-element-names-and-server-support), [Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)).
-* **Defined in:** the versions whose element definition tables contain the element; "—" means no table from Outlook 97 to 2024 has it.
+Each element has a page of its own ([Elements](Elements/README.md)): its UI text, its parameter, the versions that define it, whether it makes a rule client-only, how each version runs it, its server form and the samples that contain it. The tables below list the elements and their parameters.
 
 ### 7.2 Mandatory
 
-| ID | Meaning | Param | Defined in |
-|---|---|---|---|
-| `0x0064` | "For each *message*": which kinds of item the rule applies to. | [§8.2](#82-itemtypeparameter) | 97–2024 |
-| `0x0190` | "Apply this rule *after the message arrives*": when the rule runs. | [§8.1](#81-eventparameter) | 97–2024 |
+| ID | Meaning | Parameter |
+|---|---|---|
+| [`0x0064`](Elements/0x0064.md) | "For each *message*": which kinds of item the rule applies to. | [ItemTypeParameter](Parameters/ItemTypeParameter.md) |
+| [`0x0190`](Elements/0x0190.md) | "Apply this rule *after the message arrives*": when the rule runs. | [EventParameter](Parameters/EventParameter.md) |
 
 Every version from Outlook 97 to 2024 defines both, and every rule it writes starts with them ([§5.4](#54-element-order)).
 
 ### 7.3 Conditions
 
-| ID | UI text | Param | Client | Notes | Defined in |
-|---|---|---|---|---|---|
-| `0x00C8` | where my name is in the To box ("sent directly to me" in Outlook 97) | — | | | 97–2024 |
-| `0x00C9` | sent only to me | — | | | 97–2024 |
-| `0x00CA` | where my name is not in the To box | — | | | 97–2024 |
-| `0x00CB` | from *people or public group* | [§8.4](#84-addressparameter) | | | 97–2024 |
-| `0x00CC` | sent to *people or public group* | [§8.4](#84-addressparameter) | | | 97–2024 |
-| `0x00CD` | with *specific words* in the subject | [§8.3](#83-wordparameter) | | | 97–2024 |
-| `0x00CE` | with *specific words* in the body | [§8.3](#83-wordparameter) | | | 97–2024 |
-| `0x00CF` | with *specific words* in the subject or body | [§8.3](#83-wordparameter) | | | 97–2024 |
-| `0x00D0` | flagged for *action* | [§8.5](#85-flaggedforactionparameter) | | | 97–2024 |
-| `0x00D2` | marked as *importance* | [§8.6](#86-importanceparameter) | | | 97–2024 |
-| `0x00D3` | marked as *sensitivity* | [§8.7](#87-sensitivityparameter) | | | 97–2024 |
-| `0x00D4` | where my name is in the To box and it is a meeting | — | | Never created by the Rules Wizard; but Outlook 97 can run it ([§7.6](#76-identifiers-outside-the-tables)). | — |
-| `0x00D5` | where my name is not in the To box and it is a meeting | — | | As `0x00D4`. | — |
-| `0x00D7` | assigned to *category* category | [§8.8](#88-categoryparameter) | ✓ | | 97–2024 |
-| `0x00DA` | sent to *people or public group* as Cc | [§8.4](#84-addressparameter) | | As `0x00D4` ("where my name is in the To box and it is a meeting"). **[Inferred]** parameter, because Outlook 97 reads an address list from the element when it runs it. | — |
-| `0x00DB` | sent to *people or public group* | [§8.4](#84-addressparameter) | | As `0x00DA` ("sent to *people or public group* as Cc"), but the same test as `0x00CC` ("sent to *people or public group*"). | — |
-| `0x00DC` | which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | — | | Matches Exchange's automatic replies, by message class. See the notes below the table. | 97–2024 |
-| `0x00DE` | which has an attachment | — | | | 97–2024 |
-| `0x00DF` | with *selected properties* of documents or forms | [§8.9](#89-formparameter) | ✓ | | 97–2024 |
-| `0x00E0` | with a size *in a specific range* | [§8.10](#810-sizeparameter) | | | 97–2024 |
-| `0x00E1` | received *in a specific date span* | [§8.11](#811-timeparameter) | | | 97–2024 |
-| `0x00E2` | where my name is in the Cc box | — | | | 97–2024 |
-| `0x00E3` | where my name is in the To or Cc box | — | | | 97–2024 |
-| `0x00E4` | uses the *form name* form | [§8.12](#812-formtypeparameter) | | Outlook 2016–2024 still test it on the client, comparing the message class with each form's class. (This corrects an earlier note, not taken from the code, that it isn't functional in Outlook 2019.) | 97–2024 |
-| `0x00E5` | with *specific words* in the recipient's address | [§8.3](#83-wordparameter) | ✓ | | 97–2024 |
-| `0x00E6` | with *specific words* in the sender's address | [§8.3](#83-wordparameter) | | | 97–2024 |
-| `0x00E7` | *none* (Net Folders) | — | | Hidden. Only in Outlook 98's and 2000's Net Folders rule. See the notes below the table. | 98–2024 |
-| `0x00E8` | with *specific words* in the message header | [§8.3](#83-wordparameter) | | | 98–2024 |
-| `0x00E9` | from senders on my *Exception List* | [§8.13](#813-senderslistparameter) | ✓ | Junk-mail feature of Outlook 98 and 2000. Never matches. See the notes below the table. | 98–2024 |
-| `0x00EA` | *older form of `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*")* | [§8.13](#813-senderslistparameter) | ✓ | Not in Outlook 98's or 2000's tables, but Outlook 2000–2024 read it as `0x00EB`. **[Inferred]** From pre-release Outlook 98 builds. | — |
-| `0x00EB` | suspected to be junk e-mail or from *Junk Senders* | [§8.13](#813-senderslistparameter) | ✓ | Added in Outlook 98, removed in 2003, as `0x00E9` ("from senders on my *Exception List*"). | 98–2024 |
-| `0x00EC` | containing adult content or from *Adult Content Senders* | [§8.13](#813-senderslistparameter) | ✓ | Added in Outlook 98, removed in 2003, as `0x00E9` ("from senders on my *Exception List*"). | 98–2024 |
-| `0x00ED` | with a relevance *in a specific range* | [§8.14](#814-relevancerangeparameter) | ✓ | Hidden. Switched off in Outlook 2013. See the notes below the table. | 2000–2024 |
-| `0x00EE` | through the *specified* account | [§8.15](#815-accountparameter) | ✓ | Offered only for incoming mail until Outlook 2002 allowed it on sent mail too. | 2000–2024 |
-| `0x00EF` | on this computer only ("on this machine only" in Outlook 2002–2007) | [§8.16](#816-profilestampparameter) | ✓ | | 2002–2024 |
-| `0x00F0` | sender is in *specified* Address Book | [§8.17](#817-addressbookparameter) | ✓ | Requires `0x00EF` ("on this computer only"). | 2002–2024 |
-| `0x00F1` | which is a meeting invitation or update | — | | | 2003–2024 |
-| `0x00F3` | which is an *Alert E-mail* | [§8.18](#818-alertparameter) | | Created only from an Office alert source ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)). | 2003–2024 |
-| `0x00F4` | of the *specific* form type (InfoPath) | [§8.12](#812-formtypeparameter) | ✓ | Requires InfoPath. Outlook 2016–2024 no longer test it: it never matches, and its exception `0x0218` never excludes a message ([Running §3](Running.md#3-condition-tests)). | 2007–2024 |
-| `0x00F5` | from RSS feeds with *specified text* in the title | [§8.3](#83-wordparameter) | | Matches the feed's name exactly, ignoring case, not words in the item's title ([Running §3](Running.md#3-condition-tests)). | 2007–2024 |
-| `0x00F6` | assigned to any category | — | | | 2007–2024 |
-| `0x00F7` | from any RSS feed | — | | Written with no parameter. Readers SHOULD accept zero or one. See the notes below the table. | 2007–2024 |
-
-Notes on the table:
-
-* **`0x00DC` ("which is an automatic reply").** Matches messages whose `PR_MESSAGE_CLASS` is `IPM.Note.Rules.OofTemplate.Microsoft`, ignoring case, on the client and on the server: the class of the Exchange Out of Office template, which Exchange's auto-replies carry (Outlook 2003–2024).
-* **`0x00E7`.** Only seen in the hidden `#NET FOLDERS#` rule created by Outlook 98's and 2000's Net Folders (`NetFolders/Outlook2000_NetFolders_Default.rwz`). Outlook 98 defines it with no parameter, the text "(none)" and empty masks, so the wizard never offers it. In Outlook 2000 it means "the subject begins with `#NET FOLDERS#`": Outlook turns it into a prefix test on `PR_SUBJECT`. Net Folders' own messages carry that subject. Outlook 2010–2024 no longer match it, and delete the rule when they save ([§5.2](#52-rule-flags)).
-* **`0x00E9` ("from senders on my *Exception List*").** Junk-mail feature of Outlook 98 and 2000. Never matches when Outlook 98–2002 run rules ([§8.13](#813-senderslistparameter)). Outlook 2003 removed the feature: it still reads the element, but deletes rules that use it when it saves ([§5.2](#52-rule-flags)), and never matches it, or `0x00EA`–`0x00EC`, when running rules. Outlook 2007–2024 still delete such rules when they save. Outlook 2010–2024 still define it, but its UI text is gone (it shows "(none)"), they read its parameter as a plain String ([§8.13](#813-senderslistparameter)), and they never match it.
-* **`0x00ED` ("with a relevance *in a specific range*").** Added in Outlook 2000. Hidden unless `HKCU\Software\Microsoft\Office\8.0\Outlook\Relevance` exists. Outlook 2002–2010 test it on the message's property `0x1084` (`PT_LONG`) ([Running §3](Running.md#3-condition-tests)), but Outlook 2010 won't let the wizard use it ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Outlook 2013 switches it off: it still defines it, but with no parameter class and empty masks, so the wizard never offers it, its parameter is read as a plain String ([§8.14](#814-relevancerangeparameter)), and the condition always fails. Outlook 2016–2024 define it in the same way, and its condition still shares the case that only raises a debug assertion.
-* **`0x00F7` ("from any RSS feed").** Added in Outlook 2007. Outlook's definition of it has a parameter that holds only Reserved, but the wizard creates the element without one, so it is written with NumberOfParameters `0` (as in the sample). Outlook reads a parameter if the count says there is one: readers SHOULD accept zero or one 4-byte Reserved parameter. Its exception `0x021B` ("except if from any RSS feed") is the same.
+| ID | UI text | Parameter |
+|---|---|---|
+| [`0x00C8`](Elements/0x00C8.md) | where my name is in the To box ("sent directly to me" in Outlook 97) | — |
+| [`0x00C9`](Elements/0x00C9.md) | sent only to me | — |
+| [`0x00CA`](Elements/0x00CA.md) | where my name is not in the To box | — |
+| [`0x00CB`](Elements/0x00CB.md) | from *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x00CC`](Elements/0x00CC.md) | sent to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x00CD`](Elements/0x00CD.md) | with *specific words* in the subject | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00CE`](Elements/0x00CE.md) | with *specific words* in the body | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00CF`](Elements/0x00CF.md) | with *specific words* in the subject or body | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00D0`](Elements/0x00D0.md) | flagged for *action* | [FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) |
+| [`0x00D2`](Elements/0x00D2.md) | marked as *importance* | [ImportanceParameter](Parameters/ImportanceParameter.md) |
+| [`0x00D3`](Elements/0x00D3.md) | marked as *sensitivity* | [SensitivityParameter](Parameters/SensitivityParameter.md) |
+| [`0x00D4`](Elements/0x00D4.md) | where my name is in the To box and it is a meeting | — |
+| [`0x00D5`](Elements/0x00D5.md) | where my name is not in the To box and it is a meeting | — |
+| [`0x00D7`](Elements/0x00D7.md) | assigned to *category* category | [CategoryParameter](Parameters/CategoryParameter.md) |
+| [`0x00DA`](Elements/0x00DA.md) | sent to *people or public group* as Cc | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x00DB`](Elements/0x00DB.md) | sent to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x00DC`](Elements/0x00DC.md) | which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | — |
+| [`0x00DE`](Elements/0x00DE.md) | which has an attachment | — |
+| [`0x00DF`](Elements/0x00DF.md) | with *selected properties* of documents or forms | [FormParameter](Parameters/FormParameter.md) |
+| [`0x00E0`](Elements/0x00E0.md) | with a size *in a specific range* | [SizeParameter](Parameters/SizeParameter.md) |
+| [`0x00E1`](Elements/0x00E1.md) | received *in a specific date span* | [TimeParameter](Parameters/TimeParameter.md) |
+| [`0x00E2`](Elements/0x00E2.md) | where my name is in the Cc box | — |
+| [`0x00E3`](Elements/0x00E3.md) | where my name is in the To or Cc box | — |
+| [`0x00E4`](Elements/0x00E4.md) | uses the *form name* form | [FormTypeParameter](Parameters/FormTypeParameter.md) |
+| [`0x00E5`](Elements/0x00E5.md) | with *specific words* in the recipient's address | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00E6`](Elements/0x00E6.md) | with *specific words* in the sender's address | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00E7`](Elements/0x00E7.md) | *none* (Net Folders) | — |
+| [`0x00E8`](Elements/0x00E8.md) | with *specific words* in the message header | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00E9`](Elements/0x00E9.md) | from senders on my *Exception List* | [SendersListParameter](Parameters/SendersListParameter.md) |
+| [`0x00EA`](Elements/0x00EA.md) | *older form of `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*")* | [SendersListParameter](Parameters/SendersListParameter.md) |
+| [`0x00EB`](Elements/0x00EB.md) | suspected to be junk e-mail or from *Junk Senders* | [SendersListParameter](Parameters/SendersListParameter.md) |
+| [`0x00EC`](Elements/0x00EC.md) | containing adult content or from *Adult Content Senders* | [SendersListParameter](Parameters/SendersListParameter.md) |
+| [`0x00ED`](Elements/0x00ED.md) | with a relevance *in a specific range* | [RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md) |
+| [`0x00EE`](Elements/0x00EE.md) | through the *specified* account | [AccountParameter](Parameters/AccountParameter.md) |
+| [`0x00EF`](Elements/0x00EF.md) | on this computer only ("on this machine only" in Outlook 2002–2007) | [ProfileStampParameter](Parameters/ProfileStampParameter.md) |
+| [`0x00F0`](Elements/0x00F0.md) | sender is in *specified* Address Book | [AddressBookParameter](Parameters/AddressBookParameter.md) |
+| [`0x00F1`](Elements/0x00F1.md) | which is a meeting invitation or update | — |
+| [`0x00F3`](Elements/0x00F3.md) | which is an *Alert E-mail* | [AlertParameter](Parameters/AlertParameter.md) |
+| [`0x00F4`](Elements/0x00F4.md) | of the *specific* form type (InfoPath) | [FormTypeParameter](Parameters/FormTypeParameter.md) |
+| [`0x00F5`](Elements/0x00F5.md) | from RSS feeds with *specified text* in the title | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00F6`](Elements/0x00F6.md) | assigned to any category | — |
+| [`0x00F7`](Elements/0x00F7.md) | from any RSS feed | — |
 
 ### 7.4 Actions
 
-| ID | UI text | Param | Client | Notes | Defined in |
-|---|---|---|---|---|---|
-| `0x012C` | move it to the *specified* folder | [§8.19](#819-folderparameter) | | | 97–2024 |
-| `0x012D` | delete it | — | | | 97–2024 |
-| `0x012E` | forward it to *people or public group* | [§8.4](#84-addressparameter) | | | 97–2024 |
-| `0x012F` | reply using *a specific template* | [§8.20](#820-pathparameter--messageparameter) | ✓ | Path to an `.oft` file. | 97–2024 |
-| `0x0130` | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | [§8.20](#820-pathparameter--messageparameter) | ✓ | | 97–2024 |
-| `0x0131` | flag message for *action in a number of days* | [§8.21](#821-flagparameter) | ✓ | The pre-2007 flag. Outlook 2007–2024 offer it only for rules on sent messages; `0x0151` replaces it for received mail. | 97–2024 |
-| `0x0132` | clear the Message flag | — | ✓ | | 97–2024 |
-| `0x0133` | assign it to the *category* category | [§8.8](#88-categoryparameter) | ✓ | | 97–2024 |
-| `0x0136` | play *a sound* | [§8.20](#820-pathparameter--messageparameter) | ✓ | | 97–2024 |
-| `0x0137` | mark it as *importance* | [§8.6](#86-importanceparameter) | ✓ | Outlook 2013–2024 don't offer it for stores that **[Inferred]** are Exchange ActiveSync accounts ([§8.6](#86-importanceparameter)). | 97–2024 |
-| `0x0138` | mark it as *sensitivity* | [§8.7](#87-sensitivityparameter) | ✓ | | 97–2024 |
-| `0x0139` | move a copy to the *specified* folder | [§8.19](#819-folderparameter) | | | 97–2024 |
-| `0x013A` | notify me when it is read | — | ✓ | Offered only for rules on sent messages. | 97–2024 |
-| `0x013B` | notify me when it is delivered | — | ✓ | Offered only for rules on sent messages. | 97–2024 |
-| `0x013C` | Cc the message to *people or public group* | [§8.4](#84-addressparameter) | | Offered only for rules on sent messages. | 97–2024 |
-| `0x013E` | defer delivery by *a number of* minutes | [§8.22](#822-deferparameter) | ✓ | Offered only for rules on sent messages. | 97–2024 |
-| `0x013F` | perform *a custom action* | [§8.23](#823-customactionparameter) | ✓ | Runs an action implemented by a DLL. Outlook 2013 no longer runs it. See the notes below the table. | 97–2024 |
-| `0x0140` | *none* | — | | Defined by Outlook 97 with no UI text, no parameter and every flag clear: a hidden or retired action. No version runs it. | 97–2024 |
-| `0x0141` | *none* (Net Folders) | — | ✓ | Hidden. Only in the Net Folders rule. See the notes below the table. | 98–2024 |
-| `0x0142` | stop processing more rules | — | | On the server it is the rule state `ST_EXIT_LEVEL` ([Server rules §3](ServerRules.md#3-server-forms-of-elements)). | 98–2024 |
-| `0x0143` | do not search message for commercial or adult content | — | ✓ | Hidden. Does nothing from Outlook 2003. See the notes below the table. | 98–2024 |
-| `0x0144` | redirect it to *people or public group* | [§8.4](#84-addressparameter) | | | 2000–2024 |
-| `0x0145` | add *number* to relevance | [§8.24](#824-relevanceparameter) | ✓ | Hidden. Switched off in Outlook 2013. See the notes below the table. | 2000–2024 |
-| `0x0146` | have server reply using *a specific message* | [§8.25](#825-serverreplyparameter) | | | 2000–2024 |
-| `0x0147` | forward it to *people or public group* as an attachment | [§8.4](#84-addressparameter) | | | 2000–2024 |
-| `0x0148` | print it | — | ✓ | | 2000–2024 |
-| `0x0149` | start *application* | [§8.20](#820-pathparameter--messageparameter) | ✓ | Refused by Outlook 2010's later updates unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)). Outlook 2016's later updates, Outlook 2019–2024 refuse it in the same way, so their wizard no longer offers it. | 2000–2024 |
-| `0x014A` | permanently delete it | — | ✓ | Outlook also requires `0x0142` ("stop processing more rules"). | 2000–2024 |
-| `0x014B` | run *a script* | [§8.26](#826-scriptparameter) | ✓ | Refused by Outlook 2010's later updates unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)). Outlook 2016's later updates, Outlook 2019–2024 refuse it in the same way, so their wizard no longer offers it. | 2002–2024 |
-| `0x014C` | mark it as read | — | ✓ | | 2002–2024 |
-| `0x014D` | have server reply using *a specific message* | [§8.20](#820-pathparameter--messageparameter) | | Hidden twin of `0x0146`. Never saved. See the notes below the table. | 2003–2007 |
-| `0x014E` | notify me using a .NET notification | — | | Hidden. Never saved. See the notes below the table. | 2003–2007 |
-| `0x014F` | display a Desktop Alert | — | ✓ | | 2003–2024 |
-| `0x0150` | flag message with *a colored flag* (`RuleElementFlagColorAction`) | [§8.29](#829-flagcolorparameter) | ✓ | Never observed in a file. Outlook 2007–2024 still read and run it but hide it: its event mask is empty, so the wizard no longer offers it. | 2003–2024 |
-| `0x0151` | flag message for *follow up at this time* | [§8.27](#827-flagforfollowupparameter) | ✓ | | 2007–2024 |
-| `0x0152` | clear message's categories | — | | | 2007–2024 |
-| `0x0153` | apply retention policy: *retention policy* | [§8.28](#828-retentionpolicyparameter) | | Needs version `0x140000`. See the notes below the table. | 2010–2024 |
-
-Notes on the table:
-
-* **`0x013F` ("perform *a custom action*").** Runs an action implemented by a DLL. Reported as removed in Outlook 2010, but Outlook 2010 RTM still defines it, still has the "Select Custom Action" dialog, and still runs it. Outlook 2010's later updates refuse it unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)). Outlook 2013 removes it in practice: it still defines it and reads and writes its parameter, but the wizard won't use it, Outlook doesn't run it, and the "Select Custom Action" dialog and the text "a custom action" are gone. Outlook 2016–2024 do the same: the wizard hides and refuses it, and Outlook doesn't run it.
-* **`0x0141`.** Only seen in the hidden `#NET FOLDERS#` rule, with `0x00E7`. Defined by Outlook 98 as client-only, with empty masks. In Outlook 2000 it hands the message to Net Folders: Outlook moves it into a folder whose entry ID is kept in property `0x60010102`, schedules Net Folders to process it, and stops processing more rules. Outlook 2002 no longer hands the message to Net Folders: like Outlook 2003 and 2007, it only stops processing more rules after it. Outlook 2010–2024 do nothing for it. Whenever they save, they also delete every rule whose name starts with `#NET`, which includes the `#NET FOLDERS#` rule ([§5.2](#52-rule-flags)), and they remove any server rule whose name starts with `#NET` when they read the server's rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
-* **`0x0143` ("do not search message for commercial or adult content").** Added in Outlook 98 with empty masks, so only the junk-mail feature creates it. Removed in 2003. Outlook 2000 and 2002 do nothing for it and report no error. Outlook 2003 and 2007 still define it but do nothing for it. Outlook 2010–2024 still define it, without its UI text, and do nothing for it.
-* **`0x0145` ("add *number* to relevance").** Added in Outlook 2000. Hidden; see `0x00ED` ("with a relevance *in a specific range*"). Outlook 2000–2010 add the number to the message's property `0x1084` ([Running §4](Running.md#4-actions)), and Outlook 2010 won't let the wizard use it. Outlook 2013 switches it off as it does `0x00ED`: no parameter class, empty masks, the parameter read as a plain String, and an action that does nothing. Outlook 2016–2024 define it in the same way, and still run it through the same case as `0x0141` and `0x0143`.
-* **`0x014D` ("have server reply using *a specific message*").** A hidden twin of `0x0146` ("have server reply using *a specific message*") with the same text, defined by Outlook 2003 with a Reserved and String parameter, event mask `0x2` and no item types. Outlook 2003 discards it when loading ([Rules Wizard §1](RulesWizard.md#1-element-definitions)), so it never appears in a rule it saves. Outlook 2007 still defines and discards it, and still runs it like "reply using a template". Never observed in a file. Outlook 2010–2024 no longer define it, so a stream holding it fails to load, and they have no handler for it.
-* **`0x014E` ("notify me using a .NET notification").** Hidden in Outlook 2003 and 2007, with no parameter and empty masks. Discarded when loading, as `0x014D` ("have server reply using *a specific message*"), and has no handler. Never observed in a file. Outlook 2010–2024 no longer define it, as `0x014D`.
-* **`0x0153` ("apply retention policy: *retention policy*").** Added in Outlook 2010, and the only element that needs version `0x140000` ([§9.4](#94-exporting-to-older-formats)). Offered only when retention policies are available. It sets the message's `PR_POLICY_TAG` and `PR_RETENTION_PERIOD`, on the client and on the server. Outlook 2013–2024 are the same.
+| ID | UI text | Parameter |
+|---|---|---|
+| [`0x012C`](Elements/0x012C.md) | move it to the *specified* folder | [FolderParameter](Parameters/FolderParameter.md) |
+| [`0x012D`](Elements/0x012D.md) | delete it | — |
+| [`0x012E`](Elements/0x012E.md) | forward it to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x012F`](Elements/0x012F.md) | reply using *a specific template* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x0130`](Elements/0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x0131`](Elements/0x0131.md) | flag message for *action in a number of days* | [FlagParameter](Parameters/FlagParameter.md) |
+| [`0x0132`](Elements/0x0132.md) | clear the Message flag | — |
+| [`0x0133`](Elements/0x0133.md) | assign it to the *category* category | [CategoryParameter](Parameters/CategoryParameter.md) |
+| [`0x0136`](Elements/0x0136.md) | play *a sound* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x0137`](Elements/0x0137.md) | mark it as *importance* | [ImportanceParameter](Parameters/ImportanceParameter.md) |
+| [`0x0138`](Elements/0x0138.md) | mark it as *sensitivity* | [SensitivityParameter](Parameters/SensitivityParameter.md) |
+| [`0x0139`](Elements/0x0139.md) | move a copy to the *specified* folder | [FolderParameter](Parameters/FolderParameter.md) |
+| [`0x013A`](Elements/0x013A.md) | notify me when it is read | — |
+| [`0x013B`](Elements/0x013B.md) | notify me when it is delivered | — |
+| [`0x013C`](Elements/0x013C.md) | Cc the message to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x013E`](Elements/0x013E.md) | defer delivery by *a number of* minutes | [DeferParameter](Parameters/DeferParameter.md) |
+| [`0x013F`](Elements/0x013F.md) | perform *a custom action* | [CustomActionParameter](Parameters/CustomActionParameter.md) |
+| [`0x0140`](Elements/0x0140.md) | *none* | — |
+| [`0x0141`](Elements/0x0141.md) | *none* (Net Folders) | — |
+| [`0x0142`](Elements/0x0142.md) | stop processing more rules | — |
+| [`0x0143`](Elements/0x0143.md) | do not search message for commercial or adult content | — |
+| [`0x0144`](Elements/0x0144.md) | redirect it to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x0145`](Elements/0x0145.md) | add *number* to relevance | [RelevanceParameter](Parameters/RelevanceParameter.md) |
+| [`0x0146`](Elements/0x0146.md) | have server reply using *a specific message* | [ServerReplyParameter](Parameters/ServerReplyParameter.md) |
+| [`0x0147`](Elements/0x0147.md) | forward it to *people or public group* as an attachment | [AddressParameter](Parameters/AddressParameter.md) |
+| [`0x0148`](Elements/0x0148.md) | print it | — |
+| [`0x0149`](Elements/0x0149.md) | start *application* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x014A`](Elements/0x014A.md) | permanently delete it | — |
+| [`0x014B`](Elements/0x014B.md) | run *a script* | [ScriptParameter](Parameters/ScriptParameter.md) |
+| [`0x014C`](Elements/0x014C.md) | mark it as read | — |
+| [`0x014D`](Elements/0x014D.md) | have server reply using *a specific message* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x014E`](Elements/0x014E.md) | notify me using a .NET notification | — |
+| [`0x014F`](Elements/0x014F.md) | display a Desktop Alert | — |
+| [`0x0150`](Elements/0x0150.md) | flag message with *a colored flag* (`RuleElementFlagColorAction`) | [FlagColorParameter](Parameters/FlagColorParameter.md) |
+| [`0x0151`](Elements/0x0151.md) | flag message for *follow up at this time* | [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) |
+| [`0x0152`](Elements/0x0152.md) | clear message's categories | — |
+| [`0x0153`](Elements/0x0153.md) | apply retention policy: *retention policy* | [RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md) |
 
 ### 7.5 Exceptions
 
@@ -830,49 +778,42 @@ Every exception has the same parameter layout as its condition, and is defined i
 
 | Exception | UI text | Condition |
 |---|---|---|
-| `0x01F4` | except where my name is in the To box | `0x00C8` |
-| `0x01F5` | except if sent only to me | `0x00C9` |
-| `0x01F6` | except where my name is not in the To box | `0x00CA` |
-| `0x01F7` | except if from *people or public group* | `0x00CB` |
-| `0x01F8` | except if sent to *people or public group* | `0x00CC` |
-| `0x01F9` | except if the subject contains *specific words* | `0x00CD` |
-| `0x01FA` | except if the body contains *specific words* | `0x00CE` |
-| `0x01FB` | except if the subject or body contains *specific words* | `0x00CF` |
-| `0x01FC` | except if it is flagged for *action* | `0x00D0` |
-| `0x01FE` | except if it is marked as *importance* | `0x00D2` |
-| `0x01FF` | except if it is marked as *sensitivity* | `0x00D3` |
-| `0x0203` | except if it is assigned to *category* category | `0x00D7` |
-| `0x0208` | except if it is an automatic reply | `0x00DC` |
-| `0x020A` | except if it has an attachment | `0x00DE` |
-| `0x020B` | except if it has *selected properties* of documents or forms | `0x00DF` |
-| `0x020C` | except if it has a size *in a specific range* | `0x00E0` |
-| `0x020D` | except if it was received *in a specific date span* | `0x00E1` |
-| `0x020E` | except where my name is in the Cc box | `0x00E2` |
-| `0x020F` | except where my name is in the To or Cc box | `0x00E3` |
-| `0x0210` | except if it uses the *form name* form | `0x00E4` |
-| `0x0211` | except if the recipient's address contains *specific words* | `0x00E5` |
-| `0x0212` | except if the sender's address contains *specific words* | `0x00E6` |
-| `0x0213` | except if the message header contains *specific words* | `0x00E8` |
-| `0x0214` | except through the *specified* account | `0x00EE` |
-| `0x0215` | except if sender is in *specified* Address Book | `0x00F0` |
-| `0x0216` | except if it is a meeting invitation or update | `0x00F1` |
-| `0x0218` | except if it is of the *specific* form type (InfoPath) | `0x00F4` |
-| `0x0219` | except if from RSS feeds with *specified text* in the title | `0x00F5` |
-| `0x021A` | except if it is assigned to any category | `0x00F6` |
-| `0x021B` | except if from any RSS feed | `0x00F7` |
+| `0x01F4` | except where my name is in the To box | [`0x00C8`](Elements/0x00C8.md) |
+| `0x01F5` | except if sent only to me | [`0x00C9`](Elements/0x00C9.md) |
+| `0x01F6` | except where my name is not in the To box | [`0x00CA`](Elements/0x00CA.md) |
+| `0x01F7` | except if from *people or public group* | [`0x00CB`](Elements/0x00CB.md) |
+| `0x01F8` | except if sent to *people or public group* | [`0x00CC`](Elements/0x00CC.md) |
+| `0x01F9` | except if the subject contains *specific words* | [`0x00CD`](Elements/0x00CD.md) |
+| `0x01FA` | except if the body contains *specific words* | [`0x00CE`](Elements/0x00CE.md) |
+| `0x01FB` | except if the subject or body contains *specific words* | [`0x00CF`](Elements/0x00CF.md) |
+| `0x01FC` | except if it is flagged for *action* | [`0x00D0`](Elements/0x00D0.md) |
+| `0x01FE` | except if it is marked as *importance* | [`0x00D2`](Elements/0x00D2.md) |
+| `0x01FF` | except if it is marked as *sensitivity* | [`0x00D3`](Elements/0x00D3.md) |
+| `0x0203` | except if it is assigned to *category* category | [`0x00D7`](Elements/0x00D7.md) |
+| `0x0208` | except if it is an automatic reply | [`0x00DC`](Elements/0x00DC.md) |
+| `0x020A` | except if it has an attachment | [`0x00DE`](Elements/0x00DE.md) |
+| `0x020B` | except if it has *selected properties* of documents or forms | [`0x00DF`](Elements/0x00DF.md) |
+| `0x020C` | except if it has a size *in a specific range* | [`0x00E0`](Elements/0x00E0.md) |
+| `0x020D` | except if it was received *in a specific date span* | [`0x00E1`](Elements/0x00E1.md) |
+| `0x020E` | except where my name is in the Cc box | [`0x00E2`](Elements/0x00E2.md) |
+| `0x020F` | except where my name is in the To or Cc box | [`0x00E3`](Elements/0x00E3.md) |
+| `0x0210` | except if it uses the *form name* form | [`0x00E4`](Elements/0x00E4.md) |
+| `0x0211` | except if the recipient's address contains *specific words* | [`0x00E5`](Elements/0x00E5.md) |
+| `0x0212` | except if the sender's address contains *specific words* | [`0x00E6`](Elements/0x00E6.md) |
+| `0x0213` | except if the message header contains *specific words* | [`0x00E8`](Elements/0x00E8.md) |
+| `0x0214` | except through the *specified* account | [`0x00EE`](Elements/0x00EE.md) |
+| `0x0215` | except if sender is in *specified* Address Book | [`0x00F0`](Elements/0x00F0.md) |
+| `0x0216` | except if it is a meeting invitation or update | [`0x00F1`](Elements/0x00F1.md) |
+| `0x0218` | except if it is of the *specific* form type (InfoPath) | [`0x00F4`](Elements/0x00F4.md) |
+| `0x0219` | except if from RSS feeds with *specified text* in the title | [`0x00F5`](Elements/0x00F5.md) |
+| `0x021A` | except if it is assigned to any category | [`0x00F6`](Elements/0x00F6.md) |
+| `0x021B` | except if from any RSS feed | [`0x00F7`](Elements/0x00F7.md) |
 
 ### 7.6 Identifiers outside the tables
 
 Some identifiers are handled by Outlook but aren't in any version's definition table, so no version can load a rule that contains them.
 
-**What Outlook 97 can run.** When it runs rules, Outlook 97 handles four conditions, and their exceptions, that the wizard can't create:
-
-| ID | Exception | Test |
-|---|---|---|
-| `0x00D4` | `0x0200` ("except where my name is in the To box and it is a meeting") | my name is in the To box **and** it is a meeting |
-| `0x00D5` | `0x0201` ("except where my name is not in the To box and it is a meeting") | my name is **not** in the To box **and** it is a meeting |
-| `0x00DA` | `0x0206` ("except if sent to *people or public group* as Cc") | sent to the element's addresses as Cc recipients: the recipient test with `PR_RECIPIENT_TYPE` = 2 (`MAPI_CC`) |
-| `0x00DB` | `0x0207` ("except if sent to *people or public group*") | sent to the element's addresses: the same recipient test as "sent to" (`0x00CC`), with type 1 (`MAPI_TO`) |
+**What Outlook 97 can run.** When it runs rules, Outlook 97 handles four conditions, and their exceptions, that the wizard can't create: [`0x00D4`](Elements/0x00D4.md) (exception `0x0200`), [`0x00D5`](Elements/0x00D5.md) (exception `0x0201`), [`0x00DA`](Elements/0x00DA.md) (exception `0x0206`), [`0x00DB`](Elements/0x00DB.md) (exception `0x0207`). Their pages give the tests.
 
 None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them. Readers SHOULD still accept them.
 
@@ -891,116 +832,9 @@ The rest is described in [Rules Wizard §1](RulesWizard.md#1-element-definitions
 
 ### 7.8 Element names and server support
 
-An earlier analysis of the format recorded, for each element in Outlook's definition tables, a name and whether the element makes a rule client-only. The table below keeps that record. The client-only flags agree with the Client column of [§7.2](#72-mandatory)–[§7.5](#75-exceptions) for every element, and with the client-only flag of every Outlook 97 definition ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). The names are that analysis's own labels: `RuleElementUnknown0x64`, `0E7h` and `140h` are placeholders, and none of the 104 names is in the binaries of Outlook 97 (`RULESWIZ.DLL`), Outlook 2013–2024 or Microsoft 365. Outlook 98–2010 weren't searched. The only Outlook Object Model name it recorded is `MarkAsTaskRuleAction` for `0x00D0` ("flagged for *action*"). Its list of parameter classes and dialogs is in the [§8](#8-parameters) table.
+An earlier analysis of the format recorded, for each element in Outlook's definition tables, a name and whether the element makes a rule client-only. Each element's page keeps that record. The client-only flags agree with the client-only entry on every element's page, and with the client-only flag of every Outlook 97 definition ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). The names are that analysis's own labels: `RuleElementUnknown0x64`, `0E7h` and `140h` are placeholders, and none of the 104 names is in the binaries of Outlook 97 (`RULESWIZ.DLL`), Outlook 2013–2024 or Microsoft 365. Outlook 98–2010 weren't searched. The only Outlook Object Model name it recorded is `MarkAsTaskRuleAction` for `0x00D0` ("flagged for *action*"). Its names for the parameter classes and dialogs are in [Decompilation §2.9](Decompilation.md#29-parameters).
 
-The table covers every element in Outlook 2007's definition tables except `0x0190` ("apply this rule *after the message arrives*"). It has no row for `0x0153` ("apply retention policy: *retention policy*", added in Outlook 2010) or for the identifiers outside the tables ([§7.6](#76-identifiers-outside-the-tables)).
-
-| ID | Name | Client-only |
-|---|---|---|
-| `0x0064` | `RuleElementUnknown0x64` |  |
-| `0x00C8` | `RuleElementNameInToBoxCondition` |  |
-| `0x00C9` | `RuleElementSentOnlyToMeCondition` |  |
-| `0x00CA` | `RuleElementNameNotInToBoxCondition` |  |
-| `0x00CB` | `RuleElementFromCondition` |  |
-| `0x00CC` | `RuleElementSentToCondition` |  |
-| `0x00CD` | `RuleElementSpecificWordsInSubjectCondition` |  |
-| `0x00CE` | `RuleElementSpecificWordsInBodyCondition` |  |
-| `0x00CF` | `RuleElementSpecificWordsInSubjectOrBodyCondition` |  |
-| `0x00D0` | `RuleElementFlaggedForActionCondition` |  |
-| `0x00D2` | `RuleElementImportanceCondition` |  |
-| `0x00D3` | `RuleElementSensitivityCondition` |  |
-| `0x00D7` | `RuleElementAssignedToCategoryCondition` | ✓ |
-| `0x00DC` | `RuleElementAutomaticReplyCondition` |  |
-| `0x00DE` | `RuleElementHasAttachmentCondition` |  |
-| `0x00DF` | `RuleElementWithSelectedPropertiesOfDocumentOrFormsCondition` | ✓ |
-| `0x00E0` | `RuleElementSizeInSpecificRangeCondition` |  |
-| `0x00E1` | `RuleElementReceivedInSpecificDateSpanCondition` |  |
-| `0x00E2` | `RuleElementNameInCcBoxCondition` |  |
-| `0x00E3` | `RuleElementNameInToOrCcBoxCondition` |  |
-| `0x00E4` | `RuleElementUsesFormCondition` |  |
-| `0x00E5` | `RuleElementSpecificWordsInRecipientsAddressCondition` | ✓ |
-| `0x00E6` | `RuleElementSpecificWordsInSendersAddressCondition` |  |
-| `0x00E7` | `0E7h` |  |
-| `0x00E8` | `RuleElementSpecificWordsInMessageHeaderCondition` |  |
-| `0x00E9` | `RuleElementExceptionListCondition` | ✓ |
-| `0x00EB` | `RuleElementJunkCondition` | ✓ |
-| `0x00EC` | `RuleElementAdultCondition` | ✓ |
-| `0x00ED` | `RuleElementRelevanceInSpecificRangeCondition` | ✓ |
-| `0x00EE` | `RuleElementThroughSpecifiedAccountCondition` | ✓ |
-| `0x00EF` | `RuleElementOnThisComputerOnlyCondition` | ✓ |
-| `0x00F0` | `RuleElementSenderInSpecifiedAddressBookCondition` | ✓ |
-| `0x00F1` | `RuleElementWhichIsAMeetingInvitationOrInviteCondition` |  |
-| `0x00F3` | `RuleElementUnknown0x0F3` |  |
-| `0x00F4` | `RuleElementSpecificInfoPathFormCondition` | ✓ |
-| `0x00F5` | `RuleElementFromRSSFeedsWithSpecifiedTextInTitleCondition` |  |
-| `0x00F6` | `RuleElementAssignedToAnyCategoryCondition` |  |
-| `0x00F7` | `RuleElementFromAnyRSSFeedCondition` |  |
-| `0x012C` | `RuleElementMoveToFolderAction` |  |
-| `0x012D` | `RuleElementDeleteAction` |  |
-| `0x012E` | `RuleElementForwardAction` |  |
-| `0x012F` | `RuleElementReplyUsingTemplateAction` | ✓ |
-| `0x0130` | `RuleElementDisplayMessageInNewItemAlertWindowAction` | ✓ |
-| `0x0131` | `RuleElementFlagAction` | ✓ |
-| `0x0132` | `RuleElementClearFlagAction` | ✓ |
-| `0x0133` | `RuleElementAssignToCategoryAction` | ✓ |
-| `0x0136` | `RuleElementPlaySoundAction` | ✓ |
-| `0x0137` | `RuleElementMarkImportanceAction` | ✓ |
-| `0x0138` | `RuleElementMarkSensitivityAction` | ✓ |
-| `0x0139` | `RuleElementMoveCopyToFolderAction` |  |
-| `0x013A` | `RuleElementNotifyReadAction` | ✓ |
-| `0x013B` | `RuleElementNotifyDeliveredAction` | ✓ |
-| `0x013C` | `RuleElementCcAction` |  |
-| `0x013E` | `RuleElementDeferDeliveryAction` | ✓ |
-| `0x013F` | `RuleElementPerformCustomActionAction` | ✓ |
-| `0x0140` | `140h` |  |
-| `0x0141` | `141h` | ✓ |
-| `0x0142` | `RuleElementStopProcessingMoreRulesAction` |  |
-| `0x0143` | `RuleElementDoNotSearchForCommercialOrAdultContentAction` | ✓ |
-| `0x0144` | `RuleElementRedirectAction` |  |
-| `0x0145` | `RuleElementAddToRelevanceAction` | ✓ |
-| `0x0146` | `RuleElementAutomaticReply` |  |
-| `0x0147` | `RuleElementForwardAsAttachmentAction` |  |
-| `0x0148` | `RuleElementPrintAction` | ✓ |
-| `0x0149` | `RuleElementStartApplicationAction` | ✓ |
-| `0x014A` | `RuleElementPermanentlyDeleteAction` | ✓ |
-| `0x014B` | `RuleElementRunScriptAction` | ✓ |
-| `0x014C` | `RuleElementMarkAsReadAction` | ✓ |
-| `0x014D` | `14Dh` |  |
-| `0x014E` | `14Eh` |  |
-| `0x014F` | `RuleElementDisplayDesktopAlertAction` | ✓ |
-| `0x0150` | `RuleElementFlagColorAction` | ✓ |
-| `0x0151` | `RuleElementFlagForFollowUpAction` | ✓ |
-| `0x0152` | `RuleElementClearCategoriesAction` |  |
-| `0x01F4` | `RuleElementNameInToBoxException` |  |
-| `0x01F5` | `RuleElementSentOnlyToMeException` |  |
-| `0x01F6` | `RuleElementNameNotInToBoxException` |  |
-| `0x01F7` | `RuleElementFromException` |  |
-| `0x01F8` | `RuleElementToException` |  |
-| `0x01F9` | `RuleElementSpecificWordsInSubjectException` |  |
-| `0x01FA` | `RuleElementSpecificWordsInBodyException` |  |
-| `0x01FB` | `RuleElementSpecificWordsInSubjectOrBodyException` |  |
-| `0x01FC` | `RuleElementFlaggedForActionException` |  |
-| `0x01FE` | `RuleElementImportanceException` |  |
-| `0x01FF` | `RuleElementSensitivityException` |  |
-| `0x0203` | `RuleElementAssignedToCategoryException` | ✓ |
-| `0x0208` | `RuleElementAutomaticReplyException` |  |
-| `0x020A` | `RuleElementHasAttachmentException` |  |
-| `0x020B` | `RuleElementWithSelectedPropertiesOfDocumentOrFormsException` | ✓ |
-| `0x020C` | `RuleElementSizeInSpecificRangeException` |  |
-| `0x020D` | `RuleElementReceivedInSpecificDateSpanException` |  |
-| `0x020E` | `RuleElementNameInCcBoxException` |  |
-| `0x020F` | `RuleElementNameInToOrCcBoxException` |  |
-| `0x0210` | `RuleElementUsesFormException` |  |
-| `0x0211` | `RuleElementSpecificWordsInRecipientsAddressException` | ✓ |
-| `0x0212` | `RuleElementSpecificWordsInSendersAddressException` |  |
-| `0x0213` | `RuleElementSpecificWordsInMessageHeaderException` |  |
-| `0x0214` | `RuleElementThroughSpecifiedAccountException` | ✓ |
-| `0x0215` | `RuleElementSenderInSpecifiedAddressBookException` | ✓ |
-| `0x0216` | `RuleElementWhichIsAMeetingInvitationOrInviteException` |  |
-| `0x0218` | `RuleElementSpecificInfoPathFormException` | ✓ |
-| `0x0219` | `RuleElementFromRSSFeedsWithSpecifiedTextInTitleException` |  |
-| `0x021A` | `RuleElementAssignedToAnyCategoryException` |  |
-| `0x021B` | `RuleElementFromAnyRSSFeedException` |  |
+The record covers every element in Outlook 2007's definition tables except `0x0190` ("apply this rule *after the message arrives*"). It has no row for `0x0153` ("apply retention policy: *retention policy*", added in Outlook 2010) or for the identifiers outside the tables ([§7.6](#76-identifiers-outside-the-tables)).
 
 ---
 
@@ -1012,441 +846,43 @@ An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). Th
 
 **Strings.** A String parameter is UTF-16 from version 1000000 and ANSI below it, whatever the element (Outlook 2002–2013). String8 parameters are ANSI in every generation.
 
-**Checked versions.** Outlook 2000 and 2002 read and write every parameter with these layouts. So do Outlook 2010, 2013, 2016, 2019, 2021 and 2024, checked field by field. Where a version changed which layout an element uses, the section says so.
+**Checked versions.** Outlook 2000 and 2002 read and write every parameter with these layouts. So do Outlook 2010, 2013, 2016, 2019, 2021 and 2024, checked field by field. Where a version changed which layout an element uses, the parameter's page says so.
 
-**At a glance.** Each element's row in [§7](#7-elements) names its parameter.
+**At a glance.** Each parameter has a page of its own ([Parameters](Parameters/README.md)), and each element's row in [§7](#7-elements) names its parameter.
 
-| § | Parameter | Fields after Reserved | Used by |
-|---|---|---|---|
-| [8.1](#81-eventparameter) | EventParameter | Flags | "apply this rule *after the message arrives*" |
-| [8.2](#82-itemtypeparameter) | ItemTypeParameter | ItemTypes | "for each *message*" |
-| [8.3](#83-wordparameter) | WordParameter | String | the word conditions and exceptions |
-| [8.4](#84-addressparameter) | AddressParameter | address list, MatchAny, IsCc | "from", "sent to", forward, Cc and redirect |
-| [8.5](#85-flaggedforactionparameter) | FlaggedForActionParameter | Days, String, IsCondition | "flagged for *action*" |
-| [8.6](#86-importanceparameter) | ImportanceParameter | `u32` | importance |
-| [8.7](#87-sensitivityparameter) | SensitivityParameter | `u32` | sensitivity |
-| [8.8](#88-categoryparameter) | CategoryParameter | String | categories |
-| [8.9](#89-formparameter) | FormParameter | String, document properties, message classes | "with *selected properties* of documents or forms" |
-| [8.10](#810-sizeparameter) | SizeParameter | two `u32` | size |
-| [8.11](#811-timeparameter) | TimeParameter | two flags and dates | date span |
-| [8.12](#812-formtypeparameter) | FormTypeParameter | String, String8 | form, InfoPath form type |
-| [8.13](#813-senderslistparameter) | SendersListParameter | String8 | the junk-mail lists |
-| [8.14](#814-relevancerangeparameter) | RelevanceRangeParameter | two `u32` | relevance range |
-| [8.15](#815-accountparameter) | AccountParameter | String, String8 | account |
-| [8.16](#816-profilestampparameter) | ProfileStampParameter | GUID | "on this computer only" |
-| [8.17](#817-addressbookparameter) | AddressBookParameter | entry ID, String | address book |
-| [8.18](#818-alertparameter) | AlertParameter | String | Alert E-mail |
-| [8.19](#819-folderparameter) | FolderParameter | two entry IDs, String, `u32` | move or copy to a folder |
-| [8.20](#820-pathparameter--messageparameter) | PathParameter / MessageParameter | String | template, alert message, sound, application |
-| [8.21](#821-flagparameter) | FlagParameter | Days, String, IsCondition | "flag message for *action in a number of days*" |
-| [8.22](#822-deferparameter) | DeferParameter | `u32` | defer delivery |
-| [8.23](#823-customactionparameter) | CustomActionParameter | four Strings | custom action |
-| [8.24](#824-relevanceparameter) | RelevanceParameter | `u32` | add to relevance |
-| [8.25](#825-serverreplyparameter) | ServerReplyParameter | entry ID, String | server reply |
-| [8.26](#826-scriptparameter) | ScriptParameter | two Strings | run a script |
-| [8.27](#827-flagforfollowupparameter) | FlagForFollowUpParameter | `u32`, StringW | follow-up flag |
-| [8.28](#828-retentionpolicyparameter) | RetentionPolicyParameter | GUID, StringW | retention policy |
-| [8.29](#829-flagcolorparameter) | FlagColorParameter | `u32` | coloured flag |
-
-The sections below list the fields after Reserved.
-
-### 8.1 EventParameter
-Used by `0x0190` ("apply this rule *after the message arrives*").
-
-| Field | Size | Description |
+| Parameter | Fields after Reserved | Used by |
 |---|---|---|
-| Flags | 4 | When the rule runs. A bitmask; the UI joins set bits with " or ". `0x01` = after the message arrives, `0x04` = after I send the message, `0x08` = after the server receives the message. |
-
-Observed values: `0x01` (272 rules) and `0x04` (6 rules).
-
-What each bit means was traced only in Outlook 97. Outlook 98–2024 read and write this parameter the same way. Outlook 98's resources still offer all three choices, including "after the server receives the message". Outlook 2003–2016 offer only "after the message arrives" and "after I send the message" (Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send"). When Outlook 2003–2016 run rules, `0x01` matches received messages and `0x04` sent ones ([Running §1](Running.md#1-when-rules-run)).
-
-### 8.2 ItemTypeParameter
-Used by `0x0064` ("for each *message*").
-
-| Field | Size | Description |
-|---|---|---|
-| ItemTypes | 4 | A bitmask of the kinds of item the rule applies to, shown joined with " or ". Outlook 97 defines only `0x1` = "message", which is also the default. When running rules, it treats this element as always matching. Always `1` (278 of 278). |
-
-Outlook 98–2024 read and write this parameter the same way, and every sample uses `1`. In Outlook 98–2002 the element definitions' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type ever uses. From Outlook 2003 every mask is `1` (or `0`), so "message" is the only item type left.
-
-### 8.3 WordParameter
-Used by `0x00CD`–`0x00CF`, `0x00E5` ("with *specific words* in the recipient's address"), `0x00E6` ("with *specific words* in the sender's address"), `0x00E8` ("with *specific words* in the message header"), `0x00F5` ("from RSS feeds with *specified text* in the title") and their exceptions.
-
-| Field | Size | Description |
-|---|---|---|
-| Value | variable | String. One word or phrase. |
-
-An element has one WordParameter per word or phrase. The words are combined with OR. They are not delimited inside one string.
-
-**One phrase or several.** Outlook 97 and 98 allow only **one phrase per condition**. The prompt is "Specify a word or phrase to search for…", typed into a single text box (the "Parameter Text" dialog), and the element reads at most one parameter. Several words per condition, stored as several parameters, came with Outlook 2000.
-
-How Outlook matches the words is described in [Running §3.1](Running.md#31-words).
-
-### 8.4 AddressParameter
-Used by `0x00CB` ("from *people or public group*"), `0x00CC` ("sent to *people or public group*"), `0x012E` ("forward it to *people or public group*"), `0x013C` ("Cc the message to *people or public group*"), `0x0144` ("redirect it to *people or public group*"), `0x0147` ("forward it to *people or public group* as an attachment"), `0x01F7` ("except if from *people or public group*") and `0x01F8` ("except if sent to *people or public group*").
-
-This is a serialized MAPI `ADRLIST`. For each `ADRENTRY`, Outlook 97 writes `ulReserved1` and `cValues`, copies the property array into one block (MAPI `ScCopyProps`), relocates its pointers to offsets from 0 (`ScRelocProps`), and writes the block's size and bytes. The uninitialised bytes inside `SPropValue`s are copied as they were in memory.
-
-| Field | Size | Description |
-|---|---|---|
-| NumberOfEntries | 4 | `ADRLIST.cEntries`. |
-| Entries | variable | NumberOfEntries × AdrEntry. |
-| MatchAny | 4 | How the names are combined in the rule text: non-zero = " or ", `0` = " and ". Outlook 97 sets `1` for the conditions and exceptions (`0x00CB`, `0x00CC`, `0x01F7`, `0x01F8`) and `0` for the actions. All samples agree: 14 conditions with `1`, 11 actions with `0`. |
-| IsCc | 4 | Set to `1` only for the "Cc the message to" action (`0x013C`); `0` otherwise. Outlook 97 never reads it: the Cc action always sets `PR_RECIPIENT_TYPE` to `MAPI_CC` itself. |
-
-**AdrEntry**
-
-| Field | Size | Description |
-|---|---|---|
-| Reserved1 | 4 | `ADRENTRY.ulReserved1`. Values vary and are often uninitialised memory; some are property tags such as `0x0FFF0102`. Readers MUST ignore it. Writers SHOULD write `0`. |
-| NumberOfValues | 4 | `ADRENTRY.cValues`. |
-| BlockSize | 4 | Size in bytes of the block that follows: the PropValue array plus the data area. |
-| PropValues | 16 × NumberOfValues | SPropValue records. |
-| Data | variable | Strings and binary values referenced by offsets. Offsets are measured from the first byte of PropValues. The values follow one another in property order, with no padding between them, which is how MAPI packs a property block on x86: a 55-byte entry ID is followed directly by the next string. |
-
-**SPropValue (16 bytes)**
-
-| Field | Size | Description |
-|---|---|---|
-| PropTag | 4 | A property tag: the type in the low 16 bits and the ID in the high 16 bits ([MS-OXCDATA](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcdata) §2.9). |
-| AlignPad | 4 | `dwAlignPad`. Uninitialised memory. Readers MUST ignore it; writers SHOULD preserve it when rewriting a file. |
-| Value | 8 | `union _PV`. Its encoding depends on the property type (below). |
-
-| Type | Value encoding |
-|---|---|
-| `PT_LONG` (`0x0003`), `PT_ERROR` (`0x000A`) | `u32` in bytes 0–3. Bytes 4–7 are uninitialised. |
-| `PT_BOOLEAN` (`0x000B`) | **[Inferred]** `u16` in bytes 0–1; the rest is uninitialised. Never observed. |
-| `PT_UNICODE` (`0x001F`) | Bytes 0–3: offset to a NUL-terminated UTF-16 string in Data. |
-| `PT_STRING8` (`0x001E`) | Bytes 0–3: offset to a NUL-terminated ANSI string in Data. |
-| `PT_BINARY` (`0x0102`) | Bytes 0–3: `cb`. Bytes 4–7: offset to `cb` bytes in Data. |
-| Others | Never observed. Readers SHOULD reject them. |
-
-Observed property tags:
-
-| Tag | Name | Notes |
-|---|---|---|
-| `0x0C150003` | PR_RECIPIENT_TYPE | `1` = MAPI_TO |
-| `0x0FFE0003` | PR_OBJECT_TYPE | |
-| `0x0FFF0102` | PR_ENTRYID | |
-| `0x300B0102` | PR_SEARCH_KEY | |
-| `0x3001001E/1F` | PR_DISPLAY_NAME | |
-| `0x3002001E/1F` | PR_ADDRTYPE | |
-| `0x3003001E/1F` | PR_EMAIL_ADDRESS | |
-| `0x39000003` | PR_DISPLAY_TYPE | |
-| `0x39FE000A` | PR_SMTP_ADDRESS | Stored as `PT_ERROR` `MAPI_E_NOT_FOUND` (`0x8004010F`) when unresolved. |
-| `0x3A13001F`, `0x3D010102`, … | others | Copied from the address book entry. |
-
-Even G2 files may use `PT_STRING8` properties. The property types are independent of the format generation.
-
-**Versions.**
-
-* **Outlook 98** copies each entry's properties with `ScDupPropset` and relocates them with `ScRelocProps`. It has no conversion step, since every format it writes is ANSI.
-* **Outlook 2000** writes an entry with no values as BlockSize `0` and no block, and an empty address list as NumberOfEntries `0`. When showing the rule, it lists at most 10 names, and takes each name from a `PT_STRING8` PR_DISPLAY_NAME.
-* **Outlook 2002–2024** copy and relocate the properties in the same way, giving the same layout as Outlook 97. When writing a format older than 1000000 they first convert the properties with `HrConvertSPropValues`, **[Inferred]** to ANSI, so that older versions can read them.
-
-### 8.5 FlaggedForActionParameter
-Used by `0x00D0` ("flagged for *action*") and `0x01FC` ("except if it is flagged for *action*"). It has the same layout as FlagParameter ([§8.21](#821-flagparameter)), with IsCondition set.
-
-| Field | Size | Description |
-|---|---|---|
-| Days | 4 | Unused by conditions. Always `0`. |
-| Action | variable | String. Localised flag text, for example `Follow up`, `Forward`, `Do not Forward`, or `Any`. "Any" is only offered when IsCondition is set. |
-| IsCondition | 4 | `1`: Outlook sets it for these elements. It switches the text from "*action* within *n* days" to just "*action*". |
-
-Outlook 98–2024 read and write this layout the same way, and every version sets IsCondition to `1` for these conditions and leaves it `0` for the action `0x0131` ("flag message for *action in a number of days*").
-
-### 8.6 ImportanceParameter
-Used by `0x00D2` ("marked as *importance*"), `0x0137` ("mark it as *importance*") and `0x01FE` ("except if it is marked as *importance*").
-
-| Field | Size | Description |
-|---|---|---|
-| Importance | 4 | PR_IMPORTANCE value: `0` = low, `1` = normal, `2` = high. |
-
-From Outlook 2003, Outlook tells the action `0x0137` ("mark it as *importance*") apart from the importance conditions in memory, but nothing about that is written, so the layout is the same ([Decompilation §2.9](Decompilation.md#29-parameters)). Outlook 2007–2024 keep this.
-
-Outlook 2013–2024 don't offer the action for some stores ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
-
-### 8.7 SensitivityParameter
-Used by `0x00D3` ("marked as *sensitivity*"), `0x0138` ("mark it as *sensitivity*") and `0x01FF` ("except if it is marked as *sensitivity*").
-
-| Field | Size | Description |
-|---|---|---|
-| Sensitivity | 4 | PR_SENSITIVITY value: `0` = normal, `1` = personal, `2` = private, `3` = confidential. |
-
-### 8.8 CategoryParameter
-Used by `0x00D7` ("assigned to *category* category"), `0x0133` ("assign it to the *category* category") and `0x0203` ("except if it is assigned to *category* category").
-
-| Field | Size | Description |
-|---|---|---|
-| Categories | variable | String. Category names separated by `;`. |
-
-### 8.9 FormParameter
-Used by `0x00DF` ("with *selected properties* of documents or forms") and `0x020B` ("except if it has *selected properties* of documents or forms").
-
-| Field | Size | Description |
-|---|---|---|
-| Forms | variable | String. Form display names separated by `;`. |
-| NumberOfProperties | 2 (or 6) | Number of DocumentProperty records that follow, as a Count ([§2.1](#21-count)). It is narrower than NumberOfClasses because Outlook 97 writes it as an MFC count. |
-| Properties | variable | DocumentProperty records. |
-| NumberOfClasses | 4 | Number of message classes that follow. This count is a `u32`. |
-| Classes | variable | String8 (ANSI in every generation). Message classes, for example `IPM.Appointment`. |
-
-**DocumentProperty**
-
-| Field | Size | Description |
-|---|---|---|
-| Field | variable | String. Display name of the property, for example `Author`. Outlook limits it to 32 characters. |
-| PropTag | 4 | A property tag. Observed IDs are named-property IDs (≥ `0x8000`, for example `0x81A2001F` and `0x8308001F`), which are **mapped per store**. The ID is not portable between stores; Field identifies the property (below). |
-| StringMatch | 4 | `0` = contains, `1` = is exactly, `2` = does not contain. |
-| StringValue | variable | String. |
-| NumberMatch | 4 | `0` = equals, `1` = not equal to, `2` = at most, `3` = at least, `4` = more than, `5` = less than. |
-| NumberValue1 | 4 | `i32`. Compared with 16-bit (`PT_I2`) properties. |
-| NumberValue2 | 4 | `i32`. Compared with 32-bit (`PT_LONG`) properties. |
-| BoolMatch | 4 | `0` = yes / true, `1` = no / false. |
-| Unknown1 | 4 | **[Unknown]** Always `1`. Outlook 97–2016 write `1` in every record they create, including those made in the Document or Form Properties dialog, and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](#appendix-a-open-questions)). |
-| DateMatch | 4 | `0` = before, `1` = after. |
-| DateValue | 12 | OleDateTime. Defaults to the current time. |
-| MatchIfMissing | 4 | `1`: if the message lacks this property, test the next property instead; any other value: a missing property fails the condition ([§8.9.1](#891-matchifmissing)). Only present when the stream's version is 970102 or later: every format except G0s, which is version 0. G0 streams count as 970102. Outlook 97 keeps any value it reads, and writes `0` for a stream too old to have the field. Always `0` in the samples, including the three records of Outlook 98's sample of this condition. |
-
-**Which match field applies.** StringMatch, NumberMatch, BoolMatch and DateMatch apply by the type in PropTag: strings use StringMatch, integers NumberMatch (NumberValue1 for `PT_I2`, NumberValue2 for `PT_LONG`), booleans BoolMatch, and `PT_SYSTIME` DateMatch. The unused fields are written as zero or null. How Outlook compares the values is in [Running §3.2](Running.md#32-document-properties).
-
-**Property IDs are remapped when loading.** When writing a format older than 1000000, Outlook 2002–2024 change a `PT_UNICODE` type in PropTag to `PT_STRING8`. When loading, Outlook 2002 maps Field back to a property ID in the current store by name, so the stored ID only matters if the name isn't found. Outlook 2003–2013 look Field up, ignoring case, in a table of the 26 Office document properties' menu texts ([§8.9.2](#892-office-document-properties)). On a match they use the property's internal name, and otherwise Field itself. They then call `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox for that name in `PS_PUBLIC_STRINGS`, and replace PropTag's ID with the result, keeping its type. With `MAPI_CREATE` the name always gets an ID, so the stored ID is always replaced when the lookup succeeds.
-
-#### 8.9.1 MatchIfMissing
-
-* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. Outlook 97 always creates it as `0`, and the dialog has no control for it, but when running rules it honours a non-zero value.
-* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98, although only Outlook 2003 and later create pairs.
-* **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([§8.9.2](#892-office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](RulesWizard.md#2-filling-in-parameters)).
-
-#### 8.9.2 Office document properties
-
-The document properties Outlook 2003 and later offer are named properties in `PS_PUBLIC_STRINGS` (`{00020329-0000-0000-C000-000000000046}`), each under two names: Office's internal name and its display name. The pair below is what MatchIfMissing links:
-
-| Internal name | Display name | Type |
-|---|---|---|
-| `Author` | `Author` | `PT_UNICODE` |
-| `ByteCount` | `Bytes` | `PT_LONG` |
-| `Category` | `Category` | `PT_UNICODE` |
-| `CharCount` | `Characters` | `PT_LONG` |
-| `Comments` | `Comments` | `PT_UNICODE` |
-| `Company` | `Company` | `PT_UNICODE` |
-| `CreateDtmRo` | `Created` | `PT_SYSTIME` |
-| `Subject` | `Document Subject` | `PT_UNICODE` |
-| `EditTime` | `Edit Time` | `PT_UNICODE` |
-| `HiddenCount` | `Hidden Slides` | `PT_LONG` |
-| `Keywords` | `Keywords` | `PT_MV_UNICODE` |
-| `LastAuthor` | `Last Saved By` | `PT_UNICODE` |
-| `LastSaveDtm` | `Modified` | `PT_SYSTIME` |
-| `LineCount` | `Lines` | `PT_LONG` |
-| `Manager` | `Manager` | `PT_UNICODE` |
-| `MMClipCount` | `Multimedia Clips` | `PT_LONG` |
-| `NoteCount` | `Notes` | `PT_LONG` |
-| `PageCount` | `Pages` | `PT_LONG` |
-| `ParCount` | `Paragraphs` | `PT_LONG` |
-| `PresFormat` | `Presentation Format` | `PT_UNICODE` |
-| `LastPrinted` | `Printed` | `PT_SYSTIME` |
-| `RevNumber` | `Revision Number` | `PT_UNICODE` |
-| `SlideCount` | `Slides` | `PT_LONG` |
-| `Template` | `Template` | `PT_UNICODE` |
-| `Title` | `Title` | `PT_UNICODE` |
-| `WordCount` | `Words` | `PT_LONG` |
-
-The first property of a pair has the internal name's tag, and Field holds the menu text. The menu texts differ slightly from the display names, for example `Creation Time` and `Last Author`. Outlook 2007's, 2010's and 2013's tables are identical to Outlook 2003's.
-
-### 8.10 SizeParameter
-Used by `0x00E0` ("with a size *in a specific range*") and `0x020C` ("except if it has a size *in a specific range*").
-
-| Field | Size | Description |
-|---|---|---|
-| Minimum | 4 | Minimum size in KB. |
-| Maximum | 4 | Maximum size in KB. |
-
-### 8.11 TimeParameter
-Used by `0x00E1` ("received *in a specific date span*") and `0x020D` ("except if it was received *in a specific date span*").
-
-| Field | Size | Description |
-|---|---|---|
-| HasAfter | 4 | Non-zero if the "after" bound applies. |
-| After | 12 | OleDateTime. |
-| HasBefore | 4 | Non-zero if the "before" bound applies. |
-| Before | 12 | OleDateTime. |
-
-Outlook 97 matches a message received after the end of the After day (23:59:59) and no later than the start of the Before day (00:00:00), so "after 1 January" starts on 2 January and "before 1 January" ends at its first second ([Running rules §3](Running.md#3-condition-tests)). After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times ([Running rules §3](Running.md#3-condition-tests)).
-
-### 8.12 FormTypeParameter
-Used by `0x00E4` ("uses the *form name* form"), `0x0210` ("except if it uses the *form name* form"), `0x00F4` ("of the *specific* form type (InfoPath)") and `0x0218` ("except if it is of the *specific* form type (InfoPath)").
-
-| Field | Size | Description |
-|---|---|---|
-| Name | variable | String. Form display name. |
-| MessageClass | variable | String8 (ANSI in every generation). For example `IPM.Contact` or `IPM.InfoPathForm.<id>$<id>`. |
-
-### 8.13 SendersListParameter
-Used by `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") and `0x00EC` ("containing adult content or from *Adult Content Senders*"). These elements exist only in G1.
-
-| Field | Size | Description |
-|---|---|---|
-| Name | variable | String8. Observed values: `Exception List`, `Junk Senders` and `Adult Content Senders`. |
-
-Outlook 98's junk filter isn't stored in the file ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)), and Outlook 98–2002 test the junk-mail conditions with a property of the message rather than this name ([Running §3.3](Running.md#33-junk-mail)).
-
-Outlook 2010–2024 no longer have a layout of their own for these parameters: they read and write them as Reserved and one String, which gives the same bytes. Their UI texts and the list names (`Exception List`, `Junk Senders`, `Adult Content Senders`) are gone from the resources.
-
-### 8.14 RelevanceRangeParameter
-Used by `0x00ED` ("with a relevance *in a specific range*").
-
-| Field | Size | Description |
-|---|---|---|
-| Minimum | 4 | |
-| Maximum | 4 | |
-
-Outlook 2013 no longer uses this layout for `0x00ED` ("with a relevance *in a specific range*"): it reads and writes a `0x00ED` parameter as Reserved and one String. Outlook 2016–2024 are the same.
-
-### 8.15 AccountParameter
-Used by `0x00EE` ("through the *specified* account") and `0x0214` ("except through the *specified* account"), from Outlook 2000.
-
-| Field | Size | Description |
-|---|---|---|
-| AccountName | variable | String. The account's name. |
-| AccountStamp | variable | String8. **[Inferred]** An account identifier formatted as a signed decimal `i32`, for example `1285009305` or `-458008816`. |
-
-Outlook matches accounts by this number, not by name ([Running §3.4](Running.md#34-accounts)).
-
-### 8.16 ProfileStampParameter
-Used by `0x00EF` ("on this computer only").
-
-| Field | Size | Description |
-|---|---|---|
-| Stamp | 16 | GUID identifying the machine that "this computer" refers to. Files exported from the same machine carry the same GUID. |
-
-Outlook 2003 and later match the condition when Stamp equals this computer's ID ([Running §3.5](Running.md#35-this-computer)). The ID also follows the rule to the Exchange server, in the server rule's provider name ([Server rules §2](ServerRules.md#2-uploading-rules)).
-
-### 8.17 AddressBookParameter
-Used by `0x00F0` ("sender is in *specified* Address Book") and `0x0215` ("except if sender is in *specified* Address Book").
-
-| Field | Size | Description |
-|---|---|---|
-| EntryID | variable | Counted entry ID ([§2.3](#23-counted-entry-id)) of the address book container. |
-| Name | variable | String. |
-
-Outlook 2003–2007 read and write it as Outlook 2002 does. How Outlook tests the condition is in [Running §3.6](Running.md#36-address-books).
-
-### 8.18 AlertParameter
-Used by `0x00F3` ("which is an *Alert E-mail*").
-
-| Field | Size | Description |
-|---|---|---|
-| Name | variable | String: UTF-16 in every format that can hold `0x00F3` ("which is an *Alert E-mail*"), which needs version 1100000. The alert's name, a U+0001 character, and the text that identifies messages from the alert. |
-
-Outlook splits Name at the last U+0001. The part before it is the alert's name, which Outlook shows in the rule. The part after it identifies messages from the alert: Outlook looks for it in their transport headers ([Running §3.7](Running.md#37-alert-e-mail)). In the sample (`Conditions/AlertCondition`) the second part is a GUID: `Alert from "Home" about "Documents (All Changes)"` U+0001 `{1D7EAA7A-B10A-485D-A8E9-5B3D611597E1}`.
-
-### 8.19 FolderParameter
-Used by `0x012C` ("move it to the *specified* folder") and `0x0139` ("move a copy to the *specified* folder").
-
-| Field | Size | Description |
-|---|---|---|
-| FolderEntryID | variable | Counted entry ID of the target folder. |
-| StoreEntryID | variable | Counted entry ID of the store that holds the folder. |
-| FolderName | variable | String. Display name. |
-| SecondaryStore | 4 | Added in version 970718, so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 check the version; Outlook 2010 sets the field to `0` when loading an older stream. **[Unknown]** Always `1` observed. |
-
-Outlook 97 checks the folder when its Rules Wizard dialog shows the rule. It sets FolderName to the folder's current display name, or the store's for the top of the store's folders. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)).
-
-### 8.20 PathParameter / MessageParameter
-Used by `0x012F` (template path), `0x0130` (alert message text), `0x0136` (sound file) and `0x0149` (application path). Outlook 2003's and 2007's hidden action `0x014D` ("have server reply using *a specific message*") uses the same layout.
-
-| Field | Size | Description |
-|---|---|---|
-| Value | variable | String. |
-
-### 8.21 FlagParameter
-Used by `0x0131` ("flag message for *action in a number of days*").
-
-| Field | Size | Description |
-|---|---|---|
-| Days | 4 | Due in this many days. Shown as "*action* within *days* days". |
-| Action | variable | String. Flag text. |
-| IsCondition | 4 | `0` for this action. See [§8.5](#85-flaggedforactionparameter). |
-
-Outlook 98–2024 read and write this layout the same way. Outlook 2007–2024 offer `0x0131` ("flag message for *action in a number of days*") only for rules on sent messages ([§7.4](#74-actions)).
-
-### 8.22 DeferParameter
-Used by `0x013E` ("defer delivery by *a number of* minutes").
-
-| Field | Size | Description |
-|---|---|---|
-| Minutes | 4 | |
-
-### 8.23 CustomActionParameter
-Used by `0x013F` ("perform *a custom action*").
-
-| Field | Size | Description |
-|---|---|---|
-| Location | variable | String. The DLL implementing the action. |
-| Name | variable | String. |
-| Options | variable | String. |
-| Value | variable | String. |
-
-Outlook 2013–2024 still read and write this layout, but no longer run the action ([§7.4](#74-actions)).
-
-### 8.24 RelevanceParameter
-Used by `0x0145` ("add *number* to relevance").
-
-| Field | Size | Description |
-|---|---|---|
-| Value | 4 | The number to add to the relevance. |
-
-Outlook 2013–2024 no longer use this layout. As with `0x00ED` ([§8.14](#814-relevancerangeparameter)), they read and write a `0x0145` parameter as Reserved and one String.
-
-### 8.25 ServerReplyParameter
-Used by `0x0146` ("have server reply using *a specific message*").
-
-| Field | Size | Description |
-|---|---|---|
-| MessageEntryID | variable | Counted entry ID of the reply template message, which is stored in the mailbox. |
-| Name | variable | String. |
-
-The action is sent to the Exchange server ([Server rules §3](ServerRules.md#3-server-forms-of-elements)). When Outlook runs it itself, it uses its "reply using a template" handler ([Running §4.4](Running.md#44-server-reply)).
-
-### 8.26 ScriptParameter
-Used by `0x014B` ("run *a script*").
-
-| Field | Size | Description |
-|---|---|---|
-| Name | variable | String. The full name of the VBA procedure to run, such as `Project1.CustomMailMessageRule`. This is the string Outlook passes to VBA and shows in the rule. |
-| Function | variable | String, like Name. A second string from the same macro-list entry. Outlook stores and copies it but doesn't use it to run the script. Observed equal to Name. |
-
-Outlook 2002–2024 read and write it in this order, and run the procedure that Name names ([Running §4.3](Running.md#43-scripts)). The Rules Wizard fills in both strings from Outlook's list of VBA procedures ([Rules Wizard §2](RulesWizard.md#2-filling-in-parameters)).
-
-### 8.27 FlagForFollowUpParameter
-Used by `0x0151` ("flag message for *follow up at this time*").
-
-| Field | Size | Description |
-|---|---|---|
-| FollowUp | 4 | `1` = today, `2` = tomorrow, `3` = this week, `4` = next week, `7` = no date, `10` = complete. |
-| Action | variable | StringW. Flag text. |
-
-What the action does to the message for each value is in [Running §4.1](Running.md#41-follow-up-flags). Values `1`–`6` select a start and due date from a table in Outlook, so `5` and `6` are also valid, though the samples use only `1`–`4`. **[Inferred]** `5` and `6` are this month and next month, from their table entries.
-
-### 8.28 RetentionPolicyParameter
-Used by `0x0153` ("apply retention policy: *retention policy*").
-
-| Field | Size | Description |
-|---|---|---|
-| PolicyId | 16 | GUID of the retention tag. |
-| Name | variable | StringW. |
-
-New in Outlook 2010. Outlook writes Reserved, the 16-byte GUID and then Name as a String (so String8 below version 1000000, though `0x0153` itself needs `0x140000`). The policy's retention period isn't written: Outlook takes it from the policy. The UI text is "apply retention policy: %s", with the placeholder "retention policy". Outlook 2010's later updates also look the policy up by its GUID when loading. Outlook 2013–2024 are the same as Outlook 2010. What the action does is in [Running §4.2](Running.md#42-retention-policies).
-
-### 8.29 FlagColorParameter
-Used by `0x0150` ("flag message with *a colored flag*").
-
-| Field | Size | Description |
-|---|---|---|
-| Color | 4 | The flag colour, chosen from a list of six colours, `1`–`6`: a `PR_FLAG_ICON` value (`1` = purple … `6` = red), which the action writes to the message ([Running §4](Running.md#4-actions)). Outlook 2003 shows the colour's name, or nothing for `0`; a colour of `0` removes the colour. Outlook 2007's follow-up action writes `6` for its red flag, which confirms the numbering ([§8.27](#827-flagforfollowupparameter)). |
-
----
+| [EventParameter](Parameters/EventParameter.md) | Flags | "apply this rule *after the message arrives*" |
+| [ItemTypeParameter](Parameters/ItemTypeParameter.md) | ItemTypes | "for each *message*" |
+| [WordParameter](Parameters/WordParameter.md) | String | the word conditions and exceptions |
+| [AddressParameter](Parameters/AddressParameter.md) | address list, MatchAny, IsCc | "from", "sent to", forward, Cc and redirect |
+| [FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) | Days, String, IsCondition | "flagged for *action*" |
+| [ImportanceParameter](Parameters/ImportanceParameter.md) | `u32` | importance |
+| [SensitivityParameter](Parameters/SensitivityParameter.md) | `u32` | sensitivity |
+| [CategoryParameter](Parameters/CategoryParameter.md) | String | categories |
+| [FormParameter](Parameters/FormParameter.md) | String, document properties, message classes | "with *selected properties* of documents or forms" |
+| [SizeParameter](Parameters/SizeParameter.md) | two `u32` | size |
+| [TimeParameter](Parameters/TimeParameter.md) | two flags and dates | date span |
+| [FormTypeParameter](Parameters/FormTypeParameter.md) | String, String8 | form, InfoPath form type |
+| [SendersListParameter](Parameters/SendersListParameter.md) | String8 | the junk-mail lists |
+| [RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md) | two `u32` | relevance range |
+| [AccountParameter](Parameters/AccountParameter.md) | String, String8 | account |
+| [ProfileStampParameter](Parameters/ProfileStampParameter.md) | GUID | "on this computer only" |
+| [AddressBookParameter](Parameters/AddressBookParameter.md) | entry ID, String | address book |
+| [AlertParameter](Parameters/AlertParameter.md) | String | Alert E-mail |
+| [FolderParameter](Parameters/FolderParameter.md) | two entry IDs, String, `u32` | move or copy to a folder |
+| [PathParameter / MessageParameter](Parameters/PathParameter.md) | String | template, alert message, sound, application |
+| [FlagParameter](Parameters/FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" |
+| [DeferParameter](Parameters/DeferParameter.md) | `u32` | defer delivery |
+| [CustomActionParameter](Parameters/CustomActionParameter.md) | four Strings | custom action |
+| [RelevanceParameter](Parameters/RelevanceParameter.md) | `u32` | add to relevance |
+| [ServerReplyParameter](Parameters/ServerReplyParameter.md) | entry ID, String | server reply |
+| [ScriptParameter](Parameters/ScriptParameter.md) | two Strings | run a script |
+| [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) | `u32`, StringW | follow-up flag |
+| [RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md) | GUID, StringW | retention policy |
+| [FlagColorParameter](Parameters/FlagColorParameter.md) | `u32` | coloured flag |
+
+Each parameter's page lists its fields after Reserved.
 
 ## 9. Versions and compatibility
 
@@ -1621,7 +1057,7 @@ To produce a stream that Outlook accepts:
 The details of each search are in [Decompilation notes](Decompilation.md#appendix-open-questions). None of these can be answered from the versions studied, and each says why.
 
 1. **RulesHeader Unknown1–3 and the footer's Unknown.** Not answerable from the versions studied. Outlook 97–2016 only preserve them (Outlook 2002 and later discard Unknown1). Outlook 2007–2016 only load, save and copy them ([§4.2](#42-unknown13)). Outlook 2019–2024 also only preserve Unknown2 and Unknown3, and keep the footer's Unknown as `0` or `1` ([§6](#6-rulesfooter)). Microsoft 365 is the same. So no version studied writes a `1` it didn't read, and what wrote the `1`s reported in the mailbox copy is outside them: **[Inferred]** most likely a version after the Microsoft 365 build studied.
-2. **DocumentProperty Unknown1.** Not answerable from the versions studied. It is always `1`. Outlook 97–2016 write `1` in every record they create, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([§8.9](#89-formparameter)).
+2. **DocumentProperty Unknown1.** Not answerable from the versions studied. It is always `1`. Outlook 97–2016 write `1` in every record they create, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([FormParameter](Parameters/FormParameter.md)).
 3. **Rule Flags bits `0x1` and `0x2`.** Not answerable from the versions studied. Outlook 97–2024 and Microsoft 365 never set them. Outlook 2010–2024 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data; Outlook 2003–2024 forgive errors in single rules that have them; and every version from 98 to 2024 clears all the flags when the user edits such a rule ([§5.2](#52-rule-flags)). That supports the guess that they mark errors. But nothing studied writes them, so whatever sets them is outside the versions studied: **[Inferred]** a later Outlook or an Exchange client.
 4. **The second extra flag in each element definition.** Not answerable from the versions studied. Outlook 97's definitions have two flags that Outlook 97, 98 and 2000 never use ([Decompilation §3.1](Decompilation.md#31-element-definitions)). Outlook 97–2003 never read the second, and Outlook 2003 and later no longer keep it, so later versions can't use it either. Outlook 2010 changes it for 41 elements, but that still has no effect, and Microsoft 365's records are the same as Outlook 2024's. The first means "the wizard may offer this element" ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
 5. **Bit `0x1` of the rule-set mask** that Outlook 2003 added ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Not answerable from the versions studied. Outlook 2003 and 2007 never use it, and the Out of Office rules don't explain it ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them. Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, and Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't have them either. So the only versions that have the bit never use it.
@@ -1630,7 +1066,7 @@ The details of each search are in [Decompilation notes](Decompilation.md#appendi
 
 `docs/RWZ Format.docx` contains earlier experimental notes on the format. Where they disagree with this document, this document has been checked against the samples and takes precedence.
 
-* **0x0064 "unknown element".** It is "For each *message*" ([§8.2](#82-itemtypeparameter)).
+* **0x0064 "unknown element".** It is "For each *message*" ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
 These items in `docs/RWZ Format.docx` contradict the sample corpus:
 
@@ -1638,6 +1074,6 @@ These items in `docs/RWZ Format.docx` contradict the sample corpus:
 * **"Separator" / "Padding" / "Class Name" in the rule header.** These are the MFC object tag and the class schema of the next element ([§2.5](#25-object-tag)). They are part of each element's encoding.
 * **"Unknown3 MUST NOT be present in Outlook 2000 and earlier."** That field is the rule's Flags, which G1 (Outlook 98/2000) has.
 * **"Unknown8 always one … Unknown4–6 unknown."** Unknown7 (PromptToConvertInboxAssistantRules) is also always `1`, and Unknown4–6 are ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode, which follow the writer ([§4.7](#47-values-written-by-each-version)).
-* **Fixed property IDs `0x8222`–`0x823A` for document properties.** Observed IDs differ because they are named-property mappings ([§8.9](#89-formparameter)).
-* **PropertyValueArray "Unknown, always zero".** It is `ADRENTRY.ulReserved1`, and is usually non-zero garbage ([§8.4](#84-addressparameter)).
+* **Fixed property IDs `0x8222`–`0x823A` for document properties.** Observed IDs differ because they are named-property mappings ([FormParameter](Parameters/FormParameter.md)).
+* **PropertyValueArray "Unknown, always zero".** It is `ADRENTRY.ulReserved1`, and is usually non-zero garbage ([AddressParameter](Parameters/AddressParameter.md)).
 * **Signature (VersionStamp) format "major × 100000 + minor/build".** Only true for stamps 1000000–1200000 ([§3.3](#33-version-stamps)).

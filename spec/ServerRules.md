@@ -54,9 +54,9 @@ From Outlook 2002 the provider data embeds the rule, Flags included, and offset 
 
 ### 2.2 Provider name
 
-`PR_RULE_PROVIDER` is `RuleOrganizer`, followed by `2` when the rule's version is 1000000 or later (Outlook 2002–2024). For "on this computer only" (`0x00EF`), the GUID of that condition follows as 32 uppercase hex digits ([Rules §8.16](Rules.md#816-profilestampparameter)). When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID. The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
+`PR_RULE_PROVIDER` is `RuleOrganizer`, followed by `2` when the rule's version is 1000000 or later (Outlook 2002–2024). For "on this computer only" (`0x00EF`), the GUID of that condition follows as 32 uppercase hex digits ([ProfileStampParameter](Parameters/ProfileStampParameter.md)). When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID. The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 
-A rule with "on this computer only" ([Rules §8.16](Rules.md#816-profilestampparameter)) carries the computer's ID to the server:
+A rule with "on this computer only" ([ProfileStampParameter](Parameters/ProfileStampParameter.md)) carries the computer's ID to the server:
 
 * **Outlook 2002**: when it uploads such a rule to Exchange, it appends this GUID to the rule's `PR_RULE_PROVIDER` as 32 uppercase hex digits. A deferred action from that rule is then handled only on the machine whose ID matches ([§4](#4-client-only-parts-and-deferred-actions)).
 * **Outlook 2003**: the Exchange store provider uses this computer's ID to pick out its rules in Cached Exchange Mode ([Running §1.1](Running.md#11-cached-exchange-mode)).
@@ -67,7 +67,7 @@ A rule with "on this computer only" ([Rules §8.16](Rules.md#816-profilestamppar
 
 After writing a rule, Outlook sets its ServerRule field, and its ServerRuleId when it is new ([Rules §5.1](Rules.md#51-ruleheader)). A rule whose version is newer than Outlook's own isn't uploaded. When the server has no room, Outlook 97 sets ServerRulesOutOfDate ([Rules §4.4](Rules.md#44-server-settings)), and Outlook 98 deactivates the rules that failed to upload.
 
-**ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 serializes the rule and writes `PR_RULE_PROVIDER_DATA`, `PR_RULE_STATE` and the other server-rule properties through MAPI, then sets this field to `1`. It is cleared again if saving fails or the server rules are reset. Every later version, up to Outlook 2013, reads and writes the field in the same place, and changes it only in the code for server rules:
+**ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 writes the rule into `PR_RULE_PROVIDER_DATA` and writes `PR_RULE_STATE` and the other server-rule properties through MAPI, then sets this field to `1`. It is cleared again if saving fails or the server rules are reset. Every later version, up to Outlook 2013, reads and writes the field in the same place, and changes it only in the code for server rules:
 
 * it sets `1` once a rule's server copy has been written;
 * it sets `0` when that fails, or when the rule isn't uploaded, for example because its version is newer than Outlook's own;
@@ -124,43 +124,7 @@ So with the batch way, rules that only the server has keep their place in the or
 
 Each condition becomes a MAPI restriction and each server action a MAPI action (Outlook 2002). Exceptions use the restriction of their matching condition ([Rules §7.5](Rules.md#75-exceptions)), wrapped in `RES_NOT`. The rule's restriction is `RES_AND` of every condition and negated exception; a rule with just one becomes that restriction alone. In Outlook 98, a rule with no condition gets a restriction that matches every message: `PR_MESSAGE_CLASS` exists.
 
-| Element | Server form |
-|---|---|
-| `0x00C8` sent directly to me | `PR_MESSAGE_TO_ME` = true |
-| `0x00C9` sent only to me | `PR_MESSAGE_TO_ME` = true, with tests on `PR_DISPLAY_TO` and `PR_DISPLAY_CC` |
-| `0x00CA` my name is not in the To box | `PR_MESSAGE_TO_ME` = false |
-| `0x00CB` from | sender restriction (uses `PR_SENDER_NAME`) |
-| `0x00CC` sent to | subrestriction on `PR_MESSAGE_RECIPIENTS` (uses `PR_DISPLAY_NAME`) |
-| `0x00CD`, `0x00CE`, `0x00E8` words in subject, body, header | content restriction (substring, ignore case) on `PR_SUBJECT`, `PR_BODY`, `PR_TRANSPORT_MESSAGE_HEADERS` |
-| `0x00CF` words in subject or body | `PR_SUBJECT` or `PR_BODY` |
-| `0x00D0` flagged for action | `PR_FLAG_STATUS` |
-| `0x00D2`, `0x00D3` importance, sensitivity | `PR_IMPORTANCE`, `PR_SENSITIVITY` = value |
-| `0x00D4`, `0x00D5` meeting conditions | `PR_MESSAGE_CLASS` and `PR_MESSAGE_TO_ME` |
-| `0x00DC` Out of Office message | `PR_MESSAGE_CLASS` (Outlook 2013–2024: a content restriction that ignores case) |
-| `0x00DE` has an attachment | `PR_MESSAGE_FLAGS` |
-| `0x00E0` size | `PR_MESSAGE_SIZE` range |
-| `0x00E1` received date | `PR_MESSAGE_DELIVERY_TIME` range |
-| `0x00E2` my name is in the Cc box | `PR_MESSAGE_CC_ME`, `PR_MESSAGE_RECIP_ME`, `PR_MESSAGE_TO_ME` |
-| `0x00E3` my name is in the To or Cc box | `PR_MESSAGE_RECIP_ME` = true |
-| `0x00E4` uses form | `PR_MESSAGE_CLASS` |
-| `0x00E6` words in sender's address | `PR_SENDER_SEARCH_KEY` (substring) |
-| `0x00E7` Net Folders | `PR_SUBJECT` begins with `#NET FOLDERS#`; also stops processing more rules |
-| `0x00F1`, `0x0216` meeting invitation or update (Outlook 2003) | `RES_OR` of two content restrictions on `PR_MESSAGE_CLASS`, prefix and ignore case: `IPM.Schedule.Meeting.Request` and `IPM.Schedule.Meeting.Canceled` |
-| `0x00F3` Alert E-mail (Outlook 2003) | Content restriction on `PR_TRANSPORT_MESSAGE_HEADERS`, substring and ignore case, for the part of the alert's name after its last U+0001 |
-| `0x00F6`, `0x021A` any category (Outlook 2007) | `RES_EXIST` on the `Keywords` named property in `PS_PUBLIC_STRINGS` (`PT_MV_UNICODE`) |
-| `0x00F5`, `0x00F7`, `0x0219`, `0x021B` RSS (Outlook 2007) | A placeholder that never matches on the server: `PR_MESSAGE_CLASS` equal to the empty string. RSS items only arrive on the client. |
-| `0x012C` move to folder | `OP_MOVE` |
-| `0x012D` delete | `OP_MOVE` to Deleted Items, and stops processing more rules |
-| `0x012E` forward | `OP_FORWARD` |
-| `0x0139` copy to folder | `OP_COPY` |
-| `0x0142` stop processing more rules | `ST_EXIT_LEVEL` in `PR_RULE_STATE` |
-| `0x0144` redirect | `OP_FORWARD` with flags `3` (preserve sender, don't change the message) |
-| `0x0146` have server reply | `OP_REPLY` with the template message |
-| `0x0147` forward as attachment | `OP_FORWARD` with flag `4` (as attachment) |
-| `0x0152` clear message's categories (Outlook 2007) | `OP_TAG` on the `Keywords` named property in `PS_PUBLIC_STRINGS`, with an empty value |
-| `0x0153` apply retention policy (Outlook 2010) | Two `OP_TAG` actions, setting `PR_POLICY_TAG` to the policy GUID and `PR_RETENTION_PERIOD` to the period |
-
-These have no server form: the conditions `0x00D1`, `0x00D7` (category), `0x00DA` ("sent to *people or public group* as Cc"), `0x00DB` ("sent to *people or public group*"), `0x00DD`, `0x00DF` (document properties), `0x00E5` (words in the recipient's address) and every condition from `0x00E9` ("from senders on my *Exception List*") on except those listed above, their exceptions, and every other action.
+Elements without a server form say so on their pages ([Elements](Elements/README.md)).
 
 **By version.** Outlook 98 already has the same conditions without a server form as Outlook 2002, and sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions. Outlook 2000 and 2002 add redirect, server reply and forward as attachment. Outlook 2003 adds the meeting and Alert E-mail conditions, Outlook 2007 the category and RSS conditions and "clear message's categories", and Outlook 2010 the retention policy.
 
@@ -178,7 +142,7 @@ Rebuilding a rule from a server rule can also ask for `0x00DD` ([§5](#5-reading
 A rule with client-only parts still goes to the server, which hands each message it matches back to Outlook:
 
 * **Outlook 98** marks a rule as needing the client when it has a client-only element, or no action the server can carry out. Client-only conditions are `0x00D7` ("assigned to *category* category"), `0x00DD`, `0x00DF` ("with *selected properties* of documents or forms"), `0x00E5` ("with *specific words* in the recipient's address") and `0x00E9`–`0x00EC` (and the exceptions `0x0203`, `0x020B` and `0x0211`). Client-only actions are `0x012F` ("reply using *a specific template*"), `0x0130` ("display *a specific message* in the New Item Alert window"), `0x0132` ("clear the Message flag"), `0x0133` ("assign it to the *category* category"), `0x0136` ("play *a sound*"), `0x013A` ("notify me when it is read"), `0x013B` ("notify me when it is delivered"), `0x013F` ("perform *a custom action*"), `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content"). Outlook leaves the client-only elements out of the server rule. A rule that needs the client then gets its whole action list replaced by a single deferred action: its server actions are dropped, and Outlook runs the rule itself when the deferred action arrives.
-* **Outlook 2002** keeps the server actions alongside the deferred action. The rule starts with an `OP_DEFER_ACTION` action whose data is the one byte `"1"`, and the whole rule is embedded in its provider data ([§2](#2-uploading-rules)). When the rule fires, Exchange delivers a *deferred action message* (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` and runs the client-only parts from the embedded copy. Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error". A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([Rules §8.16](Rules.md#816-profilestampparameter)).
+* **Outlook 2002** keeps the server actions alongside the deferred action. The rule starts with an `OP_DEFER_ACTION` action whose data is the one byte `"1"`, and the whole rule is embedded in its provider data ([§2](#2-uploading-rules)). When the rule fires, Exchange delivers a *deferred action message* (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` and runs the client-only parts from the embedded copy. Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error". A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([ProfileStampParameter](Parameters/ProfileStampParameter.md)).
 * **Outlook 2003** matches deferred action messages to rules as Outlook 2002 does. A message whose provider is `MSFT:TDX OOF Rules` or `MSFT:TDX Rules` comes from an Exchange assistant's rule rather than one of Outlook's.
 * **Outlook 2010 and 2013** match a deferred action message to its rule by ServerRuleId, for rules from version 1000000 to `0x140000`. So do Outlook 2016–2024 and Microsoft 365. When the rule rebuilt from the message ends up disabled, Outlook turns off the first enabled local rule with the same ServerRuleId and marks its RunError. In Outlook 2019–2024 this still uses only ServerRuleId, not the server sequence ([§2.3](#23-recording-the-upload)), so it can't tell apart rules whose ServerRuleId is `0`.
 
@@ -201,29 +165,8 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * the Inbox Assistant's `OP_DEFER_ACTION`, whose data starts with `n`, becomes an alert or sound action;
   * `ST_ENABLED` becomes Enabled, and `ST_EXIT_LEVEL` adds "stop processing more rules";
   * `OP_OOF_REPLY`, `OP_BOUNCE` and `OP_DELEGATE` have no element.
-* **Outlook 2003** rebuilds the conditions of a foreign rule by the property each restriction tests. A restriction inside `RES_NOT` becomes the matching exception (the condition's ID + `0x012C`).
-
-  | Property | Element |
-  |---|---|
-  | `PR_MESSAGE_TO_ME` | `0x00C8` my name is in the To box when true, `0x00CA` ("where my name is not in the To box") when false |
-  | `PR_MESSAGE_CC_ME` | `0x00E2` my name is in the Cc box |
-  | `PR_MESSAGE_RECIP_ME` | `0x00E3` my name is in the To or Cc box |
-  | `PR_IMPORTANCE` | `0x00D2` ("marked as *importance*") |
-  | `PR_SENSITIVITY` | `0x00D3` ("marked as *sensitivity*") |
-  | `PR_MESSAGE_CLASS` | `0x00E4` uses the form, looked up by message class |
-  | `PR_SUBJECT`, `PR_NORMALIZED_SUBJECT` | `0x00CD` words in the subject |
-  | `PR_BODY` | `0x00CE` words in the body |
-  | `PR_TRANSPORT_MESSAGE_HEADERS` | `0x00E8` words in the message header |
-  | `PR_SENDER_SEARCH_KEY` | `0x00CB` from, or `0x00E6` ("with *specific words* in the sender's address") words in the sender's address, depending on the test |
-  | `PR_SEARCH_KEY` in a recipient subrestriction | `0x00CC` sent to |
-  | `PR_MESSAGE_DELIVERY_TIME` | `0x00E1` received in a date span |
-  | `PR_MESSAGE_SIZE` | `0x00E0` size |
-  | `PR_FLAG_STATUS`, flag request named properties `0x8530`/`0x8531` | `0x00D0` flagged for action |
-  | `PR_NEWSGROUP_NAME` (`0x0E24`) | `0x00D7` assigned to category, with the property's value as the category |
-  | `PR_MESSAGE_FLAGS` & `MSGFLAG_HASATTACH` | `0x00DE` has an attachment; a test that the flag is clear becomes the opposite (`0x020A` as a condition) |
-
-  `PR_SENDER_NAME`, `PR_DISPLAY_NAME` and `PR_RECIPIENT_TYPE` restrictions are skipped. Other `PR_MESSAGE_FLAGS` tests ask for `0x00DD`, which isn't in the definition tables. Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`). Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back, and nothing produces `0x00E5` ("with *specific words* in the recipient's address") or `0x00CF` ("with *specific words* in the subject or body") here.
-* **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"), raising the rule to 1200000. An `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`. In one case they also take Flags from offset `0x18` of the provider data ([Rules §5.2](Rules.md#52-rule-flags)). Their routines also have a branch that, when the caller asks for it, turns any `OP_TAG` straight into `0x0131` ("flag message for *action in a number of days*"). In Outlook 2013 the caller that was found doesn't ask for it. When they read the server's rules, they remove every server rule whose `PR_RULE_NAME` starts with `#NET`, the server copies of the old Net Folders rule. The same pass resets the ServerRuleId counter ([Rules §5.1](Rules.md#51-ruleheader)) and finds the newest provider-data timestamp ([§6](#6-client-and-server-rules-conflict)).
+* **Outlook 2003** rebuilds the conditions of a foreign rule by the property each restriction tests; each element's page says which property gives it. A restriction inside `RES_NOT` becomes the matching exception (the condition's ID + `0x012C`). `PR_SENDER_NAME`, `PR_DISPLAY_NAME` and `PR_RECIPIENT_TYPE` restrictions are skipped. Other `PR_MESSAGE_FLAGS` tests ask for `0x00DD`, which isn't in the definition tables. Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`). Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back, and nothing produces `0x00E5` ("with *specific words* in the recipient's address") or `0x00CF` ("with *specific words* in the subject or body") here.
+* **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"), raising the rule to 1200000. An `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`. In one case they also take Flags from offset `0x18` of the provider data ([Rules §5.2](Rules.md#52-rule-flags)). When asked to, they can also turn any `OP_TAG` straight into `0x0131` ("flag message for *action in a number of days*"). In Outlook 2013 the caller that was found doesn't ask for it. When they read the server's rules, they remove every server rule whose `PR_RULE_NAME` starts with `#NET`, the server copies of the old Net Folders rule. The same pass resets the ServerRuleId counter ([Rules §5.1](Rules.md#51-ruleheader)) and finds the newest provider-data timestamp ([§6](#6-client-and-server-rules-conflict)).
 * **Outlook 2016–2024** still turn an `OP_TAG` on `PR_POLICY_TAG` into `0x0153`, raising the rule to `0x140000`, and the Keywords tag into `0x0152`, raising it to 1200000. They still remove every server rule whose `PR_RULE_NAME` starts with `#NET` when they read the server's rules. Outlook 2016's routine handles every action type the same way as Outlook 2013's, case by case:
   * `OP_MOVE` and `OP_COPY` become move or copy to a folder, given by the action's store and folder entry IDs;
   * `OP_REPLY` becomes "have server reply using", with the template's subject;
