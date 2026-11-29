@@ -12,6 +12,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.2 Provider name](#22-provider-name)
   * [2.3 Recording the upload](#23-recording-the-upload)
   * [2.4 Keeping the server up to date](#24-keeping-the-server-up-to-date)
+  * [2.5 Writing the rules in one batch](#25-writing-the-rules-in-one-batch)
 * [3. Server forms of elements](#3-server-forms-of-elements)
 * [4. Client-only parts and deferred actions](#4-client-only-parts-and-deferred-actions)
 * [5. Reading server rules back](#5-reading-server-rules-back)
@@ -79,7 +80,7 @@ Outlook 2003 also reads the field in one other place. When the junk-mail options
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently. When it reads the server's rules, it notes every ID in use, and a new server rule gets the lowest number that no server rule has. Only when there is no gap does it take the number after the highest. So the ID of a deleted rule goes to the next new rule. A rule without a ServerRuleId (`0`) is matched to its server rule by the server's `PR_RULE_SEQUENCE` instead: Outlook keeps the sequence in memory after saving the rule, or when it rebuilds the rule from the server, and never writes it to the file. Importing still clears ServerRuleId, and so does loading the `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)).
 
-**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds two steps when it writes the rules to the server. If a rule matches a server rule whose provider data has no ServerRuleId, as happens when Outlook 2019 matched it only by `PR_RULE_SEQUENCE`, and an Office setting allows it, Outlook gives the rule a new ServerRuleId and builds its provider data again with that number. And for a rule that is being removed (deleted, or disabled while the `ClientRules` features aren't both on), it now finds the rule's server copy and clears the rule's ServerRuleId. Both steps also log a diagnostic event. The setting is named "Rules conflict server bug fix".
+**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds a step when it writes the rules to the server. If a rule matches a server rule whose provider data has no ServerRuleId, as happens when Outlook 2019 matched it only by `PR_RULE_SEQUENCE`, and an Office setting allows it, Outlook removes that server rule and writes the rule again as a new server rule with a new ServerRuleId. The step also logs a diagnostic event. The setting is named "Rules conflict server bug fix". (An earlier version of this section said that Outlook 2021 also began to remove the server copy of a rule being deleted or disabled, and to clear that rule's ServerRuleId. Both are older: they are part of the batch write ([§2.5](#25-writing-the-rules-in-one-batch)).)
 
 **ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, but the repair no longer depends on that setting: it always runs. So does Microsoft 365 (November 2026), where two of the repair's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
 
@@ -91,6 +92,31 @@ The rules header records how Outlook 97–2000 keep the server up to date ([Rule
 
 * **ServerRulesOutOfDate** is set when the rules or options change, or when an upload fails for lack of server space, and cleared after a successful upload. When updates are automatic, Outlook uploads at startup if it is set (Outlook 97).
 * **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button: `1` = Manually (only when the user clicks "Update Now"), `2` = Automatically. Switching from Manually to Automatically triggers an immediate upload. `0` means not set, as written by Outlook 2002 and later.
+
+### 2.5 Writing the rules in one batch
+
+Outlook 2019 has a second way of writing its rules to the server. It uses it when the first of the two `ClientRules` feature flags, `RulesWizard.BatchedUpdate`, is on, which is the default ([Storage §1.1](Storage.md#11-the-clientrules-message)). Outlook 2021, 2024 and Microsoft 365 have the same steps.
+
+**The older way**, which Outlook 2019 keeps for when the flag is off:
+
+* After "Client" or "Server" was chosen in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook first removes every rule in the server's rules table.
+* Otherwise it removes the server copy of each deleted or disabled rule that has a ServerRuleId, and clears that rule's ServerRuleId.
+* It then writes each rule to the server on its own. A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again. For any other rule, only the server copy's `PR_RULE_SEQUENCE` is changed. The sequence is the rule's position in Outlook's list plus 10.
+* A rule whose write fails is turned off at once, and Outlook shows an error message at the end.
+* Rules on the server that Outlook doesn't have are left alone.
+
+**The batch way:**
+
+1. Only after "Client" was chosen in a conflict, Outlook first removes every rule in the server's rules table, whatever its provider.
+2. Outlook reads the server's rules again and works out which server rule belongs to which of its own rules: by ServerRuleId, by `PR_RULE_SEQUENCE` for a rule without one, and by name for a rule below version 1000000.
+3. A deleted rule, or a disabled rule when the two `ClientRules` flags aren't both on, isn't sent. If it has a server copy, Outlook removes that copy and clears the rule's ServerRuleId.
+4. If two of Outlook's rules match the same server rule, the second is treated as a new rule.
+5. Server rules that none of Outlook's rules matched are kept. These are rules that exist only on the server. Each one keeps its place: Outlook puts it just before the first of its own rules whose server copy came after it on the server.
+6. Outlook numbers the whole list, its own rules in their order with the kept server rules among them. The first gets `PR_RULE_SEQUENCE` 10, the next 11, and so on. Each kept server rule gets its new sequence and nothing else.
+7. Outlook's own rules are written in two passes: enabled rules first, then, only when both flags are on, disabled ones. A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again in full. In some cases, depending on a state bit whose meaning wasn't traced, Outlook updates only the server copy's sequence, ServerRuleId and timestamp instead. Any other rule with a server copy only gets its new sequence. A rule without a server copy that hasn't changed isn't sent.
+8. All of these changes go to the server together, in one call. Then Outlook reads the server's rules once more. A rule that should be on the server but isn't is turned off, its ServerRule is set to `0`, and Outlook shows the same error message as the older way.
+
+So with the batch way, rules that only the server has keep their place in the order, and every rule on the server is numbered again from 10.
 
 ## 3. Server forms of elements
 
