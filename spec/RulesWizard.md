@@ -14,6 +14,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [2. Filling in parameters](#2-filling-in-parameters)
 * [3. Dialogs by version](#3-dialogs-by-version)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
+* [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
 
 ## 1. Element definitions
 
@@ -34,7 +35,7 @@ The wizard offers an element, and a rule is consistent, only if both of the elem
 * its `0x0064` ("for each *message*") item types ([ItemTypeParameter](Parameters/ItemTypeParameter.md)), and
 * its `0x0190` ("apply this rule *after the message arrives*") events ([EventParameter](Parameters/EventParameter.md)): `0x1` = arrives, `0x4` = sent.
 
-For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages.
+For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages. Outlook 97's wizard, when run, offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)).
 
 Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it would be an item type Outlook 97 never defines. In the event mask, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`, and the third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for that third event. Outlook 2010 clears event bit `0x2` in every definition, and Outlook 98–2002 reserve item-type bits `0x2` and `0x4` that no item type uses ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
@@ -76,7 +77,7 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
 
 How the user interface changed, version by version. Dialog numbers are resource IDs, which stay the same across versions.
 
-**Outlook 97.** The Rules Wizard add-in. Its Options dialog (2322) has "Update server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It exports and imports G0 files ([§4](#4-import-export-and-folders-in-outlook-97)), and its resources include a "Rules Wizard rule set (\*.rst)" file type.
+**Outlook 97.** The Rules Wizard add-in. Its Options dialog (2322) has "Update server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It exports and imports G0 files ([§4](#4-import-export-and-folders-in-outlook-97)), and its resources include a "Rules Wizard rule set (\*.rst)" file type. Its wizard for a new rule has pages 2301 and 2303–2306, as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)).
 
 **Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
@@ -165,3 +166,62 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
 
 **The Exchange server.** When the window opens and the server has Inbox Assistant rules that are turned on, Outlook 97 offers to convert them, unless "Prompt to convert Inbox Assistant rules" is off ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). When the window saves and updates are automatic, and when the user clicks Update Now, it uploads its rules to the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
+
+## 5. Making a rule in Outlook 97
+
+What follows was seen by running Outlook 97's wizard for a new rule, which the New button of the Rules Wizard window opens ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+**The pages.** The wizard has five pages:
+
+1. The type of rule: a list of templates, and whether the rule is for messages the user receives ("When I receive a message in my Inbox") or sends ("When I send a message").
+2. The conditions, 3. the actions and 4. the exceptions: each a list of elements to tick.
+5. The rule's name, and "Turn on this rule", which starts ticked.
+
+Every page shows the rule description, with each value to fill in underlined.
+
+**What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For messages the user receives, that is 22 conditions, 12 actions and 22 exceptions. For messages the user sends, it is 12, 10 and 12. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones.
+
+**Templates.** Each template starts the rule with some elements:
+
+| Template | Messages | Starts with |
+|---|---|---|
+| Move new messages from someone | received | [`0x00CB`](Elements/0x00CB.md) from *people or public group*, [`0x012C`](Elements/0x012C.md) move it to the *specified* folder |
+| Build as I go | received | nothing |
+| Move messages sent to a distribution list | received | [`0x00CC`](Elements/0x00CC.md) sent to *people or public group*, `0x012C` |
+| Notify me when important messages arrive | received | [`0x00C8`](Elements/0x00C8.md) sent directly to me, [`0x00D2`](Elements/0x00D2.md) marked as *importance*, [`0x0130`](Elements/0x0130.md) notify me using *a specific message* |
+| Move messages based on content | received | [`0x00CF`](Elements/0x00CF.md) with *specific words* in the subject or body, `0x012C` |
+| Delete a conversation | received | [`0x00CD`](Elements/0x00CD.md) with *specific words* in the subject, [`0x012D`](Elements/0x012D.md) delete it |
+| Flag messages from someone | received | `0x00CB`, [`0x0131`](Elements/0x0131.md) flag message for *action in a number of days* |
+| Assign categories to sent messages | sent | `0x00CC`, [`0x0133`](Elements/0x0133.md) assign it to the *category* category |
+| Assign categories based on content | received | `0x00CF`, `0x0133` |
+| Move messages I send to someone | sent | `0x00CC`, [`0x0139`](Elements/0x0139.md) move a copy to the *specified* folder |
+| Notify me when private messages arrive | received | [`0x00D3`](Elements/0x00D3.md) marked as *sensitivity*, `0x0130` |
+
+The template's name is saved after the rule's name, separated by a tab ([Rules §5.1](Rules.md#51-ruleheader)).
+
+**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, nothing changes. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. With the first template left as it was, the question wasn't asked, but the rule still became empty.
+
+**Values.** Clicking an underlined value opens a dialog for it:
+
+| Values | Dialog |
+|---|---|
+| Words: `0x00CD`, `0x00CF`, `0x00E5` | Search Text (2317): one word or phrase ([WordParameter](Parameters/WordParameter.md)) |
+| `0x00D0` flagged for *action* | Flagged Message (2307): a flag from a list that starts with "Any" |
+| Importance: `0x00D2`, `0x0137` | Importance (2312) |
+| `0x00D3` marked as *sensitivity* | Sensitivity (2314) |
+| Categories: `0x00D7`, `0x0133` | Categories (2308): names separated by `;` ([CategoryParameter](Parameters/CategoryParameter.md)) |
+| `0x00E0` with a size *in a specific range* | Message Size (2315): at least and at most, in KB ([SizeParameter](Parameters/SizeParameter.md)) |
+| `0x00E1` received *in a specific date span* | Date Received (2318): After and Before, each with a box to tick |
+| `0x0130` notify me using *a specific message* | Notification Message (2313) |
+| `0x0131` flag message for *action in a number of days* | Flag Message (2316): a flag, and "By" a number of days |
+| `0x013F` perform *a custom action* | Select Custom Action (2309) |
+
+The other values use Outlook's own dialogs, which weren't run. For people (`0x00CB`, `0x012E`), Outlook 97 gets the MAPI session, **[Inferred]** to open the address book. For a folder (`0x012C`), it asks Outlook to choose one. For a file (`0x012F`, `0x0136`), it shows the Open dialog. The dialogs of `0x00DF` (properties of documents or forms) and `0x00E4` (uses the *form*) weren't run either.
+
+**What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
+
+**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. With an Exchange mailbox, Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+
+**The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, its placeholder while the value isn't set, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
+
+**The order of the elements.** Outlook 97 keeps a rule's elements in a fixed order, whatever order the user ticks them in. It also sorts the elements of every rule it loads, so it always saves them in this order ([Rules §5.4](Rules.md#54-element-order)).

@@ -22,6 +22,8 @@ SizeParameter holds a minimum and a maximum size.
 | Minimum | 4 | Minimum size in KB. |
 | Maximum | 4 | Maximum size in KB. |
 
+Outlook 97's dialog accepts only a whole-number Maximum from Minimum up to 999999 ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 ## Versions
 
 The layout is the same in every version, and it has no strings, so its bytes are the same in every format too. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.

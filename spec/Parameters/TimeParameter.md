@@ -21,7 +21,7 @@ Two optional dates: after and before.
 
 ## Values
 
-* **The dates are days.** Outlook 97 tests "after the end of the After day" and "no later than the start of the Before day", whatever time of day is stored ([0x00E1](../Elements/0x00E1.md#running)). Outlook 98 writes After at 23:59 on the chosen day and Before at midnight.
+* **The dates are days.** Outlook 97 tests "after the end of the After day" and "no later than the start of the Before day", whatever time of day is stored ([0x00E1](../Elements/0x00E1.md#running)). Outlook 97's dialog writes the chosen day at midnight ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Outlook 98 writes After at 23:59 on the chosen day and Before at midnight.
 * **Time zone.** After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times.
 * **A bound that doesn't apply** still has a date stored; it is ignored.
 

@@ -593,7 +593,13 @@ Every rule observed starts with:
 1. `0x0190`: when the rule runs, "Apply this rule *after the message arrives*" ([EventParameter](Parameters/EventParameter.md)), and
 2. `0x0064` ("for each *message*"): which kinds of item it applies to, "for each *message*" ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
-These are followed by conditions, then actions, then exceptions, in the order the user added them. Readers SHOULD NOT depend on this order. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
+These are followed by conditions, then actions, then exceptions. Outlook 97 keeps each group in a fixed order, whatever order the user ticks the elements in, and sorts the elements of every rule it loads ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)):
+
+* **Conditions:** `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00CB`, `0x00CC`, `0x00E5`, `0x00E6`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DC`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E1`, `0x00E4`.
+* **Actions:** the client-only actions first, then the ones the server can run, ending with the folder and delete actions: `0x0136`, `0x0130`, `0x012F`, `0x0131`, `0x0132`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x0140`.
+* **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
+
+Every sample rule, from every version, has Outlook 97's elements in this order. Whether later versions sort the elements wasn't checked. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
 
 ### 5.5 Rules from newer versions
 

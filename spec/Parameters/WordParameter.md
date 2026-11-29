@@ -18,6 +18,7 @@ One word or phrase. An element has one of these for each word or phrase.
 ## Values
 
 * **Several words.** An element has one WordParameter per word or phrase, combined with OR. A string never holds more than one: the words are not separated inside it.
+* **Outlook 97's dialog** takes one word or phrase and keeps it as it was typed. So `alpha; beta` is one phrase that contains a semicolon ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 * **Matching** is a substring search that ignores case and word boundaries, in every version ([below](#words)).
 
 ## Words
