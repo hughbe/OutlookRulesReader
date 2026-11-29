@@ -62,7 +62,7 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
 
 When the run finishes, Outlook saves the rules if any action failed and reported its own error, as the script and redirect actions do, so that the save records the changed RunError.
 
-Outlook 2010 and 2013 run the same steps. In Outlook 2016, steps 3 and 5 were checked and are the same; the others weren't traced. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same. Their runs also have the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID. Microsoft 365's run has the same constants as Outlook 2024's, apart from one trace tag fewer.
+Outlook 2010 and 2013 run the same steps. Outlook 2016's run makes the same checks in the same order as Outlook 2013's, so all six steps are the same. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same. Their runs also have the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID. Microsoft 365's run has the same constants as Outlook 2024's, apart from one trace tag fewer.
 
 ## 3. Condition tests
 
