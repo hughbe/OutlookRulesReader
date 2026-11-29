@@ -118,6 +118,8 @@ Outlook 2019 has a second way of writing its rules to the server. It uses it whe
 
 So with the batch way, rules that only the server has keep their place in the order, and every rule on the server is numbered again from 10.
 
+**[Inferred]** "Changed since it was last written" is a state bit Outlook keeps in memory for each rule. New rules start with it, only rules that have it are built again, and Outlook 2021 sets it when it gives a rule a new ServerRuleId.
+
 ## 3. Server forms of elements
 
 Each condition becomes a MAPI restriction and each server action a MAPI action (Outlook 2002). Exceptions use the restriction of their matching condition ([Rules §7.5](Rules.md#75-exceptions)), wrapped in `RES_NOT`. The rule's restriction is `RES_AND` of every condition and negated exception; a rule with just one becomes that restriction alone. In Outlook 98, a rule with no condition gets a restriction that matches every message: `PR_MESSAGE_CLASS` exists.
