@@ -365,6 +365,111 @@ final class SpecTests: XCTestCase {
         XCTAssertEqual(2, try OutlookRules(data: outlook98.getData()).rules[0].conditions.first { $0.identifier == words.identifier }?.parameters.count)
     }
 
+    // MARK: - Outlook 97, as its own code reads and writes (spec §3.4, §5.1, §5.3; Decompilation §3.6)
+
+    /// A stream in the layout Outlook 97 keeps for itself, around the rules of an export: the stamp, the eight header
+    /// fields of a new profile, the rules, and the footer fields the stamp has.
+    private func outlook97Stream(_ export: Data, stamp: UInt32, directory: String = "C:\\TEMPLATES",
+                                 timestamp: Double = 35000.5, unknown: UInt32 = 7) -> Data {
+        var out = OutputDataStream()
+        out.write(stamp, endianess: .littleEndian)
+        for value: UInt32 in [0, 0, 0, 0, 0, 2, 1, 1] {
+            out.write(value, endianess: .littleEndian)
+        }
+        out.write(export)
+        if stamp >= 960723 {
+            out.write(UInt32(directory.utf8.count), endianess: .littleEndian)
+            out.write(Data(directory.utf8))
+        }
+        if stamp >= 960820 {
+            out.write(UInt32(0), endianess: .littleEndian)
+            out.write(timestamp.bitPattern, endianess: .littleEndian)
+        }
+        if stamp >= 960925 {
+            out.write(unknown, endianess: .littleEndian)
+        }
+        return out.data
+    }
+
+    /// Outlook 97 reads each footer field only from the version that added it, so a stream from one of its pre-release
+    /// builds has only some of them. Each is read and written back as it was.
+    func testOutlook97FooterFieldsByVersion() throws {
+        let export = try getData(name: "Outlook97_SubjectContains", fileExtension: "rwz")
+        for stamp: UInt32 in [960706, 960722, 960723, 960819, 960820, 960924, 960925, 970101, 970102] {
+            let data = outlook97Stream(export, stamp: stamp)
+            let file = try OutlookRules(data: data)
+            XCTAssertEqual(.outlook97Profile, file.header.version, "\(stamp)")
+            XCTAssertEqual(1, file.rules.count, "\(stamp)")
+            XCTAssertEqual(stamp >= 960723 ? "C:\\TEMPLATES" : "", file.templateDirectory, "\(stamp)")
+            XCTAssertEqual(data, file.getData(), "\(stamp)")
+        }
+    }
+
+    /// MatchIfMissing is present from 970102. Outlook 97 reads a stream stamped earlier without it, and keeps any value.
+    func testOutlook97MatchIfMissingByVersion() throws {
+        // Outlook 98's sample of "with selected properties of documents or forms" has three document properties.
+        let outlook98 = try OutlookRules(data: try getData(name: "Outlook98_WithSelectedPropertiesOfDocumentsOrForms", fileExtension: "rwz"))
+        let profile = outlook98.getData(version: .outlook97Profile)
+        let properties = try XCTUnwrap(outlook98.rules[0].conditions.first { $0.parameter is FormParameter }?.parameter as? FormParameter)
+        XCTAssertEqual(3, properties.documentProperties.count)
+
+        // The same rules written at 970101 have one MatchIfMissing (4 bytes) fewer per property.
+        var file = try OutlookRules(data: profile)
+        file.header.versionStamp = 970101
+        let early = file.getData()
+        XCTAssertEqual([0x75, 0xCD, 0x0E, 0x00], [UInt8](early.prefix(4)))
+        let reread = try OutlookRules(data: early)
+        let form = try XCTUnwrap(reread.rules[0].conditions.first { $0.parameter is FormParameter }?.parameter as? FormParameter)
+        XCTAssertEqual(3, form.documentProperties.count)
+        XCTAssertEqual(early, reread.getData())
+        XCTAssertEqual(profile.count - 12, early.count)
+    }
+
+    /// In Outlook 97's formats any non-zero NumberOfParameters means one parameter, as Outlook 97 reads it, and is
+    /// written back as 1.
+    func testOutlook97NumberOfParametersIsAFlag() throws {
+        let export = try getData(name: "Outlook97_SubjectContains", fileExtension: "rwz")
+        let word = try XCTUnwrap(export.range(of: Data([0xCD, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00])))
+        for count: UInt32 in [2, 0xFFFF_FFFF] {
+            var changed = export
+            withUnsafeBytes(of: count.littleEndian) { changed.replaceSubrange(word.lowerBound + 4..<word.lowerBound + 8, with: $0) }
+            for data in [changed, outlook97Stream(changed, stamp: 970102)] {
+                let file = try OutlookRules(data: data)
+                let condition = try XCTUnwrap(file.rules[0].conditions.first { $0.identifier == .specificWordsInSubjectCondition })
+                XCTAssertEqual(1, condition.parameters.count)
+                XCTAssertEqual(data == changed ? export : outlook97Stream(export, stamp: 970102), file.getData())
+            }
+        }
+    }
+
+    /// Counts in the six-byte form (0xFFFF and a u32) are read, and written in the two-byte form (spec §2.1).
+    func testOutlook97LongCounts() throws {
+        let export = try getData(name: "Outlook97_SubjectContains", fileExtension: "rwz")
+        let longRules = Data([0xFF, 0xFF, 0x01, 0x00, 0x00, 0x00]) + export.dropFirst(2)
+        XCTAssertEqual(export, try OutlookRules(data: longRules).getData())
+
+        let nameLength = Int(export[export.startIndex + 2])
+        let elementCount = export.startIndex + 3 + nameLength + 12
+        var longElements = export
+        longElements.replaceSubrange(elementCount..<elementCount + 2, with: [0xFF, 0xFF, 0x03, 0x00, 0x00, 0x00])
+        XCTAssertEqual(export, try OutlookRules(data: longElements).getData())
+    }
+
+    /// Enabled, RunError and ServerRule keep any value, as Outlook 97 keeps them (spec §5.1).
+    func testOutlook97RuleHeaderValuesKept() throws {
+        let export = try getData(name: "Outlook97_SubjectContains", fileExtension: "rwz")
+        let header = export.startIndex + 3 + Int(export[export.startIndex + 2])
+        for offset in [0, 4, 8] {
+            for value: UInt32 in [2, 0xFFFF_FFFF] {
+                var changed = export
+                withUnsafeBytes(of: value.littleEndian) { changed.replaceSubrange(header + offset..<header + offset + 4, with: $0) }
+                XCTAssertEqual(changed, try OutlookRules(data: changed).getData())
+                let profile = outlook97Stream(changed, stamp: 970102)
+                XCTAssertEqual(profile, try OutlookRules(data: profile).getData())
+            }
+        }
+    }
+
     /// Formats are identified by version-stamp range, and an unrecognised stamp is kept (spec §3).
     func testVersionStampRanges() throws {
         var data = try getData(name: "RedirectToPeopleOrPublicGroup", fileExtension: "rwz")

@@ -47,8 +47,11 @@ public struct RuleElement: CustomDebugStringConvertible {
         
         self.identifier = identifier
         
-        /// Number of Parameters (4 bytes)
-        let numberOfParameters: UInt32 = try dataStream.read(endianess: .littleEndian)
+        /// Number of Parameters (4 bytes). Outlook 97 reads any non-zero value as "has a parameter", and reads one, so the
+        /// formats only it reads and writes (its exports and its own copy) are read the same way (spec §5.3).
+        let storedNumberOfParameters: UInt32 = try dataStream.read(endianess: .littleEndian)
+        let numberOfParameters: UInt32 = (version == .outlook97 || version == .outlook97Profile)
+            ? min(storedNumberOfParameters, 1) : storedNumberOfParameters
         
         /// Parameters (variable)
         var parameters: [RuleParameter] = []

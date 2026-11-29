@@ -21,7 +21,36 @@ internal struct RulesFooter {
         self.templateDirectory = templateDirectory
     }
     
-    init(dataStream: inout DataStream, version: OutlookRulesVersion) throws {
+    /// Which footer fields a stream has. Outlook 97 and later read and write each only from the version that added it:
+    /// TemplateDirectory from 960723, Timestamp from 960820 and Unknown from 960925 (spec §3.4). Only the pre-release
+    /// stamps of Outlook 97's own copy are older; a version-0 stream (G0s) has the whole footer, which Outlook 2003
+    /// writes, so the library keeps reading it.
+    static func fields(version: OutlookRulesVersion, versionStamp: UInt32?) -> (directory: Bool, timestamp: Bool, unknown: Bool) {
+        guard version == .outlook97Profile, let stamp = versionStamp else {
+            return (true, true, true)
+        }
+        return (stamp >= 960723, stamp >= 960820, stamp >= 960925)
+    }
+
+    init(dataStream: inout DataStream, version: OutlookRulesVersion, versionStamp: UInt32? = nil) throws {
+        let fields = RulesFooter.fields(version: version, versionStamp: versionStamp)
+        if fields.directory {
+            try self.readTemplateDirectory(dataStream: &dataStream, version: version)
+        }
+        if fields.timestamp {
+            /// Timestamp (12 bytes)
+            self.timestamp = try OleDateTime(dataStream: &dataStream)
+        }
+        if fields.unknown {
+            /// Unknown (4 bytes)
+            self.unknown = try dataStream.read(endianess: .littleEndian)
+        }
+
+        /// Trailing Data (variable)
+        self.trailingData = Data(try dataStream.readBytes(count: dataStream.remainingCount))
+    }
+
+    private mutating func readTemplateDirectory(dataStream: inout DataStream, version: OutlookRulesVersion) throws {
         /// Template Directory Length (4 bytes)
         /// Outlook keeps this at most MAX_PATH (260), but read whatever length is declared so that the
         /// fields that follow stay aligned.
@@ -36,18 +65,27 @@ internal struct RulesFooter {
         } else {
             self.templateDirectory = ANSIEncoding.decode(try dataStream.readBytes(count: Int(templateDirectoryLength)))
         }
-        
-        /// Timestamp (12 bytes)
-        self.timestamp = try OleDateTime(dataStream: &dataStream)
-        
-        /// Unknown (4 bytes)
-        self.unknown = try dataStream.read(endianess: .littleEndian)
-        
-        /// Trailing Data (variable)
-        self.trailingData = Data(try dataStream.readBytes(count: dataStream.remainingCount))
     }
     
-    func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
+    func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion, versionStamp: UInt32? = nil) {
+        let fields = RulesFooter.fields(version: version, versionStamp: versionStamp)
+        if fields.directory {
+            writeTemplateDirectory(to: &dataStream, version: version)
+        }
+        if fields.timestamp {
+            /// Timestamp (12 bytes)
+            timestamp.write(to: &dataStream)
+        }
+        if fields.unknown {
+            /// Unknown (4 bytes)
+            dataStream.write(unknown, endianess: .littleEndian)
+        }
+
+        /// Trailing Data (variable)
+        dataStream.write(trailingData)
+    }
+
+    private func writeTemplateDirectory(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
         /// The length is measured in UTF-16 code units (Outlook 2002 and above) or bytes (earlier versions).
         let length: Int
         let bytes: Data
@@ -64,14 +102,5 @@ internal struct RulesFooter {
         
         /// Template Directory (variable)
         dataStream.write(bytes)
-
-        /// Timestamp (12 bytes)
-        timestamp.write(to: &dataStream)
-
-        /// Unknown (4 bytes)
-        dataStream.write(unknown, endianess: .littleEndian)
-
-        /// Trailing Data (variable)
-        dataStream.write(trailingData)
     }
 }
