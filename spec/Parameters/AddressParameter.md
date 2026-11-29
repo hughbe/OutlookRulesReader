@@ -16,6 +16,8 @@ AddressParameter holds a list of recipients, MatchAny and IsCc.
 
 This is a serialized MAPI `ADRLIST`. For each `ADRENTRY`, Outlook 97 writes `ulReserved1` and `cValues`, copies the property array into one block (MAPI `ScCopyProps`), relocates its pointers to offsets from 0 (`ScRelocProps`), and writes the block's size and bytes. The uninitialised bytes inside `SPropValue`s are copied as they were in memory.
 
+Outlook 97's wizard keeps the recipients exactly as the address book gives them: every property of each, in the address book's order, with none added or dropped. A recipient with only a display name keeps only that ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 **[Inferred]** [`0x00DA`](../Elements/0x00DA.md) ("sent to *people or public group* as Cc") and [`0x00DB`](../Elements/0x00DB.md) ("sent to *people or public group*"), which no definition table has, also carry one, because Outlook 97 reads an address list from them when it runs them.
 
 ## Layout

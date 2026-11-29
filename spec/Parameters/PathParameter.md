@@ -23,6 +23,8 @@ Outlook 2003's and 2007's hidden action [`0x014D`](../Elements/0x014D.md) ("have
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Value | variable | String. |
 
+Outlook 97's wizard stores the path chosen in the Open dialog as it is. For a reply template it also stores the template's folder as the rules' TemplateDirectory ([Rules §6](../Rules.md#6-rulesfooter)) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 ## Versions
 
 The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.

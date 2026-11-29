@@ -22,6 +22,8 @@ FormTypeParameter holds a form name and a message class.
 | Name | variable | String. Form display name. |
 | MessageClass | variable | String8 (ANSI in every generation). For example `IPM.Contact` or `IPM.InfoPathForm.<id>$<id>`. |
 
+Outlook 97's wizard fills it from Outlook's form chooser, which picks one form: its display name and message class ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 ## Versions
 
 The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.

@@ -624,7 +624,7 @@ Readers SHOULD do the same: keep a rule whose version is newer than they support
 | Field | Size | Description |
 |---|---|---|
 | TemplateDirectoryLength | 4 | Number of characters in TemplateDirectory. Outlook keeps it ≤ 260 (`MAX_PATH`). |
-| TemplateDirectory | variable | The directory used most recently in the "reply using template" browse dialog, for example `C:\Users\<user>\AppData\Roaming\Microsoft\Templates`. ANSI bytes in G0s and G1; UTF-16 code units in G2. No length prefix (unlike [§2.2](#22-string)) and no NUL terminator. Often empty. Writers MUST keep it under 260 characters (below). |
+| TemplateDirectory | variable | The directory used most recently in the "reply using template" browse dialog, for example `C:\Users\<user>\AppData\Roaming\Microsoft\Templates`. Outlook 97 stores the chosen template's folder with no final backslash, and starts the next dialog there; while it is empty, the dialog starts in `..\templates\outlook` ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)). ANSI bytes in G0s and G1; UTF-16 code units in G2. No length prefix (unlike [§2.2](#22-string)) and no NUL terminator. Often empty. Writers MUST keep it under 260 characters (below). |
 | Timestamp | 12 | An OleDateTime ([§2.4](#24-oledatetime)): when the rules were last synchronized with the Exchange server. Null if they never have been (below). |
 | Unknown | 4 | Writers MUST write `0`; it is `0` in all 291 footers. Outlook 97–2016 load and save it unchanged, and nothing else reads or writes it. Outlook 2019–2024 keep it as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. |
 

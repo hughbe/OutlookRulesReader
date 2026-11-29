@@ -24,6 +24,8 @@ FolderParameter holds the folder's and store's entry IDs and the folder's name.
 | FolderName | variable | String. Display name. |
 | SecondaryStore | 4 | Added in version 970718, so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 check the version; Outlook 2010 sets the field to `0` when loading an older stream. **[Unknown]** Always `1` observed. |
 
+Outlook 97's wizard fills the parameter from Outlook's folder chooser: the folder's and the store's entry IDs and the folder's display name, or the store's for the top of the store's folders. It refuses a folder the user can't change ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 Outlook 97 checks the folder when its Rules Wizard dialog shows the rule. It sets FolderName to the folder's current display name, or the store's for the top of the store's folders. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)).
 
 ## Versions

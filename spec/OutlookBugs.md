@@ -13,6 +13,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [5. Outlook 2016 compares the date span in UTC](#5-outlook-2016-compares-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
+* [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -81,3 +82,18 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **Checked.** Outlook 97's side was seen by running its own code: it uploaded the forward rule with `OP_FORWARD`, and running a deferred action message for the other rule sent a forward. **[Inferred]** The server also sends one, as its rule says.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 8. Outlook 97 can't test some form fields
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), Outlook 97 offers a form's fields of several types, but two of them can't be tested:
+
+* A multi-valued number field (`PT_MV_LONG`) offers no test to choose. Added to the list, its record has StringMatch `-1` and no value.
+* For a Unicode text field (`PT_UNICODE`), the dialog takes the text, but the record has an empty StringValue.
+
+**Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types.
+
+**For a reader or writer.** A DocumentProperty record from Outlook 97 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
+
+**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

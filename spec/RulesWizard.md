@@ -209,6 +209,7 @@ The template's name is saved after the rule's name, separated by a tab ([Rules ย
 | `0x00D0` flagged for *action* | Flagged Message (2307): a flag from a list that starts with "Any" |
 | Importance: `0x00D2`, `0x0137` | Importance (2312) |
 | `0x00D3` marked as *sensitivity* | Sensitivity (2314) |
+| `0x00DF` with *selected properties* of documents or forms | Document or Form Properties (2311) ([FormParameter](Parameters/FormParameter.md)) |
 | Categories: `0x00D7`, `0x0133` | Categories (2308): names separated by `;` ([CategoryParameter](Parameters/CategoryParameter.md)) |
 | `0x00E0` with a size *in a specific range* | Message Size (2315): at least and at most, in KB ([SizeParameter](Parameters/SizeParameter.md)) |
 | `0x00E1` received *in a specific date span* | Date Received (2318): After and Before, each with a box to tick |
@@ -216,11 +217,16 @@ The template's name is saved after the rule's name, separated by a tab ([Rules ย
 | `0x0131` flag message for *action in a number of days* | Flag Message (2316): a flag, and "By" a number of days |
 | `0x013F` perform *a custom action* | Select Custom Action (2309) |
 
-The other values use Outlook's own dialogs, which weren't run. For people (`0x00CB`, `0x012E`), Outlook 97 gets the MAPI session, **[Inferred]** to open the address book. For a folder (`0x012C`), it asks Outlook to choose one. For a file (`0x012F`, `0x0136`), it shows the Open dialog. The dialogs of `0x00DF` (properties of documents or forms) and `0x00E4` (uses the *form*) weren't run either.
+The other values use dialogs that belong to Outlook, MAPI or Windows. These were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
+
+* **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to" and "forward it to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
+* **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
+* **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([PathParameter](Parameters/PathParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
+* **Forms**: for "uses the *form*" (`0x00E4`), Outlook's form chooser, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)). The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
 
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 
-**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. With an Exchange mailbox, Finish on a client-only rule ([Server rules ยง1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". With an Exchange mailbox, Finish on a client-only rule ([Server rules ยง1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
 
 **The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, its placeholder while the value isn't set, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
 

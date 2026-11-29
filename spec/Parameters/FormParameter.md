@@ -13,6 +13,7 @@ FormParameter holds form names, document properties and message classes.
 * [Layout](#layout)
 * [MatchIfMissing](#matchifmissing)
 * [Office document properties](#office-document-properties)
+* [Forms' fields](#forms-fields)
 * [Document properties](#document-properties)
 * [Versions](#versions)
 * [Evidence](#evidence)
@@ -22,7 +23,7 @@ FormParameter holds form names, document properties and message classes.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Forms | variable | String. Form display names separated by `;`. |
+| Forms | variable | String. Form display names separated by `;`. Outlook 97 separates them with `; `, a semicolon and a space. |
 | NumberOfProperties | 2 (or 6) | Number of DocumentProperty records that follow, as a Count ([Rules §2.1](../Rules.md#21-count)). It is narrower than NumberOfClasses because Outlook 97 writes it as an MFC count. |
 | Properties | variable | DocumentProperty records. |
 | NumberOfClasses | 4 | Number of message classes that follow. This count is a `u32`. |
@@ -51,8 +52,8 @@ FormParameter holds form names, document properties and message classes.
 
 ## MatchIfMissing
 
-* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. Outlook 97 always creates it as `0`, and the dialog has no control for it, but when running rules it honours a non-zero value.
-* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98, although only Outlook 2003 and later create pairs.
+* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. The dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). **[Inferred]** Since both records test the same property, the pair behaves like one record with `0`, both in Outlook 97 and in the later versions below: when the property is missing, the second record fails the condition.
+* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (above).
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
 
 ## Office document properties
@@ -89,6 +90,16 @@ The document properties Outlook 2003 and later offer are named properties in `PS
 | `WordCount` | `Words` | `PT_LONG` |
 
 The first property of a pair has the internal name's tag, and Field holds the menu text. The menu texts differ slightly from the display names, for example `Creation Time` and `Last Author`. Outlook 2007's, 2010's and 2013's tables are identical to Outlook 2003's.
+
+Outlook 97's menu has the same 26 properties in this order, with these menu texts, under "Document fields". When its dialog opens, it asks the Inbox for the IDs of all 52 names in `PS_PUBLIC_STRINGS`. A record's PropTag has the internal name's ID with an ANSI type: `PT_STRING8` for the text properties, Keywords included, `PT_LONG` for the counts and `PT_SYSTIME` for the dates.
+
+## Forms' fields
+
+Outlook 97's dialog also offers the fields of forms the user chooses with "Forms..." in its menu. Each chosen form adds its display name to Forms and its message class to Classes, and its fields to the menu. A field's record has PropTag with the ID of the field's name in `PS_PUBLIC_STRINGS` and the field's own type, and MatchIfMissing `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)):
+
+* Only fields of these types are offered: `PT_I2`, `PT_LONG`, `PT_BOOLEAN`, `PT_STRING8`, `PT_UNICODE`, `PT_SYSTIME`, `PT_MV_LONG` and `PT_MV_STRING8`. Floating-point, currency, `PT_I8`, `PT_CLSID` and binary fields are left out.
+* Text fields offer "contains", "is (exactly)" and "doesn't contain"; numbers the six NumberMatch tests, with `PT_I2` in NumberValue1 and `PT_LONG` in NumberValue2; booleans "Yes" and "No"; dates "before" and "after", stored at midnight.
+* A `PT_MV_LONG` field offers no test, and its record has StringMatch `-1`. A `PT_UNICODE` field's record has an empty StringValue, whatever was typed ([Outlook's bugs §8](../OutlookBugs.md#8-outlook-97-cant-test-some-form-fields)).
 
 ## Document properties
 
