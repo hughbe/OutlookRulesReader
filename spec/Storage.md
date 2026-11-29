@@ -100,13 +100,19 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 
 **Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile.
 
-**A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, it:
+**A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
 
 1. drops the rules it has read;
 2. deletes the file;
 3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
 4. if it finds the default message store, **[Inferred]** updates the rules on the Exchange server (it shows the "Updating the server" dialog);
-5. shows "There was an error reading your rules: your rules contains an incorrect schema."
+5. shows "There was an error reading your rules:" followed by what went wrong:
+   * "your rules contains an incorrect schema." for a version outside the range;
+   * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist;
+   * "Out of memory." for an object tag that names an object where a class should be;
+   * "An attempt was made to access past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
 
 It then goes on with no rules. The next save writes a file with those header fields and no rules.
+
+A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. **[Inferred]** The result depends on what was left in memory, so it can't be predicted.
 
