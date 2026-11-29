@@ -37,10 +37,11 @@ Every trigger first sets a **run mode**, which says what kind of message is bein
 
 The event test matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4` ([Rules §8.1](Rules.md#81-eventparameter)). The move and copy actions also check the message's store, but only in modes `0` and `4`.
 
+* **Outlook 97 and 98** have three triggers and only two modes: new mail (mode `0`), a message being sent (`2`) and deferred action messages (`0`). Their event test matches "arrives" only in mode `0` and "sent" only in mode `2`. Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones. A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.
+* **Outlook 2000 and 2002** have the same three triggers, and add the folder run with mode `4`: it goes through a folder and its subfolders, 500 messages at a time, and **[Inferred]** is used by Run Rules Now and by "Run this rule now on messages already in the current folder". Their event test is Outlook 2003's: "arrives" in modes `0` and `4`, "sent" in modes `2` and `4`.
 * **Outlook 2003**'s Cached Exchange Mode trigger passes `4` ([§1.1](#11-cached-exchange-mode)), one trigger passes `2`, and the others `0`.
 * **Outlook 2007–2013** have four triggers: new mail (mode `0`, **[Inferred]** in Outlook 2007), a sent message (`2`), deferred action messages (`0`, or `4` when the cleanup routine has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), and messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
 * **Outlook 2016–2024** have the same four triggers, passing the same modes, and the same folder run. Microsoft 365 has the same four triggers and modes ([Decompilation §15.5](Decompilation.md#155-running-client-rules)).
-* Outlook 97–2002 weren't traced.
 
 ### 1.1 Cached Exchange Mode
 
@@ -54,14 +55,14 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
 
 1. The run stops if it was aborted or a rule stopped processing.
 2. Rules Outlook can't run are skipped: rules newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), and rules it has marked in memory (not in the file's Flags).
-3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it. Such a rule is skipped while Outlook is online. In Outlook 2010–2024 "online" is the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit; in Outlook 2003 it is **[Inferred]** the same. When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`). Outlook 2002–2024 have this check; Outlook 98 and 2000 don't have it in this form.
+3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it. Such a rule is skipped while Outlook is online. When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`). Outlook 98 and 2000 don't have this check in this form; Outlook 2002–2024 have it. In Outlook 2003 "online" is **[Inferred]** the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit, which is what Outlook 2010–2024 test.
 4. Disabled rules are skipped.
 5. The conditions and exceptions are tested in order, and testing stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)). If they all pass, the actions run in order ([§4](#4-actions)), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
-6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2003 and 2007, the Net Folders action (`0x0141`) set it. So do "delete it" and "permanently delete", which also mark the message as gone, so deleting a message always ends processing.
+6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2002–2007, the Net Folders action (`0x0141`) set it. So do "delete it" and "permanently delete", which also mark the message as gone, so deleting a message always ends processing.
 
 When the run finishes, Outlook saves the rules if any action failed and reported its own error, as the script and redirect actions do, so that the save records the changed RunError.
 
-Outlook 2010 and 2013 run the same steps. In Outlook 2016, steps 3 and 5 were checked and are the same; the others weren't traced. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same. Their runs also have the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID. Microsoft 365's run has the same constants as Outlook 2024's, apart from one trace tag fewer.
+Outlook 2010 and 2013 run the same steps. Outlook 2016's run makes the same checks in the same order as Outlook 2013's, so all six steps are the same. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same. Their runs also have the same trace tags in the same order as Outlook 2016's, and the same constants apart from one message ID. Microsoft 365's run has the same constants as Outlook 2024's, apart from one trace tag fewer.
 
 ## 3. Condition tests
 
@@ -93,7 +94,7 @@ Each condition is a test on the message being processed. Exceptions are tested a
 
 * **Outlook 97**'s evaluator has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables). "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`. "Sent directly to me" reads `PR_MESSAGE_TO_ME`, and "my name in the Cc box" reads `PR_MESSAGE_CC_ME`. The item type (`0x0064`) always matches.
 * **Outlook 98** has the same design. `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test, `0x00E9` ("from senders on my *Exception List*") never matches, and `0x00EA`–`0x00EC` use the junk-mail test ([§3.3](#33-junk-mail)). Document properties are matched with MatchIfMissing pairs ([Rules §8.9.1](Rules.md#891-matchifmissing)).
-* **Outlook 2000** has the same design and tests, plus relevance (`0x00ED`).
+* **Outlook 2000** has the same design and tests, plus relevance (`0x00ED`). Outlook 2002–2010 test relevance on the message's property `0x1084` (`PT_LONG`): `0x00ED` matches when the value is between the parameter's two numbers, inclusive, compared as unsigned numbers.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). It tests `0x00EA`–`0x00EC` with the junk-mail test, which Outlook 2003 replaced with "never matches". In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DD` and `0x00E9` ("from senders on my *Exception List*") count as no match.
 * **Outlook 2007** adds tests for its new conditions:
   * `0x00F4` InfoPath form type: the message class against each parameter's message class.
@@ -126,7 +127,7 @@ A document property condition ([Rules §8.9](Rules.md#89-formparameter)) compare
 
 Which match field applies to each type is in [Rules §8.9](Rules.md#89-formparameter).
 
-Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. A `PT_ERROR` value, which is what Outlook gets for a property the message doesn't have, records that the property is missing, for MatchIfMissing (Outlook 2010). Outlook 2007's branches were checked only for "contains", "is exactly" and integers. Outlook 2013's matcher reads MatchIfMissing in the same way; its branches weren't compared one by one.
+Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. A `PT_ERROR` value, which is what Outlook gets for a property the message doesn't have, records that the property is missing, for MatchIfMissing (Outlook 2010). Every branch of Outlook 2007's and Outlook 2013's matchers was compared with Outlook 2010's, and they are the same: NumberMatch's six tests on signed numbers, the three string tests (a `PT_MV_UNICODE` value joined with `;` first), BoolMatch, DateMatch, and a missing property with MatchIfMissing.
 
 ### 3.3 Junk mail
 
@@ -136,7 +137,7 @@ Outlook reads property `0x1083` from the message with `GetProps`, so it is a pro
 
 ### 3.4 Accounts
 
-Accounts are matched by ID, not by name. Outlook 2003 reads the message's account from the named properties `0x8580` (account name) and `0x8581` (account stamp) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's property `0x00030003` with the number the AccountParameter gives. Outlook 2010–2024 do the same. Not traced in Outlook 2000, 2002 or 2007.
+Accounts are matched by ID, not by name. Outlook 2000 compares the account stamp as a string: it reads only the account stamp (`0x8581`, as an ANSI string), cuts it at its first U+0001 character, and compares what is left, exactly, with the parameter's AccountStamp. Outlook 2003 reads the message's account from the named properties `0x8580` (account name) and `0x8581` (account stamp) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's property `0x00030003` with the number the AccountParameter gives. Outlook 2002, 2007 and 2010–2024 do the same as Outlook 2003.
 
 ### 3.5 This computer
 
@@ -144,7 +145,7 @@ Accounts are matched by ID, not by name. Outlook 2003 reads the message's accoun
 
 ### 3.6 Address books
 
-Outlook 2003 tests the condition by taking the sender's address (`PR_SENDER_EMAIL_ADDRESS`), opening the chosen container, and looking for an entry with that `PR_EMAIL_ADDRESS` and `PR_ADDRTYPE`. Outlook 2010–2024 do the same with the Unicode properties: `PR_SENDER_EMAIL_ADDRESS_W` (`0x0C1F001F`), `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`. Not traced in Outlook 2002 or 2007.
+Outlook 2002–2024 test the condition by taking the sender's address (`PR_SENDER_EMAIL_ADDRESS_W`, `0x0C1F001F`) and address type (`PR_SENDER_ADDRTYPE_W`), opening the chosen container, and looking in its contents for an entry with that `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`. A message without a sender address doesn't match. (This corrects an earlier note, which said Outlook 2003 used the ANSI properties `PR_SENDER_EMAIL_ADDRESS`, `PR_EMAIL_ADDRESS` and `PR_ADDRTYPE`, and only Outlook 2010 and later the Unicode ones.)
 
 ### 3.7 Alert E-mail
 
@@ -172,7 +173,7 @@ What each action does when Outlook runs it (Outlook 2003):
 | `0x013C` Cc | Add recipients with `PR_RECIPIENT_TYPE`. |
 | `0x013E` defer delivery | Compute the delivery time. |
 | `0x013F` custom action | Run the custom action. |
-| `0x0145` add to relevance | Its own handler. |
+| `0x0145` add to relevance | Add the parameter's number to the message's property `0x1084` and store the sum. |
 | `0x0148` print | Print the message. |
 | `0x0149` start application | Its own handler. |
 | `0x014B` run a script | Open the message as an Outlook item and call the VBA procedure ([§4.3](#43-scripts)). |
@@ -188,7 +189,8 @@ The actions collect their changes to the message and save them together.
 **Other versions.**
 
 * **Outlook 98** has a handler for each action from `0x012C` ("move it to the *specified* folder") to `0x0142`. Copy (`0x0139`) uses the same handler as move, "play a sound" (`0x0136`) has its own, and "stop processing more rules" (`0x0142`) is handled by the loop. `0x0134`, `0x0135`, `0x013D` and `0x0140` (hidden, no text) have no handler, as in Outlook 2003.
-* **Outlook 2000**: a failing action sets RunError and turns the rule off ([Rules §5.1](Rules.md#51-ruleheader)). `0x0141` hands the message to Net Folders ([Rules §7.4](Rules.md#74-actions)).
+* **Outlook 2000**: a failing action sets RunError and turns the rule off ([Rules §5.1](Rules.md#51-ruleheader)). `0x0141` hands the message to Net Folders ([Rules §7.4](Rules.md#74-actions)). `0x0143`, `0x0134`, `0x0135`, `0x013D` and `0x0140` go to a default case that does nothing and reports no error. "Add to relevance" (`0x0145`) works as in Outlook 2003, and so it does in Outlook 2002, 2007 and 2010.
+* **Outlook 2002**: `0x0141` (Net Folders) only sets the stop flag, as in Outlook 2003. The actions without a handler (`0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143`) do nothing and, unlike Outlook 2003's, report no error.
 * **Outlook 2007** adds the follow-up flag (`0x0151`, [§4.1](#41-follow-up-flags)) and "clear message's categories" (`0x0152`), which removes the message's `Keywords`. `0x014D` ("have server reply using *a specific message*") still runs like "reply using a template", `0x014E` ("notify me using a .NET notification") still has no handler, and `0x0141` (Net Folders) and `0x0142` ("stop processing more rules") still set the stop flag.
 * **Outlook 2010** adds the retention policy (`0x0153`, [§4.2](#42-retention-policies)). `0x0141` (Net Folders) no longer stops processing: like `0x0143` ("do not search message for commercial or adult content"), it does nothing. `0x014D` ("have server reply using *a specific message*") now has no handler, like `0x0134`, `0x0135`, `0x013D`, `0x0140` (hidden, no text) and `0x014E` ("notify me using a .NET notification"). The custom action (`0x013F`) still runs. "Stop processing more rules" sets the stop flag, and "delete it" also marks the message as deleted and stops.
 * **Outlook 2013** no longer runs the custom action: `0x013F` ("perform *a custom action*") joins the actions without a handler. "Add to relevance" (`0x0145`) does nothing, like `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content"). The other actions run as in Outlook 2010.
@@ -243,6 +245,6 @@ Later updates to Outlook 2010 (14.0.7261.5000 was studied) added a registry valu
 
 Outlook 2013 RTM and its update 15.0.4517.1509 don't have the value. It came with later updates, as in Outlook 2010.
 
-Outlook 2016 RTM (16.0.4266.1001) doesn't have it either. Its update 16.0.5149.1000 (March 2021) does, and treats it as Outlook 2010's updates do for "perform a custom action", "start application" and "run a script": unless the value is non-zero, Outlook refuses them, the wizard won't use them, and a rule that contains one is saved with RunError `1` and gets the RunError bit when it is loaded. It doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. The update also adds a definition method that picks out exactly these three actions; what uses it wasn't traced ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
+Outlook 2016 RTM (16.0.4266.1001) doesn't have it either. Its update 16.0.5149.1000 (March 2021) does, and treats it as Outlook 2010's updates do for "perform a custom action", "start application" and "run a script": unless the value is non-zero, Outlook refuses them, the wizard won't use them, and a rule that contains one is saved with RunError `1` and gets the RunError bit when it is loaded. It doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. The update also adds a definition method that picks out exactly these three actions, and a rule method that uses it to ask whether any of a rule's elements is one of them. What calls that rule method wasn't traced ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
 
 Outlook 2019 (16.0.12026.20320) already has the value and handles it as Outlook 2016's update does. In Outlook 2019 the new definition method is used by a routine that finds a rule's unsafe elements. **[Inferred]** Two routines next to it log diagnostic events ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters)). Outlook 2021 (16.0.14334.21048) and Outlook 2024 (16.0.17932.21140) have the same code ([Decompilation §13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters)), and Microsoft 365's definition method is byte-identical to Outlook 2024's ([§15.3](Decompilation.md#153-definitions-and-parameters)).
