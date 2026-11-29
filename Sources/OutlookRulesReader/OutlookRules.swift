@@ -28,7 +28,7 @@ public struct OutlookRules: CustomDebugStringConvertible {
     /// The rules, in the order Outlook runs them. Edit them and call `getData()` to write them back with the rest of
     /// the file (template directory, server settings and header) unchanged.
     public var rules: [Rule]
-    private var header: RulesHeader
+    internal var header: RulesHeader
     private var footer: RulesFooter?
     /// The MFC schema number of the `CRuleElement` class descriptor, written back as it was read (spec §2.5).
     private var classSchema: UInt16 = 0
@@ -103,8 +103,9 @@ public struct OutlookRules: CustomDebugStringConvertible {
         var rules: [Rule] = []
         /// The count comes from the file, so don't reserve more than it could hold: every rule is at least 10 bytes.
         rules.reserveCapacity(min(Int(header.numberOfRules), dataStream.remainingCount / 10))
+        let rulesVersion = OutlookRules.rulesVersion(header.version, versionStamp: header.versionStamp)
         for _ in 0..<Int(header.numberOfRules) {
-            let rule = try Rule(dataStream: &dataStream, version: header.version, classDeclared: &classDeclared)
+            let rule = try Rule(dataStream: &dataStream, version: rulesVersion, classDeclared: &classDeclared)
             rules.append(rule)
         }
         
@@ -112,13 +113,23 @@ public struct OutlookRules: CustomDebugStringConvertible {
         self.classSchema = classDeclared.schema
         
         if header.version != .outlook97 {
-            self.footer = try RulesFooter(dataStream: &dataStream, version: header.version)
+            self.footer = try RulesFooter(dataStream: &dataStream, version: header.version, versionStamp: header.versionStamp)
         } else {
             self.footer = nil
             self.outlook97TrailingData = Data(try dataStream.readBytes(count: dataStream.remainingCount))
         }
     }
     
+    /// The layout of the rules in a stream. Streams stamped 960706 to 970101, from Outlook 97's pre-release builds,
+    /// have none of the fields added in 970102 or later: no rule Flags, no folder SecondaryStore and no document property
+    /// MatchIfMissing, which is the layout of version-0 streams (spec §3.4). Outlook 97 reads and writes them so.
+    static func rulesVersion(_ version: OutlookRulesVersion, versionStamp: UInt32?) -> OutlookRulesVersion {
+        if version == .outlook97Profile, let stamp = versionStamp, stamp < 970102 {
+            return .signatureZero
+        }
+        return version
+    }
+
     /// The rules that `getData(version:)` leaves out because the format can't store one of their elements (spec §9.4).
     public func unsupportedRules(in version: OutlookRulesVersion) -> [Rule] {
         rules.filter { !$0.isSupported(in: version) }
@@ -141,13 +152,15 @@ public struct OutlookRules: CustomDebugStringConvertible {
         /// Keep the stream's own version stamp when writing the same format, so files from later builds round-trip.
         let versionStamp = version == self.header.version ? self.header.versionStamp : nil
         var classDeclared = ClassDeclaration(schema: classSchema)
+        let writtenStamp = versionStamp ?? RulesHeader.defaultVersionStamp(for: version)
+        let rulesVersion = OutlookRules.rulesVersion(version, versionStamp: writtenStamp)
         for rule in rules {
-            rule.write(to: &dataStream, version: version, versionStamp: versionStamp, classDeclared: &classDeclared)
+            rule.write(to: &dataStream, version: rulesVersion, versionStamp: versionStamp, classDeclared: &classDeclared)
         }
         
         if version != .outlook97 {
             let footer = self.footer ?? RulesFooter()
-            footer.write(to: &dataStream, version: version)
+            footer.write(to: &dataStream, version: version, versionStamp: writtenStamp)
         } else if self.header.version == .outlook97 {
             dataStream.write(outlook97TrailingData)
         }
