@@ -351,13 +351,16 @@ public struct Rule: CustomDebugStringConvertible {
 
         /// Elements (variable), each preceded by its object tag. These are written first so that the
         /// header's data size is measured rather than calculated.
+        /// Outlook 97 and 98 read at most one parameter per element, and Outlook 2000 and later write only the first
+        /// when they write version 970812 (spec §5.3). A rule read from this same format is kept as it was.
+        let firstParameterOnly = contentVersion <= .outlook98 && contentVersion != .signatureZero && sourceVersion != version
         var elementsStream = OutputDataStream()
         for element in elements {
             /// Object Tag (2 bytes, or more for the first element of the stream)
             ObjectTag.write(to: &elementsStream, classDeclared: &classDeclared)
 
             /// Element (variable)
-            element.write(to: &elementsStream, version: contentVersion)
+            element.write(to: &elementsStream, version: contentVersion, firstParameterOnly: firstParameterOnly)
         }
 
         /// Data Size counts the Number of Elements field (2 bytes) and everything after it.
