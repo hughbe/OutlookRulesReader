@@ -141,7 +141,7 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
 
   ![Rules Stream](assets/RulesStream.png)
 
-* **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`. Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)). When a store has no rules message yet, Outlook 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
+* **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`. Outlook 97 keeps the file in the Windows directory instead, at `<Windows directory>\<ProfileName>.rwz`, and makes the profile name a safe file name first ([Storage §3](Storage.md#3-outlook-97s-rules-file)). Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)). When a store has no rules message yet, Outlook 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
 
 Users can also export rules to a `.rwz` file and import them again. When exporting, Outlook 2003 and later offer to write the file in the current format or in a format for Outlook 2002, 2000 or 98 ([§9.4](#94-exporting-to-older-formats)):
 
@@ -378,7 +378,7 @@ Stamps 960706–970811 also cover pre-release builds whose footer or folder fiel
 
 How each version of Outlook recognises a stream:
 
-* **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other.
+* **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102.
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
 * **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
@@ -1100,7 +1100,7 @@ This is a serialized MAPI `ADRLIST`. For each `ADRENTRY`, Outlook 97 writes `ulR
 | NumberOfValues | 4 | `ADRENTRY.cValues`. |
 | BlockSize | 4 | Size in bytes of the block that follows: the PropValue array plus the data area. |
 | PropValues | 16 × NumberOfValues | SPropValue records. |
-| Data | variable | Strings and binary values referenced by offsets. Offsets are measured from the first byte of PropValues. |
+| Data | variable | Strings and binary values referenced by offsets. Offsets are measured from the first byte of PropValues. The values follow one another in property order, with no padding between them, which is how MAPI packs a property block on x86: a 55-byte entry ID is followed directly by the next string. |
 
 **SPropValue (16 bytes)**
 

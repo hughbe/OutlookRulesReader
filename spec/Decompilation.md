@@ -28,6 +28,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [3.3 Server rules](#33-server-rules)
   * [3.4 The rule evaluator](#34-the-rule-evaluator)
   * [3.5 Saving and exporting](#35-saving-and-exporting)
+  * [3.6 Checked by running it](#36-checked-by-running-it)
 * [4. Outlook 98](#4-outlook-98)
   * [4.1 Server forms of elements](#41-server-forms-of-elements)
   * [4.2 Exchange server rules](#42-exchange-server-rules)
@@ -856,9 +857,28 @@ None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load 
 
 | Operation | Code | Layout written |
 |---|---|---|
-| Save to the profile | `0x1003E031` | VersionStamp `970102`; the eight header fields of [Rules §4](Rules.md#4-rulesheader) from the application's settings; `WriteCount` + each rule; then the footer (template directory length and bytes, timestamp, Unknown). |
+| Save | `0x1003E031` | VersionStamp `970102`; the eight header fields of [Rules §4](Rules.md#4-rulesheader) from the application's settings; `WriteCount` + each rule; then the footer (template directory length and bytes, timestamp, Unknown). Written to the rules file, not to the profile (§3.6). |
 | Export Rules | `0x10039E30` | `WriteCount` + each rule (G0). |
-| Load from the profile | `0x1000C713` | Rejects versions below 960706 or above 970102. |
+| Load | `0x10001D13` | Rejects versions below 960706 or above 970102 (§3.6). |
+
+This table used to call the first row "Save to the profile" and give the loader as `0x1000C713`. Running the DLL showed that the save writes only the rules file, and `0x1000C713` is a piece of the loader that the DLL's code layout keeps apart from the rest of it; the loader starts at `0x10001D13`.
+
+### 3.6 Checked by running it
+
+`RULESWIZ.DLL` was also run, in the x86 emulator of the harness in the OrgPlusChartReader repository (`Harness/orgharness/ruleswiz.py`). Python code answers every Windows and MAPI call it makes, so none of it runs on a real system. The DLL's start-up (`DllMain`) runs first, and `0x100011E4` then gives MFC's application object, which holds the rules. A fake MAPI session supplies one profile section, whose properties are kept in Python, and an empty message-stores table.
+
+**Loading** (`0x10001D13`, a method of the application object; its argument is the session).
+
+* It opens the profile section (`IMAPISession::OpenProfileSection`, GUID at `0x10084E38`) and calls `0x1003EB29`, which reads the rules file into an `SPropValue` shaped like the profile property `0x60030102` (the tag is set at `0x1003EC26`).
+* The file's path comes from `0x1003EC4A`: `HrGetOneProp(PR_PROFILE_NAME)`, `GetWindowsDirectoryA`, `\` (`0x10084E98`), the profile name made safe by `0x1003EFB0`, and `.RWZ` (`0x10084E90`).
+* Only when `0x1003EB29` fails does the loader read the profile's own copy, with `HrGetOneProp(0x60030102)` (`0x1000C75A`). Run with the stream in that property and no file, it loaded the stream.
+* `0x1003EFB0` compares the name with the device names listed at `0x1006DE80` (`CON`, `CON:`, `CON::`, … `NUL::`) and, on a match, replaces its last character with `_` (`0x1003F042`). The compare is case-sensitive. It then replaces characters through the table at `0x1006DF40` (`0x1003F047`). Run with test names, `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` became spaces, `CON` became `CO_`, `LPT1:` became `LPT1_`, and `nul` was kept.
+* The version checks are at `0x1000C81E` (below 960706) and `0x1000C856` (above 970102). Each throws a `CArchiveException` with cause `badSchema` (7) and the text "your rules" (string `0xE763`), through `0x100644C0`. Run with streams at 960705, 960706, 970102, 970103 and 970812, only 960706 and 970102 loaded. An Outlook 97 export put in the file's place was refused too.
+* The catch block (`0x1000CC10`) frees the list of rules read so far (`+0x1FC`) and builds the message from string `0xE760` and the exception's own text (string `0xF1B7`, "%1 contains an incorrect schema."). It opens the profile section with `MAPI_MODIFY` and deletes the file (`0x1003EA60`). It sets the application's fields `+0xDC`, `+0xFC`, `+0x100`, `+0x124` and `+0x128` to `0`, `+0xE0` to `2`, `+0xE4` and `+0xE8` to `1`, and the version (`+0x214`) to 970102; a save after this wrote the header fields `0`, `0`, `0`, `0`, `0`, `2`, `1`, `1` and no rules. Then `0x1004199B` looks for the default store in the session's message-stores table (`GetMsgStoresTable` at `0x1001914F`, columns `PR_DEFAULT_STORE` and `PR_ENTRYID`) and, only if it finds one, runs dialog 199, "Updating the server" (`0x1000CD44`). The message box comes last, with `MB_ICONEXCLAMATION`.
+
+**Saving** (`0x1003E031`, a method of the application object). Its arguments are the extension's `IExchExtCallback`, a flag and a `COleDateTime`; the Rules Wizard window passes `1` and its own timestamp (`0x10038473`). It gets the session with `IExchExtCallback::GetSession`, writes the stream into a memory file, and passes it to `0x1003EA93`, which deletes the rules file and writes it again (`DeleteFileA`, `CreateFileA`, `WriteFile`). No run set a property of the profile section.
+
+**Round trip.** Each of the 39 Outlook 97 samples, which are exports, was put in the 970102 layout of §3.5: the stamp, the header fields `0`, `0`, `0`, `0`, `0`, `2`, `1`, `1`, the rules, and a footer with no template directory, a null timestamp and Unknown `0`. Outlook 97 loaded every one with no message and saved it back byte for byte. That includes the four address samples. Their blocks pack the data with no padding between values ([Rules §8.4](Rules.md#84-addressparameter)): in `Outlook97_Cc.rwz` the display name is at `0x80`, the 55-byte entry ID at `0x88`, the address type at `0xBF`, the search key at `0xC4` and the address at `0xDB`, `0xED` bytes in all.
 ## 4. Outlook 98
 
 `OUTLLIB.DLL` comes from `EN/OL98/CORE*.CAB` on the Outlook 98 CD. Its Rules Wizard extension is registered in `rwiz1.ecf` (`Path="OUTLLIB.DLL"`, `Entry Point=ExchEntryPoint`). The file is LZX-compressed across four cabinets and was extracted with `cabextract`.

@@ -12,6 +12,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.1 By version](#21-by-version)
   * [2.2 The "Clear categories on mail" rule](#22-the-clear-categories-on-mail-rule)
   * [2.3 Outlook 98's junk filter](#23-outlook-98s-junk-filter)
+* [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
 
 ## 1. The rules message
 
@@ -85,3 +86,27 @@ Outlook 98 keeps its junk filter as a hidden rule that it builds in memory rathe
 * `BEGIN_AND` and `BEGIN_OR` tokens group the tests.
 
 The file `filters.txt` on the CD describes the same lists in prose. The sender lists are the files `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`, which the user edits through `OUTLAS.DLL`'s dialogs.
+
+## 3. Outlook 97's rules file
+
+Outlook 97 keeps its rules in a file in the **Windows directory**, named after the profile: `<Windows directory>\<profile name>.RWZ`, for example `C:\WINDOWS\Outlook.RWZ` for the profile `Outlook`. The file holds Outlook 97's own copy, a G1 stream at version 970102 ([Rules §3.1](Rules.md#31-generations)). What follows was seen by running Outlook 97's Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+**The file name.** Outlook 97 makes the profile name a safe file name first, in two steps:
+
+1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
+2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
+
+**Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: property `0x60030102` of the profile section.
+
+**Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile.
+
+**A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, it:
+
+1. drops the rules it has read;
+2. deletes the file;
+3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
+4. if it finds the default message store, **[Inferred]** updates the rules on the Exchange server (it shows the "Updating the server" dialog);
+5. shows "There was an error reading your rules: your rules contains an incorrect schema."
+
+It then goes on with no rules. The next save writes a file with those header fields and no rules.
+
