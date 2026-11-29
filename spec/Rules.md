@@ -379,7 +379,7 @@ Outlook identifies format versions with 24-bit *version stamps*. Up to Outlook 2
 | 6 | 1310720 | `0x140000` | **Outlook 2010** (v14) and later. Adds no fields: the layout is the same as 1000000. Outlook 2010–2024 and Microsoft 365 write at most this stamp, and Outlook 2010 adds the element that needs it, `0x0153` ("apply retention policy: *retention policy*"). |
 | 7 | 1376256 | `0x150000` | v15 (Outlook 2013). Never written and never observed in a file. Outlook 2010's, 2013's, 2016's, 2019's, 2021's and 2024's tables of stamps have it, and so does Microsoft 365's, but Outlook 2013–2024 and Microsoft 365 still write `0x140000`, and read this stamp with the Outlook 2002 layout ([§3.2](#32-identifying-the-format), [§5.5](#55-rules-from-newer-versions)). No version studied gives it a layout of its own, so readers can treat it as G2. |
 
-**Outlook's table of stamps.** From Outlook 2002 on, Outlook keeps a table of the stamps it knows, and records a stamp's position in that table next to the stamp in its version words ([§9.1](#91-version-words)). The Index column is that position. Indices 0–7 match the order of a table found in a disassembly of a modern 64-bit Outlook build (`docs/Internals/RWZ Decompilation Notes.docx`). The tables differ by version:
+**Outlook's table of stamps.** From Outlook 2002 on, Outlook keeps a table of the stamps it knows, and records a stamp's position in that table next to the stamp in its version words ([§9.1](#91-version-words)). The Index column is that position. The tables differ by version:
 
 | Version | Table |
 |---|---|
