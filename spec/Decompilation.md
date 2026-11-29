@@ -185,6 +185,8 @@ In §2, a range that runs to 2021 or 2024 gives the addresses up to Outlook 2019
 
 Supports [Rules §1.3](Rules.md#13-the-format-at-a-glance) and [Rules §2.5](Rules.md#25-object-tag).
 
+* **[O97]** Outlook 97's `RULESWIZ.DLL` statically links MFC and contains the class names `CObject`, `CArchive`, `CRule`, `CRuleComponent` and `CRuleElement` ([§3](#3-outlook-97-ruleswizdll)). Rule elements are `CObject`s of class `CRuleElement` (runtime-class schema 0), written with `CArchive::WriteObject`, which is why each has an object tag. A rule (`CRule`) writes its name, Enabled, RunError and ServerRule, then its element list, a `CObList`, with `CObList::Serialize` (so NumberOfElements is an MFC count). `CRule` isn't written as an object, so it has no tag. `CRuleElement::Serialize` writes the element ID and a has-parameter flag, and then calls the parameter object's own `Serialize`. Counts use `CArchive::WriteCount`, strings `CString`'s length encoding, and dates `operator<<(CArchive&, COleDateTime)`.
+* **[O97]** Parameter objects all derive from one base class, whose `Serialize` writes the Reserved field ([§2.9](#29-parameters)). Each element's definition says which parameter class to create, so the class is never written. Most string parameters (words, categories, paths, messages) share a single "Reserved + CString" class.
 * **[O98–2024]** Outlook 98 and later no longer use MFC's `CArchive`, but their own archive classes write the same bytes ([Rules §2.5](Rules.md#25-object-tag), [§4](#4-outlook-98)).
 
 **[O2000]** Outlook 2000 no longer uses MFC's `CArchive`, but its own archive class writes the same bytes. Its writer emits the class descriptor once per archive (a flag on the archive object) and `0x8001` after that. Its reader is looser than MFC's: after `0xFFFF` it reads Schema, NameLength and the name into a 456-byte buffer without checking the name, and it treats **any** other tag as a reference to `CRuleElement`.
@@ -461,7 +463,29 @@ Supports [Rules §6](Rules.md#6-rulesfooter).
 
 Supports [Rules §8](Rules.md#8-parameters).
 
-MFC class names in the headings below are matched to parameters by name only, from strings in Outlook's binaries **[Inferred]**.
+**Class and dialog names.** An earlier analysis of the format gave the parameters these class and dialog names, matched to parameters by name only **[Inferred]**. They aren't in the binaries of Outlook 97, 2013–2024 or Microsoft 365, and Outlook 98–2010 weren't searched, so where the analysis found them is unknown ([Rules §7.8](Rules.md#78-element-names-and-server-support)).
+
+| Rules § | Parameter | Name in the earlier analysis |
+|---|---|---|
+| [8.2](Rules.md#82-itemtypeparameter) | ItemTypeParameter | `CItemParameter` |
+| [8.3](Rules.md#83-wordparameter) | WordParameter | `CWordParameter` |
+| [8.6](Rules.md#86-importanceparameter) | ImportanceParameter | `CImportanceDialog` |
+| [8.7](Rules.md#87-sensitivityparameter) | SensitivityParameter | `CSensitivityDialog` |
+| [8.8](Rules.md#88-categoryparameter) | CategoryParameter | `CCategoryParameter` |
+| [8.9](Rules.md#89-formparameter) | FormParameter | `CFormParameter`, with the dialogs `CFormPropertiesDialog` and `CFormsDialog` |
+| [8.10](Rules.md#810-sizeparameter) | SizeParameter | `CSizeParameter` |
+| [8.11](Rules.md#811-timeparameter) | TimeParameter | `CTimeParameter` |
+| [8.12](Rules.md#812-formtypeparameter) | FormTypeParameter | `CInfoPathFormTypeParameter` (InfoPath) |
+| [8.15](Rules.md#815-accountparameter) | AccountParameter | `CAccountParameter` |
+| [8.17](Rules.md#817-addressbookparameter) | AddressBookParameter | `CABContListDialog` |
+| [8.19](Rules.md#819-folderparameter) | FolderParameter | `CFolderParameter` |
+| [8.20](Rules.md#820-pathparameter--messageparameter) | PathParameter / MessageParameter | `CLaunchFileParameter`, `CMessageParameter`, `CTemplateParameter` |
+| [8.22](Rules.md#822-deferparameter) | DeferParameter | `CDeferDialog` |
+| [8.24](Rules.md#824-relevanceparameter) | RelevanceParameter | `CRelevanceParameter` |
+| [8.25](Rules.md#825-serverreplyparameter) | ServerReplyParameter | `CReplyServerParameter` |
+| [8.27](Rules.md#827-flagforfollowupparameter) | FlagForFollowUpParameter | `ToDoActionDlg` |
+| [8.29](Rules.md#829-flagcolorparameter) | FlagColorParameter | `CColorFlagParameter` |
+
 
 Every parameter starts with a 4-byte **Reserved** field. It MUST be `0` (all 791 parameters observed).
 

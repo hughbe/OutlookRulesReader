@@ -71,7 +71,7 @@ Outlook 2007 and 2010 create this rule once, and record that they have done so i
 
 So a user who deletes the rule doesn't get it back, because the bit stays set. Outlook finds the rule by its elements (`0x0064`, `0x00F6` and `0x0152`), not by its name or Flags.
 
-**Outlook 2010** runs the same code. It creates the same rule, still with VersionStamp 1200000, and sets, keeps or clears the bit in the same cases.
+**Outlook 2010** does the same. It creates the same rule, still with VersionStamp 1200000, and sets, keeps or clears the bit in the same cases.
 
 **Outlook 2013** still loads and saves the field, but no longer makes the rule: the registry value `AcceptCategories` and the rule's name are gone from it. Nothing in Outlook 2013 sets the bit, so it only keeps a `1` it finds. Outlook 2016–2024 are the same: they load and save the field, have no `AcceptCategories` value and don't make the rule. Microsoft 365 has no `AcceptCategories` value either.
 

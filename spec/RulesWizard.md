@@ -21,7 +21,7 @@ As in the format specification, a statement about an Outlook version was read fr
 Outlook keeps a *definition* for each element. Definitions aren't written to the file, but they decide which elements the Rules Wizard offers, which rules can run on the server, and which elements a version keeps when it loads a file. A definition holds:
 
 * the element's group: condition, action, exception, item type (`0x0064`) or event (`0x0190`);
-* its parameter class (the *kind*), which decides the layout in [Rules §8](Rules.md#8-parameters). The kind numbers changed between versions, but the kind isn't written to the file, so that doesn't change the format;
+* the layout of its parameters ([Rules §8](Rules.md#8-parameters)), which isn't written to the file;
 * an **item-type mask** and an **event mask** (below);
 * a **client-only** flag, which matches the client-only column of [Rules §7.8](Rules.md#78-element-names-and-server-support) for every Outlook 97 element ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server));
 * the string ID of its UI text, for example "with %s in the subject". Two more strings come from it: text + 1000 is the placeholder shown underlined until a value is chosen ("specific words"), and text + 2000 is the prompt in the edit dialog ("Specify a word or phrase to search for in the subject:"). For `0x0064` ("for each *message*") the placeholder is "message" and the prompt is "Select a message type:".
@@ -67,7 +67,7 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
   * Saving the list adds a copy under the property's other name with MatchIfMissing `0`.
   * Fields of a form get `0`.
   * Outlook 2007–2013 also record the property's place in the table. In Outlook 2010 and 2013, names the user types in get `0`, and the dialog gets IDs for all 52 names (26 properties under both names) with `GetIDsFromNames` and `MAPI_CREATE`.
-* **Outlook 2016–2024**: the dialog code has the same trace tags and constants as Outlook 2013's. Microsoft 365's does the same work as Outlook 2024's, with one helper inlined ([Decompilation §15.3](Decompilation.md#153-definitions-and-parameters)).
+* **Outlook 2016–2024 and Microsoft 365**: the dialog works as in Outlook 2013 ([Decompilation §15.3](Decompilation.md#153-definitions-and-parameters)).
 
 **Scripts** ([Rules §8.26](Rules.md#826-scriptparameter)). Outlook 2003's "select script" dialog lists the procedures from a list Outlook reads from its VBA project. Each entry has two strings of up to 255 characters, and choosing one copies the first into Name and the second into Function. The dialog finds the current choice by comparing Name. With no procedures, it clears both strings.
 
@@ -92,7 +92,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * Remote mail's "Filter Messages" dialog (1910), "Download only header for items larger than…", doesn't create a rule; only "Download Options" does.
 * The conflict dialog is resource 234 ("Rules Wizard", buttons Client / Server).
 * Each element's text comes from its definition: text, placeholder and prompt, as in Outlook 97 ([§1](#1-element-definitions)). Outlook 2002's English wording matches [Rules §7](Rules.md#7-elements), with "people or distribution list" for *people or public group*.
-* The resources still contain Outlook 97's "Rules Wizard rule set (\*.rst)" file type and its "Your client rules have been modified more recently than your Exchange Server rules" message, but no code that loads them was found.
+* The resources still contain Outlook 97's "Rules Wizard rule set (\*.rst)" file type and its "Your client rules have been modified more recently than your Exchange Server rules" message, but nothing uses them.
 
 **Outlook 2003.** Compared with Outlook 2002:
 
