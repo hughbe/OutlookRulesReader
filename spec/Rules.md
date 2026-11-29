@@ -1272,7 +1272,7 @@ Used by `0x00E1` ("received *in a specific date span*") and `0x020D` ("except if
 | HasBefore | 4 | Non-zero if the "before" bound applies. |
 | Before | 12 | OleDateTime. |
 
-After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times ([Running rules §3](Running.md#3-condition-tests)).
+Outlook 97 matches a message received after the end of the After day (23:59:59) and no later than the start of the Before day (00:00:00), so "after 1 January" starts on 2 January and "before 1 January" ends at its first second ([Running rules §3](Running.md#3-condition-tests)). After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times ([Running rules §3](Running.md#3-condition-tests)).
 
 ### 8.12 FormTypeParameter
 Used by `0x00E4` ("uses the *form name* form"), `0x0210` ("except if it uses the *form name* form"), `0x00F4` ("of the *specific* form type (InfoPath)") and `0x0218` ("except if it is of the *specific* form type (InfoPath)").

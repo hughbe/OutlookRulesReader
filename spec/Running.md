@@ -62,6 +62,15 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
 
 When the run finishes, Outlook saves the rules if any action failed and reported its own error, as the script and redirect actions do, so that the save records the changed RunError.
 
+**Outlook 97** was checked by running its own rules code on test messages ([Decompilation §3.4](Decompilation.md#34-the-rule-evaluator)):
+
+* It runs the rules when a message arrives, and when one is sent. A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
+* It first saves the message, then goes through the rules in list order.
+* It skips a rule whose Enabled is `0`; any other value counts as enabled.
+* A rule's conditions are combined with AND, and an exception is its condition inverted.
+* "Delete it" ends the run: the rules after it don't run, and those before it keep their effect.
+* The actions' changes to the message are collected and written once, at the end of the run, and only if the message was opened for writing (`PR_ACCESS_LEVEL` = `1`). So two "assign it to the *category*" rules give one write with both categories.
+
 Outlook 2010 and 2013 run the same steps. Outlook 2016 makes the same checks in the same order as Outlook 2013, so all six steps are the same. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same, and the rest of the run matches Outlook 2016's; so does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)).
 
 ## 3. Condition tests
@@ -92,7 +101,26 @@ Each condition is a test on the message being processed. Exceptions are tested a
 
 **Other versions.**
 
-* **Outlook 97** has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables). "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`. "Sent directly to me" reads `PR_MESSAGE_TO_ME`, and "my name in the Cc box" reads `PR_MESSAGE_CC_ME`. The item type (`0x0064`) always matches.
+* **Outlook 97** has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables). "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`. The item type (`0x0064`) always matches. Running its tests on test messages showed what each condition reads:
+
+  | Element | Outlook 97's test |
+  |---|---|
+  | `0x00C8` ("where my name is in the To box"), `0x00CA` ("where my name is not in the To box") | `PR_MESSAGE_TO_ME` is set, or (for `0x00CA`) not set or missing. |
+  | `0x00E2` ("where my name is in the Cc box") | `PR_MESSAGE_CC_ME`. |
+  | `0x00E3` ("where my name is in the To or Cc box") | `PR_MESSAGE_TO_ME` or `PR_MESSAGE_CC_ME`. `PR_MESSAGE_RECIP_ME` alone doesn't match. |
+  | `0x00C9` ("sent only to me") | `PR_MESSAGE_TO_ME`, one name in `PR_DISPLAY_TO` (no `;`), and an empty `PR_DISPLAY_CC`. |
+  | `0x00CB` ("from *people or public group*") | The sender's `PR_SENDER_SEARCH_KEY` equals the search key of one of the parameter's addresses, byte for byte (its trailing NUL included). |
+  | `0x00CC` ("sent to *people or public group*") | A To or Cc recipient's `PR_SEARCH_KEY` equals one of the parameter's. Bcc recipients don't count. |
+  | `0x00CD`, `0x00CE`, `0x00CF` (words in the subject, body, or either) | [§3.1](#31-words). |
+  | `0x00D2` ("marked as *importance*"), `0x00D3` ("marked as *sensitivity*") | `PR_IMPORTANCE` or `PR_SENSITIVITY` equals the parameter. |
+  | `0x00D7` ("assigned to *category* category") | One of the message's `Keywords` equals one of the parameter's categories, ignoring case. A keyword that only contains it doesn't match. |
+  | `0x00DC` ("which is an automatic reply") | `PR_MESSAGE_CLASS` is `IPM.Note.Rules.OofTemplate.Microsoft`, ignoring case. |
+  | `0x00DE` ("which has an attachment") | `PR_MESSAGE_FLAGS` has `MSGFLAG_HASATTACH` (`0x10`). `PR_HASATTACH` is not read. |
+  | `0x00E0` ("with a size *in a specific range*") | `PR_MESSAGE_SIZE`, rounded up to whole kilobytes, is between the two sizes, both included: with 10 and 20, 9217 bytes matches and 20481 doesn't. |
+  | `0x00E1` ("received *in a specific date span*") | `PR_MESSAGE_DELIVERY_TIME`, in local time, is after the end (23:59:59) of the After day and no later than the start (00:00:00) of the Before day ([Rules §8.11](Rules.md#811-timeparameter)). |
+  | `0x00E4` ("uses the *form name* form") | `PR_MESSAGE_CLASS` equals one of the parameter's message classes, ignoring case. A longer class such as `IPM.Contact.Sub` doesn't match `IPM.Contact`. |
+  | `0x00E5` ("with *specific words* in the recipient's address") | The upper-cased words in a recipient's `PR_SEARCH_KEY` (for example `SMTP:NAME@EXAMPLE.COM`), not in `PR_EMAIL_ADDRESS`. |
+  | `0x00E6` ("with *specific words* in the sender's address") | Only when `PR_SENDER_ADDRTYPE` is `SMTP` (ignoring case): the upper-cased words in `PR_SENDER_SEARCH_KEY`. |
 * **Outlook 98** has the same design. `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test, `0x00E9` ("from senders on my *Exception List*") never matches, and `0x00EA`–`0x00EC` use the junk-mail test ([§3.3](#33-junk-mail)). Document properties are matched with MatchIfMissing pairs ([Rules §8.9.1](Rules.md#891-matchifmissing)).
 * **Outlook 2000** has the same design and tests, plus relevance (`0x00ED`). Outlook 2002–2010 test relevance on the message's property `0x1084` (`PT_LONG`): `0x00ED` matches when the value is between the parameter's two numbers, inclusive, compared as unsigned numbers.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). It tests `0x00EA`–`0x00EC` with the junk-mail test, which Outlook 2003 replaced with "never matches". In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DD` and `0x00E9` ("from senders on my *Exception List*") count as no match.
@@ -111,7 +139,7 @@ Each condition is a test on the message being processed. Exceptions are tested a
 
 How Outlook matches a word condition ([Rules §8.3](Rules.md#83-wordparameter)). In every version the match is a substring search that ignores case and word boundaries:
 
-* **Outlook 97** matches the whole phrase as a substring of the subject or body, ignoring case.
+* **Outlook 97** matches the whole phrase as a substring of the subject or body, ignoring case: "word" matches "HELLO WORD" and "swordfish", but not "world". An empty or missing subject or body doesn't match.
 * **Outlook 98** lowercases the text and the word and searches for the word in the text.
 * **Outlook 2002–2013** match if any parameter occurs anywhere in the text, comparing upper-cased characters through Office's string search. Outlook 2010 and 2013 slide the word along the text and compare it at each position. Outlook 2016–2024 do this through a routine in `Mso30Win32Client.dll`, also with mode `1`.
 * In Outlook 2003–2010, an empty or missing subject or body never matches.
@@ -188,6 +216,25 @@ What each action does when Outlook runs it (Outlook 2003):
 The actions collect their changes to the message and save them together.
 
 **Other versions.**
+
+* **Outlook 97** has a handler for each action in its table. Running them showed what each does to a message that has arrived or is being sent:
+
+  | Action | What Outlook 97 does |
+  |---|---|
+  | `0x012C` ("move it to the *specified* folder"), `0x0139` ("move a copy to the *specified* folder") | Opens the folder's store and the folder, creates a message there and copies the message into it, filling in the sender (`PR_SENDER_NAME`, `PR_SENDER_ENTRYID`, `PR_SENT_REPRESENTING_NAME`) and the times (`PR_CLIENT_SUBMIT_TIME`, `PR_MESSAGE_DELIVERY_TIME`) if the message has none. A move then clears the original's pending non-read notification (`SetReadFlag` with `CLEAR_NRN_PENDING`) and deletes it. |
+  | `0x012D` ("delete it") | Moves the message to Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`) and ends the run ([§2](#2-processing-the-rules)). |
+  | `0x012E` ("forward it to *people or public group*") | Creates a message in the Outbox, copies the message into it, sets the subject to "FW: " and the original subject, the class to `IPM.Note`, `PR_SENTMAIL_ENTRYID` to Sent Items and `PR_AUTO_FORWARDED`, replaces the recipients with the parameter's, and submits it. |
+  | `0x012F` ("reply using *a specific template*") | Works through Outlook's object model (`Outlook.Application`). |
+  | `0x0130` ("display *a specific message* in the New Item Alert window") | Hands the message to the New Item Alert window. |
+  | `0x0131` ("flag message for *action in a number of days*") | Sets the flag text (named property `0x8530` in `PSETID_Common`), `PR_FLAG_STATUS` = `2`, `PR_REPLY_REQUESTED` and `PR_RESPONSE_REQUESTED`, and the due date, now plus the parameter's days, in `PR_REPLY_TIME` and the reminder times (`0x8502`, `0x8560`), with the reminder on (`0x8503`) and `0x8531` = `2`. |
+  | `0x0132` ("clear the Message flag") | Removes those properties and turns the reminder off. |
+  | `0x0133` ("assign it to the *category* category") | Adds each category to the message's `Keywords`, unless an equal keyword is already there, ignoring case. |
+  | `0x0136` ("play *a sound*") | If the file exists, plays it with Windows' `PlaySound`. If it doesn't, does nothing. |
+  | `0x0137` ("mark it as *importance*") | Sets `PR_IMPORTANCE`. |
+  | `0x013A` ("notify me when it is read"), `0x013B` ("notify me when it is delivered") | Set `PR_READ_RECEIPT_REQUESTED` or `PR_ORIGINATOR_DELIVERY_REPORT_REQUESTED`. |
+  | `0x013C` ("Cc the message to *people or public group*") | Adds the parameter's addresses as Cc recipients. |
+  | `0x013E` ("defer delivery by *a number of* minutes") | Sets `PR_DEFERRED_DELIVERY_TIME` to now plus the parameter's minutes. |
+  | `0x013F` ("perform *a custom action*") | Loads the custom action's DLL. If it can't, the action is skipped without a message. |
 
 * **Outlook 98** has a handler for each action from `0x012C` ("move it to the *specified* folder") to `0x0142`. Copy (`0x0139`) uses the same handler as move, "play a sound" (`0x0136`) has its own, and "stop processing more rules" (`0x0142`) is handled by the loop. `0x0134`, `0x0135`, `0x013D` and `0x0140` (hidden, no text) have no handler, as in Outlook 2003.
 * **Outlook 2000**: a failing action sets RunError and turns the rule off ([Rules §5.1](Rules.md#51-ruleheader)). `0x0141` hands the message to Net Folders ([Rules §7.4](Rules.md#74-actions)). `0x0143`, `0x0134`, `0x0135`, `0x013D` and `0x0140` go to a default case that does nothing and reports no error. "Add to relevance" (`0x0145`) works as in Outlook 2003, and so it does in Outlook 2002, 2007 and 2010.
