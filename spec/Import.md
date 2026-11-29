@@ -69,7 +69,7 @@ Rules come from Outlook Express's own rules manager, a COM object (CLSID `{626BA
 | 20 | no conditions (all messages) | | | |
 | 0–4, 16–19 | not imported | | | |
 
-A criterion whose value is a list (`VT_BLOB` of strings) becomes one word parameter per string ([Rules §8.3](Rules.md#83-wordparameter)).
+A criterion whose value is a list (`VT_BLOB` of strings) becomes one word parameter per string ([WordParameter](Parameters/WordParameter.md)).
 
 ## 5. Later versions of Outlook
 

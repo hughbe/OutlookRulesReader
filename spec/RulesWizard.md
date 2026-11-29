@@ -31,12 +31,12 @@ Outlook keeps a *definition* for each element. Definitions aren't written to the
 
 The wizard offers an element, and a rule is consistent, only if both of the element's masks overlap the rule's. The rule's masks are built from:
 
-* its `0x0064` ("for each *message*") item types ([Rules §8.2](Rules.md#82-itemtypeparameter)), and
-* its `0x0190` ("apply this rule *after the message arrives*") events ([Rules §8.1](Rules.md#81-eventparameter)): `0x1` = arrives, `0x4` = sent.
+* its `0x0064` ("for each *message*") item types ([ItemTypeParameter](Parameters/ItemTypeParameter.md)), and
+* its `0x0190` ("apply this rule *after the message arrives*") events ([EventParameter](Parameters/EventParameter.md)): `0x1` = arrives, `0x4` = sent.
 
 For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages.
 
-Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it would be an item type Outlook 97 never defines. In the event mask, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`, and the third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for that third event. Outlook 2010 clears event bit `0x2` in every definition, and Outlook 98–2002 reserve item-type bits `0x2` and `0x4` that no item type uses ([Rules §8.2](Rules.md#82-itemtypeparameter)).
+Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it would be an item type Outlook 97 never defines. In the event mask, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`, and the third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for that third event. Outlook 2010 clears event bit `0x2` in every definition, and Outlook 98–2002 reserve item-type bits `0x2` and `0x4` that no item type uses ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
 ### 1.3 Hidden and refused elements
 
@@ -45,7 +45,7 @@ Later versions add tests that hide or refuse elements:
 * **Hidden elements.** In Outlook 2010–2024 and Microsoft 365, the wizard leaves out an element it may not offer, unless the rule already contains it. That is the case when a flag in its definition is clear, which is true only for Alert E-mail (`0x00F3`): only alerts create that condition. Outlook 2010 and 2013 also hide the InfoPath elements (`0x00F4`, `0x0218`) when InfoPath isn't available; Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath. Outlook 2013–2024 and Microsoft 365 also hide "perform a custom action" (`0x013F`).
 * **Refused elements.** Outlook 2010 RTM won't let the wizard use the relevance elements (`0x00ED`, `0x0145`). Its later updates also refuse the custom action, "start application" and "run a script" unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)). Outlook 2013 and 2016 RTM refuse only the custom action. Outlook 2016's later updates (16.0.5149.1000 was studied) also refuse "start application" and "run a script" unless unsafe actions are allowed, so their wizard no longer offers them, even in a rule that already contains them ([Running §6](Running.md#6-unsafe-actions)). Outlook 2019–2024 do the same.
 * **Server-only actions.** Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`). Outlook 2002 and 2003 never use it. Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST. Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions. **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
-* **Availability.** Outlook 2010 and 2013 offer the retention policy action (`0x0153`) only when retention policies are available. Outlook 2013 also offers "mark it as *importance*" (`0x0137`, [Rules §8.6](Rules.md#86-importanceparameter)) only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`. The interface is undocumented. **[Inferred]** Only Exchange ActiveSync stores support it, such as an Outlook.com account added in Outlook 2013, so Outlook doesn't offer "mark it as importance" for them. Outlook 2016–2024 make the same two tests. Microsoft 365 still calls both tests from the same place, but the routine behind the `0x0137` test wasn't compared with Outlook 2024's. The evidence is in [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§11.2](Decompilation.md#112-definitions-and-parameters), [§12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters) and [§15.3](Decompilation.md#153-definitions-and-parameters).
+* **Availability.** Outlook 2010 and 2013 offer the retention policy action (`0x0153`) only when retention policies are available. Outlook 2013 also offers "mark it as *importance*" (`0x0137`, [ImportanceParameter](Parameters/ImportanceParameter.md)) only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`. The interface is undocumented. **[Inferred]** Only Exchange ActiveSync stores support it, such as an Outlook.com account added in Outlook 2013, so Outlook doesn't offer "mark it as importance" for them. Outlook 2016–2024 make the same two tests. Microsoft 365 still calls both tests from the same place, but the routine behind the `0x0137` test wasn't compared with Outlook 2024's. The evidence is in [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§11.2](Decompilation.md#112-definitions-and-parameters), [§12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters) and [§15.3](Decompilation.md#153-definitions-and-parameters).
 
 ### 1.4 The rule-set mask
 
@@ -60,17 +60,17 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
 
 ## 2. Filling in parameters
 
-**Document properties** ([Rules §8.9.1](Rules.md#891-matchifmissing)). How the Document or Form Properties dialog sets MatchIfMissing:
+**Document properties** ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)). How the Document or Form Properties dialog sets MatchIfMissing:
 
 * **Outlook 2000** never sets it. Its Document Properties dialog keeps a non-zero value when it saves the list again, and adds a copy of that property with the tag of the property's other name (for example `Subject` and `Document Subject`) and MatchIfMissing `0`.
 * **Outlook 2003–2013** do set it:
-  * When the user picks one of the Office document properties from the dialog's menu ([Rules §8.9.2](Rules.md#892-office-document-properties)), the new property gets MatchIfMissing `1`.
+  * When the user picks one of the Office document properties from the dialog's menu ([FormParameter: Office document properties](Parameters/FormParameter.md#office-document-properties)), the new property gets MatchIfMissing `1`.
   * Saving the list adds a copy under the property's other name with MatchIfMissing `0`.
   * Fields of a form get `0`.
   * Outlook 2007–2013 also record the property's place in the table. In Outlook 2010 and 2013, names the user types in get `0`, and the dialog gets IDs for all 52 names (26 properties under both names) with `GetIDsFromNames` and `MAPI_CREATE`.
 * **Outlook 2016–2024 and Microsoft 365**: the dialog works as in Outlook 2013 ([Decompilation §15.3](Decompilation.md#153-definitions-and-parameters)).
 
-**Scripts** ([Rules §8.26](Rules.md#826-scriptparameter)). Outlook 2003's "select script" dialog lists the procedures from a list Outlook reads from its VBA project. Each entry has two strings of up to 255 characters, and choosing one copies the first into Name and the second into Function. The dialog finds the current choice by comparing Name. With no procedures, it clears both strings.
+**Scripts** ([ScriptParameter](Parameters/ScriptParameter.md)). Outlook 2003's "select script" dialog lists the procedures from a list Outlook reads from its VBA project. Each entry has two strings of up to 255 characters, and choosing one copies the first into Name and the second into Function. The dialog finds the current choice by comparing Name. With no procedures, it clears both strings.
 
 ## 3. Dialogs by version
 
@@ -98,7 +98,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 **Outlook 2003.** Compared with Outlook 2002:
 
 * The Rules Wizard becomes **Rules and Alerts** on the Tools menu. Dialog 2300 is now "E-mail Rules", and a new page 2302, "Manage Alerts", lists Office alerts (2334 "New Alert", with an alert source or web site address; 2335 "Alert Properties", with Alert Source, Alert Description, Modify Alert and View Item). These alerts are what create condition `0x00F3` ("which is an *Alert E-mail*").
-* New dialog 2336, "Select Flag Color" ("Flag message using this color"), for `0x0150` ([Rules §8.29](Rules.md#829-flagcolorparameter)).
+* New dialog 2336, "Select Flag Color" ("Flag message using this color"), for `0x0150` ([FlagColorParameter](Parameters/FlagColorParameter.md)).
 * Renamed: 2313 "Notification Message" → "Alert Message", for `0x0130` ("display *a specific message* in the New Item Alert window"); 2321 "New Messages of Interest" → "New Item Alerts".
 * Removed: 1910 "Filter Messages" and 2323.
 * The wizard's templates come in two groups, "Stay Organized" and "Stay Up to Date", plus the blank rules "Check messages when they arrive" and "Check messages after sending". New among them are "Flag messages from someone with a colored flag" and "Send an alert to my mobile device when I get messages from someone". The others include moving messages from someone, with specific words in the subject or sent to a distribution list, deleting a conversation, showing mail in the New Item Alert window, playing a sound, and assigning categories.
@@ -153,7 +153,7 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 **Import Rules** reads only G0 files. A stream with a version stamp, including Outlook 97's own copy and Outlook 98's files, is refused like any file it can't read, with "The file you are trying to import has an improper format. No rules were added." It reads the whole file before adding anything, so a refused file adds no rules. Every Outlook 97 sample, imported and exported again, comes back byte for byte when its folders resolve (below).
 
-**Folders.** When the dialog shows the rules, on opening and after Import Rules, Outlook 97 checks the folder of every "move it to" and "move a copy to" action against the message stores in the profile ([Rules §8.19](Rules.md#819-folderparameter)). It opens the store and then the folder, by their entry IDs:
+**Folders.** When the dialog shows the rules, on opening and after Import Rules, Outlook 97 checks the folder of every "move it to" and "move a copy to" action against the message stores in the profile ([FolderParameter](Parameters/FolderParameter.md)). It opens the store and then the folder, by their entry IDs:
 
 | The folder | What Outlook 97 does |
 |---|---|

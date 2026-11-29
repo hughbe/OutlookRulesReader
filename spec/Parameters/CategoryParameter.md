@@ -1,0 +1,42 @@
+# CategoryParameter
+
+Category names, separated by `;`.
+
+| | |
+|---|---|
+| Used by | [`0x0133`](../Elements/0x0133.md) assign it to the *category* category, `0x00D7` assigned to *category* category, and its exception `0x0203` |
+| Fields after Reserved | Categories |
+| In this library | `CategoryParameter` |
+
+## Layout
+
+| Field | Size | Description |
+|---|---|---|
+| Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
+| Categories | variable | [String](../Rules.md#22-string). Category names separated by `;`, ANSI before version 1000000 and UTF-16 from it. |
+
+## Values
+
+* **One string for all the categories**, unlike WordParameter, which has one parameter per word. For example "Blue Category;Orange Category" (Outlook 2007's sample).
+* **The message's side.** A message's categories are its `Keywords`, a multi-valued string property. Outlook 97 splits the parameter at `;`, compares each name with each keyword ignoring case, and doesn't split the keywords ([0x0133](../Elements/0x0133.md#running), [Running §3](../Running.md#3-condition-tests) for `0x00D7`).
+
+## Versions
+
+The layout is the same in every version. Its string is ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+
+| Version | Format it writes | Strings | This layout |
+|---|---|---|---|
+| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Its parameter class: [§3.2](../Decompilation.md#32-parameter-classes). |
+| Outlook 98 | G1, 970812 | ANSI | The same layout: Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
+| Outlook 2000 | G1, 970812 or 980413 ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)) | ANSI | Checked: reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | G2, 1100000 | UTF-16 | The same layout: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. Outlook 2007's samples have this layout. |
+| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## Evidence
+
+* Outlook 97's parameter kind for it, `0x08`: [Decompilation §3.2](../Decompilation.md#32-parameter-classes) and [§3.1](../Decompilation.md#31-element-definitions).
+* What Outlook 97 does with it: [Decompilation §3.4](../Decompilation.md#34-the-rule-evaluator).
