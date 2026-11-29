@@ -13,6 +13,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [1.4 The rule-set mask](#14-the-rule-set-mask)
 * [2. Filling in parameters](#2-filling-in-parameters)
 * [3. Dialogs by version](#3-dialogs-by-version)
+* [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 
 ## 1. Element definitions
 
@@ -75,7 +76,7 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
 
 How the user interface changed, version by version. Dialog numbers are resource IDs, which stay the same across versions.
 
-**Outlook 97.** The Rules Wizard add-in. Its Options dialog has "Update server" (Manually, Automatically, Update Now) and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It can export rules (G0), and its resources include a "Rules Wizard rule set (\*.rst)" file type.
+**Outlook 97.** The Rules Wizard add-in. Its Options dialog (2322) has "Update server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It exports and imports G0 files ([§4](#4-import-export-and-folders-in-outlook-97)), and its resources include a "Rules Wizard rule set (\*.rst)" file type.
 
 **Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
@@ -143,3 +144,22 @@ How the user interface changed, version by version. Dialog numbers are resource 
 **Outlook 2024.** The same dialogs and element texts as Outlook 2021, byte for byte ([Decompilation §14.7](Decompilation.md#147-rules-and-alerts-dialogs)).
 
 **Microsoft 365** (November 2026). The same dialogs and strings as Outlook 2024, byte for byte ([Decompilation §15.7](Decompilation.md#157-rules-and-alerts-dialogs)).
+
+## 4. Import, export and folders in Outlook 97
+
+What follows was seen by running Outlook 97's Rules Wizard dialog and its Import Rules and Export Rules ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+**Export Rules** writes a G0 file: the rule count and the rules in the dialog's list, with no header or footer ([Rules §3.1](Rules.md#31-generations)). With no rules in the list it writes nothing and shows "There are no rules defined for export." A rule name without a tab gets one, as when Outlook 97 saves its own copy ([Rules §5.1](Rules.md#51-ruleheader)).
+
+**Import Rules** reads only G0 files. A stream with a version stamp, including Outlook 97's own copy and Outlook 98's files, is refused like any file it can't read, with "The file you are trying to import has an improper format. No rules were added." It reads the whole file before adding anything, so a refused file adds no rules. Every Outlook 97 sample, imported and exported again, comes back byte for byte when its folders resolve (below).
+
+**Folders.** When the dialog shows the rules, on opening and after Import Rules, Outlook 97 checks the folder of every "move it to" and "move a copy to" action against the message stores in the profile ([Rules §8.19](Rules.md#819-folderparameter)). It opens the store and then the folder, by their entry IDs:
+
+| The folder | What Outlook 97 does |
+|---|---|
+| Found, and the user can change it | Keeps it, with the folder's current display name as FolderName |
+| Found, and it is the top of the store's folders | Keeps it, with the store's display name as FolderName |
+| Found, but the user can't change it | Empties the folder (both entry IDs and FolderName), disables the rule and sets RunError |
+| Its store isn't in the profile, or it isn't in the store | The same |
+
+Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
