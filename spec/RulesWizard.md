@@ -16,6 +16,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
 * [6. Renaming a rule in Outlook 97](#6-renaming-a-rule-in-outlook-97)
+* [7. Modifying a rule in Outlook 97](#7-modifying-a-rule-in-outlook-97)
 
 ## 1. Element definitions
 
@@ -166,7 +167,7 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
 
-**The Exchange server.** When the window opens and the server has Inbox Assistant rules that are turned on, Outlook 97 offers to convert them, unless "Prompt to convert Inbox Assistant rules" is off ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). When the window saves and updates are automatic, and when the user clicks Update Now, it uploads its rules to the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
+**The Exchange server.** When the window opens, Outlook 97 compares its rules with the server's and asks which to keep when they differ; if the user cancels, the window doesn't open ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). When the window opens and the server has Inbox Assistant rules that are turned on, Outlook 97 offers to convert them, unless "Prompt to convert Inbox Assistant rules" is off ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). When the window saves and updates are automatic, and when the user clicks Update Now, it uploads its rules to the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
 ## 5. Making a rule in Outlook 97
 
@@ -241,3 +242,9 @@ The other values use dialogs that belong to Outlook, MAPI or Windows. These were
 What follows was seen by running Rename in Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 The Rename dialog (2324) is titled "Rename *name* rule" and starts with the rule's name, without the template. The new name replaces the name, and the template is kept after the tab ([Rules §5.1](Rules.md#51-ruleheader)). The dialog refuses an empty name ("The rule must have a name. Please type one in the "New name of rule" box, or click Cancel.") and a name longer than 256 characters ("Please enter no more than 256 characters."). It keeps a tab typed into the name, so a rule renamed "Tab", TAB, "inside" is saved as `Tab\tinside\tBuild as I go`.
+
+## 7. Modifying a rule in Outlook 97
+
+What follows was seen by running Modify in Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are ticked on their pages, its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.

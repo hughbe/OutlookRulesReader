@@ -204,13 +204,15 @@ When Outlook reads the server's rules, it turns them back into its own rules:
 
 ## 6. Client and server rules conflict
 
-From Outlook 98, Outlook compares the rules it has with the rules on the server, using the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)) and the newest timestamp in the server rules' provider data.
+From Outlook 97, Outlook compares the rules it has with the rules on the server, using the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)) and the newest timestamp in the server rules' provider data. (An earlier version of this section said the comparison started in Outlook 98 and that Outlook 97 never compares the Timestamp.)
 
-* **Outlook 98** checks when it reads the server's rules, noting whether any local rule could go to the server. If neither side has rules, nothing happens. If both do and the stored footer Timestamp equals the server's newest, nothing happens either. Otherwise it shows a dialog: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved. Which rules do you want to save?" with Client, Server and Cancel.
-  * **Client** keeps the local rules to be uploaded.
+* **Outlook 97** checks when the Rules Wizard window opens with an Exchange mailbox. The server's side is its Rules Wizard rules (provider "RuleOrganizer"). The local side is whether any local rule could go to the server. If neither side has rules, nothing happens. If both do and the footer Timestamp equals the server's newest, nothing happens either. Otherwise it shows dialog 234: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved. Which rules do you want to save?" with Client, Server and Cancel.
+  * **Client** keeps the local rules and their Timestamp, and uploads them at once.
   * **Server** takes the server's timestamp and deletes the local rules that would go to the server.
   * If the chosen side has no rules, Outlook first asks "There are no rules in your current selection. Do you wish to proceed?" and shows the dialog again on No.
-  * The message "Your client rules have been modified more recently than your Exchange Server rules" is still in the resources and still unused, as in Outlook 97.
+  * **Cancel**: the Rules Wizard window doesn't open.
+  * So when the server doesn't have the rules a file holds, for example after the file is copied to another profile, Outlook 97 asks whenever a local rule could go to the server.
+* **Outlook 98** makes the same check, with the same dialog and answers, when it reads the server's rules. Its resources still hold the message "Your client rules have been modified more recently than your Exchange Server rules", which nothing uses.
 * **Outlook 2000** makes the same check, with the same dialog.
 * **Outlook 2002** asks: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" (Client / Server).
 * **Outlook 2003 and 2007** keep that prompt. Outlook 2007 rewords it: "The rules on this computer do not match the rules on Microsoft Exchange. …".
@@ -224,7 +226,7 @@ From Outlook 98, Outlook compares the rules it has with the rules on the server,
 
 **How Outlook keeps the footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)):
 
-* **Outlook 97**: when the Rules Wizard window saves, it supplies this timestamp; other saves write the stored value again. `RULESWIZ.DLL` has the message "Your client rules have been modified more recently than your Exchange Server rules", but no code uses it, so Outlook 97 never compares this timestamp.
+* **Outlook 97**: when the Rules Wizard window saves, it supplies this timestamp; other saves write the stored value again. The window compares it with the server's when it opens (above). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which no code uses.
 * **Outlook 2002** keeps it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200). It uses `0x5AE980E0` for "none", and writes that value as a null OleDateTime. Each upload sets it to the provider-data timestamp ([§2.3](#23-recording-the-upload)).
 * **Outlook 2003–2024** keep the "none" value `0x5AE980E0`.
 

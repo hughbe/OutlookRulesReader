@@ -634,7 +634,7 @@ Outlook 97 reads each footer field only if the stream's version is new enough: T
 
 **TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Outlook 2000–2024 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
 
-**Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 97 writes the timestamp but never compares it. For a stream too old to have one (before 960820), it writes a valid timestamp of `0.0` (1899-12-30), not a null one. Outlook 2002–2013 keep it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200), use `0x5AE980E0` for "none", and write that value as a null OleDateTime.
+**Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 97 compares it when its Rules Wizard window opens. For a stream too old to have one (before 960820), it writes a valid timestamp of `0.0` (1899-12-30), not a null one. Outlook 2002–2013 keep it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200), use `0x5AE980E0` for "none", and write that value as a null OleDateTime.
 
 Observed values:
 
