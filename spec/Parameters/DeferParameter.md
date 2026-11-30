@@ -21,6 +21,8 @@ DeferParameter holds a number of minutes.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Minutes | 4 | |
 
+Outlook 97's dialog accepts only 1 to 120 minutes ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
 ## Versions
 
 The layout is the same in every version, and it has no strings, so its bytes are the same in every format too. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.

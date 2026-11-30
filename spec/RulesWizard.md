@@ -15,6 +15,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [3. Dialogs by version](#3-dialogs-by-version)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
+* [6. Renaming a rule in Outlook 97](#6-renaming-a-rule-in-outlook-97)
 
 ## 1. Element definitions
 
@@ -77,7 +78,7 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
 
 How the user interface changed, version by version. Dialog numbers are resource IDs, which stay the same across versions.
 
-**Outlook 97.** The Rules Wizard add-in. Its Options dialog (2322) has "Update server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It exports and imports G0 files ([§4](#4-import-export-and-folders-in-outlook-97)), and its resources include a "Rules Wizard rule set (\*.rst)" file type. Its wizard for a new rule has pages 2301 and 2303–2306, as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)).
+**Outlook 97.** The Rules Wizard add-in. Its Options dialog (2322) has "Update server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules §4](Rules.md#4-rulesheader)). It exports and imports G0 files ([§4](#4-import-export-and-folders-in-outlook-97)), and its resources include a "Rules Wizard rule set (\*.rst)" file type. Its wizard for a new rule has pages 2301 and 2303–2306, as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)). Rename is dialog 2324 ([§6](#6-renaming-a-rule-in-outlook-97)), and "Rules in Error" is 2326. Its resources also hold a "Run Rules Now" dialog (2327), but no code in it opens that dialog.
 
 **Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
@@ -199,7 +200,7 @@ Every page shows the rule description, with each value to fill in underlined.
 
 The template's name is saved after the rule's name, separated by a tab ([Rules §5.1](Rules.md#51-ruleheader)).
 
-**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, nothing changes. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. With the first template left as it was, the question wasn't asked, but the rule still became empty.
+**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, nothing changes. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. Outlook 97 asks only once the rule has been changed: after the user picked another template, or ticked an element. Before that, it empties the rule without asking.
 
 **Values.** Clicking an underlined value opens a dialog for it:
 
@@ -215,19 +216,28 @@ The template's name is saved after the rule's name, separated by a tab ([Rules �
 | `0x00E1` received *in a specific date span* | Date Received (2318): After and Before, each with a box to tick |
 | `0x0130` notify me using *a specific message* | Notification Message (2313) |
 | `0x0131` flag message for *action in a number of days* | Flag Message (2316): a flag, and "By" a number of days |
-| `0x013F` perform *a custom action* | Select Custom Action (2309) |
+| `0x013E` defer delivery by *a number of* minutes | Deferred Delivery (2310): from 1 to 120 minutes ([DeferParameter](Parameters/DeferParameter.md)) |
+| `0x013F` perform *a custom action* | Select Custom Action (2309): the actions installed on this computer ([CustomActionParameter](Parameters/CustomActionParameter.md)) |
+
+Each exception opens its condition's dialog; only the prompts differ slightly.
 
 The other values use dialogs that belong to Outlook, MAPI or Windows. These were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
 
-* **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to" and "forward it to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
+* **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
 * **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
 * **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([PathParameter](Parameters/PathParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
 * **Forms**: for "uses the *form*" (`0x00E4`), Outlook's form chooser, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)). The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
 
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 
-**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". With an Exchange mailbox, Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.", with or without an Exchange mailbox. A long name is shortened in it, for example to "people or distributio...". An empty name is refused: "This rule must have a name. Please specify a name for this rule." The name box takes up to 256 characters.
 
 **The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, its placeholder while the value isn't set, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
 
 **The order of the elements.** Outlook 97 keeps a rule's elements in a fixed order, whatever order the user ticks them in. It also sorts the elements of every rule it loads, so it always saves them in this order ([Rules §5.4](Rules.md#54-element-order)).
+
+## 6. Renaming a rule in Outlook 97
+
+What follows was seen by running Rename in Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+The Rename dialog (2324) is titled "Rename *name* rule" and starts with the rule's name, without the template. The new name replaces the name, and the template is kept after the tab ([Rules §5.1](Rules.md#51-ruleheader)). The dialog refuses an empty name ("The rule must have a name. Please type one in the "New name of rule" box, or click Cancel.") and a name longer than 256 characters ("Please enter no more than 256 characters."). It keeps a tab typed into the name, so a rule renamed "Tab", TAB, "inside" is saved as `Tab\tinside\tBuild as I go`.
