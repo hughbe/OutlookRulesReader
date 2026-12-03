@@ -19,6 +19,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [7. Modifying a rule in Outlook 97](#7-modifying-a-rule-in-outlook-97)
 * [8. The rest of the window in Outlook 97](#8-the-rest-of-the-window-in-outlook-97)
 * [9. Create Rule in Outlook 97](#9-create-rule-in-outlook-97)
+* [10. How Outlook 97 loads the Rules Wizard](#10-how-outlook-97-loads-the-rules-wizard)
 
 ## 1. Element definitions
 
@@ -274,4 +275,25 @@ In a window that shows a received message, Outlook 97 adds "Create Rule..." to t
 * "flagged for *action*" (`0x00D0`): the message's flag.
 * "assigned to *category*" (`0x00D7`): the message's categories, joined with "; " ([CategoryParameter](Parameters/CategoryParameter.md)).
 
-Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name.
+Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name. Outlook 97 then saves the rules and, if updates are automatic, updates the Exchange server ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
+
+## 10. How Outlook 97 loads the Rules Wizard
+
+What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+The Rules Wizard is an Exchange client extension in `RULESWIZ.DLL`. It exports `ExchEntryPoint` and `ExchEntryPoint2`, which are the same function. Outlook makes one extension object for each context, and the object installs itself only when the major build version Outlook reports is `0x000D`. Otherwise it declines.
+
+| Context | What it does |
+|---|---|
+| Session (`1`) | Finds the default store and asks it for new-mail notifications. |
+| Main window (`2`) | Adds "&Rules Wizard..." to the end of the menu that holds Outlook's command `0x86`. Starts the handler for deferred action messages if it hasn't started ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). |
+| Read note (`7`) | Adds "Create &Rule..." to the same menu ([§9](#9-create-rule-in-outlook-97)). |
+| Send note (`6`), post notes (`8`, `9`), report (`10`), resend (`11`) | Installs, with no menu command. |
+| Other contexts, such as the address book, search and property sheets | Declines. |
+
+The first object to install creates the alert window ([`0x0130`](Elements/0x0130.md)) and the Rules in Error window ([Running §5](Running.md#5-errors)), both hidden.
+
+* **Interfaces.** The object has the commands, session events and message events interfaces. It has no user events, property sheets or advanced criteria.
+* **Commands.** It takes two command IDs and uses only the first. Its status bar text is "Rules Wizard QueryHelpText" and its tooltip "Rules Wizard". Help for the command shows a message box: "Called through CRuleWizardCommands::Help()", then "Contained in RULESWIZ.DLL". It adds no toolbar button. Asked about button 0 of any toolbar, it describes one for its command, named "Rules Wizard". **[Inferred]** These texts and the button are left over from development.
+* **New mail.** For each new-mail notification from the default store, it opens the message and runs the rules for received messages ([Running §1](Running.md#1-when-rules-run)). It doesn't look at the folder the message arrived in. It does nothing when no enabled rule is for received messages. The session event for delivery does nothing.
+* **Sent mail.** When a message is submitted, it prepares a run for sent messages, if an enabled rule is for them. When Outlook has finished writing the message, it runs it. A second submit before then drops the first run. This works in any context the object installed in. The other message events do nothing.

@@ -15,6 +15,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 * [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
 * [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
+* [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -112,3 +113,15 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 **For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 10. Outlook 97 crashes on a recipient with no address type
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the run crashes. This happened even when an earlier recipient had already matched.
+
+**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type.
+
+**For a reader or writer.** Nothing in the rules file causes this. **[Inferred]** Real messages' recipients almost always have an address type, so it is rare.
+
+**Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator).
