@@ -17,6 +17,8 @@ As in the format specification, a statement about an Outlook version was read fr
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
 * [6. Renaming a rule in Outlook 97](#6-renaming-a-rule-in-outlook-97)
 * [7. Modifying a rule in Outlook 97](#7-modifying-a-rule-in-outlook-97)
+* [8. The rest of the window in Outlook 97](#8-the-rest-of-the-window-in-outlook-97)
+* [9. Create Rule in Outlook 97](#9-create-rule-in-outlook-97)
 
 ## 1. Element definitions
 
@@ -248,3 +250,28 @@ The Rename dialog (2324) is titled "Rename *name* rule" and starts with the rule
 What follows was seen by running Modify in Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are ticked on their pages, its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.
+
+## 8. The rest of the window in Outlook 97
+
+What follows was seen by running Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+* **New** puts the new rule at the top of the list.
+* **Copy** adds a copy named "Copy of *name*" at the end of the list. The copy keeps the rule's elements and template, and starts turned off, with ServerRule `0` ([Rules §5.1](Rules.md#51-ruleheader)).
+* **Delete** asks 'Delete rule "*name*"?', with a long name shortened, and deletes only on Yes.
+* **Move Up** and **Move Down** move the selected rule, and so the order in which the rules run.
+* **Options** (2322) shows the header's "Update server" and "Prompt to convert Inbox Assistant rules" settings, and OK writes them back and sets ServerRulesOutOfDate ([Rules §4.4](Rules.md#44-server-settings), [§4.5](Rules.md#45-inbox-assistant-settings)). The window's OK doesn't save the rules file for a change of options alone; the options are written with the next save.
+* **Rules in Error** (2326) isn't in the window. It is a window of its own, which lists rules that failed while running ([Running §5](Running.md#5-errors)).
+
+## 9. Create Rule in Outlook 97
+
+What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+In a window that shows a received message, Outlook 97 adds "Create Rule..." to the menu. It opens the wizard of [§5](#5-making-a-rule-in-outlook-97) at the conditions page, for received messages, with no template. Some conditions come with their values taken from the message:
+
+* "from" (`0x00CB`): the message's sender, and "sent to" (`0x00CC`): its recipients. Both are listed twice: once at the top with these values, and once in their usual places without.
+* "with *specific words* in the subject" (`0x00CD`) and "in the subject or body" (`0x00CF`): the whole subject.
+* "marked as *importance*" (`0x00D2`) and "marked as *sensitivity*" (`0x00D3`): the message's.
+* "flagged for *action*" (`0x00D0`): the message's flag.
+* "assigned to *category*" (`0x00D7`): the message's categories, joined with "; " ([CategoryParameter](Parameters/CategoryParameter.md)).
+
+Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name.

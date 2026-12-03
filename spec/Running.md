@@ -91,11 +91,11 @@ The actions collect their changes to the message and save them together. Each ac
 
 ## 5. Errors
 
-When an action fails, Outlook 2002 and later turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running. Outlook 2010 posts the update to its main thread when needed. An action that has no handler reports an error for its rule.
+When an action fails, Outlook 97, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running. (An earlier version of this section said this began with Outlook 2002.) Outlook 2010 posts the update to its main thread when needed. An action that has no handler reports an error for its rule.
 
 How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over time:
 
-* **Outlook 97** gives new rules `0`. It copies and saves the field but never reads it.
+* **Outlook 97** gives new rules `0`. When an action fails while running, it sets RunError to `1` and Enabled to `0`, and adds the rule to its Rules in Error window with a message, for example "Cannot move to the '*folder*' folder." The window is made, hidden, when Outlook's main window opens, and shown at the first failure. Checked by running a "move it to" rule whose folder wasn't in the store. Outlook 97 copies and saves the field but doesn't read it.
 * **Outlook 98** runs the actions one by one. After each, it sets RunError to the action's HRESULT, so a failure stores an error code such as `0x80004005` rather than `1`, and sets Enabled to whether the action succeeded. A failure also shows an error naming the rule. The remaining actions still run, and a later success resets both fields.
 * **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.
 * **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed. When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message. Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.

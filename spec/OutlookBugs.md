@@ -31,7 +31,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Versions.** Outlook 97. Not traced in later versions.
 
-**What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Outlook 97's own server form of `0x00CA` ("where my name is not in the To box") is exactly such a test, so it doesn't survive the round trip either. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way.
+**What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). (An earlier version of this entry said that it doesn't survive that round trip either.)
 
 **Checked.** This was seen by running Outlook 97's own code.
 

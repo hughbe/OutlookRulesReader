@@ -24,7 +24,7 @@ CustomActionParameter holds four strings.
 | Options | variable | String. |
 | Value | variable | String. |
 
-Outlook 97's dialog lists the values of the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`. Choosing one sets Name to the value's name and Location to its data, for example `C:\TOOLS\ARCH.DLL;3`. Options and Value stay empty, and Finish accepts them so; **[Inferred]** the dialog's Change button, which wasn't run, lets the action's DLL set them ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+Outlook 97's dialog lists the values of the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`. Choosing one sets Name to the value's name and Location to its data as it is, for example `4.0;C:\TOOLS\ARCH.DLL;3`. Options and Value stay empty, and Finish accepts them so. The dialog's Change button, read from the code but not run, sets them through the action's DLL. It expects Location as `4.0;` then the DLL's path, then optionally `;` and an export number (`1` if there is none). It loads the DLL, calls that export, asks the object it returns for the interface `{00020E11-0000-0000-C000-000000000046}`, and copies the two strings of up to 255 characters that the object gives back into Options and Value ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 
 Outlook 2013–2024 still read and write this layout, but no longer run the action ([Rules §7.4](../Rules.md#74-actions)).
 
