@@ -12,13 +12,14 @@ AddressParameter holds a list of recipients, MatchAny and IsCc.
 
 * [Layout](#layout)
 * [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
 * [Evidence](#evidence)
 
-This is a serialized MAPI `ADRLIST`. For each `ADRENTRY`, Outlook 97 writes `ulReserved1` and `cValues`, copies the property array into one block (MAPI `ScCopyProps`), relocates its pointers to offsets from 0 (`ScRelocProps`), and writes the block's size and bytes. The uninitialised bytes inside `SPropValue`s are copied as they were in memory.
+## Layout
+
+This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its properties copied into one block whose pointers are turned into offsets ([Versions](#versions) says how each version makes the block).
 
 **[Inferred]** [`0x00DA`](../Elements/0x00DA.md) ("sent to *people or public group* as Cc") and [`0x00DB`](../Elements/0x00DB.md) ("sent to *people or public group*"), which no definition table has, also carry one, because Outlook 97 reads an address list from them when it runs them.
-
-## Layout
 
 | Field | Size | Description |
 |---|---|---|
@@ -72,27 +73,32 @@ Observed property tags:
 
 Even G2 files may use `PT_STRING8` properties. The property types are independent of the format generation.
 
-**Versions.**
-
-* **Outlook 98** copies each entry's properties with `ScDupPropset` and relocates them with `ScRelocProps`. It has no conversion step, since every format it writes is ANSI.
-* **Outlook 2000** writes an entry with no values as BlockSize `0` and no block, and an empty address list as NumberOfEntries `0`. When showing the rule, it lists at most 10 names, and takes each name from a `PT_STRING8` PR_DISPLAY_NAME.
-* **Outlook 2002–2024** copy and relocate the properties in the same way, giving the same layout as Outlook 97. When writing a format older than 1000000 they first convert the properties with `HrConvertSPropValues`, **[Inferred]** to ANSI, so that older versions can read them.
-
 ## Versions
 
-The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
+The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Every version makes the block the same way: it copies the entry's properties into one block and turns the block's pointers into offsets from 0. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
 
-| Version | Format it writes | Strings | This layout |
-|---|---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | G1, 970812 | ANSI | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 | ANSI | Checked ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | UTF-16 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. |
-| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | Format it writes | Strings | How it writes the list |
+|---|---|---|---|---|
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Copies each entry's properties into one block with MAPI's `ScCopyProps`, and turns the pointers into offsets with `ScRelocProps`. The uninitialised bytes inside each `SPropValue` are copied as they were in memory. Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
+| Outlook 98 | Sample | G1, 970812 | ANSI | `Outlook98_From.rwz` and the other Outlook 98 samples. Copies the properties with `ScDupPropset` and turns the pointers into offsets with `ScRelocProps`. It has no conversion step, since every format it writes is ANSI. |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Like Outlook 98, but an entry with no values is written as BlockSize `0` with no block, and an empty list as NumberOfEntries `0` ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | Like Outlook 98, but when writing a format older than 1000000 it first converts the properties with `HrConvertSPropValues`, **[Inferred]** to ANSI, so that older versions can read them ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Sample | G2, 1100000 | UTF-16 | No change from Outlook 2002. `Outlook2003All.rwz` ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003. `Outlook2007_From_Default.rwz` and Outlook 2007's other exports. |
+| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## In the Rules Wizard
+
+The wizard fills the list in from the address book, and shows the names in the rule's description.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | Keeps the recipients exactly as the address book gives them: every property of each, in the address book's order, with none added or dropped. A recipient with only a display name keeps only that ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 98 | Not checked | |
+| Outlook 2000 | Read the code | Shows at most 10 names in the rule's description, taking each from a `PT_STRING8` PR_DISPLAY_NAME. |
+| Outlook 2002–Microsoft 365 | Not checked | |
 
 ## Evidence
 

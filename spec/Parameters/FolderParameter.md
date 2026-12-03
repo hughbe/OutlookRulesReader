@@ -12,6 +12,7 @@ FolderParameter holds the folder's and store's entry IDs and the folder's name.
 
 * [Layout](#layout)
 * [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
 * [Evidence](#evidence)
 
 ## Layout
@@ -22,25 +23,32 @@ FolderParameter holds the folder's and store's entry IDs and the folder's name.
 | FolderEntryID | variable | Counted entry ID of the target folder. |
 | StoreEntryID | variable | Counted entry ID of the store that holds the folder. |
 | FolderName | variable | String. Display name. |
-| SecondaryStore | 4 | Added in version 970718, so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 check the version; Outlook 2010 sets the field to `0` when loading an older stream. **[Unknown]** Always `1` observed. |
-
-Outlook 97 checks the folder when its Rules Wizard dialog shows the rule. It sets FolderName to the folder's current display name, or the store's for the top of the store's folders. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)).
+| SecondaryStore | 4 | Added in version 970718, so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 check the version. **[Unknown]** Always `1` observed. |
 
 ## Versions
 
-The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
+The layout is the same in every version, except that Outlook 97's formats have no SecondaryStore. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
 
-| Version | Format it writes | Strings | This layout |
-|---|---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | G1, 970812 | ANSI | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 | ANSI | Checked ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | UTF-16 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. |
-| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | Format it writes | Strings | This layout |
+|---|---|---|---|---|
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | No SecondaryStore. Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
+| Outlook 98 | Sample | G1, 970812 | ANSI | `Outlook98_MoveToFolder.rwz` and `Outlook98_MoveCopyToFolder.rwz`. Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003. `Outlook2007_MoveToFolder_Default.rwz`, `Outlook2007_MoveCopyToFolder_Default.rwz` and their `_2002` exports. |
+| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | Like Outlook 2007, but sets SecondaryStore to `0` when loading an older stream. Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## In the Rules Wizard
+
+The wizard fills it in from Outlook's folder chooser.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | Takes the folder's and the store's entry IDs and the folder's display name from the chooser, or the store's name for the top of the store's folders. Refuses a folder the user can't change ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). When the dialog shows the rule, Outlook 97 checks the folder again and sets FolderName to its current name. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)). |
+| Outlook 98–Microsoft 365 | Not checked | |
 
 ## Evidence
 

@@ -1,0 +1,114 @@
+# Bugs in Outlook's rules
+
+This document lists mistakes in how Outlook reads, writes, converts or runs rules: places where Outlook does something its own design doesn't intend, or loses what a rule says. Each entry says which versions have it, what happens, and where the evidence is. A reader or writer of rules files may need to allow for them.
+
+As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn't seen directly. The evidence, with addresses, is in the [decompilation notes](Decompilation.md).
+
+## Contents
+
+* [1. Converting some Inbox Assistant rules crashes Outlook 97](#1-converting-some-inbox-assistant-rules-crashes-outlook-97)
+* [2. Outlook 97 converts "not sent to me" into "sent to me"](#2-outlook-97-converts-not-sent-to-me-into-sent-to-me)
+* [3. Outlook 97 switches off Inbox Assistant rules it can't convert](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)
+* [4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read](#4-outlook-20022024-write-an-empty-slot-that-outlook-2010-cant-read)
+* [5. Outlook 2016 compares the date span in UTC](#5-outlook-2016-compares-the-date-span-in-utc)
+* [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
+* [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
+* [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
+* [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
+
+## 1. Converting some Inbox Assistant rules crashes Outlook 97
+
+**Versions.** Outlook 97. Outlook 98 handles the same rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+
+**What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each action into an element. An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`. That element isn't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Adding it to the converted rule, Outlook 97 reads the missing definition through a null pointer.
+
+**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. **[Inferred]** Outlook 97 crashes. Nothing above the Rules Wizard, in Outlook itself, was run.
+
+**For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 2. Outlook 97 converts "not sent to me" into "sent to me"
+
+**Versions.** Outlook 97. Not traced in later versions.
+
+**What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
+
+**Checked.** This was seen by running Outlook 97's own code.
+
+**Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 3. Outlook 97 switches off Inbox Assistant rules it can't convert
+
+**Versions.** Outlook 97. Outlook 98 deletes the rules it converts; what it does with the others wasn't traced.
+
+**What happens.** Converting, Outlook 97 turns off on the server every Inbox Assistant rule it has read, including rules it couldn't convert: for example a rule that tests the message class, which it reports as "failed to import". Such a rule then no longer runs anywhere: it isn't among the user's rules, and the server ignores it. It isn't deleted, so turning it on again with the Inbox Assistant brings it back.
+
+**Checked.** This was seen by running Outlook 97's own code.
+
+**Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
+
+**Versions.** Written by Outlook 2002–2024; refused when reading by Outlook 2010.
+
+**What happens.** When Outlook writes a rule whose element list has an empty slot, it writes the null object tag `0x0000` with nothing after it. Outlook 2010 doesn't accept that tag when it reads, so it can't load what it wrote. No sample contains one.
+
+**Evidence.** [Rules §2.5](Rules.md#25-object-tag).
+
+## 5. Outlook 2016 compares the date span in UTC
+
+**Versions.** Outlook 2016 before its update 16.0.5149.1000. The update fixes it when an Office update switch is on, and Outlook 2019–2024 fix it unless an Office setting turns the fix off.
+
+**What happens.** "Received *in a specific date span*" (`0x00E1`) compares the message's received time, as stored in UTC, with dates the user entered in local time. **[Inferred]** The span is off by the time zone's offset.
+
+**Evidence.** [`0x00E1`](Elements/0x00E1.md#running).
+
+## 6. Outlook 97's size exception misses the bounds
+
+**Versions.** Outlook 97, on the Exchange server. Later versions weren't checked.
+
+**What happens.** On the server, "with a size *in a specific range*" (`0x00E0`) becomes "`PR_MESSAGE_SIZE` at least the minimum and at most the maximum". Its exception, `0x020C` ("except if it has a size *in a specific range*"), should be the opposite. Instead Outlook 97 uploads it as the opposite of "more than the minimum and less than the maximum". So a message whose size is exactly the minimum or the maximum matches the condition, but the exception doesn't exclude it. On the client, an exception is its condition's test inverted ([Running §3](Running.md#3-condition-tests)), so the same rule can treat such a message differently on the server and on the client.
+
+**Checked.** This was seen by running Outlook 97's own code.
+
+**Evidence.** [`0x00E0`](Elements/0x00E0.md#on-the-exchange-server), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 7. Outlook 97 forwards a message twice
+
+**Versions.** Outlook 97. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
+
+**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs *all* its rules on the message again, including the forward, so a second copy is sent. "Delete it" also runs again.
+
+**Checked.** Outlook 97's side was seen by running its own code: it uploaded the forward rule with `OP_FORWARD`, and running a deferred action message for the other rule sent a forward. **[Inferred]** The server also sends one, as its rule says.
+
+**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 8. Outlook 97 can't test some form fields
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), Outlook 97 offers a form's fields of several types, but two of them can't be tested:
+
+* A multi-valued number field (`PT_MV_LONG`) offers no test to choose. Added to the list, its record has StringMatch `-1` and no value.
+* For a Unicode text field (`PT_UNICODE`), the dialog takes the text, but the record has an empty StringValue.
+
+**Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types.
+
+**For a reader or writer.** A DocumentProperty record from Outlook 97 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
+
+**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 9. Outlook 97 loses a custom action's export number
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)). To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs. The next save writes Location with the NUL in it. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`. If the action's export has another number, it isn't found, and the action is skipped without a message.
+
+**Checked.** This was seen by running Outlook 97's own code with a stand-in DLL whose action is export `3`: after Change, the rule was saved as `4.0;C:\EXCHANGE\RULEACT.DLL`, NUL, `3`, and when it ran, Outlook asked the DLL for export `1`.
+
+The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
+
+**For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

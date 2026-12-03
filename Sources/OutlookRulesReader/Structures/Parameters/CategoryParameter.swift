@@ -12,7 +12,12 @@ public struct CategoryParameter: RuleParameter {
     public var rawCategories: String
     public var categories: [String] {
         get {
-            return rawCategories.count == 0 ? [] : rawCategories.components(separatedBy: ";")
+            /// As Outlook 97 reads them when it runs the rule: split at `;`, with the spaces around each name
+            /// trimmed and empty names left out (spec CategoryParameter). Outlook 97's Create Rule joins names
+            /// with `"; "`.
+            return rawCategories.components(separatedBy: ";")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
         } set {
             rawCategories = newValue.joined(separator: ";")
         }

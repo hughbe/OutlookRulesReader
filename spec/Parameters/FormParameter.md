@@ -13,8 +13,10 @@ FormParameter holds form names, document properties and message classes.
 * [Layout](#layout)
 * [MatchIfMissing](#matchifmissing)
 * [Office document properties](#office-document-properties)
+* [Forms' fields](#forms-fields)
 * [Document properties](#document-properties)
 * [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
 * [Evidence](#evidence)
 
 ## Layout
@@ -22,7 +24,7 @@ FormParameter holds form names, document properties and message classes.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Forms | variable | String. Form display names separated by `;`. |
+| Forms | variable | String. Form display names separated by `;`. Outlook 97 separates them with `; `, a semicolon and a space. |
 | NumberOfProperties | 2 (or 6) | Number of DocumentProperty records that follow, as a Count ([Rules §2.1](../Rules.md#21-count)). It is narrower than NumberOfClasses because Outlook 97 writes it as an MFC count. |
 | Properties | variable | DocumentProperty records. |
 | NumberOfClasses | 4 | Number of message classes that follow. This count is a `u32`. |
@@ -51,8 +53,8 @@ FormParameter holds form names, document properties and message classes.
 
 ## MatchIfMissing
 
-* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. Outlook 97 always creates it as `0`, and the dialog has no control for it, but when running rules it honours a non-zero value.
-* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98, although only Outlook 2003 and later create pairs.
+* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. The dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). **[Inferred]** Since both records test the same property, the pair behaves like one record with `0`, both in Outlook 97 and in the later versions below: when the property is missing, the second record fails the condition.
+* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (above).
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
 
 ## Office document properties
@@ -90,6 +92,16 @@ The document properties Outlook 2003 and later offer are named properties in `PS
 
 The first property of a pair has the internal name's tag, and Field holds the menu text. The menu texts differ slightly from the display names, for example `Creation Time` and `Last Author`. Outlook 2007's, 2010's and 2013's tables are identical to Outlook 2003's.
 
+Outlook 97's menu has the same 26 properties in this order, with these menu texts, under "Document fields". When its dialog opens, it asks the Inbox for the IDs of all 52 names in `PS_PUBLIC_STRINGS`. A record's PropTag has the internal name's ID with an ANSI type: `PT_STRING8` for the text properties, Keywords included, `PT_LONG` for the counts and `PT_SYSTIME` for the dates.
+
+## Forms' fields
+
+Outlook 97's dialog also offers the fields of forms the user chooses with "Forms..." in its menu. Each chosen form adds its display name to Forms and its message class to Classes, and its fields to the menu. A field's record has PropTag with the ID of the field's name in `PS_PUBLIC_STRINGS` and the field's own type, and MatchIfMissing `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)):
+
+* Only fields of these types are offered: `PT_I2`, `PT_LONG`, `PT_BOOLEAN`, `PT_STRING8`, `PT_UNICODE`, `PT_SYSTIME`, `PT_MV_LONG` and `PT_MV_STRING8`. Floating-point, currency, `PT_I8`, `PT_CLSID` and binary fields are left out.
+* Text fields offer "contains", "is (exactly)" and "doesn't contain"; numbers the six NumberMatch tests, with `PT_I2` in NumberValue1 and `PT_LONG` in NumberValue2; booleans "Yes" and "No"; dates "before" and "after", stored at midnight.
+* A `PT_MV_LONG` field offers no test, and its record has StringMatch `-1`. A `PT_UNICODE` field's record has an empty StringValue, whatever was typed ([Outlook's bugs §8](../OutlookBugs.md#8-outlook-97-cant-test-some-form-fields)).
+
 ## Document properties
 
 A document property condition compares each property of the message with the values in its DocumentProperty record. How Outlook 2003 compares each type:
@@ -105,19 +117,34 @@ Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_
 
 ## Versions
 
-The layout is the same in every version. Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format, so the table stops changing there.
+The layout is the same in every version. Its Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), and its String8 is ANSI in every format ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
 
-| Version | Format it writes | Strings | This layout |
-|---|---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | G1, 970812 | ANSI | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 | ANSI | Checked ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | UTF-16 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. |
-| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | Format it writes | Strings | This layout |
+|---|---|---|---|---|
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00DF`](../Elements/0x00DF.md#samples). |
+| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x00DF`](../Elements/0x00DF.md#samples). |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | Read the code | G2, 1000000 | UTF-16, and ANSI for the String8 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Read the code | G2, 1100000 | UTF-16, and ANSI for the String8 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16, and ANSI for the String8 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00DF`](../Elements/0x00DF.md#samples). |
+| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16, and ANSI for the String8 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16, and ANSI for the String8 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16, and ANSI for the String8 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## In the Rules Wizard
+
+The wizard fills it in from the Document or Form Properties dialog.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | The Document or Form Properties dialog (2311) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Its fields and tests are in [Office document properties](#office-document-properties) and [Forms' fields](#forms-fields). |
+| Outlook 98 | Not checked |  |
+| Outlook 2000 | Read the code | Never sets MatchIfMissing. Saving the list adds a copy of a property that has it set, under the property's other name, with MatchIfMissing `0` ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
+| Outlook 2002 | Read the code | The Document or Form Properties dialog (2311): field, condition and value ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003 | Read the code | An Office document property picked from the menu gets MatchIfMissing `1`, and a form's field gets `0`. Saving the list adds a copy under the property's other name with MatchIfMissing `0` ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
+| Outlook 2007 | Read the code | Like Outlook 2003, but the dialog gains an "Add to List" button ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)), and records each property's place in the table ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
+| Outlook 2010–2013 | Read the code | Like Outlook 2007, but names the user types in get MatchIfMissing `0`, and the dialog gets the IDs of all 52 names with `GetIDsFromNames` ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
+| Outlook 2016–Microsoft 365 | Read the code | No change from Outlook 2013 ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
 
 ## Evidence
 

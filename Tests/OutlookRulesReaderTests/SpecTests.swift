@@ -683,6 +683,79 @@ final class SpecTests: XCTestCase {
         XCTAssertTrue(file.rules[0].exceptions[0].parameters.isEmpty)
         XCTAssertEqual(data, file.getData())
     }
+
+    /// The Outlook 97 samples made by running Outlook 97's own Export Rules (spec/Decompilation.md §3.6): every exception
+    /// Outlook 97 defines, document properties and "mark it as sensitivity".
+    func testOutlook97ExportedByTheHarness() throws {
+        let exceptions = try OutlookRules(data: try getData(name: "Outlook97_Exceptions", fileExtension: "rwz"))
+        let ids = exceptions.rules.flatMap { $0.elements.map { $0.identifier.rawValue } }.filter { $0 >= 0x01F4 }
+        XCTAssertEqual([0x01F4, 0x01F5, 0x01F6, 0x01F7, 0x01F8, 0x01F9, 0x01FA, 0x01FB, 0x01FC, 0x01FE, 0x01FF, 0x0203, 0x0208,
+                        0x020A, 0x020B, 0x020C, 0x020D, 0x020E, 0x020F, 0x0210, 0x0211, 0x0212], ids)
+        XCTAssertEqual(22, exceptions.rules.count)
+        XCTAssertEqual("except 0x01F4", exceptions.rules[0].name)
+
+        let properties = try OutlookRules(data: try getData(name: "Outlook97_WithSelectedPropertiesOfDocumentsOrForms", fileExtension: "rwz"))
+        XCTAssertEqual([.eventFlags, .itemType, .withSelectedPropertiesOfDocumentOrFormsCondition],
+                       properties.rules[0].elements.map { $0.identifier })
+
+        let sensitivity = try OutlookRules(data: try getData(name: "Outlook97_MarkAsSensitivity", fileExtension: "rwz"))
+        let parameter = try XCTUnwrap(sensitivity.rules[0].elements.last?.parameter as? SensitivityParameter)
+        XCTAssertEqual(.markSensitivityAction, sensitivity.rules[0].elements.last?.identifier)
+        XCTAssertEqual(2, parameter.rawSensitivity)
+    }
+
+    /// Made by Outlook 97's own Rules Wizard in the harness, then exported (spec Rules Wizard §5 and §9).
+    func testOutlook97WizardSamples() throws {
+        // Ticked in reverse, written in Outlook 97's order (spec §5.4); read back and written unchanged.
+        let orderData = try getData(name: "Outlook97_ElementOrder", fileExtension: "rwz")
+        let order = try OutlookRules(data: orderData)
+        XCTAssertEqual([0x0190, 0x0064, 0x00C8, 0x00C9, 0x0132, 0x012D, 0x01F4, 0x01F5],
+                       order.rules[0].elements.map { $0.identifier.rawValue })
+        XCTAssertEqual(orderData, order.getData(version: .outlook97))
+
+        // A rule the library builds gets the same order, whatever order its elements are given in.
+        let built = Rule(eventFlags: .afterReceived, name: "sent directly to me", templateName: "Build as I go",
+                         conditions: [RuleElement(identifier: .sentOnlyToMeCondition), RuleElement(identifier: .nameInToBoxCondition)],
+                         actions: [RuleElement(identifier: .deleteAction), RuleElement(identifier: .clearFlagAction)],
+                         exceptions: [RuleElement(identifier: .sentOnlyToMeException), RuleElement(identifier: .nameInToBoxException)])
+        XCTAssertEqual(order.rules[0].elements.dropFirst(2).map { $0.identifier }, built.elements.map { $0.identifier })
+
+        // An Office document property is written twice: MatchIfMissing 1, then the same record with 0.
+        let pair = try OutlookRules(data: try getData(name: "Outlook97_DocumentPropertyPair", fileExtension: "rwz"))
+        let records = try XCTUnwrap(pair.rules[0].conditions.first?.parameter as? FormParameter).documentProperties
+        XCTAssertEqual([1, 0], records.map { $0.rawMatchIfMissing })
+        XCTAssertEqual(["Author", "Author"], records.map { $0.field })
+        XCTAssertEqual(records[0].rawPropTag, records[1].rawPropTag)
+        XCTAssertEqual(["Smith", "Smith"], records.map { $0.stringValue })
+
+        // Two form fields Outlook 97 can't test (spec OutlookBugs §8): Unicode text loses its value, and a
+        // multi-valued number has StringMatch -1. Both are kept as read.
+        let oddData = try getData(name: "Outlook97_FormFieldsNotTested", fileExtension: "rwz")
+        let odd = try OutlookRules(data: oddData)
+        let fields = try odd.rules.map { try XCTUnwrap($0.conditions.first?.parameter as? FormParameter).documentProperties[0] }
+        XCTAssertEqual(["Text", "Count"], fields.map { $0.field })
+        XCTAssertEqual([0x001F, 0x1003], fields.map { $0.rawPropTag & 0xFFFF })
+        XCTAssertEqual("", fields[0].stringValue)
+        XCTAssertEqual(0xFFFF_FFFF, fields[1].rawStringMatchType)
+        XCTAssertNil(fields[1].stringMatchType)
+        XCTAssertEqual(oddData, odd.getData(version: .outlook97))
+
+        // Create Rule joins a message's categories with "; ": the names come back trimmed.
+        let categories = try OutlookRules(data: try getData(name: "Outlook97_CreateRuleCategories", fileExtension: "rwz"))
+        let category = try XCTUnwrap(categories.rules[0].conditions.first?.parameter as? CategoryParameter)
+        XCTAssertEqual("Work; Home", category.rawCategories)
+        XCTAssertEqual(["Work", "Home"], category.categories)
+        XCTAssertEqual("", categories.rules[0].templateName)
+        XCTAssertEqual(["A", "B"], CategoryParameter(categories: ["A", "B"]).categories)
+        XCTAssertEqual(["A", "B"], { var p = CategoryParameter(categories: []); p.rawCategories = " A ;; B ;"; return p.categories }())
+
+        // Outlook 97 writes a NUL over the ";" before a custom action's export number (spec OutlookBugs §9).
+        let customData = try getData(name: "Outlook97_PerformCustomAction", fileExtension: "rwz")
+        let custom = try OutlookRules(data: customData)
+        let action = try XCTUnwrap(custom.rules[0].actions.first?.parameter as? CustomActionParameter)
+        XCTAssertTrue(action.location.hasSuffix("autoread.dll\u{0}1"))
+        XCTAssertEqual(customData, custom.getData(version: .outlook97))
+    }
 }
 
 private extension Data {

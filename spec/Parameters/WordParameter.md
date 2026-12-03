@@ -18,6 +18,7 @@ One word or phrase. An element has one of these for each word or phrase.
 ## Values
 
 * **Several words.** An element has one WordParameter per word or phrase, combined with OR. A string never holds more than one: the words are not separated inside it.
+* **Outlook 97's dialog** takes one word or phrase and keeps it as it was typed. So `alpha; beta` is one phrase that contains a semicolon ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 * **Matching** is a substring search that ignores case and word boundaries, in every version ([below](#words)).
 
 ## Words
@@ -33,19 +34,19 @@ How Outlook matches a word condition. In every version the match is a substring 
 
 ## Versions
 
-The layout is the same in every version. Its string is ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+The layout is the same in every version. Its strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
 
-| Version | Format it writes | Strings | This layout |
-|---|---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Its parameter class: [§3.2](../Decompilation.md#32-parameter-classes). |
-| Outlook 98 | G1, 970812 | ANSI | The same layout: Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)) | ANSI | Checked: reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | UTF-16 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | UTF-16 | The same layout: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | UTF-16 | Not traced. Outlook 2007's samples have this layout. |
-| Outlook 2010 | G2, `0x140000` | UTF-16 | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | UTF-16 | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | Format it writes | Strings | This layout |
+|---|---|---|---|---|
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples). |
+| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples). |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples), [`0x00F5`](../Elements/0x00F5.md#samples). |
+| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
 
 **How many words:**
 
@@ -53,6 +54,18 @@ The layout is the same in every version. Its string is ANSI in the formats up to
 * **Outlook 2000** added several words per condition, stored as several parameters, and reads NumberOfParameters as a count.
 * **Outlook 2000 and later**, writing version 970812, write only the first word.
 * **Writers** targeting Outlook 97 or 98 SHOULD write one word, as this library does.
+
+## In the Rules Wizard
+
+The wizard fills it in from the Search Text dialog.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | The Search Text dialog (2317) takes one word or phrase and keeps it as typed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 98 | Read the code | One phrase per condition, as in Outlook 97 ([How many words](#versions)). |
+| Outlook 2000 | Read the code | Several words per condition, each stored as a parameter of its own ([How many words](#versions)). |
+| Outlook 2002 | Read the code | The Search Text dialog (2331) takes a list of words, one parameter per entry ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

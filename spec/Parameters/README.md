@@ -1,6 +1,14 @@
 # Parameters
 
-One page for each parameter layout. A layout can serve several elements, so each page lists the elements that use it. Each page gives the layout after the Reserved field ([Rules §8](../Rules.md#8-parameters)), what the values mean, how the versions differ, and the evidence.
+One page for each parameter layout. A layout can serve several elements, so each page lists the elements that use it. Every page has the same sections, in this order:
+
+1. **A summary table:** the elements that use it, its fields after Reserved, and its name in this library.
+2. **Layout:** its fields after the Reserved field ([Rules §8](../Rules.md#8-parameters)), and what the values mean.
+3. **Versions:** the format each version writes, its strings, and how the layout is known in each version.
+4. **In the Rules Wizard:** how each version fills it in.
+5. **Evidence:** the sections of the [decompilation notes](../Decompilation.md) behind the page.
+
+Pages with more to say about the values add sections of their own after Layout. As on the element pages, the Versions and Rules Wizard tables have one row for each version, every version appears exactly once, and the Checked column says how each row is known ([Rules §1.5](../Rules.md#15-conventions)). Rows are filled in as on the [element pages](../Elements/README.md).
 
 | Parameter | Fields after Reserved | Used by |
 |---|---|---|
