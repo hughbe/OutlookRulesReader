@@ -91,7 +91,7 @@ The actions collect their changes to the message and save them together. Each ac
 
 ## 5. Errors
 
-When an action fails, Outlook 97, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running. (An earlier version of this section said this began with Outlook 2002.) Outlook 2010 posts the update to its main thread when needed. An action that has no handler reports an error for its rule.
+When an action fails, Outlook 97, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running. Outlook 2010 posts the update to its main thread when needed. An action that has no handler reports an error for its rule.
 
 How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over time:
 

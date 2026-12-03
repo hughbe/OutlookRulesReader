@@ -19,7 +19,7 @@ Category names, separated by `;`.
 
 * **One string for all the categories**, unlike WordParameter, which has one parameter per word. For example "Blue Category;Orange Category" (Outlook 2007's sample).
 * **Outlook 97's dialog** trims spaces from each name, drops empty names, and joins the rest with `;` and no space. So `  Alpha ;; Beta, Gamma;  ` becomes `Alpha;Beta, Gamma`: a comma is part of a name. It doesn't accept a list with no name ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Outlook 97's Create Rule takes a message's categories and joins them with `; `, a semicolon and a space ([Rules Wizard §9](../RulesWizard.md#9-create-rule-in-outlook-97)).
-* **The message's side.** A message's categories are its `Keywords`, a multi-valued string property. Outlook 97 splits the parameter at `;`, compares each name with each keyword ignoring case, and doesn't split the keywords ([0x0133](../Elements/0x0133.md#running), [Running §3](../Running.md#3-condition-tests) for `0x00D7`).
+* **The message's side.** A message's categories are its `Keywords`, a multi-valued string property. Outlook 97 splits the parameter at `;`, trims the spaces around each name, skips empty names, compares each name with each keyword ignoring case, and doesn't split the keywords ([0x0133](../Elements/0x0133.md#running), [`0x00D7`](../Elements/0x00D7.md#running)). So `Work; Home` and `Work;Home` are the same list.
 
 ## Versions
 

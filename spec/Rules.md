@@ -479,7 +479,7 @@ Before Outlook, Exchange users kept server rules with the Exchange client's *Inb
 
 ### 4.6 ExtraData
 
-Outlook 2002–2024 and Microsoft 365 load these bytes and write them back unchanged, and nothing else reads them. When Outlook 2002 copies the rules in memory, the copy loses them; Outlook 2003 and later keep them. (An earlier version of this document said that every version leaves them out of the copy.) Outlook 2010–2024 and Microsoft 365 write nothing of their own there: they write ExtraDataSize `0` when they hold no bytes. In Outlook 2019–2024 and Microsoft 365 only loading and copying set it, and a new profile has none. So no version studied puts data there. **[Inferred]** It is room for later versions to add header data that older ones keep.
+Outlook 2002–2024 and Microsoft 365 load these bytes and write them back unchanged, and nothing else reads them. When Outlook 2002 copies the rules in memory, the copy loses them; Outlook 2003 and later keep them. Outlook 2010–2024 and Microsoft 365 write nothing of their own there: they write ExtraDataSize `0` when they hold no bytes. In Outlook 2019–2024 and Microsoft 365 only loading and copying set it, and a new profile has none. So no version studied puts data there. **[Inferred]** It is room for later versions to add header data that older ones keep.
 
 ### 4.7 Values written by each version
 
@@ -907,7 +907,7 @@ The index lets versions with different stamp schemes compare versions. A stamp m
 * **Outlook 2002**, when loading, raises the index until its table entry is at least the low 24 bits. It raises both parts when it upgrades the rules ([§9.3](#93-upgrading-rules)), and uses the stamp at the index as the default format for Export Rules ([§9.4](#94-exporting-to-older-formats)).
 * **Outlook 2003** does the same. A stamp it doesn't know, such as Outlook 2010's `0x140000`, gets index 7, whose table entry is `0`, so its default export then writes a G0s stream ([§3.5](#35-version-0-streams-g0s)). A new profile starts with WriterVersion `0x0010C8E0` (index 0) until the index is next set.
 * **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6. Otherwise it handles the word as Outlook 2003 does: when loading, it recomputes the index when the table entry is below the low 24 bits, the index is the position of an exact match or the table's length, 7, for an unknown stamp, and the entry at index 7 is `0`.
-* **Outlook 2010–2024** handle the word the same way, with a table that is one entry longer: an unknown stamp gets index 8, whose entry is `0`. Like Outlook 2003, they start a new profile at index 0, with WriterVersion `0x00140000`, and raise the index to 6 the next time they read the rules. (An earlier version of this document said that new profiles start at index 6.)
+* **Outlook 2010–2024** handle the word the same way, with a table that is one entry longer: an unknown stamp gets index 8, whose entry is `0`. Like Outlook 2003, they start a new profile at index 0, with WriterVersion `0x00140000`, and raise the index to 6 the next time they read the rules.
 
 Observed WriterVersion values:
 
@@ -968,7 +968,7 @@ Outlook 2003 decides with a table of the version each element needs; every other
 | 1000000 | `0x00EE`–`0x00F0`, `0x014B` ("run *a script*"), `0x014C` ("mark it as read"), `0x0214` ("except through the *specified* account") |
 | 1100000 | `0x00F1` ("which is a meeting invitation or update"), `0x00F3` ("which is an *Alert E-mail*"), `0x014F` ("display a Desktop Alert"), `0x0150` ("flag message with *a colored flag*"), `0x0216` ("except if it is a meeting invitation or update") |
 | 1200000 | `0x00F4`–`0x00F7`, `0x0151` ("flag message for *follow up at this time*"), `0x0152` ("clear message's categories"), `0x0218`–`0x021B` (Outlook 2007) |
-| `0x140000` | `0x0153` (Outlook 2010; otherwise the same as Outlook 2007's table). Outlook 2013's, 2016's, 2019's, 2021's and 2024's tables are the same as Outlook 2010's, except that they no longer list `0x00ED` and `0x0145` at 980413, so those two fit any version. (An earlier version of this document said Outlook 2013's table is the same as Outlook 2010's.) |
+| `0x140000` | `0x0153` (Outlook 2010; otherwise the same as Outlook 2007's table). Outlook 2013's, 2016's, 2019's, 2021's and 2024's tables are the same as Outlook 2010's, except that they no longer list `0x00ED` and `0x0145` at 980413, so those two fit any version. |
 
 The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2003 only exports it for Outlook 2002 and later. Outlook 2000 itself decides differently ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). When saving at a lower version than a rule's own, Outlook 2003 leaves the rule out unless all its elements fit that version.
 

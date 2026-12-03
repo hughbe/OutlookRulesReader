@@ -14,6 +14,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 * [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
+* [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -31,7 +32,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Versions.** Outlook 97. Not traced in later versions.
 
-**What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). (An earlier version of this entry said that it doesn't survive that round trip either.)
+**What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 
 **Checked.** This was seen by running Outlook 97's own code.
 
@@ -97,3 +98,17 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **For a reader or writer.** A DocumentProperty record from Outlook 97 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
 
 **Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 9. Outlook 97 loses a custom action's export number
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)). To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs. The next save writes Location with the NUL in it. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`. If the action's export has another number, it isn't found, and the action is skipped without a message.
+
+**Checked.** This was seen by running Outlook 97's own code with a stand-in DLL whose action is export `3`: after Change, the rule was saved as `4.0;C:\EXCHANGE\RULEACT.DLL`, NUL, `3`, and when it ran, Outlook asked the DLL for export `1`.
+
+The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
+
+**For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

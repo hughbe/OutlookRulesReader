@@ -50,9 +50,9 @@ final class RuleTextTests: XCTestCase {
         and with 'invoice' or 'bill' in the subject
         assign it to the Finance category
         and stop processing more rules
-        except if it has an attachment
-        or except if the body contains 'draft'
+        except if the body contains 'draft'
         or except if it is marked as High
+        or except if it has an attachment
         """, rule.text)
     }
 

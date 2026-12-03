@@ -143,7 +143,35 @@ public struct Rule: CustomDebugStringConvertible {
         self.templateName = templateName
         self.rawEnabled = enabled ? 1 : 0
         self.itemTypes = itemTypes
-        self.elements = conditions + actions + exceptions
+        self.elements = Rule.outlook97Order(conditions) + Rule.outlook97Order(actions) + Rule.outlook97Order(exceptions)
+    }
+
+    /// The order in which Outlook 97 keeps a rule's elements, whatever order they were added in, and in which it
+    /// writes them (spec §5.4). Elements Outlook 97 doesn't define keep their order, after the ones it does.
+    private static let outlook97Keys: [UInt32: Int] = {
+        let groups: [[UInt32]] = [
+            [0x00C8, 0x00C9, 0x00E2, 0x00E3, 0x00CA, 0x00CB, 0x00CC, 0x00E5, 0x00E6, 0x00CD, 0x00CE, 0x00CF, 0x00D0,
+             0x00D2, 0x00D3, 0x00D7, 0x00DC, 0x00DE, 0x00DF, 0x00E0, 0x00E1, 0x00E4],
+            [0x0136, 0x0130, 0x012F, 0x0131, 0x0132, 0x0133, 0x0137, 0x0138, 0x013E, 0x013A, 0x013B, 0x013C, 0x012E,
+             0x013F, 0x012C, 0x0139, 0x012D, 0x0140],
+            [0x01F4, 0x01F5, 0x020E, 0x01F6, 0x020F, 0x01F7, 0x01F8, 0x0211, 0x0212, 0x01F9, 0x01FA, 0x01FB, 0x01FC,
+             0x01FE, 0x01FF, 0x0203, 0x0208, 0x020A, 0x020B, 0x020C, 0x020D, 0x0210],
+        ]
+        var keys: [UInt32: Int] = [:]
+        for group in groups {
+            for (index, identifier) in group.enumerated() {
+                keys[identifier] = index
+            }
+        }
+        return keys
+    }()
+
+    private static func outlook97Order(_ elements: [RuleElement]) -> [RuleElement] {
+        return elements.enumerated().sorted { a, b in
+            let keyA = outlook97Keys[UInt32(a.element.identifier.rawValue)] ?? Int.max
+            let keyB = outlook97Keys[UInt32(b.element.identifier.rawValue)] ?? Int.max
+            return keyA != keyB ? keyA < keyB : a.offset < b.offset
+        }.map { $0.element }
     }
 
     internal init(dataStream: inout DataStream, version: OutlookRulesVersion, classDeclared: inout ClassDeclaration) throws {
