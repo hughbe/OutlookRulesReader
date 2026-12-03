@@ -31,7 +31,7 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [AddressBookParameter](AddressBookParameter.md) | entry ID, String | address book |
 | [AlertParameter](AlertParameter.md) | String | Alert E-mail |
 | [FolderParameter](FolderParameter.md) | two entry IDs, String, `u32` | move or copy to a folder |
-| [PathParameter / MessageParameter](PathParameter.md) | String | template, alert message, sound, application |
+| [PathParameter](PathParameter.md) | String | template, alert message, sound, application |
 | [FlagParameter](FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" |
 | [DeferParameter](DeferParameter.md) | `u32` | defer delivery |
 | [CustomActionParameter](CustomActionParameter.md) | four Strings | custom action |

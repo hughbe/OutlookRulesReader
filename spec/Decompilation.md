@@ -437,6 +437,85 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
 
 The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2003 only exports it for Outlook 2002 and later. **[O2003–2024]** Export Rules offers four file types: "Rules Wizard rules (\*.rwz)" (the stamp at WriterVersion's index, [Rules §4](Rules.md#4-rulesheader)), and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812). **[O2010–2024]** Outlook 2010's, 2013's, 2016's and 2019's Export Rules (Outlook 2010: `0x30A08049`; Outlook 2013: `0xF11EFC`, cap at `0xF120F7`; Outlook 2016: `0x141049E74`, cap at `0x14104A051`; Outlook 2019: `0x1415AAAD0`, cap at `0x1415AAD02`) cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout ([Rules §3.1](Rules.md#31-generations)). The file-type names are no longer in `OUTLLIBR.DLL`; the dialog takes them from Office's shared strings (`0x18006B`, `0x18006C`; Outlook 2013: `0xF1208E`).
 
+**Element names.** An earlier analysis of the format gave the elements these names ([Rules §7.8](Rules.md#78-element-names-and-server-support)).
+
+| Element | Names in the earlier analysis |
+|---|---|
+| [`0x0064` for each *message*](Elements/0x0064.md) | `RuleElementUnknown0x64` |
+| [`0x00C8` where my name is in the To box ("sent directly to me" in Outlook 97)](Elements/0x00C8.md) | `RuleElementNameInToBoxCondition`, `RuleElementNameInToBoxException` |
+| [`0x00C9` sent only to me](Elements/0x00C9.md) | `RuleElementSentOnlyToMeCondition`, `RuleElementSentOnlyToMeException` |
+| [`0x00CA` where my name is not in the To box](Elements/0x00CA.md) | `RuleElementNameNotInToBoxCondition`, `RuleElementNameNotInToBoxException` |
+| [`0x00CB` from *people or public group*](Elements/0x00CB.md) | `RuleElementFromCondition`, `RuleElementFromException` |
+| [`0x00CC` sent to *people or public group*](Elements/0x00CC.md) | `RuleElementSentToCondition`, `RuleElementToException` |
+| [`0x00CD` with *specific words* in the subject](Elements/0x00CD.md) | `RuleElementSpecificWordsInSubjectCondition`, `RuleElementSpecificWordsInSubjectException` |
+| [`0x00CE` with *specific words* in the body](Elements/0x00CE.md) | `RuleElementSpecificWordsInBodyCondition`, `RuleElementSpecificWordsInBodyException` |
+| [`0x00CF` with *specific words* in the subject or body](Elements/0x00CF.md) | `RuleElementSpecificWordsInSubjectOrBodyCondition`, `RuleElementSpecificWordsInSubjectOrBodyException` |
+| [`0x00D0` flagged for *action*](Elements/0x00D0.md) | `RuleElementFlaggedForActionCondition`, `RuleElementFlaggedForActionException` |
+| [`0x00D2` marked as *importance*](Elements/0x00D2.md) | `RuleElementImportanceCondition`, `RuleElementImportanceException` |
+| [`0x00D3` marked as *sensitivity*](Elements/0x00D3.md) | `RuleElementSensitivityCondition`, `RuleElementSensitivityException` |
+| [`0x00D7` assigned to *category* category](Elements/0x00D7.md) | `RuleElementAssignedToCategoryCondition`, `RuleElementAssignedToCategoryException` |
+| [`0x00DC` which is an automatic reply ("which is an Out of Office message" before Outlook 2010)](Elements/0x00DC.md) | `RuleElementAutomaticReplyCondition`, `RuleElementAutomaticReplyException` |
+| [`0x00DE` which has an attachment](Elements/0x00DE.md) | `RuleElementHasAttachmentCondition`, `RuleElementHasAttachmentException` |
+| [`0x00DF` with *selected properties* of documents or forms](Elements/0x00DF.md) | `RuleElementWithSelectedPropertiesOfDocumentOrFormsCondition`, `RuleElementWithSelectedPropertiesOfDocumentOrFormsException` |
+| [`0x00E0` with a size *in a specific range*](Elements/0x00E0.md) | `RuleElementSizeInSpecificRangeCondition`, `RuleElementSizeInSpecificRangeException` |
+| [`0x00E1` received *in a specific date span*](Elements/0x00E1.md) | `RuleElementReceivedInSpecificDateSpanCondition`, `RuleElementReceivedInSpecificDateSpanException` |
+| [`0x00E2` where my name is in the Cc box](Elements/0x00E2.md) | `RuleElementNameInCcBoxCondition`, `RuleElementNameInCcBoxException` |
+| [`0x00E3` where my name is in the To or Cc box](Elements/0x00E3.md) | `RuleElementNameInToOrCcBoxCondition`, `RuleElementNameInToOrCcBoxException` |
+| [`0x00E4` uses the *form name* form](Elements/0x00E4.md) | `RuleElementUsesFormCondition`, `RuleElementUsesFormException` |
+| [`0x00E5` with *specific words* in the recipient's address](Elements/0x00E5.md) | `RuleElementSpecificWordsInRecipientsAddressCondition`, `RuleElementSpecificWordsInRecipientsAddressException` |
+| [`0x00E6` with *specific words* in the sender's address](Elements/0x00E6.md) | `RuleElementSpecificWordsInSendersAddressCondition`, `RuleElementSpecificWordsInSendersAddressException` |
+| [`0x00E7` *none* (Net Folders)](Elements/0x00E7.md) | `0E7h` |
+| [`0x00E8` with *specific words* in the message header](Elements/0x00E8.md) | `RuleElementSpecificWordsInMessageHeaderCondition`, `RuleElementSpecificWordsInMessageHeaderException` |
+| [`0x00E9` from senders on my *Exception List*](Elements/0x00E9.md) | `RuleElementExceptionListCondition` |
+| [`0x00EB` suspected to be junk e-mail or from *Junk Senders*](Elements/0x00EB.md) | `RuleElementJunkCondition` |
+| [`0x00EC` containing adult content or from *Adult Content Senders*](Elements/0x00EC.md) | `RuleElementAdultCondition` |
+| [`0x00ED` with a relevance *in a specific range*](Elements/0x00ED.md) | `RuleElementRelevanceInSpecificRangeCondition` |
+| [`0x00EE` through the *specified* account](Elements/0x00EE.md) | `RuleElementThroughSpecifiedAccountCondition`, `RuleElementThroughSpecifiedAccountException` |
+| [`0x00EF` on this computer only ("on this machine only" in Outlook 2002–2007)](Elements/0x00EF.md) | `RuleElementOnThisComputerOnlyCondition` |
+| [`0x00F0` sender is in *specified* Address Book](Elements/0x00F0.md) | `RuleElementSenderInSpecifiedAddressBookCondition`, `RuleElementSenderInSpecifiedAddressBookException` |
+| [`0x00F1` which is a meeting invitation or update](Elements/0x00F1.md) | `RuleElementWhichIsAMeetingInvitationOrInviteCondition`, `RuleElementWhichIsAMeetingInvitationOrInviteException` |
+| [`0x00F3` which is an *Alert E-mail*](Elements/0x00F3.md) | `RuleElementUnknown0x0F3` |
+| [`0x00F4` of the *specific* form type (InfoPath)](Elements/0x00F4.md) | `RuleElementSpecificInfoPathFormCondition`, `RuleElementSpecificInfoPathFormException` |
+| [`0x00F5` from RSS feeds with *specified text* in the title](Elements/0x00F5.md) | `RuleElementFromRSSFeedsWithSpecifiedTextInTitleCondition`, `RuleElementFromRSSFeedsWithSpecifiedTextInTitleException` |
+| [`0x00F6` assigned to any category](Elements/0x00F6.md) | `RuleElementAssignedToAnyCategoryCondition`, `RuleElementAssignedToAnyCategoryException` |
+| [`0x00F7` from any RSS feed](Elements/0x00F7.md) | `RuleElementFromAnyRSSFeedCondition`, `RuleElementFromAnyRSSFeedException` |
+| [`0x012C` move it to the *specified* folder](Elements/0x012C.md) | `RuleElementMoveToFolderAction` |
+| [`0x012D` delete it](Elements/0x012D.md) | `RuleElementDeleteAction` |
+| [`0x012E` forward it to *people or public group*](Elements/0x012E.md) | `RuleElementForwardAction` |
+| [`0x012F` reply using *a specific template*](Elements/0x012F.md) | `RuleElementReplyUsingTemplateAction` |
+| [`0x0130` display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002)](Elements/0x0130.md) | `RuleElementDisplayMessageInNewItemAlertWindowAction` |
+| [`0x0131` flag message for *action in a number of days*](Elements/0x0131.md) | `RuleElementFlagAction` |
+| [`0x0132` clear the Message flag](Elements/0x0132.md) | `RuleElementClearFlagAction` |
+| [`0x0133` assign it to the *category* category](Elements/0x0133.md) | `RuleElementAssignToCategoryAction`, which it marks as client-only |
+| [`0x0136` play *a sound*](Elements/0x0136.md) | `RuleElementPlaySoundAction` |
+| [`0x0137` mark it as *importance*](Elements/0x0137.md) | `RuleElementMarkImportanceAction` |
+| [`0x0138` mark it as *sensitivity*](Elements/0x0138.md) | `RuleElementMarkSensitivityAction` |
+| [`0x0139` move a copy to the *specified* folder](Elements/0x0139.md) | `RuleElementMoveCopyToFolderAction` |
+| [`0x013A` notify me when it is read](Elements/0x013A.md) | `RuleElementNotifyReadAction` |
+| [`0x013B` notify me when it is delivered](Elements/0x013B.md) | `RuleElementNotifyDeliveredAction` |
+| [`0x013C` Cc the message to *people or public group*](Elements/0x013C.md) | `RuleElementCcAction` |
+| [`0x013E` defer delivery by *a number of* minutes](Elements/0x013E.md) | `RuleElementDeferDeliveryAction` |
+| [`0x013F` perform *a custom action*](Elements/0x013F.md) | `RuleElementPerformCustomActionAction` |
+| [`0x0140` *none*](Elements/0x0140.md) | `140h` |
+| [`0x0141` *none* (Net Folders)](Elements/0x0141.md) | `141h` |
+| [`0x0142` stop processing more rules](Elements/0x0142.md) | `RuleElementStopProcessingMoreRulesAction` |
+| [`0x0143` do not search message for commercial or adult content](Elements/0x0143.md) | `RuleElementDoNotSearchForCommercialOrAdultContentAction` |
+| [`0x0144` redirect it to *people or public group*](Elements/0x0144.md) | `RuleElementRedirectAction` |
+| [`0x0145` add *number* to relevance](Elements/0x0145.md) | `RuleElementAddToRelevanceAction` |
+| [`0x0146` have server reply using *a specific message*](Elements/0x0146.md) | `RuleElementAutomaticReply` |
+| [`0x0147` forward it to *people or public group* as an attachment](Elements/0x0147.md) | `RuleElementForwardAsAttachmentAction` |
+| [`0x0148` print it](Elements/0x0148.md) | `RuleElementPrintAction` |
+| [`0x0149` start *application*](Elements/0x0149.md) | `RuleElementStartApplicationAction` |
+| [`0x014A` permanently delete it](Elements/0x014A.md) | `RuleElementPermanentlyDeleteAction` |
+| [`0x014B` run *a script*](Elements/0x014B.md) | `RuleElementRunScriptAction` |
+| [`0x014C` mark it as read](Elements/0x014C.md) | `RuleElementMarkAsReadAction` |
+| [`0x014D` have server reply using *a specific message*](Elements/0x014D.md) | `14Dh` |
+| [`0x014E` notify me using a .NET notification](Elements/0x014E.md) | `14Eh` |
+| [`0x014F` display a Desktop Alert](Elements/0x014F.md) | `RuleElementDisplayDesktopAlertAction` |
+| [`0x0150` flag message with *a colored flag* (`RuleElementFlagColorAction`)](Elements/0x0150.md) | `RuleElementFlagColorAction` |
+| [`0x0151` flag message for *follow up at this time*](Elements/0x0151.md) | `RuleElementFlagForFollowUpAction` |
+| [`0x0152` clear message's categories](Elements/0x0152.md) | `RuleElementClearCategoriesAction` |
+
 ### 2.8 RulesFooter
 
 Supports [Rules §6](Rules.md#6-rulesfooter).
@@ -482,7 +561,7 @@ Supports [Rules §8](Rules.md#8-parameters).
 | [AccountParameter](Parameters/AccountParameter.md) | `CAccountParameter` |
 | [AddressBookParameter](Parameters/AddressBookParameter.md) | `CABContListDialog` |
 | [FolderParameter](Parameters/FolderParameter.md) | `CFolderParameter` |
-| [PathParameter / MessageParameter](Parameters/PathParameter.md) | `CLaunchFileParameter`, `CMessageParameter`, `CTemplateParameter` |
+| [PathParameter](Parameters/PathParameter.md) | `CLaunchFileParameter`, `CMessageParameter`, `CTemplateParameter` |
 | [DeferParameter](Parameters/DeferParameter.md) | `CDeferDialog` |
 | [RelevanceParameter](Parameters/RelevanceParameter.md) | `CRelevanceParameter` |
 | [ServerReplyParameter](Parameters/ServerReplyParameter.md) | `CReplyServerParameter` |
@@ -643,7 +722,7 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 
 * **SecondaryStore.** Added in version 970718 **[O98–2024]** (Outlook 2010: `0x309ECB43`, which sets it to `0` when loading an older stream; Outlook 2013: `0xEFD2B8`, check at `0xEFD324`; Outlook 2016: `0x14102A53C`, check at `0x14102A632`; Outlook 2019: `0x14158AC20`, check at `0x14158ACAB`), so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0) **[O2003]**. **[Unknown]** Always `1` observed.
 
-**[PathParameter](Parameters/PathParameter.md) PathParameter / MessageParameter.**
+**[PathParameter](Parameters/PathParameter.md) PathParameter.**
 
 `CLaunchFileParameter`, `CMessageParameter` and `CTemplateParameter`. Used by `0x012F` (template path), `0x0130` (alert message text), `0x0136` (sound file) and `0x0149` (application path). Outlook 2003's hidden action `0x014D` ("have server reply using *a specific message*") uses the same layout **[O2003]**.
 
@@ -865,7 +944,7 @@ None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load 
 * **Conditions.** The evaluator's jump tables are `0x1006D590` (`0x00C9`–`0x00E6`) and `0x1006D608` (`0x01F4`–`0x0212`); each case calls a wrapper method with the element's parameter. The date span is slot `+0x4C` (`0x1002E124`): it converts `PR_MESSAGE_DELIVERY_TIME` to an MFC `COleDateTime` and sets After to 23:59:59 and Before to 00:00:00 of their days (`0x100507EF`). The sender's address is slot `+0x58` (`0x1002E467`): it compares `PR_SENDER_ADDRTYPE` with `SMTP` (`0x10084A10`) ignoring case (`0x10052B5B`), upper-cases the words (`0x1006054B`) and looks for them in `PR_SENDER_SEARCH_KEY` with MAPI32 ordinal 78 (`0x1002E500`), whose arguments (two property values and a fuzzy level, `1` here) and result match `FPropContainsProp`. The recipient's address uses the same call on each recipient's search key (`0x1002E3DF`).
 * **Document properties** (`0x00DF`, wrapper slot `+0x44`, `0x1002DBF6`). The matcher switches on the property's type: `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_STRING8`, `PT_SYSTIME` and `PT_MV_STRING8`. Any other type goes straight to the next property (`0x1002DCC8`), so it matches. A `PT_MV_STRING8` value is joined with `|` (`0x10084A0C`, `0x1002DD71`) before the string tests. "Contains" and "does not contain" use a case-sensitive search (`0x10052D15`), and "is exactly" `_stricmp` (`0x10052B5B`). Run with Outlook 97's sample, whose records are Title "is exactly" `Hello`, Last Saved Time "after" and Lines "not equal to" `2`: a message matched only with all three right, `hello` matched `Hello`, and a missing property failed. With MatchIfMissing `1` on Title, a message without Title was tested on the other two; one with Title `Hello` matched whatever its Last Saved Time, which comes next; and with `7` on Lines, a message without Lines failed. Title's record changed to other types gave: `ell` contained in `shell` but not in `xHELLOx`, and not "not contained" in `SHELL`; each NumberMatch test right for `4`, `5`, `6` and `-1` against `5`, `PT_I2` with NumberValue1 and `PT_LONG` with NumberValue2; both DateMatch tests; BoolMatch `0` matching `1` and `1` matching `0`; any `PT_UNICODE` value matching; and the values `a` and `Hello` matching "is exactly" `a|hello` and "contains" `ell`, but not `a, Hello`. An empty value adds a `|` only after the first non-empty text: `a`, empty, `b` matched `a||b`, and empty, `Hello` matched `Hello`.
 * **Recipients and the address book.** The wrapper reads the recipients once and keeps them (slot `+0x118`, `0x1002C76A`; list at `+0x1AC`): `GetRecipientTable` with `MAPI_DEFERRED_ERRORS` (slot `+0x48`), `SetColumns` with `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE` (`0x10071C68`), and `QueryRows(0x7FFFFFFF)`. If the job has an address book (`+0x19C`), it then calls `IAddrBook::PrepareRecips` with flags `0` and the same five tags (slot `+0x7C`, `0x1002C7E4`). Run with every Outlook 97 sample, on an arriving and on a sent message, only `0x00C8`, `0x00C9`, `0x00CA`, `0x00CC`, `0x00E2`, `0x00E3` and `0x00E5` made these calls, and nothing else called the address book. A recipient with only an entry ID was given its search key and address type by `PrepareRecips`. With `PrepareRecips` failing, the conditions used the table's values.
-* **The user.** `0x1002CAE1` gets the user's entry ID with `IMAPISession::QueryIdentity` (slot `+0x40`, `0x1002CB39`), opens it (`OpenEntry` with flags `0x18`, `0x1002CB92`) and keeps its `PR_DISPLAY_NAME`, `PR_EMAIL_ADDRESS` and `PR_SEARCH_KEY` (tags set from `0x1002CB1C`). Run with a message without `PR_MESSAGE_TO_ME` or `PR_MESSAGE_CC_ME`: a To or Cc recipient with the user's search key made `0x00C8`, `0x00E2` and `0x00E3` match as the recipient type allows, and `0x00CA` not match. The same entry ID with another search key didn't count, nor did the search key in lower case. `0x00C9` matched with the user as a To recipient and another To recipient when `PR_DISPLAY_TO` and `PR_DISPLAY_CC` were missing, and didn't match when `PR_DISPLAY_TO` held two names.
+* **The user.** `0x1002CAE1` gets the user's entry ID with `IMAPISession::QueryIdentity` (slot `+0x40`, `0x1002CB39`), opens it (`OpenEntry` with flags `0x18`, `0x1002CB92`) and keeps its `PR_DISPLAY_NAME`, `PR_EMAIL_ADDRESS` and `PR_SEARCH_KEY` (tags set from `0x1002CB1C`). Run with a message without `PR_MESSAGE_TO_ME` or `PR_MESSAGE_CC_ME`: a recipient row of type `MAPI_TO` or `MAPI_CC` with the user's `PR_SEARCH_KEY` made `0x00C8` (`MAPI_TO`), `0x00E2` (`MAPI_CC`) and `0x00E3` (either) match, and `0x00CA` not match. The same entry ID with another search key didn't count, nor did the search key in lower case. `0x00C9` matched with the user as a To recipient and another To recipient when `PR_DISPLAY_TO` and `PR_DISPLAY_CC` were missing, and didn't match when `PR_DISPLAY_TO` held two names.
 * **"Sent to".** For each recipient (loop from `0x1002C8D0`), the test first wants the recipient type and an exact search key. Failing that, it compares `PR_ADDRTYPE` with `CCMAIL` (`0x1008497C`) ignoring case (`0x10052B5B`, called at `0x1002C94C`). For a `CCMAIL` recipient it then wants a search key at least as long as the parameter's (`0x1002C97F`) whose first bytes, all but the parameter's last, are the same (`0x1002C984`). Run with the From sample's search key on a `CCMAIL` recipient: the key with five more bytes matched; without its NUL, three bytes shorter or in lower case, it didn't; on an `SMTP` recipient only the exact key matched. "From" (`0x00CB`) has no such rule: a `CCMAIL` sender whose key lacked its NUL didn't match. The address type isn't checked for `PT_ERROR`. A recipient without one, in the table or from the address book, made the compare read the error value `MAPI_E_NOT_FOUND` as a string pointer and crash (`0x10052E69`), with the user's search key or another one, as To or Cc, and after a matching recipient.
 * **Actions.** The action switch is `0x100127F2` (jump table `0x1006D688`, `0x012C`–`0x013F`). Delete only sets two fields of the job (`+4`, `+0x14`), which then moves the message to Deleted Items with `CopyMessages(MESSAGE_MOVE)`, calls `SetReadFlag(CLEAR_NRN_PENDING)` and `DeleteMessages`, and ends the run. The others are wrapper methods: move `+0x80`, copy `+0x84`, forward `+0x8C`, reply `+0x90`, alert `+0x94`, category `+0x98`, clear flag `+0x9C`, flag `+0xA0`, importance `+0xB0`, read receipt `+0xB4`, delivery receipt `+0xB8`, Cc `+0xBC`, defer `+0xC4`, custom action `+0xCC`; play a sound is handled in the switch. Cc finds the parameter's `PR_RECIPIENT_TYPE` with MAPI32 ordinal 138 (`0x10030297`), whose arguments match `PpropFindProp`, and adds the recipients with `ModifyRecipients(MODRECIP_ADD)`.
 * **Saving the changes.** The category action (`0x10030399` → `0x1002D857`) uses the message's Outlook object-model item when the wrapper has one (`+0x1A4`, read as a `SAFEARRAY`); without one it falls back to the `Keywords` property and records the change (`0x1002BC95`, state table at `+0xCC`). The changes are written by wrapper slot `+0x114` (`0x1002BFB7`): it saves through the object-model item if there is one (`0x10030FFE`), and otherwise only if `PR_ACCESS_LEVEL` is `1` (`0x1002BFDF`): `SetProps` for changed properties, `DeleteProps` for removed ones (state `2`), then `SaveChanges(KEEP_OPEN_READWRITE)`.

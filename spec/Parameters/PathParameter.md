@@ -1,12 +1,12 @@
-# PathParameter / MessageParameter
+# PathParameter
 
-PathParameter holds a file path or a message.
+PathParameter holds one string: a file path, or the text of a message.
 
 | | |
 |---|---|
 | Used by | [`0x012F`](../Elements/0x012F.md) (template path), [`0x0130`](../Elements/0x0130.md) (alert message text), [`0x0136`](../Elements/0x0136.md) (sound file) and [`0x0149`](../Elements/0x0149.md) (application path) |
 | Fields after Reserved | String |
-| In this library | `PathParameter` |
+| In this library | `PathParameter`, and `MessageParameter` for `0x0130`, with the same layout |
 
 ## Contents
 
@@ -20,7 +20,7 @@ PathParameter holds a file path or a message.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Value | variable | String. |
+| Value | variable | String: the template's, sound's or application's path, or the message to show (`0x0130`, `0x014D`). |
 
 Outlook 97's wizard stores the path chosen in the Open dialog as it is. For a reply template it also stores the template's folder as the rules' TemplateDirectory ([Rules §6](../Rules.md#6-rulesfooter)) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 

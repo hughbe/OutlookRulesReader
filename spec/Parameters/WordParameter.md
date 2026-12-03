@@ -28,8 +28,8 @@ How Outlook matches a word condition. In every version the match is a substring 
 * **Outlook 97** matches the whole phrase as a substring of the subject or body, ignoring case: "word" matches "HELLO WORD" and "swordfish", but not "world". An empty or missing subject or body doesn't match.
 * **Outlook 98** lowercases the text and the word and searches for the word in the text.
 * **Outlook 2002–2013** match if any parameter occurs anywhere in the text, comparing upper-cased characters through Office's string search. Outlook 2010 and 2013 slide the word along the text and compare it at each position.
-* **Outlook 2003–2010**: an empty or missing subject or body never matches.
 * **Outlook 2003 and 2010**, for "subject or body" ([`0x00CF`](../Elements/0x00CF.md)), test the subject first, then the body.
+* **Outlook 2003–2010**: an empty or missing subject or body never matches.
 * **Outlook 2016–2024** do this through Office's string search in `Mso30Win32Client.dll`, also with mode `1`.
 
 ## Versions
