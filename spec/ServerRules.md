@@ -168,7 +168,7 @@ A rule with client-only parts still goes to the server, which hands each message
 * **Whose.** It handles only messages whose `PR_RULE_PROVIDER` is `RuleOrganizer`, or `RuleOrganizer` followed by this profile's GUID ([§2](#2-uploading-rules)) as 32 hex digits. Both are compared with case. Other messages stay in the folder, including `RuleOrganizer` with any other suffix.
 * **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`), then runs all its rules on the original, testing their conditions again, as for new mail. It doesn't look at which rule the message is for (`PR_RULE_ID`, `PR_RULE_IDS`), at the deferred action's data, or at `PR_DAM_BACK_PATCHED`. So rules the server could run by itself run again, and a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
 * **Afterwards** it deletes the deferred action message. A `IPC.Microsoft Exchange 4.0.Deferred Error` message is deleted and nothing else is done.
-* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. It deletes its own deferred action and error messages without running any rules. It also deletes messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID, when their `PR_CREATION_TIME` is no later than 1,440 hours (60 days) after the handler started, in local time. Later messages and other providers stay. Other table notifications, apart from a new row, do nothing. **[Inferred]** Nearly every such message is deleted, so the cut-off was probably meant to be 60 days ago.
+* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. It deletes its own deferred action and error messages without running any rules. It also deletes messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID, when their `PR_CREATION_TIME` is no later than 1,440 hours (60 days) before the handler started, in local time. Later messages and other providers stay. Other table notifications, apart from a new row, do nothing. Exchange's Inbox Assistant works out the same 60-day limit with the same code.
 
 **Running deferred actions.** For a rule that the server matched and handed back, Outlook 2003 runs a shorter version of the run ([Running §2](Running.md#2-processing-the-rules)). It skips the rule if it is disabled or can't be run, and retests only the conditions and exceptions that are client-only, apart from "on this computer only". If there are none, it runs the actions without testing anything, because the server has already matched the rest. Outlook 2007–2024 also retest the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed").
 
@@ -244,6 +244,28 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
 * **PromptToConvertInboxAssistantRules** is Outlook 97's option "Prompt to convert Inbox Assistant rules": `1` = ask whether to convert the Inbox Assistant rules found on the server. "Do not prompt me again" clears it. With it cleared, Outlook 97 never converts, whatever ConvertInboxAssistantRules says. Outlook 98 has the same option and prompt. Outlook 2000's Options dialog no longer has the option, but the prompt is unchanged, so "Do not prompt me again" still clears it.
 * **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No. Outlook 97 sets the prompt's choice from it, and saves the choice when the user clicks OK; closing the prompt changes neither field. Outlook 98 and 2000 still show the prompt, with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead".
 
+**The Exchange assistants' rules.** Exchange's Inbox Assistant and Out of Office Assistant are an Exchange client extension, `EMSUIX32.DLL`. Version 5.0.1457.3 is on the Outlook 97 CD, and is the one described here. Both assistants use the same Edit Rule dialog. What follows was seen by running its code for the actions, and by reading it for the rest ([Decompilation §3.7](Decompilation.md#37-exchanges-inbox-assistant)).
+
+* A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS`, `PR_RULE_USER_FLAGS` and `PR_RULE_PROVIDER`. It has no provider data, name or level.
+* `PR_RULE_PROVIDER` is `MSFT:TDX Rules` for an Inbox Assistant rule and `MSFT:TDX OOF Rules` for an Out of Office Assistant rule. A rule that needs this computer, such as one with an alert or a custom action, has the profile's GUID after the name, as 32 uppercase hex digits. Which moves and copies count isn't traced.
+* The GUID is made the first time it is needed and kept in a profile section as property `0x60020048`, with `0x6001000B` set to true. `0x6001000B` is the assistants' option "Show rules for all profiles". Outlook 97 keeps its own GUID with the same two properties, in another profile section ([§2](#2-uploading-rules)).
+* A rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`, and the Out of Office Assistant adds `ST_ONLY_WHEN_OOF`.
+* The Out of Office Assistant keeps its "AutoReply only once to each sender" text as a rule of its own. It has no condition and one `OP_OOF_REPLY` action, whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`. Its state is `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), its sequence `50` and its user flags `2`.
+
+The actions each check box makes:
+
+| Check box | Action |
+|---|---|
+| Alert with | `OP_DEFER_ACTION`. Its data is `n`, then `T` or `F`, then `=`, a length printed in 6 characters, that many characters, `;`, a second string and a NUL, for example `nT=     8ding.wav;Hello`. **[Inferred]** The first string is the sound to play, and `T` with the second string is "Notify with the text", as Outlook 97 and later versions read it. |
+| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items, with the action's flags set to `1`. In the Out of Office Assistant, `OP_DELETE`. |
+| Move to, Copy to | `OP_MOVE`, `OP_COPY` |
+| Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
+| Reply with | `OP_REPLY` |
+| Custom | `OP_DEFER_ACTION`. Its data is `p`, then `=`, a length printed in 8 characters, that many characters, `;`, a second string and a NUL, for example `p=       3Act;xyz`. **[Inferred]** The first string names the custom action and the second is its data. |
+| Return to Sender (Out of Office Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
+
+So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does.
+
 **Converting Inbox Assistant rules** (Outlook 97). What follows was seen by running Outlook 97's Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). When the Rules Wizard window opens, Outlook 97 counts the server rules whose `PR_RULE_PROVIDER` starts with `MSFT:TDX Rules` and that are turned on (`ST_ENABLED`). The count ignores case in the table's filter, then checks the provider again with case, so a rule whose provider is `msft:tdx rules` isn't counted. If there are any, and PromptToConvertInboxAssistantRules is set, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" The prompt has Yes and No, "Do not prompt me again" and OK. With 10 rules or more, a window "Importing Inbox Rules" shows the progress. On Yes:
 
 * Outlook reads each rule's `PR_RULE_PROVIDER_DATA` first. Provider data starting with `2` is a rule Outlook 97 uploaded itself ([§2.1](#21-provider-data)), and the rule is read from it. Any other rule is converted from its condition and actions, as below.
@@ -277,11 +299,12 @@ How it converts an action:
 
 | Action | Becomes |
 |---|---|
-| `OP_MOVE`, `OP_COPY` | `0x012C`, `0x0139`, with the action's folder. A move to Deleted Items stays a move. |
+| `OP_MOVE`, `OP_COPY` | `0x012C`, `0x0139`, with the action's folder. A move to Deleted Items stays a move, so the Inbox Assistant's Delete becomes a move to Deleted Items. |
 | `OP_DELETE` | `0x012D` ("delete it") |
 | `OP_FORWARD` | `0x012E` ("forward it to"), whatever its flags, so forwarding as an attachment and redirecting become a plain forward |
 | `OP_REPLY` | `0x012F` ("reply using *a specific template*") with an empty path |
-| `OP_DEFER_ACTION` whose data starts with `n` | `0x0130` (the New Item Alert action) with an empty message |
+| `OP_DEFER_ACTION` whose data starts with `n` (an alert) | `0x0130` (the New Item Alert action) when the second character is `T`, with the text after the `;`. `0x0136` ("play *a sound*") when the length after the `=` isn't `0`, with the file that follows. It can become both. Data with no `;`, such as `nT0000`, gives `0x0130` with an empty message. |
+| `OP_DEFER_ACTION` whose data starts with `p` (a custom action) | nothing |
 | `OP_DEFER_ACTION` `"1"` | nothing |
 | `OP_TAG` | `0x0131` ("flag message"), with no parameter, whatever property it tags |
 | `OP_DELEGATE` | nothing |

@@ -279,14 +279,14 @@ Other values, such as the words in the body or the size, are left to fill in. Th
 
 ## 10. How Outlook 97 loads the Rules Wizard
 
-What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Outlook's side was read in Outlook 97's own code, version 8.01 ([Decompilation §3.8](Decompilation.md#38-outlook-97s-side-of-the-extension)).
 
-The Rules Wizard is an Exchange client extension in `RULESWIZ.DLL`. It exports `ExchEntryPoint` and `ExchEntryPoint2`, which are the same function. Outlook makes one extension object for each context, and the object installs itself only when the major build version Outlook reports is `0x000D`. Otherwise it declines.
+The Rules Wizard is an Exchange client extension in `RULESWIZ.DLL`. It exports `ExchEntryPoint` and `ExchEntryPoint2`, which are the same function. Outlook makes one extension object for each context, and the object installs itself only when the major build version Outlook reports is `0x000D`. Otherwise it declines. Outlook 97 reports a build version of `0x000D0000`, and `0x01010400` for the actual and virtual versions.
 
 | Context | What it does |
 |---|---|
 | Session (`1`) | Finds the default store and asks it for new-mail notifications. |
-| Main window (`2`) | Adds "&Rules Wizard..." to the end of the menu that holds Outlook's command `0x86`. Starts the handler for deferred action messages if it hasn't started ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). |
+| Main window (`2`) | Adds "&Rules Wizard..." to the end of the menu that holds Outlook's command `0x86`. That command is "&Customize Toolbar...", so the item goes at the end of the Tools menu. Starts the handler for deferred action messages if it hasn't started ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). |
 | Read note (`7`) | Adds "Create &Rule..." to the same menu ([§9](#9-create-rule-in-outlook-97)). |
 | Send note (`6`), post notes (`8`, `9`), report (`10`), resend (`11`) | Installs, with no menu command. |
 | Other contexts, such as the address book, search and property sheets | Declines. |
@@ -296,4 +296,15 @@ The first object to install creates the alert window ([`0x0130`](Elements/0x0130
 * **Interfaces.** The object has the commands, session events and message events interfaces. It has no user events, property sheets or advanced criteria.
 * **Commands.** It takes two command IDs and uses only the first. Its status bar text is "Rules Wizard QueryHelpText" and its tooltip "Rules Wizard". Help for the command shows a message box: "Called through CRuleWizardCommands::Help()", then "Contained in RULESWIZ.DLL". It adds no toolbar button. Asked about button 0 of any toolbar, it describes one for its command, named "Rules Wizard". **[Inferred]** These texts and the button are left over from development.
 * **New mail.** For each new-mail notification from the default store, it opens the message and runs the rules for received messages ([Running §1](Running.md#1-when-rules-run)). It doesn't look at the folder the message arrived in. It does nothing when no enabled rule is for received messages. The session event for delivery does nothing.
+* **Folders.** When the wizard asks for a folder, Outlook shows its own folder dialog. Cancel changes nothing.
 * **Sent mail.** When a message is submitted, it prepares a run for sent messages, if an enabled rule is for them. When Outlook has finished writing the message, it runs it. A second submit before then drops the first run. This works in any context the object installed in. The other message events do nothing.
+
+**Configuration files.** Outlook finds the extension through two files that the Rules Wizard's setup program writes to Outlook's `Addins` folder. Each names the DLL, the entry point, and the contexts and interfaces to load it for. They were read from the setup program.
+
+| File | Entry point | Contexts | Interfaces | Commands |
+|---|---|---|---|---|
+| `RULESWIZ.ECF`, "Rules Wizard" | `1` | `01000111111000`: the main window, send note, read note, post notes, report and resend | `1011000`: commands, session events and message events | "Organizer" on the Tools menu after the Inbox Assistant, with a separator; "NewRule" on the read note's Tools menu after AutoSignature; "RemoveDupInboxAsst", which runs Exchange's `emsuix32.dll` |
+| `RULESWZ2.ECF`, "Rules Wizard Processing/Delivery" | `2` | `10000000000000`: the session | — | none |
+
+`RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`. **[Inferred]** `OutlookChooseFolder` is what makes Outlook show its own folder dialog; this wasn't traced. Both files give client version `4.0`. The maps match what the extension object accepts.
+

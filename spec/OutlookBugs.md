@@ -25,9 +25,11 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. Reading Outlook 97's own code (version 8.01) shows that nothing above the Rules Wizard catches it either: Outlook calls the command with no exception handler around it, its message loop has none, and the error reaches the program's start-up code, which passes it to Windows. **[Inferred]** Windows reports that Outlook performed an illegal operation and closes it, before the converted rules are saved.
 
+**Which rules.** Exchange 5.0's Inbox Assistant doesn't make these actions. Its Delete is a move to Deleted Items, and it makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). So rules made with Exchange 5.0's assistants don't crash Outlook 97. **[Inferred]** A rule that does would come from another program writing `MSFT:TDX Rules`.
+
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§3.7](Decompilation.md#37-exchanges-inbox-assistant).
 
 ## 2. Outlook 97 converts "not sent to me" into "sent to me"
 
