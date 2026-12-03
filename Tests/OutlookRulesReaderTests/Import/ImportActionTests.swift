@@ -440,10 +440,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].conditions.count)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.serverReplyAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is TemplateParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is ServerReplyParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! TemplateParameter
+            let action = file.rules[0].actions[0].parameter as! ServerReplyParameter
             XCTAssertEqual(.privateMessage, (action.messageEntryId as! MessageEntryID).messageType)
             XCTAssertEqual("[No Subject]", action.name)
         }
@@ -814,10 +814,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].conditions.count)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.replyUsingTemplateAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is PathParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is TemplateParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! PathParameter
+            let action = file.rules[0].actions[0].parameter as! TemplateParameter
             XCTAssertEqual("C:\\Program Files\\Microsoft Office\\root\\Templates\\1033\\mail.oft", action.path)
         }
     }
@@ -1286,10 +1286,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].conditions.count)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.startApplicationAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is PathParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is ApplicationParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! PathParameter
+            let action = file.rules[0].actions[0].parameter as! ApplicationParameter
             XCTAssertEqual("C:\\Program Files\\IDA 7.2\\ida.exe", action.path)
         }
         do {
@@ -1319,10 +1319,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertTrue(file.rules[0].conditions[0].parameter is ProfileStampParameter)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.startApplicationAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is PathParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is ApplicationParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! PathParameter
+            let action = file.rules[0].actions[0].parameter as! ApplicationParameter
             XCTAssertEqual("C:\\Program Files\\IDA 7.2\\ida.exe", action.path)
         }
     }
@@ -1361,10 +1361,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertTrue(file.rules[0].conditions[0].parameter is ProfileStampParameter)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.playSoundAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is PathParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is SoundParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! PathParameter
+            let action = file.rules[0].actions[0].parameter as! SoundParameter
             XCTAssertEqual("C:\\Windows\\Media\\chimes.wav", action.path)
         }
         do {
@@ -1396,10 +1396,10 @@ final class ImportActionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].conditions.count)
             XCTAssertEqual(1, file.rules[0].actions.count)
             XCTAssertEqual(.playSoundAction, file.rules[0].actions[0].identifier)
-            XCTAssertTrue(file.rules[0].actions[0].parameter is PathParameter)
+            XCTAssertTrue(file.rules[0].actions[0].parameter is SoundParameter)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let action = file.rules[0].actions[0].parameter as! PathParameter
+            let action = file.rules[0].actions[0].parameter as! SoundParameter
             XCTAssertEqual("C:\\Windows\\Media\\chimes.wav", action.path)
         }
     }

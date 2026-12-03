@@ -6,7 +6,7 @@ ServerReplyParameter holds an entry ID and a name.
 |---|---|
 | Used by | [`0x0146`](../Elements/0x0146.md) ("have server reply using *a specific message*") |
 | Fields after Reserved | entry ID, String |
-| In this library | `TemplateParameter` |
+| In this library | `ServerReplyParameter` |
 
 ## Contents
 

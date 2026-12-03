@@ -115,7 +115,7 @@ To work with the details instead, cast `element.parameter` to its type:
 ```swift
 for rule in rules.rules {
     for element in rule.conditions + rule.actions + rule.exceptions {
-        if let words = element.parameter as? StringParameter {
+        if let words = element.parameter as? WordParameter {
             print("\(element.identifier): \(words.value)")
         } else if let folder = element.parameter as? FolderParameter {
             print("\(element.identifier): \(folder.folderName)")
@@ -126,7 +126,7 @@ for rule in rules.rules {
 }
 ```
 
-Each rule has a `name`, an `enabled` flag, and `conditions`, `actions` and `exceptions`. Rules made with the Outlook 97 Rules Wizard also record the wizard template they came from in `templateName`. Each of those is a `RuleElement` with an `identifier` (what the element is) and `parameters` (its details). Cast `element.parameter` to the matching type, such as `StringParameter`, `FolderParameter` or `AddressParameter`, to read them. See the [tests](Tests/OutlookRulesReaderTests) for an example of every kind of condition, action and exception. `identifier.parameterType` says which parameter type an element takes, and `print(rules)` prints every rule with its elements and parameters.
+Each rule has a `name`, an `enabled` flag, and `conditions`, `actions` and `exceptions`. Rules made with the Outlook 97 Rules Wizard also record the wizard template they came from in `templateName`. Each of those is a `RuleElement` with an `identifier` (what the element is) and `parameters` (its details). Cast `element.parameter` to the matching type, such as `WordParameter`, `FolderParameter` or `AddressParameter`, to read them. See the [tests](Tests/OutlookRulesReaderTests) for an example of every kind of condition, action and exception. `identifier.parameterType` says which parameter type an element takes, and `print(rules)` prints every rule with its elements and parameters.
 
 People and public groups (`AddressParameter`) are lists of MAPI properties. `recipients` decodes the common ones: `displayName`, `addressType`, `emailAddress`, `smtpAddress`, `entryId` and `recipientType`.
 
@@ -140,7 +140,7 @@ Rules can be edited and written back to a file. The rest of the file (template d
 var rules = try OutlookRules(contentsOf: URL(fileURLWithPath: "Rules.rwz"))
 rules.rules[0].enabled = false
 rules.rules.append(Rule(eventFlags: .afterReceived, name: "Tidy invoices", conditions: [
-    RuleElement(identifier: .specificWordsInSubjectCondition, parameter: StringParameter(value: "invoice"))
+    RuleElement(identifier: .specificWordsInSubjectCondition, parameter: WordParameter(value: "invoice"))
 ], actions: [
     RuleElement(identifier: .deleteAction)
 ]))

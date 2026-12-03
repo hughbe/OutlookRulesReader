@@ -4,9 +4,9 @@ One word or phrase. An element has one of these for each word or phrase.
 
 | | |
 |---|---|
-| Used by | [`0x00CD`](../Elements/0x00CD.md) words in the subject, `0x00CE` in the body, `0x00CF` in the subject or body, `0x00E5` in the recipient's address, `0x00E6` in the sender's address, `0x00E8` in the message header, `0x00F5` in an RSS feed's title, and their exceptions |
+| Used by | [`0x00CD`](../Elements/0x00CD.md) words in the subject, `0x00CE` in the body, `0x00CF` in the subject or body, `0x00E5` in the recipient's address, `0x00E6` in the sender's address, and `0x00E8` in the message header, and their exceptions |
 | Fields after Reserved | Value |
-| In this library | `StringParameter` |
+| In this library | `WordParameter` |
 
 ## Layout
 
@@ -43,7 +43,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples), [`0x00F5`](../Elements/0x00F5.md#samples). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples). |
 | Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
 | Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
@@ -70,5 +70,5 @@ The wizard fills it in from the Search Text dialog.
 ## Evidence
 
 * One phrase in Outlook 97 and 98, and the word search in each version: [Decompilation §2.9](../Decompilation.md#29-parameters).
-* Outlook 97's parameter kind for it, `0x09`, shared with paths, categories, messages and sounds: [Decompilation §3.2](../Decompilation.md#32-parameter-classes).
+* Outlook 97's parameter class for it, kind `0x09`, of its own: [Decompilation §3.2](../Decompilation.md#32-parameter-classes).
 * What Outlook 97 does with two words: [Decompilation §3.6](../Decompilation.md#36-checked-by-running-it).

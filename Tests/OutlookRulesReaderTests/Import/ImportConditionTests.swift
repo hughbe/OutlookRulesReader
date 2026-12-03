@@ -237,11 +237,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSubjectCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -264,14 +264,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSubjectCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }
@@ -610,11 +610,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules.count)
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.flaggedForActionCondition, file.rules[0].conditions[0].identifier)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is FlaggedForActionParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is FlagParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameter as! FlaggedForActionParameter
+            let condition = file.rules[0].conditions[0].parameter as! FlagParameter
             XCTAssertEqual("Follow up", condition.action)
         }
     }
@@ -844,11 +844,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInBodyCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -871,14 +871,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInBodyCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }
@@ -903,11 +903,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSubjectOrBodyCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -930,14 +930,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSubjectOrBodyCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }
@@ -962,11 +962,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInMessageHeaderCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -989,14 +989,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInMessageHeaderCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }
@@ -1021,11 +1021,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSendersAddressCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -1048,14 +1048,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInSendersAddressCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }
@@ -1080,11 +1080,11 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInRecipientsAddressCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(1, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameter is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition.value)
         }
         do {
@@ -1107,14 +1107,14 @@ final class ImportConditionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].conditions.count)
             XCTAssertEqual(.specificWordsInRecipientsAddressCondition, file.rules[0].conditions[0].identifier)
             XCTAssertEqual(2, file.rules[0].conditions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].conditions[0].parameters[1] is WordParameter)
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(0, file.rules[0].exceptions.count)
 
-            let condition1 = file.rules[0].conditions[0].parameters[0] as! StringParameter
+            let condition1 = file.rules[0].conditions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", condition1.value)
-            let condition2 = file.rules[0].conditions[0].parameters[1] as! StringParameter
+            let condition2 = file.rules[0].conditions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", condition2.value)
         }
     }

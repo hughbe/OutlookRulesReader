@@ -164,9 +164,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSubjectException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -191,12 +191,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSubjectException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }
@@ -574,9 +574,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.flaggedForActionException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is FlaggedForActionParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is FlagParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! FlaggedForActionParameter
+            let exception = file.rules[0].exceptions[0].parameter as! FlagParameter
             XCTAssertEqual("Follow up", exception.action)
         }
     }
@@ -808,9 +808,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInBodyException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -835,12 +835,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInBodyException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }
@@ -866,9 +866,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSubjectOrBodyException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -893,12 +893,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSubjectOrBodyException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }
@@ -924,9 +924,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInMessageHeaderException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -951,12 +951,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInMessageHeaderException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }
@@ -982,9 +982,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSendersAddressException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -1009,12 +1009,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInSendersAddressException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }
@@ -1040,9 +1040,9 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(0, file.rules[0].actions.count)
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInRecipientsAddressException, file.rules[0].exceptions[0].identifier)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameter is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameter is WordParameter)
 
-            let exception = file.rules[0].exceptions[0].parameter as! StringParameter
+            let exception = file.rules[0].exceptions[0].parameter as! WordParameter
             XCTAssertEqual("phrase", exception.value)
         }
         do {
@@ -1067,12 +1067,12 @@ final class ImportExceptionTests: XCTestCase {
             XCTAssertEqual(1, file.rules[0].exceptions.count)
             XCTAssertEqual(.specificWordsInRecipientsAddressException, file.rules[0].exceptions[0].identifier)
             XCTAssertEqual(2, file.rules[0].exceptions[0].parameters.count)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is StringParameter)
-            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is StringParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[0] is WordParameter)
+            XCTAssertTrue(file.rules[0].exceptions[0].parameters[1] is WordParameter)
 
-            let exception1 = file.rules[0].exceptions[0].parameters[0] as! StringParameter
+            let exception1 = file.rules[0].exceptions[0].parameters[0] as! WordParameter
             XCTAssertEqual("phrase", exception1.value)
-            let exception2 = file.rules[0].exceptions[0].parameters[1] as! StringParameter
+            let exception2 = file.rules[0].exceptions[0].parameters[1] as! WordParameter
             XCTAssertEqual("other", exception2.value)
         }
     }

@@ -218,20 +218,20 @@ Each element and parameter page has a table for each version in each of its main
 | [AddressBookParameter](Parameters/AddressBookParameter.md) | — | 2002–Microsoft 365 |
 | [AddressParameter](Parameters/AddressParameter.md) | — | 98, 2002–Microsoft 365 |
 | [AlertParameter](Parameters/AlertParameter.md) | — | 2007–Microsoft 365 |
+| [ApplicationParameter](Parameters/ApplicationParameter.md) | — | 2000–Microsoft 365 |
 | [CategoryParameter](Parameters/CategoryParameter.md) | — | 98–Microsoft 365 |
 | [CustomActionParameter](Parameters/CustomActionParameter.md) | — | 98–2000, 2003–2007 |
 | [DeferParameter](Parameters/DeferParameter.md) | 2007 | 98–2000, 2003–2010 |
 | [EventParameter](Parameters/EventParameter.md) | — | 2000–2002, 2019–Microsoft 365 |
 | [FlagColorParameter](Parameters/FlagColorParameter.md) | 2007 | Microsoft 365 |
 | [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) | — | 2010–Microsoft 365 |
-| [FlagParameter](Parameters/FlagParameter.md) | 2007 | 98–2000, 2003–Microsoft 365 |
-| [FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) | — | 98–2000, 2003–2010 |
+| [FlagParameter](Parameters/FlagParameter.md) | — | 98–2000, 2003–2010 |
 | [FolderParameter](Parameters/FolderParameter.md) | — | 98–Microsoft 365 |
 | [FormParameter](Parameters/FormParameter.md) | — | 98 |
 | [FormTypeParameter](Parameters/FormTypeParameter.md) | — | 98–Microsoft 365 |
 | [ImportanceParameter](Parameters/ImportanceParameter.md) | — | 98–2000, 2003–Microsoft 365 |
 | [ItemTypeParameter](Parameters/ItemTypeParameter.md) | — | Microsoft 365 |
-| [PathParameter](Parameters/PathParameter.md) | — | 98–2000, 2007–Microsoft 365 |
+| [MessageParameter](Parameters/MessageParameter.md) | — | 98–2000, 2007–Microsoft 365 |
 | [ProfileStampParameter](Parameters/ProfileStampParameter.md) | — | 2002, 2010–Microsoft 365 |
 | [RelevanceParameter](Parameters/RelevanceParameter.md) | — | 2000–2007, Microsoft 365 |
 | [RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md) | — | 2000, 2003–2007, Microsoft 365 |
@@ -241,5 +241,8 @@ Each element and parameter page has a table for each version in each of its main
 | [SensitivityParameter](Parameters/SensitivityParameter.md) | — | 98–2000, 2003–Microsoft 365 |
 | [ServerReplyParameter](Parameters/ServerReplyParameter.md) | 2007 | 2000–Microsoft 365 |
 | [SizeParameter](Parameters/SizeParameter.md) | — | 98–2000, 2003–Microsoft 365 |
+| [SoundParameter](Parameters/SoundParameter.md) | — | 98–Microsoft 365 |
+| [StringParameter](Parameters/StringParameter.md) | — | 2007–Microsoft 365 |
+| [TemplateParameter](Parameters/TemplateParameter.md) | — | 98–Microsoft 365 |
 | [TimeParameter](Parameters/TimeParameter.md) | — | 98–2000, 2003–Microsoft 365 |
 | [WordParameter](Parameters/WordParameter.md) | — | 2003–Microsoft 365 |

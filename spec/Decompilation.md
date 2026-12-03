@@ -561,7 +561,9 @@ Supports [Rules §8](Rules.md#8-parameters).
 | [AccountParameter](Parameters/AccountParameter.md) | `CAccountParameter` |
 | [AddressBookParameter](Parameters/AddressBookParameter.md) | `CABContListDialog` |
 | [FolderParameter](Parameters/FolderParameter.md) | `CFolderParameter` |
-| [PathParameter](Parameters/PathParameter.md) | `CLaunchFileParameter`, `CMessageParameter`, `CTemplateParameter` |
+| [TemplateParameter](Parameters/TemplateParameter.md) | `CTemplateParameter` |
+| [ApplicationParameter](Parameters/ApplicationParameter.md) | `CLaunchFileParameter` |
+| [MessageParameter](Parameters/MessageParameter.md) | `CMessageParameter` |
 | [DeferParameter](Parameters/DeferParameter.md) | `CDeferDialog` |
 | [RelevanceParameter](Parameters/RelevanceParameter.md) | `CRelevanceParameter` |
 | [ServerReplyParameter](Parameters/ServerReplyParameter.md) | `CReplyServerParameter` |
@@ -621,9 +623,9 @@ This is a serialized MAPI `ADRLIST` **[O97]**. For each `ADRENTRY`, Outlook 97 w
 
 **[O2002]** Outlook 2002 copies each entry's properties with `ScDupPropset` and relocates them with `ScRelocProps`, giving the same layout as Outlook 97. When writing a format older than 1000000 it first converts the properties with `HrConvertSPropValues`, **[Inferred]** to ANSI, so that older versions can read them. **[O2003–2010]** Outlook 2003 (`0x305FAAD9`, through function pointers it loads by name), Outlook 2007 (`0x307E5DF4`, MAPI ordinals 174 and 172) and Outlook 2010 (`0x309E0DC5`, `OLMAPI32.DLL` ordinals 174 and 172, and `HrConvertSPropValues` below 1000000 at `0x309E0EB9`) do the same. **[O2013]** Outlook 2013's serializer (`0xEFB573`) writes the same fields; it makes the same MAPI calls (`OLMAPI32.DLL` ordinals 174 and 172, and `HrConvertSPropValues` below 1000000, check at `0xEFB650`). **[O2016]** So does Outlook 2016's (`0x141028340`): `HrConvertSPropValues` below 1000000 (check at `0x141028467`, call at `0x1410284AA`), then `OLMAPI32.DLL` ordinals 174 (`0x1410284D9`) and 172 (`0x141028506`).
 
-**[FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) FlaggedForActionParameter.**
+**[FlagParameter](Parameters/FlagParameter.md) FlagParameter, for the condition.**
 
-Used by `0x00D0` ("flagged for *action*") and `0x01FC` ("except if it is flagged for *action*"). **[O97]** This is the same class as FlagParameter ([FlagParameter](Parameters/FlagParameter.md)), with IsCondition set.
+Used by `0x00D0` ("flagged for *action*") and `0x01FC` ("except if it is flagged for *action*"). **[O97]** The same class as the flag action's, with IsCondition set (§3.2).
 
 **[O98–2007]** Every later version reads and writes this layout the same way. **[O2003]** Outlook 2003's parameter factory still sets IsCondition for the conditions (kind `0x11`, `0x306329E7`) and leaves it `0` for the action (kind `0x0C`). Outlook 98's and 2000's factories set it the same way: the case for kind `0x11` calls the setter with `1` and the case for kind `0x0C` doesn't (Outlook 98: factory `0x6E406788`, cases `0x6E4AD640` and `0x6E4AD621`, setter `0x6E77E63E` at `+0x118`; Outlook 2000: cases `0x3A875187` and `0x3A875168`, setter `0x3A8825DC` at `+0x10C`); Outlook 2002's factory (`0x34ACC25D`) does the same as Outlook 2003's: its case for kind `0x11` (`0x34ACC40C`) calls the IsCondition setter (`0x34AC8AE7`, `+0x18`) with `1`, and its case for kind `0x0C` (`0x34ACC3ED`) doesn't. **[O2007]** Outlook 2007's factory (`0x309AC257`) does the same as Outlook 2003's: its case for kind `0x11` (`0x308B2CAB`) calls the IsCondition setter (`0x30289CBB`, `+0x18`) with `1`, and its case for kind `0x0C` (`0x3070D089`) doesn't. **[O2010]** Outlook 2010 does the same: the factory's case for kind `0x11` sets IsCondition (`+0x18`) to `1` (`0x30255CBC`, setter `0x300A4611`), and the constructor leaves it `0` for kind `0x0C` (`0x30A29A7A`). **[O2013]** Outlook 2013 does the same: the case for kind `0x11` calls the setter with `1` (`0xEF9F54`). **[O2016]** So does Outlook 2016: both cases build the same class (`0x14102D6C0`), and only the case for kind `0x11` then calls the setter with `1` (`0x141025F92`, setter `0x140ED4960`).
 
@@ -722,9 +724,25 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 
 * **SecondaryStore.** Added in version 970718 **[O98–2024]** (Outlook 2010: `0x309ECB43`, which sets it to `0` when loading an older stream; Outlook 2013: `0xEFD2B8`, check at `0xEFD324`; Outlook 2016: `0x14102A53C`, check at `0x14102A632`; Outlook 2019: `0x14158AC20`, check at `0x14158ACAB`), so it is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0) **[O2003]**. **[Unknown]** Always `1` observed.
 
-**[PathParameter](Parameters/PathParameter.md) PathParameter.**
+**[TemplateParameter](Parameters/TemplateParameter.md) TemplateParameter.**
 
-`CLaunchFileParameter`, `CMessageParameter` and `CTemplateParameter`. Used by `0x012F` (template path), `0x0130` (alert message text), `0x0136` (sound file) and `0x0149` (application path). Outlook 2003's hidden action `0x014D` ("have server reply using *a specific message*") uses the same layout **[O2003]**.
+`CTemplateParameter`. Used by `0x012F` (template path). Outlook 97 makes it with kind `0x05`, a class of its own (§3.2).
+
+**[MessageParameter](Parameters/MessageParameter.md) MessageParameter.**
+
+`CMessageParameter`. Used by `0x0130` (alert message text). Outlook 97 makes it with kind `0x0A`, a class of its own (§3.2).
+
+**[SoundParameter](Parameters/SoundParameter.md) SoundParameter.**
+
+Used by `0x0136` (sound file). Outlook 97 makes it with kind `0x0D`, a class of its own (§3.2). Outlook 2000 moves it to kind `0x1F` ([§5](#5-outlook-2000)).
+
+**[ApplicationParameter](Parameters/ApplicationParameter.md) ApplicationParameter.**
+
+`CLaunchFileParameter`. Used by `0x0149` (application path), with kind `0x20` from Outlook 2000 ([§5](#5-outlook-2000)).
+
+**[StringParameter](Parameters/StringParameter.md) StringParameter.**
+
+The plain String class. Outlook 2003's hidden action `0x014D` ("have server reply using *a specific message*") has kind `0x24`, which makes it **[O2003]**.
 
 **[O2007]** Outlook 2007 still defines `0x014D` ("have server reply using *a specific message*") and runs it like "reply using a template" ([§8.5](#85-running-client-rules)); its definition record gives it parameter kind `0x24`, as in Outlook 2003. **[O2010–2024]** Outlook 2010–2024 no longer define `0x014D`, and their kind `0x24` is the coloured-flag class ([FlagColorParameter](Parameters/FlagColorParameter.md)).
 
@@ -901,17 +919,30 @@ Each exception `0x01F4`–`0x0212` has the same kind as its condition (+300). It
 
 ### 3.2 Parameter classes
 
-| Kind | Used by | Layout after Reserved |
-|---|---|---|
-| `0x01`, `0x02`, `0x10` | address elements | ADRLIST, MatchAny, IsCc ([AddressParameter](Parameters/AddressParameter.md)) |
-| `0x04` | folders | [FolderParameter](Parameters/FolderParameter.md) |
-| `0x05`, `0x08`, `0x09`, `0x0A`, `0x0D` | path, category, words, message, sound | one CString |
-| `0x06` / `0x07` | importance / sensitivity | `u32` |
-| `0x0C`, `0x11` | flag action / flagged-for condition | Days, Action, IsCondition ([FlagParameter](Parameters/FlagParameter.md)) |
-| `0x0E` | `0x0064` ("for each *message*") | ItemTypes, default `1` |
-| `0x0F` | `0x0190` ("apply this rule *after the message arrives*") | event Flags |
-| `0x12`, `0x14`, `0x15`, `0x16`, `0x17` | defer, size, time, custom action, form type | [Rules §8](Rules.md#8-parameters) |
-| `0x13` | form properties | CString, `CArray` of 112-byte document-property objects, then the message-class list |
+The parameter factory (`0x100492B6`) is a method of the element's definition. It switches on the definition's kind (`+0x0C`) through the jump table at `0x1006E2C0` and returns a new parameter object. The harness ran it for every element in Outlook 97's tables, reached through the application's definition tables (`0x1003DC79`, lookup `0x1004A866`), and read each object's vtable (`test_parameter_classes` in `tests/test_ruleswiz.py`). Elements with the same vtable are one class. Outlook 97 has no names for these classes: their runtime class is `CObject`'s.
+
+| Vtable | Kinds | Elements (with their exceptions) | Layout after Reserved | Page |
+|---|---|---|---|---|
+| `0x100702E0` | `0x01`, `0x02`, `0x10` | `0x00CB`, `0x00CC`, `0x012E`, `0x013C` | ADRLIST, MatchAny, IsCc | [AddressParameter](Parameters/AddressParameter.md) |
+| `0x100711C0` | `0x04` | `0x012C`, `0x0139` | [Rules §8](Rules.md#8-parameters) | [FolderParameter](Parameters/FolderParameter.md) |
+| `0x10074040` | `0x05` | `0x012F` | one CString | [TemplateParameter](Parameters/TemplateParameter.md) |
+| `0x100716A8` | `0x06` | `0x00D2`, `0x0137` | `u32` | [ImportanceParameter](Parameters/ImportanceParameter.md) |
+| `0x100737C0` | `0x07` | `0x00D3`, `0x0138` | `u32` | [SensitivityParameter](Parameters/SensitivityParameter.md) |
+| `0x100706D8` | `0x08` | `0x00D7`, `0x0133` | one CString | [CategoryParameter](Parameters/CategoryParameter.md) |
+| `0x100743E0` | `0x09` | `0x00CD`, `0x00CE`, `0x00CF`, `0x00E5`, `0x00E6` | one CString | [WordParameter](Parameters/WordParameter.md) |
+| `0x10071F28` | `0x0A` | `0x0130` | one CString | [MessageParameter](Parameters/MessageParameter.md) |
+| `0x10074008` | `0x0C`, `0x11` | `0x0131`, `0x00D0` | Days, Action, IsCondition | [FlagParameter](Parameters/FlagParameter.md) |
+| `0x10071028` | `0x0D` | `0x0136` | one CString | [SoundParameter](Parameters/SoundParameter.md) |
+| `0x10071BC0` | `0x0E` | `0x0064` | ItemTypes, default `1` | [ItemTypeParameter](Parameters/ItemTypeParameter.md) |
+| `0x10070EB8` | `0x0F` | `0x0190` | event Flags | [EventParameter](Parameters/EventParameter.md) |
+| `0x10070B48` | `0x12` | `0x013E` | [Rules §8](Rules.md#8-parameters) | [DeferParameter](Parameters/DeferParameter.md) |
+| `0x10071670` | `0x13` | `0x00DF` | CString, `CArray` of 112-byte document-property objects, then the message-class list | [FormParameter](Parameters/FormParameter.md) |
+| `0x10073C40` | `0x14` | `0x00E0` | two `u32` | [SizeParameter](Parameters/SizeParameter.md) |
+| `0x10074210` | `0x15` | `0x00E1` | [Rules §8](Rules.md#8-parameters) | [TimeParameter](Parameters/TimeParameter.md) |
+| `0x100709F8` | `0x16` | `0x013F` | [Rules §8](Rules.md#8-parameters) | [CustomActionParameter](Parameters/CustomActionParameter.md) |
+| `0x10074368` | `0x17` | `0x00E4` | [Rules §8](Rules.md#8-parameters) | [FormTypeParameter](Parameters/FormTypeParameter.md) |
+
+The CString classes derive from one class (vtable `0x10070710`, constructor `0x10032D09`), which kinds `0x03` and `0x0B` create as it is; no element has those kinds. The address kinds differ only in what the factory sets: MatchAny and IsCc. Kind `0x11`'s case sets IsCondition (`0x100460C3` with `1`), and kind `0x0C`'s doesn't.
 
 ### 3.3 Server rules
 

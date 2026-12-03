@@ -7,8 +7,8 @@
 
 import DataStream
 
-/// One word or phrase for a "with <specific words> in …" condition or exception (spec §8.3). Later versions
-/// (at least Outlook 2007) write one parameter per word; Outlook 97 and 98 allow a single phrase per condition.
+/// Outlook's plain String parameter class: "from RSS feeds with <specified text> in the title" (one per word or
+/// phrase) and the hidden "have server reply using <a specific message>" (0x014D).
 public struct StringParameter: RuleParameter {
     public var reserved: UInt32 = 0
     public var value: String
