@@ -24,7 +24,7 @@ CustomActionParameter holds four strings.
 | Options | variable | String. |
 | Value | variable | String. |
 
-Outlook 97's dialog lists the custom actions registered on the computer, and choosing one sets Name to the action's name and Location to its registry data as it is, for example `4.0;C:\TOOLS\ARCH.DLL;3`. Options and Value stay empty, and Finish accepts them so. The dialog's Change button asks the action's DLL for them: Options is what the action gets when it runs, and Value is the text shown in the rule's description ([0x013F: The custom action interface](../Elements/0x013F.md#the-custom-action-interface)). Each is up to 255 characters.
+Outlook 97's dialog lists the custom actions registered on the computer, and choosing one sets Name to the action's name and Location to its registry data as it is, for example `4.0;C:\TOOLS\ARCH.DLL;3`. Options and Value stay empty, and Finish accepts them so. The dialog's Change button asks the action's DLL for them: Options is the command the action gets when it runs, and Value is the display name shown in the rule's description ([0x013F: The custom action interface](../Elements/0x013F.md#the-custom-action-interface)). Each is up to 255 characters.
 
 Outlook 2013–2024 still read and write this layout, but no longer run the action ([Rules §7.4](../Rules.md#74-actions)).
 
