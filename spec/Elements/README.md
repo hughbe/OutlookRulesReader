@@ -1,18 +1,29 @@
 # Elements
 
-One page for each element: a condition with its exception, an action, or one of the two elements every rule has. A page has these sections, in this order, where there is something to say:
+One page for each element: a condition with its exception, an action, or one of the two elements every rule has. Every page has the same sections, in this order:
 
 1. **A summary table:** the IDs and UI text, the parameter, the versions that define it, where it can run, the name an earlier analysis gave it, and its name in this library.
-2. **About:** what it means, and notes from the format specification.
-3. **Parameter:** its parameter, with an example from a sample.
-4. **Reading and writing:** what differs between formats and versions.
-5. **Running:** what each version of Outlook does, one row per version. Rows checked by running Outlook's own code say so; the rest were read from the code.
-6. **On the Exchange server:** its server form, or why it has none.
-7. **In the Rules Wizard:** its text and prompt.
-8. **Importing from Outlook Express** and **Related elements**, where they apply.
-9. **Samples:** the test files that contain it.
-10. **See also:** the sections of the other documents that mention it.
-11. **Evidence:** the sections of the [decompilation notes](../Decompilation.md) behind the page.
+2. **About**, where there is more to say: what it means, and notes from the format specification.
+3. **Parameter:** its parameter, with the bytes of an example from a sample.
+4. **In the file:** which versions define it, what it is stored as, whether an export to an older format keeps it, and which samples have it. How the bytes differ between versions is on its parameter's page.
+5. **Running:** what each version does when a rule with it runs.
+6. **On the Exchange server:** what each version uploads to the server, and what it makes when reading server rules back, including the Inbox Assistant's.
+7. **In the Rules Wizard:** its text, how its value is filled in, and the templates and commands that use it.
+8. **Importing from Outlook Express**, for the elements Outlook's import makes.
+9. **Related elements**, where it has any.
+10. **Samples:** the test files that contain it.
+11. **See also:** the sections of the other documents that mention it.
+12. **Evidence:** the sections of the [decompilation notes](../Decompilation.md) behind the page.
+
+Sections 5 to 8 open with a sentence or two that sum up the answer, followed by a table with one row for each version, from Outlook 97 to Microsoft 365. Versions that behave the same share a row, and every version appears exactly once, so a version that hasn't been looked at shows as "Not checked" rather than being left out. The Checked column says how each row is known ([Rules §1.5](../Rules.md#15-conventions)).
+
+How to fill in a row:
+
+* Versions that behave the same, and are known the same way, share one row.
+* A version that behaves exactly like an earlier one, but is known another way, says "No change from Outlook *n*.", naming that version, and adds only what is particular to it, such as a sample's name.
+* A version that differs says "Like Outlook *n*, but …" and gives only the difference, or describes itself in full when most of it is new.
+
+"No change from" and "Like" only name a version whose row has been checked.
 
 Statements read from Outlook's code give no addresses; those are in the decompilation notes. Parameter layouts have [pages of their own](../Parameters/README.md). [Rules §7](../Rules.md#7-elements) describes the identifier ranges and which version defines what.
 

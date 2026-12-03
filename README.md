@@ -12,18 +12,28 @@ OutlookRulesReader reads and writes Outlook rules (.rwz) files, the files made b
 - **Tested** on macOS and Linux against 330 sample files exported from real versions of Outlook.
 
 ## Outlook Rules Wizard File (.rwz) Specification
-The specification for Outlook rules (.rwz) files is in [spec/Rules.md](spec/Rules.md). It explains how to read and write the format from the ground up, with a worked example, and records which version of Outlook added each part of it. It says which details have been verified against the sample files in `Tests/OutlookRulesReaderTests/Resources`, which are inferred, and which are still unknown.
+The specification for Outlook rules (.rwz) files is in [spec/](spec). It was worked out from sample files written by Outlook and from Outlook's own code, and it says how each detail is known: checked against the samples, seen by running Outlook's code, read from the code, inferred, or still unknown. Where you start depends on what you want to do.
 
-What Outlook does with rules is described alongside it:
+**Read or write .rwz files.**
 
-- [spec/Running.md](spec/Running.md): when Outlook runs rules, how each condition is tested and what each action does.
-- [spec/ServerRules.md](spec/ServerRules.md): how rules are shared with an Exchange server.
-- [spec/Storage.md](spec/Storage.md): where Outlook keeps its copy of the rules, and the rules it creates itself.
-- [spec/RulesWizard.md](spec/RulesWizard.md): the Rules Wizard and its dialogs.
-- [spec/Import.md](spec/Import.md): importing rules from Outlook Express.
-- [spec/OutlookBugs.md](spec/OutlookBugs.md): mistakes in Outlook's handling of rules.
+1. [spec/Rules.md](spec/Rules.md) explains the format from the ground up, with a complete example file decoded byte by byte, and records which version of Outlook added each part of it.
+2. [spec/Elements](spec/Elements/README.md) has a page for each condition, action and exception, and [spec/Parameters](spec/Parameters/README.md) a page for each kind of value they hold.
+3. [spec/Storage.md](spec/Storage.md) says where each version keeps its rules: in a file, or in a hidden message in the mailbox.
 
-The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). Earlier experimental notes are in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf).
+**Run rules as Outlook does.**
+
+1. [spec/Running.md](spec/Running.md) says when Outlook runs rules, in what order, and what happens when an action fails.
+2. Each element's page says, in its Running section, what each version tests or does.
+3. [spec/ServerRules.md](spec/ServerRules.md) covers the rules that run on an Exchange server instead: what Outlook uploads, and how it reads them back.
+4. [spec/OutlookBugs.md](spec/OutlookBugs.md) lists Outlook's own mistakes, which a faithful reimplementation may need to copy or avoid.
+
+**Import, export or convert rules.**
+
+1. [Rules §9](spec/Rules.md#9-versions-and-compatibility) explains how versions read each other's rules, and what Export Rules leaves out when writing an older format.
+2. [spec/RulesWizard.md](spec/RulesWizard.md) describes Outlook 97's Import Rules and Export Rules, along with the rest of the Rules Wizard.
+3. [spec/Import.md](spec/Import.md) covers importing from Outlook Express, and [Server rules §7](spec/ServerRules.md#7-inbox-assistant-and-out-of-office-rules) converting the Exchange Inbox Assistant's rules.
+
+**See how much has been checked.** [spec/Coverage.md](spec/Coverage.md) lists, version by version, what has been checked and how. The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). Earlier experimental notes are in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf).
 
 ## Installation
 

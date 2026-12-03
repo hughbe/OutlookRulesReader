@@ -12,6 +12,7 @@ SizeParameter holds a minimum and a maximum size.
 
 * [Layout](#layout)
 * [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
 * [Evidence](#evidence)
 
 ## Layout
@@ -26,19 +27,30 @@ Outlook 97's dialog accepts only a whole-number Maximum from Minimum up to 99999
 
 ## Versions
 
-The layout is the same in every version, and it has no strings, so its bytes are the same in every format too. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+The layout is the same in every version. It has no strings, so its bytes are the same in every format. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
 
-| Version | Format it writes | This layout |
+| Versions | Checked | Format it writes | Strings | This layout |
+|---|---|---|---|---|
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00E0`](../Elements/0x00E0.md#samples). |
+| Outlook 98 | Sample | G1, 970812 | — | Outlook 98's samples have this layout: [`0x00E0`](../Elements/0x00E0.md#samples). |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | — | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00E0`](../Elements/0x00E0.md#samples). |
+| Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## In the Rules Wizard
+
+The wizard fills it in from the Message Size dialog.
+
+| Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | G1, 970812 | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 | Checked ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | Not traced. |
-| Outlook 2010 | G2, `0x140000` | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Outlook 97 | Ran it | The Message Size dialog (2315) takes at least and at most, in KB, and refuses a maximum smaller than the minimum ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 98–2000 | Not checked |  |
+| Outlook 2002 | Read the code | The Message Size dialog (2315) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

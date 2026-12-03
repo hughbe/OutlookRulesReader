@@ -12,6 +12,7 @@ ProfileStampParameter holds a GUID.
 
 * [Layout](#layout)
 * [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
 * [Evidence](#evidence)
 
 ## Layout
@@ -25,19 +26,28 @@ Outlook 2003 and later match the condition when Stamp equals this computer's ID 
 
 ## Versions
 
-The layout is the same in every version, and it has no strings, so its bytes are the same in every format too. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+Outlook 2002 added it, and the layout is the same in every version since. It has no strings, so its bytes are the same in every format. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
 
-| Version | Format it writes | This layout |
+| Versions | Checked | Format it writes | Strings | This layout |
+|---|---|---|---|---|
+| Outlook 97–2000 | Not in this version | — | — |  |
+| Outlook 2002 | Read the code | G2, 1000000 | — | Reads and writes this layout ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
+| Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00EF`](../Elements/0x00EF.md#samples). |
+| Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+
+## In the Rules Wizard
+
+The user doesn't choose it: Outlook adds the condition itself.
+
+| Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Its exports (G0, no stamp) and its own copy (G1, 970102) | Read and written by running Outlook 97: every Outlook 97 sample came back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | G1, 970812 | The same layout as Outlook 2000's, whose code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | G1, 970812 or 980413 | Checked ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | G2, 1000000 | Checked ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | G2, 1100000 | Its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | G2, 1200000 | Not traced. |
-| Outlook 2010 | G2, `0x140000` | Checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Outlook 2010's format (G2, `0x140000`) | Checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Outlook 2010's format (G2, `0x140000`) | The same parameter classes as Outlook 2024; not compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Outlook 97–2000 | Not in this version |  |
+| Outlook 2002 | Not checked |  |
+| Outlook 2003–2007 | Read the code | In a rule set without bit `0x1`, Outlook adds the condition to a rule with an element tied to this computer ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

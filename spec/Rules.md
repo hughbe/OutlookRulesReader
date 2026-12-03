@@ -216,6 +216,18 @@ A version stamp is a 24-bit number that identifies the format version. Up to Out
 
 The versions studied are Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 ([Decompilation §1.1](Decompilation.md#11-binaries)). A range such as "Outlook 2010–2024" means every studied version in it: here 2010, 2013, 2016, 2019, 2021 and 2024. Where the text says a version was **not traced**, that version reads and writes the same bytes, but the behaviour described wasn't looked for in its code. The Outlook 2019 samples show that Outlook 2019 writes the Outlook 2010 format, which its code confirms. Microsoft 365 (Current Channel, November 2026) was also disassembled, but only compared with Outlook 2024, so statements name it only where it was checked ([Decompilation §15](Decompilation.md#15-microsoft-365)).
 
+**The Checked column.** The element and parameter pages, and [What has been checked](Coverage.md), give each version a row with one of these words:
+
+| Checked | Meaning |
+|---|---|
+| Ran it | Outlook's own code was run, and the behaviour was seen. |
+| Sample | Files written by that version were read and written back byte for byte. |
+| Read the code | Read from that version's code without running it. |
+| Not checked | The version has the feature, but it hasn't been looked at. |
+| Not in this version | The version doesn't have the feature. |
+
+When a row is known in more than one way, it gives the first that applies: Ran it, then Sample, then Read the code.
+
 Writers SHOULD reproduce observed values for fields marked [Unknown]. Readers SHOULD accept any value.
 
 ---
