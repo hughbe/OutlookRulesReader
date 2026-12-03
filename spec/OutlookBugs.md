@@ -23,7 +23,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each action into an element. An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`. That element isn't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Adding it to the converted rule, Outlook 97 reads the missing definition through a null pointer.
 
-**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. **[Inferred]** Outlook 97 crashes. Nothing above the Rules Wizard, in Outlook itself, was run.
+**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. Reading Outlook 97's own code (version 8.01) shows that nothing above the Rules Wizard catches it either: Outlook calls the command with no exception handler around it, its message loop has none, and the error reaches the program's start-up code, which passes it to Windows. **[Inferred]** Windows reports that Outlook performed an illegal operation and closes it, before the converted rules are saved.
 
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
