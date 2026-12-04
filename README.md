@@ -31,7 +31,7 @@ The specification for Outlook rules (.rwz) files is in [spec/](spec). It was wor
 
 1. [Rules §9](spec/Rules.md#9-versions-and-compatibility) explains how versions read each other's rules, and what Export Rules leaves out when writing an older format.
 2. [spec/RulesWizard.md](spec/RulesWizard.md) describes Outlook 97's Import Rules and Export Rules, along with the rest of the Rules Wizard.
-3. [spec/Import.md](spec/Import.md) covers importing from Outlook Express, and [Server rules §7](spec/ServerRules.md#7-inbox-assistant-and-out-of-office-rules) converting the Exchange Inbox Assistant's rules.
+3. [spec/Import.md](spec/Import.md) covers importing from Outlook Express, and [Server rules §7](spec/ServerRules.md#7-inbox-assistant-and-out-of-office-rules) converting the Exchange Inbox Assistant's rules. [spec/ExchangeAssistants.md](spec/ExchangeAssistants.md) describes the rules Exchange's Inbox Assistant and Out of Office Assistant write, and what they do on the client when a rule needs it.
 
 **See how much has been checked.** [spec/Coverage.md](spec/Coverage.md) lists, version by version, what has been checked and how. The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). Earlier experimental notes are in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf).
 

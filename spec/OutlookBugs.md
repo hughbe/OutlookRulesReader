@@ -16,20 +16,26 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
 * [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
+* [11. Outlook 97 drops an Inbox Assistant test with several words](#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
-**Versions.** Outlook 97. Outlook 98 handles the same rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+**Versions.** Outlook 97. Outlook 98 handles the same actions ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)); how it converts the bitmask test wasn't checked.
 
-**What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each action into an element. An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`. That element isn't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Adding it to the converted rule, Outlook 97 reads the missing definition through a null pointer.
+**What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each test and action into an element. Some become elements that aren't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
+
+* An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`.
+* A `RES_BITMASK` test of `PR_MESSAGE_FLAGS` whose mask isn't `MSGFLAG_HASATTACH` becomes `0x00DD`, or `0x0209` inside `RES_NOT`.
+
+Adding such an element to the converted rule, Outlook 97 reads the missing definition through a null pointer.
 
 **Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. Reading Outlook 97's own code (version 8.01) shows that nothing above the Rules Wizard catches it either: Outlook calls the command with no exception handler around it, its message loop has none, and the error reaches the program's start-up code, which passes it to Windows. **[Inferred]** Windows reports that Outlook performed an illegal operation and closes it, before the converted rules are saved.
 
-**Which rules.** Exchange 5.0's Inbox Assistant doesn't make these actions. Its Delete is a move to Deleted Items, and it makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). So rules made with Exchange 5.0's assistants don't crash Outlook 97. **[Inferred]** A rule that does would come from another program writing `MSFT:TDX Rules`.
+**Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§3.7](Decompilation.md#37-exchanges-inbox-assistant).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
 
 ## 2. Outlook 97 converts "not sent to me" into "sent to me"
 
@@ -38,6 +44,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 
 **Checked.** This was seen by running Outlook 97's own code.
+
+**Which rules.** Exchange 5.0's Inbox Assistant isn't affected: its "Sent directly to me" tests `PR_MESSAGE_TO_ME` for anything but `0`, and its "Only items that do not match" wraps the condition in `RES_NOT`, which converts to an exception ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)).
 
 **Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
@@ -127,3 +135,13 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 **For a reader or writer.** Nothing in the rules file causes this. **[Inferred]** Real messages' recipients almost always have an address type, so it is rare.
 
 **Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator).
+
+## 11. Outlook 97 drops an Inbox Assistant test with several words
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In the Inbox Assistant, several words in the Subject or Message body box, separated by `;`, become a `RES_OR` with one test of the same property for each word ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)). Converting the rule, Outlook 97 recognises a `RES_OR` of words only when it tests the subject and the body for the same words. Any other `RES_OR` of words is dropped without a message, and the rule is converted, turned on, without it. So a rule whose only condition is a subject with `hello` or `world` becomes a rule for every message, and its actions, such as a move or a delete, apply to all of them. The Inbox Assistant's rule is turned off, as every converted rule is ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)).
+
+**Checked.** This was seen by running Outlook 97's own code on the restrictions the Inbox Assistant writes.
+
+**Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).

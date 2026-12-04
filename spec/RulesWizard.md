@@ -279,7 +279,7 @@ Other values, such as the words in the body or the size, are left to fill in. Th
 
 ## 10. How Outlook 97 loads the Rules Wizard
 
-What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Outlook's side was read in Outlook 97's own code, version 8.01 ([Decompilation §3.8](Decompilation.md#38-outlook-97s-side-of-the-extension)).
+What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Outlook's side was read in Outlook 97's own code, version 8.01 ([Decompilation §3.7](Decompilation.md#37-outlook-97s-side-of-the-extension)).
 
 The Rules Wizard is an Exchange client extension in `RULESWIZ.DLL`. It exports `ExchEntryPoint` and `ExchEntryPoint2`, which are the same function. Outlook makes one extension object for each context, and the object installs itself only when the major build version Outlook reports is `0x000D`. Otherwise it declines. Outlook 97 reports a build version of `0x000D0000`, and `0x01010400` for the actual and virtual versions.
 

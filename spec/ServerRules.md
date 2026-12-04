@@ -168,7 +168,7 @@ A rule with client-only parts still goes to the server, which hands each message
 * **Whose.** It handles only messages whose `PR_RULE_PROVIDER` is `RuleOrganizer`, or `RuleOrganizer` followed by this profile's GUID ([§2](#2-uploading-rules)) as 32 hex digits. Both are compared with case. Other messages stay in the folder, including `RuleOrganizer` with any other suffix.
 * **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`), then runs all its rules on the original, testing their conditions again, as for new mail. It doesn't look at which rule the message is for (`PR_RULE_ID`, `PR_RULE_IDS`), at the deferred action's data, or at `PR_DAM_BACK_PATCHED`. So rules the server could run by itself run again, and a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
 * **Afterwards** it deletes the deferred action message. A `IPC.Microsoft Exchange 4.0.Deferred Error` message is deleted and nothing else is done.
-* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. It deletes its own deferred action and error messages without running any rules. It also deletes messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID, when their `PR_CREATION_TIME` is no later than 1,440 hours (60 days) before the handler started, in local time. Later messages and other providers stay. Other table notifications, apart from a new row, do nothing. Exchange's Inbox Assistant works out the same 60-day limit with the same code.
+* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. It deletes its own deferred action and error messages without running any rules. It also deletes messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID, when their `PR_CREATION_TIME` is no later than 1,440 hours (60 days) before the handler started, in local time. Later messages and other providers stay. Other table notifications, apart from a new row, do nothing. Exchange's assistants work out the same 60-day limit with the same code, and use it to turn off another profile's rules ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
 
 **Running deferred actions.** For a rule that the server matched and handed back, Outlook 2003 runs a shorter version of the run ([Running §2](Running.md#2-processing-the-rules)). It skips the rule if it is disabled or can't be run, and retests only the conditions and exceptions that are client-only, apart from "on this computer only". If there are none, it runs the actions without testing anything, because the server has already matched the rest. Outlook 2007–2024 also retest the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed").
 
@@ -244,27 +244,7 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
 * **PromptToConvertInboxAssistantRules** is Outlook 97's option "Prompt to convert Inbox Assistant rules": `1` = ask whether to convert the Inbox Assistant rules found on the server. "Do not prompt me again" clears it. With it cleared, Outlook 97 never converts, whatever ConvertInboxAssistantRules says. Outlook 98 has the same option and prompt. Outlook 2000's Options dialog no longer has the option, but the prompt is unchanged, so "Do not prompt me again" still clears it.
 * **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No. Outlook 97 sets the prompt's choice from it, and saves the choice when the user clicks OK; closing the prompt changes neither field. Outlook 98 and 2000 still show the prompt, with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead".
 
-**The Exchange assistants' rules.** Exchange's Inbox Assistant and Out of Office Assistant are an Exchange client extension, `EMSUIX32.DLL`. Version 5.0.1457.3 is on the Outlook 97 CD, and is the one described here. Both assistants use the same Edit Rule dialog. What follows was seen by running its code for the actions, and by reading it for the rest ([Decompilation §3.7](Decompilation.md#37-exchanges-inbox-assistant)).
-
-* A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS`, `PR_RULE_USER_FLAGS` and `PR_RULE_PROVIDER`. It has no provider data, name or level.
-* `PR_RULE_PROVIDER` is `MSFT:TDX Rules` for an Inbox Assistant rule and `MSFT:TDX OOF Rules` for an Out of Office Assistant rule. A rule that needs this computer, such as one with an alert or a custom action, has the profile's GUID after the name, as 32 uppercase hex digits. Which moves and copies count isn't traced.
-* The GUID is made the first time it is needed and kept in a profile section as property `0x60020048`, with `0x6001000B` set to true. `0x6001000B` is the assistants' option "Show rules for all profiles". Outlook 97 keeps its own GUID with the same two properties, in another profile section ([§2](#2-uploading-rules)).
-* A rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`, and the Out of Office Assistant adds `ST_ONLY_WHEN_OOF`.
-* The Out of Office Assistant keeps its "AutoReply only once to each sender" text as a rule of its own. It has no condition and one `OP_OOF_REPLY` action, whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`. Its state is `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), its sequence `50` and its user flags `2`.
-
-The actions each check box makes:
-
-| Check box | Action |
-|---|---|
-| Alert with | `OP_DEFER_ACTION`. Its data is `n`, then `T` or `F`, then `=`, a length printed in 6 characters, that many characters, `;`, a second string and a NUL, for example `nT=     8ding.wav;Hello`. **[Inferred]** The first string is the sound to play, and `T` with the second string is "Notify with the text", as Outlook 97 and later versions read it. |
-| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items, with the action's flags set to `1`. In the Out of Office Assistant, `OP_DELETE`. |
-| Move to, Copy to | `OP_MOVE`, `OP_COPY` |
-| Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
-| Reply with | `OP_REPLY` |
-| Custom | `OP_DEFER_ACTION`. Its data is `p`, then `=`, a length printed in 8 characters, that many characters, `;`, a second string and a NUL, for example `p=       3Act;xyz`. **[Inferred]** The first string names the custom action and the second is its data. |
-| Return to Sender (Out of Office Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
-
-So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does.
+**The Exchange assistants' rules**, and the actions each of their check boxes makes, are in [Exchange assistants](ExchangeAssistants.md).
 
 **Converting Inbox Assistant rules** (Outlook 97). What follows was seen by running Outlook 97's Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). When the Rules Wizard window opens, Outlook 97 counts the server rules whose `PR_RULE_PROVIDER` starts with `MSFT:TDX Rules` and that are turned on (`ST_ENABLED`). The count ignores case in the table's filter, then checks the provider again with case, so a rule whose provider is `msft:tdx rules` isn't counted. If there are any, and PromptToConvertInboxAssistantRules is set, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" The prompt has Yes and No, "Do not prompt me again" and OK. With 10 rules or more, a window "Importing Inbox Rules" shows the progress. On Yes:
 
@@ -274,26 +254,30 @@ So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or 
 * A rule that can't be converted is reported with a reason, as in Outlook 98 below. For example, a test of `PR_MESSAGE_CLASS` gives "Inbox Assistant rule #1 failed to import; it contains form conditions whose import is not yet supported", and two `RES_NOT` parts give "…its type is not supported".
 * If the next server update fails, Outlook 97 shows "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant…" instead of the message in [§2.3](#23-recording-the-upload).
 
-How Outlook 97 converts a restriction:
+How Outlook 97 converts a restriction. Each row was run, including every condition the Inbox Assistant writes ([Exchange assistants §4](ExchangeAssistants.md#4-conditions), [§5](ExchangeAssistants.md#5-advanced-conditions)):
 
 | Restriction | Becomes |
 |---|---|
 | `RES_CONTENT` on `PR_SUBJECT` | `0x00CD` ("with *specific words* in the subject") |
 | `RES_CONTENT` on `PR_BODY` | `0x00CE` ("with *specific words* in the body") |
 | `RES_OR` of those two, with the same words | `0x00CF` ("with *specific words* in the subject or body") |
-| `RES_CONTENT` on `PR_SENDER_NAME`, also inside a `RES_COMMENT` that holds the address's properties | `0x00CB` ("from *people or public group*"), with the display name only |
-| `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*") |
+| `RES_OR` of several words on the same property, as the Inbox Assistant writes `hello; world` | nothing: the test is dropped without a message, and the rule is converted without it ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)) |
+| A person's `RES_COMMENT` ([Exchange assistants §4](ExchangeAssistants.md#the-comments)) around a test of `PR_SENDER_SEARCH_KEY`, alone or with a `RELOP_MEMBER_OF_DL` test | `0x00CB` ("from *people or public group*") with the person's address: the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE`. Several people give one `0x00CB` with all of them. |
+| `RES_CONTENT` on `PR_SENDER_NAME` | `0x00CB`, with the display name only |
+| `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*"), with the address built in the same way |
 | `PR_MESSAGE_TO_ME` | `0x00C8` ("where my name is in the To box"), whatever the value, so a test for `0` ("not sent to me") becomes its opposite |
 | `PR_MESSAGE_CC_ME` | `0x00E2` ("where my name is in the Cc box") |
-| `PR_MESSAGE_RECIP_ME` | `0x00E3` ("where my name is in the To or Cc box") |
+| `PR_MESSAGE_RECIP_ME`, or a `RES_OR` of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_TO_ME` | `0x00E3` ("where my name is in the To or Cc box") |
 | `PR_IMPORTANCE`, `PR_SENSITIVITY` | `0x00D2`, `0x00D3` |
-| `RES_BITMASK` on `PR_MESSAGE_FLAGS` | `0x00DE` ("which has an attachment") |
-| `PR_MESSAGE_SIZE` | `0x00E0`, in KB: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there |
+| `RES_BITMASK` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` | `0x00DE` ("which has an attachment") for `BMR_NEZ`, and its exception `0x020A` for `BMR_EQZ` |
+| `RES_BITMASK` with any other mask, such as the Inbox Assistant's "Only unread items" | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither, and Outlook 97 crashes ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97)). |
+| `PR_MESSAGE_SIZE` | `0x00E0`, in KB rounded up: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there. So the Inbox Assistant's "At least 5 KB" (`≥ 4097`) comes back as 5. |
 | `PR_MESSAGE_DELIVERY_TIME` | `0x00E1` ("received *in a specific date span*") |
 | `RES_NOT` | the exception of the condition inside |
 | `RES_AND` | each part becomes an element of its own |
+| The Advanced dialog's `RES_COMMENT` | the restriction inside it is converted |
 | `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out |
-| `PR_MESSAGE_CLASS` | not converted |
+| `PR_MESSAGE_CLASS`, as in the Advanced dialog's selected forms | not converted, so the rule isn't either |
 
 How it converts an action:
 

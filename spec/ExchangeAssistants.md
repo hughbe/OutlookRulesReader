@@ -1,0 +1,241 @@
+# Exchange Assistants
+
+Before Outlook had rules of its own, Exchange users made server rules with the Exchange client's *Inbox Assistant* and *Out of Office Assistant*. This document describes those rules: what the assistants write to the server, and what they do on the client when a rule needs it. Outlook meets these rules on the server and offers to convert them ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97 gets some of them wrong ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97), [§11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)).
+
+The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version described here is 5.0.1457.3, from the Outlook 97 CD. Almost everything below was seen by running its code; the few parts that were only read are marked "Read the code". Where something is a conclusion rather than an observation, it is marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+
+## Contents
+
+* [1. The assistants and their dialogs](#1-the-assistants-and-their-dialogs)
+* [2. Which rules belong to which assistant](#2-which-rules-belong-to-which-assistant)
+* [3. Rule properties](#3-rule-properties)
+* [4. Conditions](#4-conditions)
+* [5. Advanced conditions](#5-advanced-conditions)
+* [6. Actions](#6-actions)
+* [7. The AutoReply rule](#7-the-autoreply-rule)
+* [8. Running actions on the client](#8-running-actions-on-the-client)
+* [9. Rules in Error](#9-rules-in-error)
+* [10. Rule descriptions](#10-rule-descriptions)
+
+## 1. The assistants and their dialogs
+
+`EMSUIX32.DLL` adds the commands "Inbox Assistant..." and "Out of Office Assistant...". Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog:
+
+| Dialog | ID |
+|---|---|
+| Edit Rule, from the Inbox Assistant | 201 |
+| Edit Rule, from the Out of Office Assistant | 202 |
+| Advanced (from Edit Rule) | 203 |
+| Alert Actions (from Edit Rule) | 204 |
+| Inbox Assistant | 205 |
+| Out of Office Assistant | 206 |
+| New Items of Interest | 209 |
+| Rules in Error | 210 |
+
+The two Edit Rule dialogs are the same code. The Out of Office one adds "Return to Sender", and its Delete works differently ([§6](#6-actions)).
+
+The same code also serves a *Folder Assistant*, whose rules "will be applied to messages as they arrive in the folder". **[Inferred]** It is for public folders. It also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the folder's Administration tab to change them. Neither was traced further.
+
+## 2. Which rules belong to which assistant
+
+**Provider names.** Every rule has a `PR_RULE_PROVIDER`:
+
+| Rule | `PR_RULE_PROVIDER` |
+|---|---|
+| Inbox Assistant | `MSFT:TDX Rules` |
+| Out of Office Assistant | `MSFT:TDX OOF Rules` |
+| Folder Assistant | `MSFT:TDX Rules`. Its list also takes rules whose provider is `MSFT:MR`, the moderated folder rules. |
+
+An Inbox or Out of Office rule that needs this computer has the profile's GUID after the name, as 32 uppercase hex digits, as in `MSFT:TDX Rules4A0F…`. A Folder Assistant rule never has one.
+
+**Rules that need this computer.** A rule needs the client when one of its actions does:
+
+* every `OP_DEFER_ACTION`, which is how alerts and custom actions are written ([§6](#6-actions));
+* an `OP_MOVE` or `OP_COPY` to a folder outside the user's Exchange mailbox.
+
+A move or copy counts as staying in the mailbox only when the store's entry ID is longer than 20 bytes, the store opens, and its `PR_MDB_PROVIDER` is the Exchange private store. A personal folders (PST) file, a public folder, and a store that can't be found all need the client. Other actions, such as `OP_REPLY` and `OP_DELETE`, never do.
+
+**The profile's GUID.** The GUID is made the first time it is needed (`CoCreateGuid`) and kept in a profile section, as property `0x60020048`. At the same time `0x6001000B` is set to true. `0x6001000B` is the option "Show rules for all profiles" in the assistant's window. Once the GUID exists, neither property is changed again, so turning the option off sticks. Outlook 97 keeps a GUID of its own with the same two properties, in another profile section ([Server rules §2](ServerRules.md#2-uploading-rules)).
+
+**Reading the list.** The window reads the folder's rules table and keeps a rule when its provider starts with its own provider name, compared with case. So a rule whose provider is `msft:tdx rules` isn't shown. A rule belongs to this profile when its provider is the name alone, or the name followed by exactly this profile's GUID. Anything else is another profile's rule.
+
+**Other profiles' rules.** With "Show rules for all profiles" on, the window lists other profiles' rules as well. The command "Move Rule to this profile" gives such a rule this profile's GUID in place of the old one, and moves it to this profile's part of the list. **[Inferred]** With the option off, other profiles' rules aren't listed.
+
+## 3. Rule properties
+
+**Properties.** A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_USER_FLAGS`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS` and `PR_RULE_PROVIDER`. It has no `PR_RULE_NAME`, `PR_RULE_LEVEL` or `PR_RULE_PROVIDER_DATA`. The assistant's own code doesn't refer to those three properties at all.
+
+**State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`, and an Out of Office rule also has `ST_ONLY_WHEN_OOF`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
+
+**Saving.** The window saves with one `IExchangeModifyTable::ModifyTable` call, with flags `0`:
+
+* A new rule is a `ROW_ADD` with exactly the six properties above.
+* Changing a saved rule's state, as the assistants do when an action fails ([§8](#8-running-actions-on-the-client)), is a `ROW_MODIFY` with only `PR_RULE_ID` and `PR_RULE_STATE`.
+
+## 4. Conditions
+
+The Edit Rule dialog's condition boxes make these restrictions:
+
+| Box | Restriction |
+|---|---|
+| From | For each person, `PR_SENDER_SEARCH_KEY` `RELOP_EQ` their search key, inside a `RES_COMMENT` (see People, below). |
+| Sent To | For each person, `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` around `PR_SEARCH_KEY` `RELOP_EQ` their search key, again inside a `RES_COMMENT`. |
+| Sent directly to me | `PR_MESSAGE_TO_ME` `RELOP_NE` `0` |
+| Copied (Cc) to me | `PR_MESSAGE_CC_ME` `RELOP_NE` `0` |
+| Subject | `RES_CONTENT` on `PR_SUBJECT` |
+| Message body | `RES_CONTENT` on `PR_BODY` |
+| Advanced... | The Advanced dialog's restriction ([§5](#5-advanced-conditions)). |
+
+**Words.** Subject and Message body use `FL_SUBSTRING`, `FL_IGNORECASE` and `FL_LOOSE` (`0x50001`). Several words separated by `;` give a `RES_OR` with one test for each. Each word is kept as typed, including spaces: `hello; world` tests for `hello` and ` world`.
+
+**People.** Each person picked from the address book is looked up again (`IAddrBook::OpenEntry`), and the test uses their `PR_SEARCH_KEY`. Around it is a `RES_COMMENT` with four properties, so the dialog can show the person again later:
+
+| Property | Value |
+|---|---|
+| `0x60000003` | `1` (a person; see [the comments](#the-comments)) |
+| `0x00010102` | the person's `PR_ENTRYID` |
+| `0x0001001E` | the person's `PR_DISPLAY_NAME` |
+| `0x39000003` | the person's `PR_DISPLAY_TYPE` |
+
+* From an Exchange distribution list (an entry from the Exchange directory whose `PR_DISPLAY_TYPE` is `DT_DISTLIST`), the test is a `RES_OR` of `PR_SENDER_ENTRYID` `RELOP_MEMBER_OF_DL` the list's entry ID and the search-key test. So mail from any member matches. Sent To has no such membership test.
+* If a person's search key can't be read, the test is the name instead: `RES_CONTENT` (`0x50001`) on `PR_SENDER_NAME` for From, and on the recipient's `PR_DISPLAY_NAME` for Sent To. There is no `RES_COMMENT` then.
+* Several people give a `RES_OR`.
+
+**Combining.** Sent To, "Sent directly to me" and "Copied (Cc) to me" are one `RES_OR`: a message passes if it meets any of them. With only the last two, the `RES_OR` is `PR_MESSAGE_CC_ME` and then `PR_MESSAGE_TO_ME`. Everything else is joined with `RES_AND`. A box left empty adds nothing, and a single test isn't wrapped in `RES_AND` or `RES_OR`.
+
+**Only items that do not match.** This option, in the Advanced dialog, wraps the whole condition in `RES_NOT`, including the Advanced part.
+
+### The comments
+
+The assistants mark their own parts of a restriction with `RES_COMMENT`. Property `0x60000003` says what the comment holds:
+
+| `0x60000003` | Around | Other properties |
+|---|---|---|
+| `1` | a test of one person ([§4](#4-conditions)) | `0x00010102` entry ID, `0x0001001E` display name, `0x39000003` display type |
+| `2` | the Advanced dialog's restriction ([§5](#5-advanced-conditions)) | `0x68010003` "Show properties of" |
+| `3` | the selected forms ([§5](#5-advanced-conditions)) | `0x0001001E` the forms' name |
+| `4` | form properties ([§5](#5-advanced-conditions)) | `0x6001000B` true when there is more than one |
+
+## 5. Advanced conditions
+
+The Advanced dialog makes these restrictions:
+
+| Box | Restriction |
+|---|---|
+| Size: At least *n* KB | `PR_MESSAGE_SIZE` `RELOP_GE` *n* × 1024 − 1023 |
+| Size: At most *n* KB | `PR_MESSAGE_SIZE` `RELOP_LE` *n* × 1024 |
+| Received: From *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_GE` the start of that day |
+| Received: To *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_LT` 23:59:30 on that day |
+| Only unread items | `RES_BITMASK` `BMR_EQZ` on `PR_MESSAGE_FLAGS` with `MSGFLAG_READ` |
+| Only items with attachments | `RES_BITMASK` `BMR_NEZ` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` |
+| Importance | `PR_IMPORTANCE` `RELOP_EQ`: High `2`, Normal `1`, Low `0` |
+| Sensitivity | `PR_SENSITIVITY` `RELOP_EQ`: Normal `0`, Personal `1`, Private `2`, Confidential `3` |
+| Selected forms | A `RES_COMMENT` ([§4](#the-comments)) around a `RES_OR` with, for each form, `RES_CONTENT` on `PR_MESSAGE_CLASS` with `FL_PREFIX` and `FL_LOOSE` (`0x40002`) |
+| Form properties | A `RES_COMMENT` around a `RES_AND` of each property's test. (Read the code.) |
+
+So "At least 5 KB" means "more than 4 KB". The times were seen with the clock set to UTC, so whether they are converted from local time wasn't seen.
+
+"Show properties of" has three choices: `0` Selected forms, `1` Document, `2` Folder. With Folder, the selected forms are left out.
+
+Several boxes give a `RES_AND`. The whole Advanced restriction is then wrapped in a `RES_COMMENT` whose `0x68010003` is the "Show properties of" choice.
+
+## 6. Actions
+
+The actions each check box of the Edit Rule dialog makes:
+
+| Check box | Action |
+|---|---|
+| Alert with | `OP_DEFER_ACTION` with an alert ([below](#alerts-and-custom-actions)). |
+| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`), with the action's flags set to `1`. In the Out of Office Assistant, `OP_DELETE`. |
+| Move to, Copy to | `OP_MOVE`, `OP_COPY` |
+| Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
+| Reply with | `OP_REPLY`, with the template's GUID. |
+| Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
+| Return to Sender (Out of Office Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
+
+So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does.
+
+### Alerts and custom actions
+
+Both are `OP_DEFER_ACTION`. The server can't do them, so it hands each matching message back to the client ([§8](#8-running-actions-on-the-client)). The action's data is text, ending in a NUL:
+
+* **Alert:** `n`, then `T` or `F` for "Notify with the text", `=`, the length of the sound's file name printed in 6 characters, the file name, `;`, and the text. For example `nT=     8ding.wav;Hello`.
+* **Custom:** `p=`, the length of the action's name printed in 8 characters, the name, `;`, and the action's command. For example `p=       8Print it;/copies=2`.
+
+## 7. The AutoReply rule
+
+The Out of Office Assistant keeps its "AutoReply only once to each sender" text as a rule of its own. It has no condition and one `OP_OOF_REPLY` action, whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`. Its state is `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), its sequence `50` and its user flags `2`. It is saved like any other rule ([§3](#3-rule-properties)), with a `PR_RULE_CONDITION` that holds no restriction.
+
+## 8. Running actions on the client
+
+When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. The assistants' code watches that folder. It reads 50 rows at a time, with these columns: `PR_MESSAGE_CLASS`, `PR_DAM_ORIGINAL_ENTRYID`, `PR_ENTRYID`, `PR_RULE_FOLDER_ENTRYID`, `PR_RULE_ID`, `PR_RULE_ERROR`, `PR_RULE_PROVIDER`, `PR_DAM_BACK_PATCHED`, `PR_LAST_MODIFICATION_TIME` and `PR_RULE_IDS`.
+
+**When.** It reads the whole folder when it starts watching a mailbox, and again when the folder's table reports `TABLE_CHANGED` or `TABLE_RELOAD`. A message added or changed later is handled on its own. One of these routes handles a message only when its `PR_DAM_BACK_PATCHED` is true; which one wasn't traced. (Read the code.)
+
+**Whose.** Only messages whose `PR_RULE_PROVIDER` is an assistant's provider name ([§2](#2-which-rules-belong-to-which-assistant)), followed by nothing or by this profile's GUID, are this profile's. Their class decides what happens:
+
+| Class | What happens |
+|---|---|
+| `IPC.Microsoft Exchange 4.0.Deferred Action` | The actions in `PR_CLIENT_ACTIONS` are run, one by one. Then the message is deleted, even if the original message couldn't be opened. |
+| `IPC.Microsoft Exchange 4.0.Deferred Error` | The error is listed in Rules in Error ([§9](#9-rules-in-error)). (Read the code.) |
+| anything else | Left alone. |
+
+Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart from another profile's old ones (below).
+
+**What each action does:**
+
+* **`OP_MOVE`, `OP_COPY`.** The target store is opened, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into the folder. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
+* **Alert** (`n`). (Read the code.) The original message's sender, subject and received time are read. If the data names a sound file, it is played (`sndPlaySound`, asynchronously) when the computer has a wave output device. With `T`, the message is added to the New Items of Interest window (dialog 209), with the text. A message already in the window isn't added twice. If the original can't be opened, the alert is skipped, and that isn't an error.
+* **Custom action** (`p`). The name is looked up in the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`, which is also where Outlook 97 finds its custom actions. The DLL is loaded and called through the same interface Outlook 97 uses ([0x013F](Elements/0x013F.md#the-custom-action-interface)): Install with context `2`, then Command with the text after the `;` and the original message's entry ID, then QueryRelease. A name that isn't registered is an error.
+* **Any other action type** is an error.
+
+**Errors.** When an action fails, the rule it came from (`PR_RULE_ID`) is found in the rules table and given `ST_ERROR`, which is saved at once as a `ROW_MODIFY`. The rule is then listed in Rules in Error with "Failed to perform client side action" ([§9](#9-rules-in-error)). (Read the code: the listing.)
+
+**Another profile's old messages.** A deferred action message for another profile (an assistant's provider with a different GUID) is normally left for that profile. But during a whole-folder read, if its `PR_LAST_MODIFICATION_TIME` is no later than 60 days ago, the assistant gives up on that profile:
+
+* It opens the rules of the folder in `PR_RULE_FOLDER_ENTRYID`.
+* It turns off (clears `ST_ENABLED` in) each rule whose ID is listed in `PR_RULE_IDS`, whatever that rule's provider, and saves.
+* It deletes the deferred action message.
+
+"60 days" is 1,440 hours before the local time when the watcher started, which Outlook 97 works out with the same code for its own deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). Newer messages are left alone, and so are other providers'.
+
+## 9. Rules in Error
+
+The Rules in Error dialog (210) lists rules that failed. Its texts match the server's error codes (`PR_RULE_ERROR`), plus one of the assistants' own:
+
+| Code | Text |
+|---|---|
+| `1` `RULE_ERR_UNKNOWN` | Unknown Cause |
+| `2` `RULE_ERR_LOAD` | Unable to load folder rules |
+| `3` `RULE_ERR_DELIVERY` | Unable to deliver message to inbox |
+| `4` `RULE_ERR_PARSING` | Corrupted Rule |
+| `5` `RULE_ERR_CREATE_DAE` | Problems arose while attempting to create an error |
+| `6` `RULE_ERR_NO_FOLDER` | Folder to move/copy to does not exist |
+| `7` `RULE_ERR_NO_RIGHTS` | Access denied when trying to copy message into folder |
+| `8` `RULE_ERR_CREATE_DAM` | Error while creating a deferred action |
+| `9` `RULE_ERR_NO_SENDAS` | Not able to 'Send As' from a reply template |
+| `10` `RULE_ERR_NO_TEMPLATE` | Unable to locate reply template |
+| `11` `RULE_ERR_EXECUTION` | Unable to execute server side rule |
+| `12` `RULE_ERR_QUOTA_EXCEEDED` | Maximum submission quota exceeded |
+| `13` `RULE_ERR_TOO_MANY_RECIPS` | Number of recipients exceeds maximum specified by administrator |
+| `14` | Failed to perform client side action ([§8](#8-running-actions-on-the-client)) |
+
+(Read the code: the dialog itself.)
+
+## 10. Rule descriptions
+
+The rule list shows each rule's condition as a short text. Each part of the condition adds a piece, and the pieces are joined with `; `:
+
+| Condition | Text |
+|---|---|
+| Subject, Message body | `SUBJECT:hello`, `BODY:text` |
+| From, Sent To | `FROM:` or `TO:` and the names, joined with `;`, for example `FROM:Someone;Boss` |
+| Sent directly to me, Copied (Cc) to me | `Sent Directly to Me`, `Copied to Me` in a mailbox. Elsewhere `Sent Directly to Folder`, `(CC) to Folder`: **[Inferred]** in the Folder Assistant. |
+| Only items that do not match | `NOT:` before the rest |
+| At least, At most | `SIZE: >=5K`, `SIZE: <5K`. "At most" shows `<` although the test is `RELOP_LE`. |
+| Only unread items | `UNREAD` |
+| Only items with attachments | `W/ATTS` |
+| Importance, Sensitivity | `IMPORTANCE:High`, `SENSITIVITY:Confidential` |
+| Selected forms | `FORM:` |
+
+For example, a rule with a subject, a sender and "Sent directly to me" shows `SUBJECT:hello; FROM:Someone; Sent Directly to Me`. The actions use texts from the same table, such as `MOVE TO:`, `DELETE; ` and `CUSTOM:`; their exact form wasn't checked.
