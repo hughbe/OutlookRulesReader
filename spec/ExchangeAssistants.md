@@ -34,6 +34,8 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 
 The two Edit Rule dialogs are the same code. The Out of Office one adds "Return to Sender", and its Delete works differently ([§6](#6-actions)).
 
+Outlook starts the extension when it logs on. The extension then makes New Items of Interest and Rules in Error, hidden, and registers each with Outlook as a modeless window. Each is shown when something is added to it ([§8](#new-items-of-interest), [§9](#9-rules-in-error)).
+
 The same code also serves a *Folder Assistant*, whose rules "will be applied to messages as they arrive in the folder". **[Inferred]** It is for public folders. It also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the folder's Administration tab to change them. Neither was traced further.
 
 ## 2. Which rules belong to which assistant
@@ -153,7 +155,7 @@ The actions each check box of the Edit Rule dialog makes:
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
 | Return to Sender (Out of Office Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
 
-So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does.
+So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does. Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
 
 ### Alerts and custom actions
 
@@ -168,28 +170,37 @@ The Out of Office Assistant keeps its "AutoReply only once to each sender" text 
 
 ## 8. Running actions on the client
 
-When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. The assistants' code watches that folder. It reads 50 rows at a time, with these columns: `PR_MESSAGE_CLASS`, `PR_DAM_ORIGINAL_ENTRYID`, `PR_ENTRYID`, `PR_RULE_FOLDER_ENTRYID`, `PR_RULE_ID`, `PR_RULE_ERROR`, `PR_RULE_PROVIDER`, `PR_DAM_BACK_PATCHED`, `PR_LAST_MODIFICATION_TIME` and `PR_RULE_IDS`.
+When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. The assistants' code reads that folder with these columns: `PR_MESSAGE_CLASS`, `PR_DAM_ORIGINAL_ENTRYID`, `PR_ENTRYID`, `PR_RULE_FOLDER_ENTRYID`, `PR_RULE_ID`, `PR_RULE_ERROR`, `PR_RULE_PROVIDER`, `PR_DAM_BACK_PATCHED`, `PR_LAST_MODIFICATION_TIME` and `PR_RULE_IDS`.
 
-**When.** It reads the whole folder when it starts watching a mailbox, and again when the folder's table reports `TABLE_CHANGED` or `TABLE_RELOAD`. A message added or changed later is handled on its own. One of these routes handles a message only when its `PR_DAM_BACK_PATCHED` is true; which one wasn't traced. (Read the code.)
+**Starting.** When Outlook starts the extension, the extension looks through the profile's stores for the Exchange mailbox: the store whose `PR_MDB_PROVIDER` is Exchange's private store. It opens the mailbox and its Deferred Action Folder (`PR_IPM_DAF_ENTRYID`). It also watches the profile's stores table.
+
+**When.**
+
+* At start-up the whole folder is read slowly: one message every 0.75 seconds, reading 50 rows at a time. Alerts found this way make no sound.
+* When the folder's table reports `TABLE_ROW_ADDED`, the new message is handled at once.
+* When it reports `TABLE_CHANGED` or `TABLE_RELOAD`, the whole folder is read again, at once.
+* `TABLE_ROW_MODIFIED` is ignored, except when only back-patched messages are handled (below). So is a row that lacks any of the ten columns. (Read the code: the columns.)
+
+**Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled. The others are left in the folder. `TABLE_ROW_MODIFIED` is then handled too, so a message is handled once it has been back-patched. **[Inferred]** Exchange back-patches a deferred action message after the message it is about has been delivered to the default store. In this mode `OP_MOVE` isn't done: its message is just deleted. `OP_COPY` and the other actions are done as usual. In any other profile, `PR_DAM_BACK_PATCHED` makes no difference.
 
 **Whose.** Only messages whose `PR_RULE_PROVIDER` is an assistant's provider name ([§2](#2-which-rules-belong-to-which-assistant)), followed by nothing or by this profile's GUID, are this profile's. Their class decides what happens:
 
 | Class | What happens |
 |---|---|
 | `IPC.Microsoft Exchange 4.0.Deferred Action` | The actions in `PR_CLIENT_ACTIONS` are run, one by one. Then the message is deleted, even if the original message couldn't be opened. |
-| `IPC.Microsoft Exchange 4.0.Deferred Error` | The error is listed in Rules in Error ([§9](#9-rules-in-error)). (Read the code.) |
+| `IPC.Microsoft Exchange 4.0.Deferred Error` | The rule (`PR_RULE_ID`) is listed in Rules in Error with the error in `PR_RULE_ERROR` ([§9](#9-rules-in-error)). Then the message is deleted. The rule itself isn't changed. |
 | anything else | Left alone. |
 
 Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart from another profile's old ones (below).
 
 **What each action does:**
 
-* **`OP_MOVE`, `OP_COPY`.** The target store is opened, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into the folder. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
-* **Alert** (`n`). (Read the code.) The original message's sender, subject and received time are read. If the data names a sound file, it is played (`sndPlaySound`, asynchronously) when the computer has a wave output device. With `T`, the message is added to the New Items of Interest window (dialog 209), with the text. A message already in the window isn't added twice. If the original can't be opened, the alert is skipped, and that isn't an error.
+* **`OP_MOVE`, `OP_COPY`.** The target store is opened. A new message is made in the folder, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into it. The copy's `PR_MESSAGE_FLAGS` are the original's without `MSGFLAG_RN_PENDING`. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
+* **Alert** (`n`). The original message's sender (`PR_SENDER_NAME`), subject and received time (`PR_MESSAGE_DELIVERY_TIME`) are read. If the data names a sound file, it is played with `sndPlaySound`, asynchronously, unless the message was found by the start-up read. (Read the code: it is also skipped when `winmm.dll` reports no version.) With `T`, the message is added to New Items of Interest ([below](#new-items-of-interest)). Each alert adds an item, even for a message that is listed already. If the original can't be opened, the alert is skipped, and that isn't an error.
 * **Custom action** (`p`). The name is looked up in the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`, which is also where Outlook 97 finds its custom actions. The DLL is loaded and called through the same interface Outlook 97 uses ([0x013F](Elements/0x013F.md#the-custom-action-interface)): Install with context `2`, then Command with the text after the `;` and the original message's entry ID, then QueryRelease. A name that isn't registered is an error.
 * **Any other action type** is an error.
 
-**Errors.** When an action fails, the rule it came from (`PR_RULE_ID`) is found in the rules table and given `ST_ERROR`, which is saved at once as a `ROW_MODIFY`. The rule is then listed in Rules in Error with "Failed to perform client side action" ([§9](#9-rules-in-error)). (Read the code: the listing.)
+**Errors.** When an action fails, the rule it came from (`PR_RULE_ID`) is found in the rules table and given `ST_ERROR`, which is saved at once as a `ROW_MODIFY`. The rule is then listed in Rules in Error with "Failed to perform client side action" ([§9](#9-rules-in-error)).
 
 **Another profile's old messages.** A deferred action message for another profile (an assistant's provider with a different GUID) is normally left for that profile. But during a whole-folder read, if its `PR_LAST_MODIFICATION_TIME` is no later than 60 days ago, the assistant gives up on that profile:
 
@@ -197,11 +208,27 @@ Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart f
 * It turns off (clears `ST_ENABLED` in) each rule whose ID is listed in `PR_RULE_IDS`, whatever that rule's provider, and saves.
 * It deletes the deferred action message.
 
-"60 days" is 1,440 hours before the local time when the watcher started, which Outlook 97 works out with the same code for its own deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). Newer messages are left alone, and so are other providers'.
+"60 days" is 1,440 hours before the local time when the watcher started, which Outlook 97 works out with the same code for its own deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). Newer messages are left alone, and so are other providers'. A message that arrives later (`TABLE_ROW_ADDED`) isn't part of a whole-folder read, so it is left too.
+
+### New Items of Interest
+
+An alert with `T` adds the message to New Items of Interest (dialog 209) and shows the window in front of the others:
+
+* Each item holds the sender, subject and received date. The sender and subject are cut to fit their columns, ending with `...`.
+* The newest item is selected. The box above the list shows the selected item's alert text.
+* Read opens the selected message in its form. It hands the message to the Exchange client's shared code (`wmsui32.dll`), which loads the form for its `PR_MESSAGE_CLASS`. The form itself wasn't run.
+* Close hides the window and empties the list.
+* The extension watches each listed message. When the message is deleted or moved, its item leaves the list.
 
 ## 9. Rules in Error
 
-The Rules in Error dialog (210) lists rules that failed. Its texts match the server's error codes (`PR_RULE_ERROR`), plus one of the assistants' own:
+Rules in Error (dialog 210) lists the rules that failed: those with a deferred error message from the server, and those whose action on the client failed ([§8](#8-running-actions-on-the-client)). It is shown when a rule is added.
+
+* Each rule is listed once, by its description ([§10](#10-rule-descriptions)). If it is listed already, the new error is dropped and the first one kept.
+* The newest rule is selected, and the Error box shows the text of its error.
+* A rule that isn't in its folder's rules table isn't listed.
+
+The texts match the server's error codes (`PR_RULE_ERROR`), plus one of the assistants' own:
 
 | Code | Text |
 |---|---|
@@ -220,7 +247,16 @@ The Rules in Error dialog (210) lists rules that failed. Its texts match the ser
 | `13` `RULE_ERR_TOO_MANY_RECIPS` | Number of recipients exceeds maximum specified by administrator |
 | `14` | Failed to perform client side action ([§8](#8-running-actions-on-the-client)) |
 
-(Read the code: the dialog itself.)
+A code of `15` shows "Changed", the next string, though the assistants never record it. Any other code shows an empty Error box.
+
+The buttons:
+
+| Button | What it does |
+|---|---|
+| Edit Rule | Opens the Edit Rule dialog ([§1](#1-the-assistants-and-their-dialogs)) for the selected rule. |
+| Delete Rule | Asks "Are you sure you wish to delete the rule?". Yes deletes the rule from the server (`ROW_REMOVE`) and from the list. |
+| Close | Hides the window and empties the list. |
+| Help | Opens Help. |
 
 ## 10. Rule descriptions
 
