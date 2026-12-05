@@ -270,6 +270,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `PR_MESSAGE_CC_ME` | `0x00E2` ("where my name is in the Cc box") |
 | `PR_MESSAGE_RECIP_ME`, or a `RES_OR` of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_TO_ME` | `0x00E3` ("where my name is in the To or Cc box") |
 | `PR_IMPORTANCE`, `PR_SENSITIVITY` | `0x00D2`, `0x00D3` |
+| `PR_FLAG_STATUS` `2`, the flag text (`PidLidFlagRequest`), or both | one `0x00D0` ("flagged for *action*"), with the flag text, or `Any` when there is only `PR_FLAG_STATUS`. The Inbox Assistant writes no such test. |
 | `RES_BITMASK` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` | `0x00DE` ("which has an attachment") for `BMR_NEZ`, and its exception `0x020A` for `BMR_EQZ` |
 | `RES_BITMASK` with any other mask, such as the Inbox Assistant's "Only unread items" | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither, and Outlook 97 closes before saving anything ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97)). |
 | `PR_MESSAGE_SIZE` | `0x00E0`, in KB rounded up: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there. So the Inbox Assistant's "At least 5 KB" (`≥ 4097`) comes back as 5. |

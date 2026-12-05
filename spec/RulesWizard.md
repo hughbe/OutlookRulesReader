@@ -283,7 +283,7 @@ In a window that shows a received message, Outlook 97 has "&Create Rule..." on t
 
 Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name. Outlook 97 then saves the rules and, if updates are automatic, updates the Exchange server ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 
-Run in Outlook 97 itself, on a message opened from the Inbox, "from", "sent to" and the two subject conditions were listed first, with their values, and again in their usual places without. Importance and sensitivity were listed first too when the message had them. The flag and categories weren't checked there. Ticking "from" and "delete it" saved a rule named after the sender, with an empty template name.
+Run in Outlook 97 itself, on a message opened from the Inbox, "from", "sent to" and the two subject conditions were listed first, with their values, and again in their usual places without. Importance and sensitivity were listed first too when the message had them, and so were the flag and categories. Ticking the flag and categories and "delete it" saved the message's flag text and its categories joined with "; ", in a rule named after the flag; Outlook 97 warned that the rule was client-only. Ticking "from" and "delete it" saved a rule named after the sender, with an empty template name.
 
 ## 10. How Outlook 97 loads the Rules Wizard
 
