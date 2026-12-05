@@ -1,10 +1,10 @@
 # FlagParameter
 
-FlagParameter holds Days, the flag text and IsCondition.
+FlagParameter holds Days, the flag text and IsCondition. The flag action and the "flagged for" condition share it: Outlook makes the same class for both, and sets IsCondition for the condition.
 
 | | |
 |---|---|
-| Used by | [`0x0131`](../Elements/0x0131.md) ("flag message for *action in a number of days*") |
+| Used by | [`0x0131`](../Elements/0x0131.md) ("flag message for *action in a number of days*"), [`0x00D0`](../Elements/0x00D0.md) ("flagged for *action*") and `0x01FC` ("except if it is flagged for *action*") |
 | Fields after Reserved | Days, String, IsCondition |
 | In this library | `FlagParameter` |
 
@@ -20,11 +20,11 @@ FlagParameter holds Days, the flag text and IsCondition.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Days | 4 | Due in this many days. Shown as "*action* within *days* days". |
-| Action | variable | String. Flag text. |
-| IsCondition | 4 | `0` for this action. See [FlaggedForActionParameter](FlaggedForActionParameter.md). |
+| Days | 4 | For the action, due in this many days, shown as "*action* within *days* days". Unused by the condition: always `0`. |
+| Action | variable | String. Localised flag text, for example `Follow up`, `Forward`, `Do not Forward`, or `Any`. "Any" is only offered when IsCondition is set. |
+| IsCondition | 4 | `1` for `0x00D0` and `0x01FC`, `0` for `0x0131`. It switches the text from "*action* within *n* days" to just "*action*". |
 
-Outlook 98–2024 read and write this layout the same way. Outlook 2007–2024 offer `0x0131` ("flag message for *action in a number of days*") only for rules on sent messages ([Rules §7.4](../Rules.md#74-actions)).
+Outlook 98–2024 read and write this layout the same way, and every version sets IsCondition to `1` for the condition and leaves it `0` for the action. Outlook 2007–2024 offer `0x0131` only for rules on sent messages ([Rules §7.4](../Rules.md#74-actions)).
 
 ## Versions
 
@@ -32,26 +32,29 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
-| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x0131`](../Elements/0x0131.md#samples). |
-| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x0131`](../Elements/0x0131.md#samples). |
+| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Its parameter factory made the same class for both, with kind `0x0C` for the action and `0x11` for the condition ([Decompilation §3.2](../Decompilation.md#32-parameter-classes)). Samples: [`0x0131`](../Elements/0x0131.md#samples), [`0x00D0`](../Elements/0x00D0.md#samples). |
+| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x0131`](../Elements/0x0131.md#samples), [`0x00D0`](../Elements/0x00D0.md#samples). |
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Not checked | G2, 1200000 | UTF-16 |  |
-| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2003, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
+| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00D0`](../Elements/0x00D0.md#samples). |
+| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
 | Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
 
 ## In the Rules Wizard
 
-The wizard fills it in from the Flag Message dialog.
+The wizard fills it in from the Flag Message dialog for the action, and the Flagged Message dialog for the condition.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The Flag Message dialog (2316) takes a flag, and "By" a number of days ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 97 | Ran it | The Flag Message dialog (2316) takes a flag, and "By" a number of days. The Flagged Message dialog (2307) takes a flag from a list that starts with "Any" ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Not checked |  |
-| Outlook 2002 | Read the code | The Flag Message dialog (2316) takes the flag and the "by" days ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2002 | Read the code | The Flag Message dialog (2316) takes the flag and the "by" days, and the Flagged Message dialog (2307) the flag ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003–2010 | Not checked |  |
+| Outlook 2013 | Read the code | The Flagged Message dialog (2307) is still there, unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). The Flag Message dialog wasn't checked. |
+| Outlook 2016–2019 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2021–Microsoft 365 | Read the code | No change from Outlook 2019: every rules dialog is byte for byte the same ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 
 ## Evidence
 

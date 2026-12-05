@@ -714,7 +714,7 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x00CD`](Elements/0x00CD.md) | with *specific words* in the subject | [WordParameter](Parameters/WordParameter.md) |
 | [`0x00CE`](Elements/0x00CE.md) | with *specific words* in the body | [WordParameter](Parameters/WordParameter.md) |
 | [`0x00CF`](Elements/0x00CF.md) | with *specific words* in the subject or body | [WordParameter](Parameters/WordParameter.md) |
-| [`0x00D0`](Elements/0x00D0.md) | flagged for *action* | [FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) |
+| [`0x00D0`](Elements/0x00D0.md) | flagged for *action* | [FlagParameter](Parameters/FlagParameter.md) |
 | [`0x00D2`](Elements/0x00D2.md) | marked as *importance* | [ImportanceParameter](Parameters/ImportanceParameter.md) |
 | [`0x00D3`](Elements/0x00D3.md) | marked as *sensitivity* | [SensitivityParameter](Parameters/SensitivityParameter.md) |
 | [`0x00D4`](Elements/0x00D4.md) | where my name is in the To box and it is a meeting | — |
@@ -745,7 +745,7 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x00F1`](Elements/0x00F1.md) | which is a meeting invitation or update | — |
 | [`0x00F3`](Elements/0x00F3.md) | which is an *Alert E-mail* | [AlertParameter](Parameters/AlertParameter.md) |
 | [`0x00F4`](Elements/0x00F4.md) | of the *specific* form type (InfoPath) | [FormTypeParameter](Parameters/FormTypeParameter.md) |
-| [`0x00F5`](Elements/0x00F5.md) | from RSS feeds with *specified text* in the title | [WordParameter](Parameters/WordParameter.md) |
+| [`0x00F5`](Elements/0x00F5.md) | from RSS feeds with *specified text* in the title | [StringParameter](Parameters/StringParameter.md) |
 | [`0x00F6`](Elements/0x00F6.md) | assigned to any category | — |
 | [`0x00F7`](Elements/0x00F7.md) | from any RSS feed | — |
 
@@ -756,12 +756,12 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x012C`](Elements/0x012C.md) | move it to the *specified* folder | [FolderParameter](Parameters/FolderParameter.md) |
 | [`0x012D`](Elements/0x012D.md) | delete it | — |
 | [`0x012E`](Elements/0x012E.md) | forward it to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
-| [`0x012F`](Elements/0x012F.md) | reply using *a specific template* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
-| [`0x0130`](Elements/0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x012F`](Elements/0x012F.md) | reply using *a specific template* | [TemplateParameter](Parameters/TemplateParameter.md) |
+| [`0x0130`](Elements/0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | [MessageParameter](Parameters/MessageParameter.md) |
 | [`0x0131`](Elements/0x0131.md) | flag message for *action in a number of days* | [FlagParameter](Parameters/FlagParameter.md) |
 | [`0x0132`](Elements/0x0132.md) | clear the Message flag | — |
 | [`0x0133`](Elements/0x0133.md) | assign it to the *category* category | [CategoryParameter](Parameters/CategoryParameter.md) |
-| [`0x0136`](Elements/0x0136.md) | play *a sound* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x0136`](Elements/0x0136.md) | play *a sound* | [SoundParameter](Parameters/SoundParameter.md) |
 | [`0x0137`](Elements/0x0137.md) | mark it as *importance* | [ImportanceParameter](Parameters/ImportanceParameter.md) |
 | [`0x0138`](Elements/0x0138.md) | mark it as *sensitivity* | [SensitivityParameter](Parameters/SensitivityParameter.md) |
 | [`0x0139`](Elements/0x0139.md) | move a copy to the *specified* folder | [FolderParameter](Parameters/FolderParameter.md) |
@@ -779,11 +779,11 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x0146`](Elements/0x0146.md) | have server reply using *a specific message* | [ServerReplyParameter](Parameters/ServerReplyParameter.md) |
 | [`0x0147`](Elements/0x0147.md) | forward it to *people or public group* as an attachment | [AddressParameter](Parameters/AddressParameter.md) |
 | [`0x0148`](Elements/0x0148.md) | print it | — |
-| [`0x0149`](Elements/0x0149.md) | start *application* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x0149`](Elements/0x0149.md) | start *application* | [ApplicationParameter](Parameters/ApplicationParameter.md) |
 | [`0x014A`](Elements/0x014A.md) | permanently delete it | — |
 | [`0x014B`](Elements/0x014B.md) | run *a script* | [ScriptParameter](Parameters/ScriptParameter.md) |
 | [`0x014C`](Elements/0x014C.md) | mark it as read | — |
-| [`0x014D`](Elements/0x014D.md) | have server reply using *a specific message* | [PathParameter / MessageParameter](Parameters/PathParameter.md) |
+| [`0x014D`](Elements/0x014D.md) | have server reply using *a specific message* | [StringParameter](Parameters/StringParameter.md) |
 | [`0x014E`](Elements/0x014E.md) | notify me using a .NET notification | — |
 | [`0x014F`](Elements/0x014F.md) | display a Desktop Alert | — |
 | [`0x0150`](Elements/0x0150.md) | flag message with *a colored flag* (`RuleElementFlagColorAction`) | [FlagColorParameter](Parameters/FlagColorParameter.md) |
@@ -834,7 +834,7 @@ Some identifiers are handled by Outlook but aren't in any version's definition t
 
 **What Outlook 97 can run.** When it runs rules, Outlook 97 handles four conditions, and their exceptions, that the wizard can't create: [`0x00D4`](Elements/0x00D4.md) (exception `0x0200`), [`0x00D5`](Elements/0x00D5.md) (exception `0x0201`), [`0x00DA`](Elements/0x00DA.md) (exception `0x0206`), [`0x00DB`](Elements/0x00DB.md) (exception `0x0207`). Their pages give the tests.
 
-None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them. Readers SHOULD still accept them.
+None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them: it refuses the rules file with "has a bad format." ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and refuses to import such a file. Readers SHOULD still accept them.
 
 **Server rules and running.** When it builds server rules and runs rules, Outlook also handles a few identifiers that no definition table has, such as `0x0134` and `0x0135`. None of them can appear in a file Outlook loads ([Server rules §3](ServerRules.md#3-server-forms-of-elements)).
 
@@ -851,7 +851,7 @@ The rest is described in [Rules Wizard §1](RulesWizard.md#1-element-definitions
 
 ### 7.8 Element names and server support
 
-An earlier analysis of the format recorded, for each element in Outlook's definition tables, a name and whether the element makes a rule client-only. Each element's page keeps that record. The client-only flags agree with the client-only entry on every element's page, and with the client-only flag of every Outlook 97 definition ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). The names are that analysis's own labels: `RuleElementUnknown0x64`, `0E7h` and `140h` are placeholders, and none of the 104 names is in the binaries of Outlook 97 (`RULESWIZ.DLL`), Outlook 2013–2024 or Microsoft 365. Outlook 98–2010 weren't searched. The only Outlook Object Model name it recorded is `MarkAsTaskRuleAction` for `0x00D0` ("flagged for *action*"). Its names for the parameter classes and dialogs are in [Decompilation §2.9](Decompilation.md#29-parameters).
+An earlier analysis of the format recorded, for each element in Outlook's definition tables, a name and whether the element makes a rule client-only. The names are listed in [Decompilation §2.7](Decompilation.md#27-elements). The client-only flags agree with the client-only entry on every element's page, and with the client-only flag of every Outlook 97 definition ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). The names are that analysis's own labels: `RuleElementUnknown0x64`, `0E7h` and `140h` are placeholders, and none of the 104 names is in the binaries of Outlook 97 (`RULESWIZ.DLL`), Outlook 2013–2024 or Microsoft 365. Outlook 98–2010 weren't searched. The only Outlook Object Model name it recorded is `MarkAsTaskRuleAction` for `0x00D0` ("flagged for *action*"). Its names for the parameter classes and dialogs are in [Decompilation §2.9](Decompilation.md#29-parameters).
 
 The record covers every element in Outlook 2007's definition tables except `0x0190` ("apply this rule *after the message arrives*"). It has no row for `0x0153` ("apply retention policy: *retention policy*", added in Outlook 2010) or for the identifiers outside the tables ([§7.6](#76-identifiers-outside-the-tables)).
 
@@ -875,7 +875,6 @@ An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). Th
 | [ItemTypeParameter](Parameters/ItemTypeParameter.md) | ItemTypes | "for each *message*" |
 | [WordParameter](Parameters/WordParameter.md) | String | the word conditions and exceptions |
 | [AddressParameter](Parameters/AddressParameter.md) | address list, MatchAny, IsCc | "from", "sent to", forward, Cc and redirect |
-| [FlaggedForActionParameter](Parameters/FlaggedForActionParameter.md) | Days, String, IsCondition | "flagged for *action*" |
 | [ImportanceParameter](Parameters/ImportanceParameter.md) | `u32` | importance |
 | [SensitivityParameter](Parameters/SensitivityParameter.md) | `u32` | sensitivity |
 | [CategoryParameter](Parameters/CategoryParameter.md) | String | categories |
@@ -890,8 +889,12 @@ An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). Th
 | [AddressBookParameter](Parameters/AddressBookParameter.md) | entry ID, String | address book |
 | [AlertParameter](Parameters/AlertParameter.md) | String | Alert E-mail |
 | [FolderParameter](Parameters/FolderParameter.md) | two entry IDs, String, `u32` | move or copy to a folder |
-| [PathParameter / MessageParameter](Parameters/PathParameter.md) | String | template, alert message, sound, application |
-| [FlagParameter](Parameters/FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" |
+| [TemplateParameter](Parameters/TemplateParameter.md) | String | reply template |
+| [SoundParameter](Parameters/SoundParameter.md) | String | sound |
+| [ApplicationParameter](Parameters/ApplicationParameter.md) | String | application |
+| [StringParameter](Parameters/StringParameter.md) | String | RSS feed title, hidden server reply |
+| [MessageParameter](Parameters/MessageParameter.md) | String | alert message |
+| [FlagParameter](Parameters/FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" and "flagged for *action*" |
 | [DeferParameter](Parameters/DeferParameter.md) | `u32` | defer delivery |
 | [CustomActionParameter](Parameters/CustomActionParameter.md) | four Strings | custom action |
 | [RelevanceParameter](Parameters/RelevanceParameter.md) | `u32` | add to relevance |

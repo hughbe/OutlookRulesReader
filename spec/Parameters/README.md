@@ -1,6 +1,6 @@
 # Parameters
 
-One page for each parameter layout. A layout can serve several elements, so each page lists the elements that use it. Every page has the same sections, in this order:
+One page for each kind of parameter Outlook keeps apart. A parameter can serve several elements, so each page lists the elements that use it. Some share a layout: WordParameter, CategoryParameter, TemplateParameter, MessageParameter, SoundParameter, ApplicationParameter and StringParameter are each one String. Every page has the same sections, in this order:
 
 1. **A summary table:** the elements that use it, its fields after Reserved, and its name in this library.
 2. **Layout:** its fields after the Reserved field ([Rules §8](../Rules.md#8-parameters)), and what the values mean.
@@ -16,7 +16,6 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [ItemTypeParameter](ItemTypeParameter.md) | ItemTypes | "for each *message*" |
 | [WordParameter](WordParameter.md) | String | the word conditions and exceptions |
 | [AddressParameter](AddressParameter.md) | address list, MatchAny, IsCc | "from", "sent to", forward, Cc and redirect |
-| [FlaggedForActionParameter](FlaggedForActionParameter.md) | Days, String, IsCondition | "flagged for *action*" |
 | [ImportanceParameter](ImportanceParameter.md) | `u32` | importance |
 | [SensitivityParameter](SensitivityParameter.md) | `u32` | sensitivity |
 | [CategoryParameter](CategoryParameter.md) | String | categories |
@@ -31,8 +30,12 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [AddressBookParameter](AddressBookParameter.md) | entry ID, String | address book |
 | [AlertParameter](AlertParameter.md) | String | Alert E-mail |
 | [FolderParameter](FolderParameter.md) | two entry IDs, String, `u32` | move or copy to a folder |
-| [PathParameter / MessageParameter](PathParameter.md) | String | template, alert message, sound, application |
-| [FlagParameter](FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" |
+| [TemplateParameter](TemplateParameter.md) | String | reply template |
+| [SoundParameter](SoundParameter.md) | String | sound |
+| [ApplicationParameter](ApplicationParameter.md) | String | application |
+| [StringParameter](StringParameter.md) | String | RSS feed title, hidden server reply |
+| [MessageParameter](MessageParameter.md) | String | alert message |
+| [FlagParameter](FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" and "flagged for *action*" |
 | [DeferParameter](DeferParameter.md) | `u32` | defer delivery |
 | [CustomActionParameter](CustomActionParameter.md) | four Strings | custom action |
 | [RelevanceParameter](RelevanceParameter.md) | `u32` | add to relevance |

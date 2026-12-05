@@ -2,7 +2,7 @@
 
 One page for each element: a condition with its exception, an action, or one of the two elements every rule has. Every page has the same sections, in this order:
 
-1. **A summary table:** the IDs and UI text, the parameter, the versions that define it, where it can run, the name an earlier analysis gave it, and its name in this library.
+1. **A summary table:** the IDs and UI text, the parameter, the versions that define it, where it can run, and its name in this library.
 2. **About**, where there is more to say: what it means, and notes from the format specification.
 3. **Parameter:** its parameter, with the bytes of an example from a sample.
 4. **In the file:** which versions define it, what it is stored as, whether an export to an older format keeps it, and which samples have it. How the bytes differ between versions is on its parameter's page.
@@ -46,7 +46,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x00CD`](0x00CD.md) | with *specific words* in the subject | `0x01F9` | [WordParameter](../Parameters/WordParameter.md) |
 | [`0x00CE`](0x00CE.md) | with *specific words* in the body | `0x01FA` | [WordParameter](../Parameters/WordParameter.md) |
 | [`0x00CF`](0x00CF.md) | with *specific words* in the subject or body | `0x01FB` | [WordParameter](../Parameters/WordParameter.md) |
-| [`0x00D0`](0x00D0.md) | flagged for *action* | `0x01FC` | [FlaggedForActionParameter](../Parameters/FlaggedForActionParameter.md) |
+| [`0x00D0`](0x00D0.md) | flagged for *action* | `0x01FC` | [FlagParameter](../Parameters/FlagParameter.md) |
 | [`0x00D2`](0x00D2.md) | marked as *importance* | `0x01FE` | [ImportanceParameter](../Parameters/ImportanceParameter.md) |
 | [`0x00D3`](0x00D3.md) | marked as *sensitivity* | `0x01FF` | [SensitivityParameter](../Parameters/SensitivityParameter.md) |
 | [`0x00D7`](0x00D7.md) | assigned to *category* category | `0x0203` | [CategoryParameter](../Parameters/CategoryParameter.md) |
@@ -72,7 +72,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x00F1`](0x00F1.md) | which is a meeting invitation or update | `0x0216` | — |
 | [`0x00F3`](0x00F3.md) | which is an *Alert E-mail* | — | [AlertParameter](../Parameters/AlertParameter.md) |
 | [`0x00F4`](0x00F4.md) | of the *specific* form type (InfoPath) | `0x0218` | [FormTypeParameter](../Parameters/FormTypeParameter.md) |
-| [`0x00F5`](0x00F5.md) | from RSS feeds with *specified text* in the title | `0x0219` | [WordParameter](../Parameters/WordParameter.md) |
+| [`0x00F5`](0x00F5.md) | from RSS feeds with *specified text* in the title | `0x0219` | [StringParameter](../Parameters/StringParameter.md) |
 | [`0x00F6`](0x00F6.md) | assigned to any category | `0x021A` | — |
 | [`0x00F7`](0x00F7.md) | from any RSS feed | `0x021B` | — |
 
@@ -83,12 +83,12 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x012C`](0x012C.md) | move it to the *specified* folder | — | [FolderParameter](../Parameters/FolderParameter.md) |
 | [`0x012D`](0x012D.md) | delete it | — | — |
 | [`0x012E`](0x012E.md) | forward it to *people or public group* | — | [AddressParameter](../Parameters/AddressParameter.md) |
-| [`0x012F`](0x012F.md) | reply using *a specific template* | — | [PathParameter / MessageParameter](../Parameters/PathParameter.md) |
-| [`0x0130`](0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | — | [PathParameter / MessageParameter](../Parameters/PathParameter.md) |
+| [`0x012F`](0x012F.md) | reply using *a specific template* | — | [TemplateParameter](../Parameters/TemplateParameter.md) |
+| [`0x0130`](0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | — | [MessageParameter](../Parameters/MessageParameter.md) |
 | [`0x0131`](0x0131.md) | flag message for *action in a number of days* | — | [FlagParameter](../Parameters/FlagParameter.md) |
 | [`0x0132`](0x0132.md) | clear the Message flag | — | — |
 | [`0x0133`](0x0133.md) | assign it to the *category* category | — | [CategoryParameter](../Parameters/CategoryParameter.md) |
-| [`0x0136`](0x0136.md) | play *a sound* | — | [PathParameter / MessageParameter](../Parameters/PathParameter.md) |
+| [`0x0136`](0x0136.md) | play *a sound* | — | [SoundParameter](../Parameters/SoundParameter.md) |
 | [`0x0137`](0x0137.md) | mark it as *importance* | — | [ImportanceParameter](../Parameters/ImportanceParameter.md) |
 | [`0x0138`](0x0138.md) | mark it as *sensitivity* | — | [SensitivityParameter](../Parameters/SensitivityParameter.md) |
 | [`0x0139`](0x0139.md) | move a copy to the *specified* folder | — | [FolderParameter](../Parameters/FolderParameter.md) |
@@ -106,11 +106,11 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x0146`](0x0146.md) | have server reply using *a specific message* | — | [ServerReplyParameter](../Parameters/ServerReplyParameter.md) |
 | [`0x0147`](0x0147.md) | forward it to *people or public group* as an attachment | — | [AddressParameter](../Parameters/AddressParameter.md) |
 | [`0x0148`](0x0148.md) | print it | — | — |
-| [`0x0149`](0x0149.md) | start *application* | — | [PathParameter / MessageParameter](../Parameters/PathParameter.md) |
+| [`0x0149`](0x0149.md) | start *application* | — | [ApplicationParameter](../Parameters/ApplicationParameter.md) |
 | [`0x014A`](0x014A.md) | permanently delete it | — | — |
 | [`0x014B`](0x014B.md) | run *a script* | — | [ScriptParameter](../Parameters/ScriptParameter.md) |
 | [`0x014C`](0x014C.md) | mark it as read | — | — |
-| [`0x014D`](0x014D.md) | have server reply using *a specific message* | — | [PathParameter / MessageParameter](../Parameters/PathParameter.md) |
+| [`0x014D`](0x014D.md) | have server reply using *a specific message* | — | [StringParameter](../Parameters/StringParameter.md) |
 | [`0x014E`](0x014E.md) | notify me using a .NET notification | — | — |
 | [`0x014F`](0x014F.md) | display a Desktop Alert | — | — |
 | [`0x0150`](0x0150.md) | flag message with *a colored flag* (`RuleElementFlagColorAction`) | — | [FlagColorParameter](../Parameters/FlagColorParameter.md) |

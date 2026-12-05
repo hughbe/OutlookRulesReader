@@ -1,5 +1,5 @@
 //
-//  PathParameter.swift
+//  ApplicationParameter.swift
 //
 //
 //  Created by Hugh Bellamy on 08/08/2020.
@@ -7,7 +7,8 @@
 
 import DataStream
 
-public struct PathParameter: RuleParameter {
+/// The application path of "start <application>" (0x0149).
+public struct ApplicationParameter: RuleParameter {
     public var reserved: UInt32 = 0
     public var path: String
     

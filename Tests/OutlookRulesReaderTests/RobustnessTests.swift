@@ -116,7 +116,7 @@ final class RobustnessTests: XCTestCase {
             case let folder as FolderParameter:
                 _ = folder.folderEntryId
                 _ = folder.storeEntryId
-            case let template as TemplateParameter:
+            case let template as ServerReplyParameter:
                 _ = template.messageEntryId
             case let addressBook as AddressBookParameter:
                 _ = addressBook.entryId
@@ -265,7 +265,7 @@ final class RobustnessTests: XCTestCase {
 
         var element = first.rules[0].conditions[0]
         XCTAssertEqual(element, first.rules[0].conditions[0])
-        element.parameters.append(StringParameter(value: "x"))
+        element.parameters.append(WordParameter(value: "x"))
         XCTAssertNotEqual(element, first.rules[0].conditions[0])
     }
 
@@ -283,12 +283,12 @@ final class RobustnessTests: XCTestCase {
 
     func testDebugDescription() throws {
         let rule = Rule(eventFlags: .afterReceived, name: "Tidy", enabled: false, conditions: [
-            RuleElement(identifier: .specificWordsInSubjectCondition, parameter: StringParameter(value: "invoice"))
+            RuleElement(identifier: .specificWordsInSubjectCondition, parameter: WordParameter(value: "invoice"))
         ], actions: [RuleElement(identifier: .deleteAction)])
         XCTAssertEqual("""
         Rule "Tidy", disabled
           Conditions:
-            specificWordsInSubjectCondition: StringParameter(reserved: 0, value: "invoice")
+            specificWordsInSubjectCondition: WordParameter(reserved: 0, value: "invoice")
           Actions:
             deleteAction
         """, rule.debugDescription)

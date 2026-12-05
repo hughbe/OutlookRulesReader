@@ -53,8 +53,9 @@ FormParameter holds form names, document properties and message classes.
 
 ## MatchIfMissing
 
-* **Outlook 97**: non-zero means that a message without this property counts as a match; `0` means it does not. The dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). **[Inferred]** Since both records test the same property, the pair behaves like one record with `0`, both in Outlook 97 and in the later versions below: when the property is missing, the second record fails the condition.
-* **Outlook 98–2024** test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. The pair behaviour therefore dates from Outlook 98. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (above).
+Outlook 97–2024 test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (below).
+
+* **Outlook 97**'s dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). **[Inferred]** Since both records test the same property, the pair behaves like one record with `0`: when the property is missing, the second record fails the condition.
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
 
 ## Office document properties
@@ -104,7 +105,15 @@ Outlook 97's dialog also offers the fields of forms the user chooses with "Forms
 
 ## Document properties
 
-A document property condition compares each property of the message with the values in its DocumentProperty record. How Outlook 2003 compares each type:
+A document property condition compares each property of the message with the values in its DocumentProperty record. How Outlook 97 compares each type:
+
+* Strings (`PT_STRING8`): "contains" and "does not contain" are case-sensitive; "is exactly" ignores case. A multi-valued string (`PT_MV_STRING8`) is joined with `|` first. There is no `|` before a value while the text so far is empty: `a`, empty, `b` gives `a||b`, and empty, `Hello` gives `Hello`.
+* Integers: `PT_I2` properties are compared with NumberValue1 and `PT_LONG` properties with NumberValue2, as signed numbers.
+* Booleans: BoolMatch `0` matches a non-zero value and `1` matches zero.
+* Dates (`PT_SYSTIME`): DateMatch `0` matches dates before DateValue and `1` dates after it.
+* A property of any other type, `PT_UNICODE` for example, matches whatever its value, if the message has it.
+
+How Outlook 2003 compares each type:
 
 * Strings (`PT_UNICODE`): "contains" and "does not contain" use `wcsstr`, which is case-sensitive; "is exactly" uses `_wcsicmp`, which ignores case. A multi-valued string (`PT_MV_UNICODE`, for example Keywords) is joined with `;` first.
 * Integers: `PT_I2` properties are compared with NumberValue1 and `PT_LONG` properties with NumberValue2, as signed numbers.

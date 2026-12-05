@@ -203,7 +203,7 @@ final class SpecTests: XCTestCase {
     /// The flag action and the "flagged for" condition share a layout, distinguished by isCondition (spec §8.5, §8.21).
     func testFlagIsCondition() throws {
         let flagged = try OutlookRules(data: try getData(name: "Outlook2007_Flagged_Default", fileExtension: "rwz"))
-        let condition = try XCTUnwrap(flagged.rules[0].conditions[0].parameter as? FlaggedForActionParameter)
+        let condition = try XCTUnwrap(flagged.rules[0].conditions[0].parameter as? FlagParameter)
         XCTAssertEqual("Forward", condition.action)
         XCTAssertEqual(0, condition.days)
         XCTAssertTrue(condition.isCondition)
@@ -513,7 +513,7 @@ final class SpecTests: XCTestCase {
             eventFlags: .afterReceived,
             name: "Rule",
             conditions: [RuleElement(identifier: .throughSpecifiedAccountCondition, parameter: AccountParameter(accountName: "Work", accountStamp: "12345"))],
-            actions: [RuleElement(identifier: .serverReplyAction, parameter: TemplateParameter(messageEntryId: try XCTUnwrap(folder.folderEntryId), name: "Reply"))]
+            actions: [RuleElement(identifier: .serverReplyAction, parameter: ServerReplyParameter(messageEntryId: try XCTUnwrap(folder.folderEntryId), name: "Reply"))]
         )
         let file = OutlookRules(rules: [rule])
 
@@ -522,7 +522,7 @@ final class SpecTests: XCTestCase {
             let reread = try OutlookRules(data: data)
             XCTAssertEqual("Work", (reread.rules[0].conditions.first?.parameter as? AccountParameter)?.accountName)
             XCTAssertEqual("12345", (reread.rules[0].conditions.first?.parameter as? AccountParameter)?.accountStamp)
-            XCTAssertEqual("Reply", (reread.rules[0].actions.first?.parameter as? TemplateParameter)?.name)
+            XCTAssertEqual("Reply", (reread.rules[0].actions.first?.parameter as? ServerReplyParameter)?.name)
             XCTAssertEqual(data, reread.getData())
         }
 
@@ -587,7 +587,7 @@ final class SpecTests: XCTestCase {
     /// data size, and ANSI parameters (spec §5.1).
     func testRuleWithOlderVersionStamp() throws {
         var rule = Rule(eventFlags: .afterReceived, name: "Older", conditions: [
-            RuleElement(identifier: .specificWordsInSubjectCondition, parameter: StringParameter(value: "hello"))
+            RuleElement(identifier: .specificWordsInSubjectCondition, parameter: WordParameter(value: "hello"))
         ])
         rule.versionStamp = 980413
         rule.sourceVersion = .outlook2002
@@ -598,7 +598,7 @@ final class SpecTests: XCTestCase {
 
         let reread = try OutlookRules(data: data)
         XCTAssertEqual("Older", reread.rules[0].name)
-        XCTAssertEqual("hello", (reread.rules[0].conditions[0].parameter as? StringParameter)?.value)
+        XCTAssertEqual("hello", (reread.rules[0].conditions[0].parameter as? WordParameter)?.value)
         XCTAssertEqual(data, reread.getData())
     }
 
