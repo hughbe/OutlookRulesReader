@@ -252,6 +252,8 @@ What follows was seen by running Modify in Outlook 97's Rules Wizard window ([De
 
 Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are ticked on their pages, its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.
 
+Modify keeps only one kind of message. A rule whose `0x0190` ("apply this rule *after the message arrives*") flags have `0x1` is shown as received and saved with `1`; otherwise one with `0x4` is shown as sent and saved with `4`. A rule with neither bit, such as flags `0` or `8`, is shown as received, but its description shows the placeholder "after arrival", no condition is offered, and Finish refuses it because a value isn't set. Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever it was.
+
 ## 8. The rest of the window in Outlook 97
 
 What follows was seen by running Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).

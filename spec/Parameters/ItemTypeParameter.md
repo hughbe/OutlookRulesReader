@@ -20,7 +20,7 @@ ItemTypeParameter holds flags for the kinds of item the rule applies to.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| ItemTypes | 4 | A bitmask of the kinds of item the rule applies to, shown joined with " or ". Outlook 97 defines only `0x1` = "message", which is also the default. When running rules, it treats this element as always matching. Always `1` (278 of 278). |
+| ItemTypes | 4 | A bitmask of the kinds of item the rule applies to. Outlook 97 defines only `0x1` = "message", which is also the default, and never shows it ([0x0064](../Elements/0x0064.md#in-the-rules-wizard)). When running rules, it treats this element as always matching. Always `1` (278 of 278). |
 
 Outlook 98–2024 read and write this parameter the same way, and every sample uses `1`. In Outlook 98–2002 the element definitions' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type ever uses. From Outlook 2003 every mask is `1` (or `0`), so "message" is the only item type left.
 
@@ -46,7 +46,7 @@ The wizard always sets it to `1`, "message".
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Read the code | The placeholder is "message" and the prompt "Select a message type:" ([Decompilation §3.1](../Decompilation.md#31-element-definitions)). |
+| Outlook 97 | Ran it | Loading and saving keep any value, but Modify saves `1`, whatever was read ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). Its value, "message", is read only by Finish's check that every value is set. |
 | Outlook 98–2002 | Read the code | The elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
 | Outlook 2003–2024 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left. |
 | Microsoft 365 | Not checked |  |

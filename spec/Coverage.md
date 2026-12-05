@@ -76,7 +76,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | The prompt to convert, and the two header settings behind it | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Converting each kind of restriction and action | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
-| What Outlook does after the error when converting some rules | Read the code | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
+| What Outlook does after the error when converting some rules | Ran it, from `OUTLOOK.EXE`'s start-up code, with the main library's message loop stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 
 ### 1.6 Making and editing rules
@@ -116,7 +116,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 
 | Bug | Checked |
 |---|---|
-| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, up to the error |
+| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, except Windows' own report |
 | [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
 | [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
