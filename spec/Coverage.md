@@ -49,6 +49,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | What | Checked | Where |
 |---|---|---|
 | The three triggers: new mail, a message being sent, and deferred action messages | Ran it | [Running §1](Running.md#1-when-rules-run) |
+| New mail collected and a message sent by Internet Mail, on Windows Messaging's own MAPI and spooler | Ran it | [Running §1](Running.md#1-when-rules-run) |
 | The order of the rules, and when a run stops | Ran it | [Running §2](Running.md#2-processing-the-rules) |
 | The test of each condition the wizard can make | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The four conditions the wizard can't make (`0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`), which Outlook 97 refuses to load, and "for each *message*" (`0x0064`) | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
