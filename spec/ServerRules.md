@@ -261,7 +261,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `RES_CONTENT` on `PR_SUBJECT` | `0x00CD` ("with *specific words* in the subject") |
 | `RES_CONTENT` on `PR_BODY` | `0x00CE` ("with *specific words* in the body") |
 | `RES_OR` of those two, with the same words | `0x00CF` ("with *specific words* in the subject or body") |
-| `RES_OR` of several words on the same property, as the Inbox Assistant writes `hello; world` | nothing: the test is dropped without a message, and the rule is converted without it ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)) |
+| `RES_OR` of several tests of the same property, as the Inbox Assistant writes `hello; world`, or a form property with several values ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) | nothing: the test is dropped without a message, and the rule is converted without it ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)) |
 | A person's `RES_COMMENT` ([Exchange assistants §4](ExchangeAssistants.md#the-comments)) around a test of `PR_SENDER_SEARCH_KEY`, alone or with a `RELOP_MEMBER_OF_DL` test | `0x00CB` ("from *people or public group*") with the person's address: the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE`. Several people give one `0x00CB` with all of them. |
 | `RES_CONTENT` on `PR_SENDER_NAME` | `0x00CB`, with the display name only |
 | `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*"), with the address built in the same way |
@@ -278,6 +278,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | The Advanced dialog's `RES_COMMENT` | the restriction inside it is converted |
 | `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out |
 | `PR_MESSAGE_CLASS`, as in the Advanced dialog's selected forms | not converted, so the rule isn't either |
+| A form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)), with or without its `RES_COMMENT` | not converted, so the rule isn't either: "its type is not supported" |
 
 How it converts an action:
 

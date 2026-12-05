@@ -194,6 +194,13 @@ When a rule's action needs the client, Exchange puts a *deferred action message*
 
 **Starting.** When Outlook starts the extension, the extension looks through the profile's stores for the Exchange mailbox: the store whose `PR_MDB_PROVIDER` is Exchange's private store. It opens the mailbox and its Deferred Action Folder (`PR_IPM_DAF_ENTRYID`). It also watches the profile's stores table.
 
+**Store changes.** The extension keeps a list of the profile's stores. When the stores table reports a row added, removed or changed (`TABLE_ROW_ADDED`, `TABLE_ROW_DELETED`, `TABLE_ROW_MODIFIED`), the list is updated; other events, such as `TABLE_CHANGED`, are ignored. A change to the mailbox or to the default store makes the extension work out again whether only back-patched messages are handled (below).
+
+* When the mailbox is removed, its Deferred Action Folder is no longer handled.
+* When it is added again, its folder is read again as at start-up: one message per tick, and alerts make no sound.
+* When the mailbox stops being the default store, only its entry in the list changes.
+* Personal folders added as the default store are listed, but not handled as a mailbox.
+
 **When.**
 
 * At start-up the whole folder is read slowly: one message every 0.75 seconds, reading 50 rows at a time. Alerts found this way make no sound.
@@ -292,7 +299,22 @@ The rule list shows each rule's condition as a short text. Each part of the cond
 | Only unread items | `UNREAD` |
 | Only items with attachments | `W/ATTS` |
 | Importance, Sensitivity | `IMPORTANCE:High`, `SENSITIVITY:Confidential` |
-| Selected forms | `FORM:` |
+| Selected forms | `FORM:` and the forms' name, such as `FORM:Expense`. A name of 10 characters or more is cut to its first 10, after `FORMS:` instead: `FORMS:Vacation R`. `...` follows the cut name once the extension has fitted a text into a box in this session, such as a Move or Copy folder in the Edit Rule dialog; before that nothing does. |
 | Form properties | The property's name, then `=` and the text or Yes or No (`Author=Smith`, `Done=Yes`), or a space, the choice and the value (`Pages Less Than 12`, `Due After 3/15/97`). The parts of a text with a list of values are joined with `; `, so `Red; Green` shows as `Red;  Green`. |
 
-For example, a rule with a subject, a sender and "Sent directly to me" shows `SUBJECT:hello; FROM:Someone; Sent Directly to Me`. The actions use texts from the same table, such as `MOVE TO:`, `DELETE; ` and `CUSTOM:`; their exact form wasn't checked.
+For example, a rule with a subject, a sender and "Sent directly to me" shows `SUBJECT:hello; FROM:Someone; Sent Directly to Me`.
+
+The actions are shown in the same way:
+
+| Action | Text |
+|---|---|
+| Alert | `ALERT:` and, when there is a sound, `Sound`, then the alert's text after `, `: `ALERT:Sound, Hello`, `ALERT:Sound`, `ALERT:Hello`. With neither, `ALERT:`. |
+| Delete | `DELETE`, whether it is a move to Deleted Items or `OP_DELETE` |
+| Move to, Copy to | `MOVE TO:` or `COPY TO:` and the folder's name (`PR_DISPLAY_NAME`), or the store's name when the folder is the top of the store's folders (`PR_IPM_SUBTREE_ENTRYID`) |
+| Forward | `FORWARD TO:` and the names, joined with `;`, whatever the method |
+| Reply with | `REPLY` |
+| Custom | `CUSTOM:` and the action's name |
+| Return to Sender | `RETURN TO SENDER` |
+| Do not process subsequent rules | nothing |
+
+They are joined with `; ` in this order: `REPLY; CUSTOM:Act; COPY TO:Archive; MOVE TO:Archive; FORWARD TO:Someone; ALERT:Sound, T; RETURN TO SENDER; DELETE`.
