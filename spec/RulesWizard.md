@@ -228,15 +228,19 @@ Each exception opens its condition's dialog; only the prompts differ slightly.
 The other values use dialogs that belong to Outlook, MAPI or Windows. These were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
 
 * **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
-* **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
+* **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". Run in Outlook 97 itself, the chooser showed the profile's folders as a tree, with the Inbox selected. Its New... button made a folder under the selected one, and the chooser then selected it. A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
 * **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([TemplateParameter](Parameters/TemplateParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
 * **Forms**: for "uses the *form*" (`0x00E4`), Outlook's form chooser, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)). The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
 
+**From the keyboard.** The rule description takes the keys itself. Down and Right select the next line with a value, and Up and Left the previous one. Enter opens the selected value's dialog, as a click does. Escape is Cancel, and Tab and Shift+Tab move to the next or previous control. After "move it to the specified folder" was ticked, its value was selected, so Tab then Enter opened the folder chooser.
+
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 
-**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.", with or without an Exchange mailbox. A long name is shortened in it, for example to "people or distributio...". An empty name is refused: "This rule must have a name. Please specify a name for this rule." The name box takes up to 256 characters.
+**Moving on.** Next refuses to leave the conditions, actions or exceptions page while an element of that page or an earlier one has a value that isn't set, with the message below. So every value is set before the last page is shown. Elements of later pages aren't checked.
 
-**The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, its placeholder while the value isn't set, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
+**Finishing.** Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list. A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.", with or without an Exchange mailbox. A long name is shortened in it to its first 21 characters and "...", for example "Alexandra Montgomery-...". An empty name is refused: "This rule must have a name. Please specify a name for this rule." The name box takes up to 256 characters.
+
+**The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
 
 **The order of the elements.** Outlook 97 keeps a rule's elements in a fixed order, whatever order the user ticks them in. It also sorts the elements of every rule it loads, so it always saves them in this order ([Rules §5.4](Rules.md#54-element-order)).
 
@@ -252,7 +256,7 @@ What follows was seen by running Modify in Outlook 97's Rules Wizard window ([De
 
 Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are ticked on their pages, its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.
 
-Modify keeps only one kind of message. A rule whose `0x0190` ("apply this rule *after the message arrives*") flags have `0x1` is shown as received and saved with `1`; otherwise one with `0x4` is shown as sent and saved with `4`. A rule with neither bit, such as flags `0` or `8`, is shown as received, but its description shows the placeholder "after arrival", no condition is offered, and Finish refuses it because a value isn't set. Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever it was.
+Modify keeps only one kind of message. A rule whose `0x0190` ("apply this rule *after the message arrives*") flags have `0x1` is shown as received and saved with `1`; otherwise one with `0x4` is shown as sent and saved with `4`. With neither bit, such as flags `0` or `8`, Outlook 97 never sets the start page's choice, so which button is chosen depends on whatever was left in memory ([Outlook bugs §12](OutlookBugs.md#12-outlook-97s-modify-reads-an-event-choice-it-never-set)). When "received" or "sent" is chosen, Finish saves `1` or `4`. When neither is chosen, the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set. Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever it was.
 
 ## 8. The rest of the window in Outlook 97
 
@@ -267,17 +271,19 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
 
 ## 9. Create Rule in Outlook 97
 
-What follows was seen by running Outlook 97's own code, with the parts of Outlook that it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+What follows was seen by running the Rules Wizard's code with the parts of Outlook that it calls stood in for, and by running Outlook 97 itself where it says so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-In a window that shows a received message, Outlook 97 adds "Create Rule..." to the menu. It opens the wizard of [§5](#5-making-a-rule-in-outlook-97) at the conditions page, for received messages, with no template. Some conditions come with their values taken from the message:
+In a window that shows a received message, Outlook 97 has "&Create Rule..." on the Tools menu. `RULESWIZ.ECF` gives the text and puts it after AutoSignature ([§10](#10-how-outlook-97-loads-the-rules-wizard)). It opens the wizard of [§5](#5-making-a-rule-in-outlook-97) at the conditions page, for received messages, with no template. Some conditions come with their values taken from the message:
 
-* "from" (`0x00CB`): the message's sender, and "sent to" (`0x00CC`): its recipients. Both are listed twice: once at the top with these values, and once in their usual places without.
+* "from" (`0x00CB`): the message's sender, and "sent to" (`0x00CC`): its recipients.
 * "with *specific words* in the subject" (`0x00CD`) and "in the subject or body" (`0x00CF`): the whole subject.
 * "marked as *importance*" (`0x00D2`) and "marked as *sensitivity*" (`0x00D3`): the message's.
 * "flagged for *action*" (`0x00D0`): the message's flag.
 * "assigned to *category*" (`0x00D7`): the message's categories, joined with "; " ([CategoryParameter](Parameters/CategoryParameter.md)).
 
 Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name. Outlook 97 then saves the rules and, if updates are automatic, updates the Exchange server ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
+
+Run in Outlook 97 itself, on a message opened from the Inbox, "from", "sent to" and the two subject conditions were listed first, with their values, and again in their usual places without. Importance and sensitivity were listed first too when the message had them. The flag and categories weren't checked there. Ticking "from" and "delete it" saved a rule named after the sender, with an empty template name.
 
 ## 10. How Outlook 97 loads the Rules Wizard
 
@@ -299,7 +305,7 @@ The first object to install creates the alert window ([`0x0130`](Elements/0x0130
 * **Commands.** It takes two command IDs and uses only the first. Its status bar text is "Rules Wizard QueryHelpText" and its tooltip "Rules Wizard". Help for the command shows a message box: "Called through CRuleWizardCommands::Help()", then "Contained in RULESWIZ.DLL". It adds no toolbar button. Asked about button 0 of any toolbar, it describes one for its command, named "Rules Wizard". **[Inferred]** These texts and the button are left over from development.
 * **New mail.** For each new-mail notification from the default store, it opens the message and runs the rules for received messages ([Running §1](Running.md#1-when-rules-run)). It doesn't look at the folder the message arrived in. It does nothing when no enabled rule is for received messages. The session event for delivery does nothing.
 * **Folders.** When the wizard asks for a folder, Outlook shows its own folder dialog. Cancel changes nothing.
-* **Sent mail.** When a message is submitted, it prepares a run for sent messages, if an enabled rule is for them. When Outlook has finished writing the message, it runs it. A second submit before then drops the first run. This works in any context the object installed in. The other message events do nothing.
+* **Sent mail.** When a message is submitted, it prepares a run for sent messages, if an enabled rule is for them. When Outlook has finished writing the message, it runs it. A second submit before then drops the first run. This works in any context the object installed in. The other message events do nothing. Run in Outlook 97 itself, a message sent from Outlook's message form was copied by a rule for sent messages, and Outlook submitted it afterwards.
 
 **Configuration files.** Outlook finds the extension through two files that the Rules Wizard's setup program writes to Outlook's `Addins` folder. Each names the DLL, the entry point, and the contexts and interfaces to load it for. They were read from the setup program.
 
@@ -307,6 +313,10 @@ The first object to install creates the alert window ([`0x0130`](Elements/0x0130
 |---|---|---|---|---|
 | `RULESWIZ.ECF`, "Rules Wizard" | `1` | `01000111111000`: the main window, send note, read note, post notes, report and resend | `1011000`: commands, session events and message events | "Organizer" on the Tools menu after the Inbox Assistant, with a separator; "NewRule" on the read note's Tools menu after AutoSignature; "RemoveDupInboxAsst", which runs Exchange's `emsuix32.dll` |
 | `RULESWZ2.ECF`, "Rules Wizard Processing/Delivery" | `2` | `10000000000000`: the session | — | none |
+
+The commands' texts are also in the file: "Rules Wi&zard..." for Organizer and "&Create Rule..." for NewRule. Its strings also hold "Run Rules &Now...", which no command uses.
+
+Run in Outlook 97 itself, the Tools menus showed the file's texts, not the ones the extension adds to the window's menu ("&Rules Wizard...", "Create &Rule..."). In the read note, Outlook asked the extension for its commands only when Tools was first opened, and choosing the file's command ran the extension's own.
 
 `RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`. **[Inferred]** `OutlookChooseFolder` is what makes Outlook show its own folder dialog; this wasn't traced. Both files give client version `4.0`. The maps match what the extension object accepts.
 

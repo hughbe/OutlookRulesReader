@@ -53,7 +53,7 @@ When the run finishes, Outlook saves the rules if any action failed and reported
 
 **Outlook 97** was checked by running its own rules code on test messages ([Decompilation §3.4](Decompilation.md#34-the-rule-evaluator)):
 
-* It runs the rules when a message arrives, and when one is sent. A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
+* It runs the rules when a message arrives, and when one is sent. Outlook 97 itself was also run: rules made in its Rules Wizard acted on a message that arrived in the Inbox. "Delete it" moved it to Deleted Items, and "move it to the specified folder" moved it to the folder chosen. A rule for sent messages with "move a copy to the specified folder" copied a message sent from Outlook's own message form to the folder chosen, before Outlook submitted it ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
 * It first saves the message, then goes through the rules in list order.
 * It skips a rule whose Enabled is `0`; any other value counts as enabled.
 * A rule's conditions are combined with AND, and an exception is its condition inverted.

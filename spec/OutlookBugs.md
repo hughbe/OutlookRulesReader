@@ -17,6 +17,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
 * [11. Outlook 97 drops an Inbox Assistant test with several words](#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)
+* [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -147,3 +148,15 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 **Checked.** This was seen by running Outlook 97's own code on the restrictions the Inbox Assistant writes.
 
 **Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+
+## 12. Outlook 97's Modify reads an event choice it never set
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory. If that ticks a button, Next and Finish save that event. If it ticks neither, the event is cleared: the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set.
+
+**Checked.** This was seen by running Outlook 97's own code. One run ticked neither button and another ticked "received", depending only on what was left in memory. The code that never sets the choice was read.
+
+**For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
