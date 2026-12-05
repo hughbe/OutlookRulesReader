@@ -318,5 +318,5 @@ The commands' texts are also in the file: "Rules Wi&zard..." for Organizer and "
 
 Run in Outlook 97 itself, the Tools menus showed the file's texts, not the ones the extension adds to the window's menu ("&Rules Wizard...", "Create &Rule..."). In the read note, Outlook asked the extension for its commands only when Tools was first opened, and choosing the file's command ran the extension's own.
 
-`RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`. **[Inferred]** `OutlookChooseFolder` is what makes Outlook show its own folder dialog; this wasn't traced. Both files give client version `4.0`. The maps match what the extension object accepts.
+`RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`. `OutlookChooseFolder` makes Outlook show its own folder dialog for the Rules Wizard's folder links. Without it, Outlook shows Windows Messaging's folder dialog instead, from `wmsui32.dll`: it has Help and New Folder... buttons, and its folder tree starts at "Microsoft Exchange", with the stores under it. A folder chosen in either becomes the rule's folder. Both files give client version `4.0`. The maps match what the extension object accepts.
 

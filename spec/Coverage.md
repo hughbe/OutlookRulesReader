@@ -69,6 +69,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | Client-only parts and deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Reading the server's rules back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | The client and server conflict check when the window opens | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
+| Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 
 ### 1.5 The Inbox Assistant
 
@@ -112,6 +113,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 |---|---|---|
 | The custom action interface | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
 | The Exchange client extension: which contexts it installs in, its menu commands and toolbar, and how Outlook's events start the triggers | Ran it | [Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard) |
+| The folder dialog: Outlook's own with `OutlookChooseFolder`, Windows Messaging's without it | Ran it, on Windows Messaging's own MAPI | [Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard) |
 
 ### 1.9 Bugs
 

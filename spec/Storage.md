@@ -105,7 +105,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. drops the rules it has read;
 2. deletes the file;
 3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
-4. if it finds the default message store, **[Inferred]** updates the rules on the Exchange server (it shows the "Updating the server" dialog);
+4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)); with no Exchange mailbox it skips this step;
 5. shows "There was an error reading your rules:" followed by what went wrong:
    * "your rules contains an incorrect schema." for a version outside the range;
    * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist;
@@ -114,5 +114,5 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 
 It then goes on with no rules. The next save writes a file with those header fields and no rules.
 
-A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. **[Inferred]** The result depends on what was left in memory, so it can't be predicted.
+A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. Some reads past the end get nothing, and Outlook goes on with the values it already holds. The result depends only on the stream and where it ends: with other bytes left in memory, every length gave the same result.
 
