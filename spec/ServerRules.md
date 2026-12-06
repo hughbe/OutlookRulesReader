@@ -62,7 +62,7 @@ Running Outlook 97's Rules Wizard showed how it uploads:
 |---|---|---|
 | `0x00` | 4 | Version: `1` when no rule follows. Otherwise `2` from Outlook 97, or the version the serialized rule that follows was written with: `970812` from Outlook 98, the rule's own stamp (for example `1000000`) from Outlook 2002. |
 | `0x04` | 4 | `0` before Outlook 2002. From Outlook 2002, the rule's ServerRuleId ([Rules §5.1](Rules.md#51-ruleheader)). |
-| `0x08` | 8 | A timestamp (OLE date). Outlook 97 writes `0`. |
+| `0x08` | 8 | A timestamp (OLE date). When Outlook 97's Rules Wizard window uploads on OK, it writes the time of that save, the same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)). |
 | `0x10` | variable | Versions other than 1 only: the whole rule serialized in this file format (a RuleHeader and its elements, [Rules §5](Rules.md#5-rule)), in the layout of that version. Outlook 97, 98 and 2002 embed it when the rule has parts the server can't run. Outlook 97's is the rule as in its exports, starting with its RuleHeader, with the class descriptor before the first element ([Rules §2.5](Rules.md#25-object-tag)). The property's size is `0x18` + the rule's length, so 8 zero bytes follow the rule. |
 | `0x18` | 4 | Version 1 only, when the rule's Flags are non-zero: the Flags. The property is then `0x1C` bytes; otherwise `0x18`. |
 

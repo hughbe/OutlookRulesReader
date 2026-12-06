@@ -1595,6 +1595,12 @@ Run with no store, with the folder in its store, renamed, as the top of the stor
 
 Every Outlook 97 sample was uploaded. The rows the harness recorded are in [Server rules §2–§4](ServerRules.md#2-uploading-rules) and on the element pages.
 
+**With the CD's Exchange client** ([Server rules §2](ServerRules.md#2-uploading-rules)). Outlook 97 was also run on a profile whose only service was Microsoft Exchange Server (`MSEMS`), with the CD's `EMSUI32.DLL`, `EMSABP32.DLL` and `EMSMDB32.DLL` in the emulator (`test_a_rule_made_in_the_rules_wizard_is_uploaded_as_a_server_rule`). They reached a server written in Python from Microsoft's protocol documents (MS-OXNSPI, MS-OXCRPC, MS-OXCROPS and MS-OXORULE) over the emulator's RPC. **[Inferred]** What that server does with a request is the model's, not Exchange's.
+
+* When the window opened, Outlook's two restrictions on the Inbox's rules table reached the server: `MSFT:TDX Rules` as a prefix, ignoring case, with the columns `PR_RULE_ID`, `PR_RULE_STATE` and `PR_RULE_PROVIDER`; and `RuleOrganizer` as the whole string, ignoring case, with `PR_RULE_ID` and `PR_RULE_PROVIDER_DATA`.
+* New, "Build as I go", no condition, "delete it", Finish and OK uploaded one rule. Its `PR_RULE_STATE` was `0x11`, its condition `PR_MESSAGE_CLASS` exists, and its action `OP_MOVE` to Deleted Items.
+* Its provider data was version 1, `0x18` bytes. The date at offset 8 was the time of the save, the same value as the rules file's footer Timestamp.
+
 **Converting Inbox Assistant rules** ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The window's start-up (`0x10037D14`) builds the helper with the provider `all` (`0x10084D88`) and counts the Assistant's rules with `0x10044800`, a restriction `FL_PREFIX | FL_IGNORECASE` on `MSFT:TDX Rules` (`0x100354EA`).
 
 `0x10035647` then reads the rows 50 at a time and counts those with `ST_ENABLED` whose provider contains `MSFT:TDX` (`0x10084D68`, `strstr` at `0x1003578E`), so the second test is with case.
