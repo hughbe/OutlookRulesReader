@@ -264,14 +264,23 @@ The template's name is saved after the rule's name, separated by a tab ([Rules Â
 
 Each exception opens its condition's dialog; only the prompts differ slightly.
 
-The other values use dialogs that belong to Outlook, MAPI or Windows. These were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
+The other values use dialogs that belong to Outlook, MAPI or Windows. The address book and the form chooser were run as Windows Messaging's own MAPI shows them. The others were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
 
 * **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
+  * Run with MAPI's own address book, for "from":
+    * the dialog had "Show Names from the:" with the profile's address lists, "Type Name or Select from List:", the list of names, "From ->" beside "Specify the address of the sender:", and New..., Properties, Find..., OK, Cancel and Help;
+    * with the Outlook Address Book in the profile, typing "Bob", From -> and OK gave Bob Example's Contacts entry, "Bob Example (E-mail)";
+    * the rule was named after the person.
+* **Forms**: for "uses the *form*" (`0x00E4`), the form chooser of MAPI's forms registry, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)).
+  * Run with the forms setup registers:
+    * the chooser, titled "Rules Wizard", showed one library, "Application Forms", listing Appointment, Contact, Journal Entry, Message, Note, Post, Standard Default and Task;
+    * under the list it described the selected form, for example "This form is used to create appointments.", with the contact "Microsoft";
+    * Message was picked, and the rule was named "Message".
+  * The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
 * **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". Run in Outlook 97 itself, the chooser showed the profile's folders as a tree, with the Inbox selected. Its New... button made a folder under the selected one, and the chooser then selected it. A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
 * **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([TemplateParameter](Parameters/TemplateParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
-* **Forms**: for "uses the *form*" (`0x00E4`), Outlook's form chooser, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)). The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
 
-**From the keyboard.** The rule description takes the keys itself. Down and Right select the next line with a value, and Up and Left the previous one. Enter opens the selected value's dialog, as a click does. Escape is Cancel, and Tab and Shift+Tab move to the next or previous control. After "move it to the specified folder" was ticked, its value was selected, so Tab then Enter opened the folder chooser.
+**From the keyboard.** The rule description takes the keys itself. Down and Right select the next line with a value, and Up and Left the previous one. Enter opens the selected value's dialog, as a click does. Escape is Cancel, and Tab and Shift+Tab move to the next or previous control. After "move it to the specified folder" was ticked, its value was selected, so Tab then Enter opened the folder chooser. With no line selected, Tab doesn't stop on the description: it passes the focus on to the next control. A click on the underlined value opens its dialog then.
 
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 

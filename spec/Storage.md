@@ -119,6 +119,12 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 
 **Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: property `0x60030102` of the profile section.
 
+**The profile section first.** Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
+
+* In a profile that has never saved rules, the section doesn't exist. Outlook 97 then starts with no rules and doesn't open the file, even when one is there.
+* It makes the section the first time it saves rules. From then on the file is read.
+* This was run on Windows Messaging's own MAPI.
+
 **Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile.
 
 **A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:

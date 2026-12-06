@@ -95,7 +95,7 @@ The wizard fills the list in from the address book, and shows the names in the r
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | Keeps the recipients exactly as the address book gives them: every property of each, in the address book's order, with none added or dropped. A recipient with only a display name keeps only that ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 97 | Ran it | Keeps the recipients exactly as the address book gives them: every property of each, in the address book's order, with none added or dropped. A recipient with only a display name keeps only that. Picked in MAPI's own address book, an Outlook Address Book entry kept eight properties, in this order: `PR_RECIPIENT_TYPE` (`MAPI_TO`), `PR_DISPLAY_NAME` ("Bob Example (E-mail)"), `PR_ENTRYID` (the Outlook Address Book's, 63 bytes), `PR_ADDRTYPE` (`SMTP`), `PR_SEARCH_KEY` (`SMTP:BOB@EXAMPLE.COM`), `PR_EMAIL_ADDRESS`, `PR_OBJECT_TYPE` (`MAPI_MAILUSER`) and `PR_DISPLAY_TYPE` (`DT_MAILUSER`) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Not checked | |
 | Outlook 2000 | Read the code | Shows at most 10 names in the rule's description, taking each from a `PT_STRING8` PR_DISPLAY_NAME. |
 | Outlook 2002–Microsoft 365 | Not checked | |

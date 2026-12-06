@@ -20,7 +20,7 @@ The details are in the documents each row links to. This document only says how 
 
 ## 1. Outlook 97
 
-Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run with the parts of Outlook and Windows it calls stood in for ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). What those stand-ins replace, such as the address book's own window, wasn't seen.
+Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run both with the parts of Outlook and Windows it calls stood in for, and inside Outlook 97 itself on Windows Messaging's own MAPI ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 
 ### 1.1 Reading and writing
 
@@ -42,6 +42,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | The rules file in the Windows directory, and how its name is made from the profile's | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Reading the rules from the profile when there is no file | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Saving: deleting the file and writing it again | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| The rules' profile section, without which the file isn't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Rules Outlook 97 makes itself | Not in this version | [Storage §2.1](Storage.md#21-by-version) |
 
 ### 1.3 Running rules
@@ -54,7 +55,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | The test of each condition the wizard can make | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The four conditions the wizard can't make (`0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`), which Outlook 97 refuses to load, and "for each *message*" (`0x0064`) | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
 | Conditions that use the address book: the recipients, and how the user is recognised | Ran it | [Running §3](Running.md#3-condition-tests) |
-| Each action, with Outlook's object model and the Exchange client's message window (`wmsui32.dll`) stood in for | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| Each action, with Outlook's object model and message window stood in for | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| The actions again inside Outlook 97, with its own object model, on Windows Messaging's own MAPI and Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
 | A failing action: RunError, Enabled and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 
@@ -78,7 +80,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | The prompt to convert, and the two header settings behind it | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Converting each kind of restriction and action | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
-| What Outlook does after the error when converting some rules | Ran it, from `OUTLOOK.EXE`'s start-up code, with the main library's message loop stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
+| What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, with only the Exchange server stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 
 ### 1.6 Making and editing rules
@@ -89,7 +91,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`, which was run
 | The templates | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Changing the event, and the warnings it gives | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | The dialog for each kind of value | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
-| The values that come from outside dialogs: the address book, folders, files and forms | Ran it, with those dialogs stood in for | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
+| The values that come from outside dialogs: the address book, folders, files and forms | Ran it: the address book and the form chooser as Windows Messaging's MAPI shows them, the folder chooser as Outlook shows it, and the file dialogs stood in for | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Finishing: unset values, the default name and turning the rule on | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Renaming | Ran it | [Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97) |
 | Modifying | Ran it | [Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97) |

@@ -34,8 +34,10 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them.
 
-* It was run from Outlook's program, `OUTLOOK.EXE`, whose start-up code calls the main window's message loop. None of the Rules Wizard's handlers catches the error, and it reaches the start-up code.
-* The code of Outlook's main library between the message loop and the command (version 8.01) was stood in for. Reading it shows no exception handler: Outlook calls the command with none around it, and its message loop has none.
+* It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
+* Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
+* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `0xC0000005`.
+* The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
 
 **Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 

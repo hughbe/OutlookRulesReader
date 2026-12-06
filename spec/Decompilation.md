@@ -1388,12 +1388,18 @@ The evaluator also handles IDs that aren't in the definition table, so the wizar
 | `0x00D4` | `0x0200` ("except where my name is in the To box and it is a meeting") | my name is in the To box **and** it is a meeting |
 | `0x00D5` | `0x0201` ("except where my name is not in the To box and it is a meeting") | my name is **not** in the To box **and** it is a meeting |
 | `0x00DA` | `0x0206` ("except if sent to *people or public group* as Cc") | sent to the element's addresses as Cc recipients: the recipient test with `PR_RECIPIENT_TYPE` = 2 (`MAPI_CC`) |
-| `0x00DB` | `0x0207` ("except if sent to *people or public group*") | sent to the element's addresses: the same recipient test as "sent to" (`0x00CC`), with type 1 (`MAPI_TO`) |
+| `0x00DB` | `0x0207` ("except if sent to *people or public group*") | sent to the element's addresses: the same recipient test as "sent to" (`0x00CC`), To and Cc recipients |
 
 None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them. Run with "my name in the To box" (`0x00C8`) changed to `0x00D4`, `0x00D5` or `0x0200`, or "sent to" (`0x00CC`) to `0x00DA` or `0x00DB`:
 
 * it refused the rules file with "has a bad format." (§3.6);
 * it refused an export with `0x00DA` in the Rules Wizard's Import with "The file you are trying to import has an improper format. No rules were added."
+
+So `0x00DA` and `0x00DB` were also run with the ID changed in the evaluator instead (at `0x100122CF`), on a loaded "sent to" rule with its address list:
+
+* `0x00DA` matched only a Cc recipient (`PR_RECIPIENT_TYPE` `2`) with the address's search key;
+* `0x00DB` matched a To or a Cc recipient, as `0x00CC` does, and never a Bcc one;
+* `0x0206` excepted only a Cc recipient, and `0x0207` To and Cc, as `0x01F8` does.
 
 Readers SHOULD still accept them.
 
@@ -1461,7 +1467,7 @@ Readers SHOULD still accept them.
 * **The alert.** The alert (`0x100302BA`) passes the message to the application (`0x1003E3FB`), which shows it only through the alert window kept at `0x10084E48`.
   * `IExchExt::Install` (`0x1000B797`) creates that window, "New Messages of Interest", hidden, along with the Rules in Error window.
   * Run after `Install`:
-    * the window's static text (control 3100) got the parameter's text;
+    * the window's text box (control 3100, an `EDIT` control) got the parameter's text;
     * its list (control 3101, columns From, width 130, and Subject, width 102) got `LVM_INSERTITEMA` at item `0` with `PR_SENDER_NAME` and an `LPARAM` holding the message's, folder's and store's entry IDs, then `LVM_SETITEMA` with `PR_SUBJECT` in column 1;
     * the window got `ShowWindow`, `BringWindowToTop` and `SetForegroundWindow`.
 
@@ -1611,9 +1617,9 @@ Outlook 97's `OUTLLIB.DLL` (8.01, from the Office 97 CD, SHA-256 `72465ee5…c00
 
 The crash was run from `OUTLOOK.EXE` (from the Outlook 97 CD, SHA-256 `57809fab…0c5a`), mapped beside `RULESWIZ.DLL`. Its start-up (`0x300010A2`) puts a frame around `WinMain` (`0x300017C6`), whose scope table (`0x300011C0`) has the filter `0x300018E3` (the C run-time's `_XcptFilter`, `0x30001F11`, which calls `UnhandledExceptionFilter`) and the handler `0x300018FE` (`_exit`, `0x30001E3D`).
 
-The harness stood in for `OUTLLIB.DLL`'s three exports: `RenInitInstance` returned `1`, and `FMessageLoop` installed the extension for the main window and jumped to code that calls `IExchExtCommands::DoCommand` with command `0x5000`, as `0x6E1E018D` does. `UnhandledExceptionFilter` returned `EXCEPTION_EXECUTE_HANDLER`.
+It was run with `OUTLLIB.DLL` and `MSO97.DLL` themselves, from Outlook's own start-up and message loop, on a profile whose only service was an Exchange mailbox (`MSEMS`). Only the server was stood in for: the mailbox's private store, whose Inbox gave the rules table (`PR_RULES_TABLE`) with three Inbox Assistant rules of provider `MSFT:TDX Rules`, the second with `OP_BOUNCE`. `UnhandledExceptionFilter` behaved as Windows' does with no debugger: with no top-level filter set, it returned `EXCEPTION_EXECUTE_HANDLER`.
 
-With three Inbox Assistant rules, the second with `OP_BOUNCE`, the window and the prompt opened, the access violation at `0x1003B7CB` reached `UnhandledExceptionFilter`, and the start-up called `ExitProcess(0xC0000005)`. `RenExitInstance` wasn't called, no file was written, and the only server change was the first rule's `PR_RULE_STATE` set to `0`. Opened again with the rules as the server then had them, the window prompted and failed at the same address, with no server change.
+Escape, then Tools and Rules Wizard (Alt, T, Z), opened the prompt, and Enter chose Yes. The access violation at `0x1003B7CB` (a read of `0x10`, with `RULESWIZ.DLL` relocated, as it is in Outlook) reached `UnhandledExceptionFilter`, and the start-up called `ExitProcess(0xC0000005)`. `RenExitInstance` wasn't called, no file was written, and the only server change was the first rule's `PR_RULE_STATE` set to `0`. Started again with the rules as the server then had them, Outlook prompted and failed at the same address, with no server change.
 
 **When the Rules Wizard updates the server.** The harness runs the "Rules Wizard..." command as Outlook does: `ExchEntryPoint` makes the extension, `IExchExt::Install` (`0x1000B6F7`) is called for the main window, and `IExchExtCommands::DoCommand` (`0x10001AB3`) for the command ID stored at the command object's `+0x14`. The command builds the window (`0x1003776D`) and runs it with `DoModal` (`0x1000C5A3`); the harness lets the window start up and then clicks a button.
 
@@ -1834,6 +1840,24 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
     * A message arrived in the Inbox with the class `IPM.Note.RFC822`, and the rules ran on it. "delete it" moved it to Deleted Items. "move it to the specified folder" with Projects, made with New... in the chooser as in the third run, moved it to Projects under the Inbox.
   * A ninth run (`test_a_sent_mail_rule_copies_a_message_sent_by_internet_mail`) made the fourth run's rule and sent a message to `kim@example.com`.
     * Outlook asked the same two questions, then gave the client-only warning. The spooler sent the message by SMTP (`HELO`, `MAIL FROM`, `RCPT TO`, `DATA`, `QUIT`) with the profile's name and address in `From`. The copy was in Projects and the message in Sent Items.
+  * Further runs on the same profile (`test_realmapi.py`) loaded each action's Outlook 97 sample and ran it on mail collected by Internet Mail.
+    * "reply using" (`0x012F`) went through Outlook's own object model. `CoCreateInstance` of `Outlook.Application` started a second `OUTLOOK.EXE` with `-Embedding`. That found the running Outlook, handed it its command line with `WM_COPYDATA` and exited. The running Outlook then registered its 14 class objects, and `RULESWIZ.DLL` got its object model. The template was one Outlook saved itself (`SaveAs` with `olTemplate`).
+    * "play" (`0x0136`) checked the file with `OpenFile(OF_EXIST)` and played it with `PlaySoundA` and `SND_FILENAME` (`0x20000`), beside Outlook's own new-mail sound. A missing file played nothing.
+  * The rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`):
+    * the loader (`0x10001D13`) opens it without `MAPI_MODIFY` (`0x10001DB6`);
+    * on `MAPI_E_NOT_FOUND` it goes to `0x10008A5E`, marks the rules loaded and reads no file;
+    * saving makes the section with `MAPI_MODIFY`, in the handler at `0x1000CC9F`, reached from the save (`0x1003E07C`) and the first upload (`0x10016BBF`);
+    * run on a profile with no section, a "delete it" rule in the file didn't run and the file was never opened; with the section, it ran.
+  * The address book (`test_from_people_picked_in_mapi_s_address_book_runs_on_arriving_mail`), with the Outlook Address Book (`CONTAB32.DLL`, service `CONTAB`) added to the profile:
+    * `IAddrBook::Address` loaded `WMSUI32.DLL` (`ScInitMapidlg@4`) and `RICHED32.DLL`. The dialog's name box and its well are rich edit controls; the list of names is `WMSUI32.DLL`'s own `WMSUIVLB` class, and the "Show Names from the:" combo box is owner-drawn without strings. It listed two address lists.
+    * The value was reached by clicking it. With no line selected, the description's `WM_SETFOCUS` sends `WM_NEXTDLGCTL` on, so Tab doesn't stop there.
+    * The Outlook Address Book opened a contact's entry only when the contact had `PidLidAddressBookProviderEmailList` and `PidLidAddressBookProviderArrayType` set, as Outlook sets them; without them, opening it failed.
+    * "Bob" typed, From -> and OK put the recipient in the well as an OLE object (`IRichEditOle::InsertObject`). The saved `0x00CB` held one recipient with eight properties (block size `0xFE`), with the Outlook Address Book's entry ID (63 bytes, provider UID `fe42aa0a18c71a10e8850b651c240000`). "delete it" then deleted mail from that address and left mail from another.
+  * The form chooser (`test_uses_the_form_picked_in_mapi_s_form_chooser_needs_the_same_class`):
+    * `IMAPIFormMgr::SelectForm` (`0x10048F87`) makes MAPI load the forms registry provider named in `Exchange\Forms Registry\Provider`, `emsuix32.dll`. Setup always writes that value and installs `EMSUIX32.DLL`, the NT copy on NT (`OUTLOOK.STF` lines 3104, 3107 and 3111).
+    * Setup's Typical install registers Outlook's forms with its `RegisterForm` action (`off97_bb.dll`, lines 3014–3016 and 3019): `MAPIInitialize`, `MAPIOpenLocalFormContainer`, then `IMAPIFormContainer::InstallForm` with `MAPIFORM_INSTALL_OVERWRITEONCONFLICT` (`0x10`) for each `.cfg` in Outlook's Forms folder. The harness did the same, and the provider wrote `C:\WINDOWS\FORMS\FRMCACHE.DAT`.
+    * The chooser is the provider's dialog 604 ("New Form"), retitled "Rules Wizard". With only the local registry, it hid its library combo box and showed "Application Forms" in its place. Its list (`WMSUIVLB`) held eight forms. Down three times and Enter picked Message, and the rule was saved as `07 "Message"`, `08 "IPM.Note"`.
+  * The New Item Alert's Open (`test_the_alert_s_open_shows_the_message_in_outlook_s_own_window`): the list view had the columns From (130) and Subject (216) and one selected row. Open called `WMSUI32.DLL`'s ordinal 15, which looked the message's class up in the forms registry and asked for the class object `{0006F020-0000-0000-C000-000000000046}`. COM started `OUTLOOK.EXE -Embedding`, which handed over to the running Outlook as above. Outlook registered that class too, and showed the message in its own window, "Hello - Message", with "Kim Ellis [kim@example.com]", "Pat Doe", "Hello" and the body.
 * **Next** ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)). The conditions, actions and exceptions pages share a notify handler (`0x10037278`).
   * For `PSN_WIZNEXT` and `PSN_WIZFINISH` it walks the rule's elements.
   * For each element with a parameter (`0x1004A52F`) whose value text is empty, it ranks the element's letter (`0x1004A52B`) with `0x10037591`: `C` is `1`, `A` is `2`, `X` is `3`, and others are `0`.
