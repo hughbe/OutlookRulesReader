@@ -220,7 +220,7 @@ When a rule's action needs the client, Exchange puts a *deferred action message*
 
 **Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled.
 
-* The others are left in the folder. `TABLE_ROW_MODIFIED` is then handled too, so a message is handled once it has been back-patched. **[Inferred]** Exchange back-patches a deferred action message after the message it is about has been delivered to the default store.
+* The others are left in the folder. `TABLE_ROW_MODIFIED` is then handled too, so a message is handled once it has been back-patched. The Exchange transport has the message back-patched when it copies the message it is about to the default store ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 * In this mode `OP_MOVE` isn't done: its message is just deleted. `OP_COPY` and the other actions are done as usual.
 * In any other profile, `PR_DAM_BACK_PATCHED` makes no difference.
 
