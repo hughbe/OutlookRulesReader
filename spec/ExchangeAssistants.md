@@ -36,7 +36,13 @@ The two Edit Rule dialogs are the same code. The Out of Office one adds "Return 
 
 Outlook starts the extension when it logs on. The extension then makes New Items of Interest and Rules in Error, hidden, and registers each with Outlook as a modeless window. Each is shown when something is added to it ([§8](#new-items-of-interest), [§9](#9-rules-in-error)).
 
-The same code also serves a *Folder Assistant*, whose rules "will be applied to messages as they arrive in the folder". **[Inferred]** It is for public folders. It also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the folder's Administration tab to change them. Neither was traced further.
+The same code also serves a *Folder Assistant*, whose rules "will be applied to messages as they arrive in the folder". It is for public folders:
+
+* Its button, Folder Assistant..., is on the Administration tab of a folder's Properties.
+* The button is on only for a folder in Exchange's public store whose user is one of its owners.
+* A mailbox or personal folder has the tab too, but there only "Initial view on folder" can be changed, by an owner.
+
+The Folder Assistant also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the Administration tab to change them. The moderated folder rules weren't traced further.
 
 ## 2. Which rules belong to which assistant
 
@@ -308,7 +314,7 @@ The rule list shows each rule's condition as a short text. Each part of the cond
 |---|---|
 | Subject, Message body | `SUBJECT:hello`, `BODY:text` |
 | From, Sent To | `FROM:` or `TO:` and the names, joined with `;`, for example `FROM:Someone;Boss` |
-| Sent directly to me, Copied (Cc) to me | `Sent Directly to Me`, `Copied to Me` in a mailbox. Elsewhere `Sent Directly to Folder`, `(CC) to Folder`: **[Inferred]** in the Folder Assistant. |
+| Sent directly to me, Copied (Cc) to me | `Sent Directly to Me`, `Copied to Me` in the Inbox and Out of Office Assistants. `Sent Directly to Folder`, `(CC) to Folder` in the Folder Assistant. |
 | Only items that do not match | `NOT:` before the rest |
 | At least, At most | `SIZE: >=5K`, `SIZE: <5K`. "At most" shows `<` although the test is `RELOP_LE`. |
 | Only unread items | `UNREAD` |

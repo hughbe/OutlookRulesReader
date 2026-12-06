@@ -28,7 +28,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`.
 * A `RES_BITMASK` test of `PR_MESSAGE_FLAGS` whose mask isn't `MSGFLAG_HASATTACH` becomes `0x00DD`, or `0x0209` inside `RES_NOT`.
 
-Adding such an element to the converted rule, Outlook 97 reads the missing definition through a null pointer. Nothing catches the error. The program's start-up code passes it to Windows and then ends Outlook, so Outlook's own shutdown doesn't run. **[Inferred]** Windows first reports that Outlook performed an illegal operation.
+Adding such an element to the converted rule, Outlook 97 reads the missing definition through a null pointer. Nothing catches the error. The program's start-up code passes it to Windows and then ends Outlook, so Outlook's own shutdown doesn't run. Outlook leaves Windows' error report on, so Windows first tells the user that Outlook failed, as it does for any program (Windows 95 says the program "has performed an illegal operation").
 
 Nothing is saved: the rules file isn't written and no rule is uploaded. But each Inbox Assistant rule read before the failing one has already been turned off on the server. Those rules then run nowhere: the server ignores them, and they aren't among the user's rules. They aren't deleted, so turning them on again with the Inbox Assistant brings them back ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)). The next time the user agrees to convert, Outlook 97 reads only the rules still on, and fails on the same rule.
 
@@ -37,6 +37,7 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 * It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
 * Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
 * None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `0xC0000005`.
+* Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
 * The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
 
 **Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
