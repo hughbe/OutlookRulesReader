@@ -55,8 +55,12 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The test of each condition the wizard can make | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The four conditions the wizard can't make (`0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`), which Outlook 97 refuses to load, and "for each *message*" (`0x0064`) | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
 | Conditions that use the address book: the recipients, and how the user is recognised | Ran it | [Running §3](Running.md#3-condition-tests) |
+| The conditions again inside Outlook 97, on Windows Messaging's own MAPI and mail collected by Internet Mail | Ran it | [Running §3](Running.md#3-condition-tests) |
 | Each action, with Outlook's object model and message window stood in for | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The actions again inside Outlook 97, with its own object model, on Windows Messaging's own MAPI and Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| The rules for sent mail inside Outlook 97, on a message sent by Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| Exceptions, the date span and several rules on one message, inside Outlook 97 on Windows Messaging's own MAPI | Ran it | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
+| A failing action inside Outlook 97 on Windows Messaging's own MAPI: Rules in Error, and what reaches the file | Ran it | [Running §5](Running.md#5-errors) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
 | A failing action: RunError, Enabled and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 
@@ -122,7 +126,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 
 | Bug | Checked |
 |---|---|
-| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, except Windows' own report |
+| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, for Outlook 97's side |
 | [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
 | [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |

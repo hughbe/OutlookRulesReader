@@ -91,6 +91,7 @@ Each condition is a test on the message being processed. Exceptions are tested a
   * The conditions on recipients and on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00CC`, `0x00E2`, `0x00E3` and `0x00E5`, and their exceptions) read the message's recipient table once. They then ask the address book (`IAddrBook::PrepareRecips`) to fill in each row's `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE`. If it can't, they use the table as it is.
   * The user is the address entry `IMAPISession::QueryIdentity` gives, recognised by its `PR_SEARCH_KEY` ([`0x00C8`](Elements/0x00C8.md#running)).
   * No other condition or action uses the address book while rules run.
+  * Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 * **Outlook 98** has the same design. `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test. Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * **Outlook 2000** has the same design and tests.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match.
@@ -124,6 +125,9 @@ How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over tim
 
 * **Outlook 97** gives new rules `0`.
   * When an action fails while running, it sets RunError to `1` and Enabled to `0`, and adds the rule to its Rules in Error window with a message, for example "Cannot move to the '*folder*' folder." The window is made, hidden, when Outlook's main window opens, and shown at the first failure. Checked by running a "move it to" rule whose folder wasn't in the store.
+  * Its list has a row for each failure: the rule's name and the message. Close empties the list and hides the window.
+  * The rule is off from then on, so the next message doesn't run it and adds no row.
+  * These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard. Run on Windows Messaging's own MAPI and Internet Mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
   * Outlook 97 copies and saves the field but doesn't read it.
 * **Outlook 98** runs the actions one by one. After each, it sets RunError to the action's HRESULT, so a failure stores an error code such as `0x80004005` rather than `1`, and sets Enabled to whether the action succeeded. A failure also shows an error naming the rule. The remaining actions still run, and a later success resets both fields.
 * **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.

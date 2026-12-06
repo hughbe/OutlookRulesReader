@@ -205,6 +205,8 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
 
+A rule whose folder was emptied has a value that isn't set, so the window's OK shows Finish's message: "A value in the Rule Description box has not been set." ([§5](#5-making-a-rule-in-outlook-97)). Seen on Windows Messaging's own MAPI, with a rule whose folder was in another Personal Folders file.
+
 **The Exchange server.**
 
 * When the window opens, Outlook 97 compares its rules with the server's and asks which to keep when they differ; if the user cancels, the window doesn't open ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
