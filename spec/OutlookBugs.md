@@ -32,7 +32,10 @@ Adding such an element to the converted rule, Outlook 97 reads the missing defin
 
 Nothing is saved: the rules file isn't written and no rule is uploaded. But each Inbox Assistant rule read before the failing one has already been turned off on the server. Those rules then run nowhere: the server ignores them, and they aren't among the user's rules. They aren't deleted, so turning them on again with the Inbox Assistant brings them back ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)). The next time the user agrees to convert, Outlook 97 reads only the rules still on, and fails on the same rule.
 
-**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. It was run from Outlook's program, `OUTLOOK.EXE`, whose start-up code calls the main window's message loop. None of the Rules Wizard's handlers catches the error, and it reaches the start-up code. The code of Outlook's main library between the message loop and the command (version 8.01) was stood in for. Reading it shows no exception handler: Outlook calls the command with none around it, and its message loop has none.
+**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them.
+
+* It was run from Outlook's program, `OUTLOOK.EXE`, whose start-up code calls the main window's message loop. None of the Rules Wizard's handlers catches the error, and it reaches the start-up code.
+* The code of Outlook's main library between the message loop and the command (version 8.01) was stood in for. Reading it shows no exception handler: Outlook calls the command with none around it, and its message loop has none.
 
 **Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
@@ -117,7 +120,12 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)). To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs. The next save writes Location with the NUL in it. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`. If the action's export has another number, it isn't found, and the action is skipped without a message.
+**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
+
+1. To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs.
+2. The next save writes Location with the NUL in it.
+3. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`.
+4. If the action's export has another number, it isn't found, and the action is skipped without a message.
 
 **Checked.** This was seen by running Outlook 97's own code with a stand-in DLL whose action is export `3`: after Change, the rule was saved as `4.0;C:\EXCHANGE\RULEACT.DLL`, NUL, `3`, and when it ran, Outlook asked the DLL for export `1`.
 
@@ -143,7 +151,11 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** In the Inbox Assistant, several words in the Subject or Message body box, separated by `;`, become a `RES_OR` with one test of the same property for each word ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)). Converting the rule, Outlook 97 recognises a `RES_OR` of words only when it tests the subject and the body for the same words. Any other `RES_OR` of words is dropped without a message, and the rule is converted, turned on, without it. So a rule whose only condition is a subject with `hello` or `world` becomes a rule for every message, and its actions, such as a move or a delete, apply to all of them. The same happens to a form property set in the Advanced dialog with several values, such as an author of `Smith; Jones` or a list value of `Low; High` ([Exchange assistants §5](ExchangeAssistants.md#form-properties)). Its `RES_EXIST` is dropped too, so nothing of the property's test is left. The Inbox Assistant's rule is turned off, as every converted rule is ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)).
+**What happens.** In the Inbox Assistant, several words in the Subject or Message body box, separated by `;`, become a `RES_OR` with one test of the same property for each word ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)). Converting the rule, Outlook 97 recognises a `RES_OR` of words only when it tests the subject and the body for the same words.
+
+* Any other `RES_OR` of words is dropped without a message, and the rule is converted, turned on, without it. So a rule whose only condition is a subject with `hello` or `world` becomes a rule for every message, and its actions, such as a move or a delete, apply to all of them.
+* The same happens to a form property set in the Advanced dialog with several values, such as an author of `Smith; Jones` or a list value of `Low; High` ([Exchange assistants §5](ExchangeAssistants.md#form-properties)). Its `RES_EXIST` is dropped too, so nothing of the property's test is left.
+* The Inbox Assistant's rule is turned off, as every converted rule is ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)).
 
 **Checked.** This was seen by running Outlook 97's own code on the restrictions the Inbox Assistant writes.
 
@@ -153,7 +165,10 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory. If that ticks a button, Next and Finish save that event. If it ticks neither, the event is cleared: the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set.
+**What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory.
+
+* If that ticks a button, Next and Finish save that event.
+* If it ticks neither, the event is cleared: the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set.
 
 **Checked.** This was seen by running Outlook 97's own code. One run ticked neither button and another ticked "received", depending only on what was left in memory. The code that never sets the choice was read.
 

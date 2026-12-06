@@ -49,11 +49,19 @@ FormParameter holds form names, document properties and message classes.
 
 **Which match field applies.** StringMatch, NumberMatch, BoolMatch and DateMatch apply by the type in PropTag: strings use StringMatch, integers NumberMatch (NumberValue1 for `PT_I2`, NumberValue2 for `PT_LONG`), booleans BoolMatch, and `PT_SYSTIME` DateMatch. The unused fields are written as zero or null. How Outlook compares the values is in [Document properties](#document-properties).
 
-**Property IDs are remapped when loading.** When writing a format older than 1000000, Outlook 2002–2024 change a `PT_UNICODE` type in PropTag to `PT_STRING8`. When loading, Outlook 2002 maps Field back to a property ID in the current store by name, so the stored ID only matters if the name isn't found. Outlook 2003–2013 look Field up, ignoring case, in a table of the 26 Office document properties' menu texts ([Office document properties](#office-document-properties)). On a match they use the property's internal name, and otherwise Field itself. They then call `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox for that name in `PS_PUBLIC_STRINGS`, and replace PropTag's ID with the result, keeping its type. With `MAPI_CREATE` the name always gets an ID, so the stored ID is always replaced when the lookup succeeds.
+**Property IDs are remapped when loading.** When writing a format older than 1000000, Outlook 2002–2024 change a `PT_UNICODE` type in PropTag to `PT_STRING8`.
+
+* When loading, Outlook 2002 maps Field back to a property ID in the current store by name, so the stored ID only matters if the name isn't found.
+* Outlook 2003–2013 look Field up, ignoring case, in a table of the 26 Office document properties' menu texts ([Office document properties](#office-document-properties)). On a match they use the property's internal name, and otherwise Field itself. They then call `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox for that name in `PS_PUBLIC_STRINGS`, and replace PropTag's ID with the result, keeping its type. With `MAPI_CREATE` the name always gets an ID, so the stored ID is always replaced when the lookup succeeds.
 
 ## MatchIfMissing
 
-Outlook 97–2024 test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it: if the message has the property, Outlook tests it and **skips the next property**; if the message doesn't have it, Outlook ignores it and tests the next property instead. So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (below).
+Outlook 97–2024 test the properties in order and need all of them to match. MatchIfMissing changes that for the property and the one after it:
+
+* if the message has the property, Outlook tests it and **skips the next property**;
+* if the message doesn't have it, Outlook ignores it and tests the next property instead.
+
+So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (below).
 
 * **Outlook 97**'s dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Both records test the same property, so the pair behaves like one record with `0`: when the property is missing, the second record fails the condition.
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
@@ -122,7 +130,13 @@ How Outlook 2003 compares each type:
 
 Which match field applies to each type is [above](#layout).
 
-Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. A `PT_ERROR` value, which is what Outlook gets for a property the message doesn't have, records that the property is missing, for MatchIfMissing (Outlook 2010). Every branch of Outlook 2007's and Outlook 2013's matchers was compared with Outlook 2010's, and they are the same: NumberMatch's six tests on signed numbers, the three string tests (a `PT_MV_UNICODE` value joined with `;` first), BoolMatch, DateMatch, and a missing property with MatchIfMissing.
+Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. A `PT_ERROR` value, which is what Outlook gets for a property the message doesn't have, records that the property is missing, for MatchIfMissing (Outlook 2010). Every branch of Outlook 2007's and Outlook 2013's matchers was compared with Outlook 2010's, and they are the same:
+
+* NumberMatch's six tests on signed numbers;
+* the three string tests (a `PT_MV_UNICODE` value joined with `;` first);
+* BoolMatch;
+* DateMatch;
+* a missing property with MatchIfMissing.
 
 ## Versions
 

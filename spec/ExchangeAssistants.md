@@ -157,7 +157,11 @@ The Advanced dialog lists properties of the selected forms, the document or the 
 
 * **Several values.** Text, and the names of a number's values, can be several, separated by `;`. Each gives a test, and the tests are joined with `RES_OR`. Text is used as typed, with its spaces. Spaces before a value's name are skipped. A name that matches none of the values makes the whole Advanced restriction fail (`E_FAIL`).
 * **Numbers** are converted from the text typed with OLE Automation's `VariantChangeType`.
-* **Decimals.** The test is wrapped in a `RES_COMMENT` with two properties: the property itself, holding the value typed, and `0x68030003`, the choice (`0` Less Than, `1` Equal To, `2` Greater Than). Equal To is a `RES_AND` of `RELOP_GT` a lower limit and `RELOP_LT` an upper one. For `PT_DOUBLE` the limits are the value less and plus 0.00005% of its size. For `PT_FLOAT` they are the value times 0.9999995 and times 1.0000005, rounded to single precision. For a negative value these are the wrong way round, so Equal To a negative `PT_FLOAT` value matches nothing. Equal To 0 matches nothing for either type.
+* **Decimals.** The test is wrapped in a `RES_COMMENT` with two properties: the property itself, holding the value typed, and `0x68030003`, the choice (`0` Less Than, `1` Equal To, `2` Greater Than).
+  * Equal To is a `RES_AND` of `RELOP_GT` a lower limit and `RELOP_LT` an upper one.
+  * For `PT_DOUBLE` the limits are the value less and plus 0.00005% of its size.
+  * For `PT_FLOAT` they are the value times 0.9999995 and times 1.0000005, rounded to single precision. For a negative value these are the wrong way round, so Equal To a negative `PT_FLOAT` value matches nothing.
+  * Equal To 0 matches nothing for either type.
 * **Several properties.** With one property set, the comment holds that property's `RES_AND`, and its `0x6001000B` is false. With more, it holds a `RES_AND` of them, in the dialog's order, and `0x6001000B` is true. A property that isn't set adds nothing.
 * **Where.** The form properties come after the selected forms and before the other boxes. They are kept whatever "Show properties of" says.
 
@@ -208,7 +212,11 @@ When a rule's action needs the client, Exchange puts a *deferred action message*
 * When it reports `TABLE_CHANGED` or `TABLE_RELOAD`, the whole folder is read again, at once.
 * `TABLE_ROW_MODIFIED` is ignored, except when only back-patched messages are handled (below). So is a new row that lacks any of the ten columns.
 
-**Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled. The others are left in the folder. `TABLE_ROW_MODIFIED` is then handled too, so a message is handled once it has been back-patched. **[Inferred]** Exchange back-patches a deferred action message after the message it is about has been delivered to the default store. In this mode `OP_MOVE` isn't done: its message is just deleted. `OP_COPY` and the other actions are done as usual. In any other profile, `PR_DAM_BACK_PATCHED` makes no difference.
+**Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled.
+
+* The others are left in the folder. `TABLE_ROW_MODIFIED` is then handled too, so a message is handled once it has been back-patched. **[Inferred]** Exchange back-patches a deferred action message after the message it is about has been delivered to the default store.
+* In this mode `OP_MOVE` isn't done: its message is just deleted. `OP_COPY` and the other actions are done as usual.
+* In any other profile, `PR_DAM_BACK_PATCHED` makes no difference.
 
 **Whose.** Only messages whose `PR_RULE_PROVIDER` is an assistant's provider name ([§2](#2-which-rules-belong-to-which-assistant)), followed by nothing or by this profile's GUID, are this profile's. Their class decides what happens:
 
@@ -223,8 +231,15 @@ Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart f
 **What each action does:**
 
 * **`OP_MOVE`, `OP_COPY`.** The target store is opened. A new message is made in the folder, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into it. The copy's `PR_MESSAGE_FLAGS` are the original's without `MSGFLAG_RN_PENDING`. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
-* **Alert** (`n`). The original message's sender (`PR_SENDER_NAME`), subject and received time (`PR_MESSAGE_DELIVERY_TIME`) are read. If the data names a sound file, it is played with `sndPlaySound`, asynchronously, unless the message was found by the start-up read or `winmm.dll` reports no version (`mmsystemGetVersion` gives `0`). With `T`, the message is added to New Items of Interest ([below](#new-items-of-interest)). Each alert adds an item, even for a message that is listed already. If the original can't be opened, the alert is skipped, and that isn't an error.
-* **Custom action** (`p`). The name is looked up in the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`, which is also where Outlook 97 finds its custom actions. The DLL is loaded and called through the same interface Outlook 97 uses ([0x013F](Elements/0x013F.md#the-custom-action-interface)): Install with context `2`, then Command with the text after the `;` and the original message's entry ID, then QueryRelease. A name that isn't registered is an error.
+* **Alert** (`n`). The original message's sender (`PR_SENDER_NAME`), subject and received time (`PR_MESSAGE_DELIVERY_TIME`) are read.
+  * If the data names a sound file, it is played with `sndPlaySound`, asynchronously, unless the message was found by the start-up read or `winmm.dll` reports no version (`mmsystemGetVersion` gives `0`).
+  * With `T`, the message is added to New Items of Interest ([below](#new-items-of-interest)). Each alert adds an item, even for a message that is listed already.
+  * If the original can't be opened, the alert is skipped, and that isn't an error.
+* **Custom action** (`p`). The name is looked up in the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Exchange\Client\Custom Actions`, which is also where Outlook 97 finds its custom actions. The DLL is loaded and called through the same interface Outlook 97 uses ([0x013F](Elements/0x013F.md#the-custom-action-interface)):
+  1. Install with context `2`;
+  2. then Command with the text after the `;` and the original message's entry ID;
+  3. then QueryRelease.
+  * A name that isn't registered is an error.
 * **Any other action type** is an error.
 
 **Errors.** When an action fails, the rule it came from (`PR_RULE_ID`) is found in the rules table and given `ST_ERROR`, which is saved at once as a `ROW_MODIFY`. The rule is then listed in Rules in Error with "Failed to perform client side action" ([§9](#9-rules-in-error)).

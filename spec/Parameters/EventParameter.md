@@ -24,7 +24,11 @@ EventParameter holds flags for when the rule runs.
 
 Observed values: `0x01` (272 rules) and `0x04` (6 rules).
 
-What each bit means was traced only in Outlook 97. Outlook 98–2024 read and write this parameter the same way. Outlook 98's resources still offer all three choices, including "after the server receives the message". Outlook 2003–2016 offer only "after the message arrives" and "after I send the message" (Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send"). When Outlook 2003–2016 run rules, `0x01` matches received messages and `0x04` sent ones ([Running §1](../Running.md#1-when-rules-run)).
+What each bit means was traced only in Outlook 97. Outlook 98–2024 read and write this parameter the same way.
+
+* Outlook 98's resources still offer all three choices, including "after the server receives the message".
+* Outlook 2003–2016 offer only "after the message arrives" and "after I send the message" (Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send").
+* When Outlook 2003–2016 run rules, `0x01` matches received messages and `0x04` sent ones ([Running §1](../Running.md#1-when-rules-run)).
 
 ## Versions
 
