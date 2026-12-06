@@ -105,7 +105,7 @@ Outlook 97's menu has the same 26 properties in this order, with these menu text
 
 ## Forms' fields
 
-Outlook 97's dialog also offers the fields of forms the user chooses with "Forms..." in its menu. Each chosen form adds its display name to Forms and its message class to Classes, and its fields to the menu. A field's record has PropTag with the ID of the field's name in `PS_PUBLIC_STRINGS` and the field's own type, and MatchIfMissing `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)):
+Outlook 97's dialog also offers the fields of forms the user chooses with "Forms..." in its menu, which opens the forms registry's "Select Forms" dialog. Each chosen form adds its display name to Forms and its message class to Classes, and its fields to the menu. A field's record has PropTag with the ID of the field's name in `PS_PUBLIC_STRINGS` and the field's own type, and MatchIfMissing `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)):
 
 * Only fields of these types are offered: `PT_I2`, `PT_LONG`, `PT_BOOLEAN`, `PT_STRING8`, `PT_UNICODE`, `PT_SYSTIME`, `PT_MV_LONG` and `PT_MV_STRING8`. Floating-point, currency, `PT_I8`, `PT_CLSID` and binary fields are left out.
 * Text fields offer "contains", "is (exactly)" and "doesn't contain"; numbers the six NumberMatch tests, with `PT_I2` in NumberValue1 and `PT_LONG` in NumberValue2; booleans "Yes" and "No"; dates "before" and "after", stored at midnight.

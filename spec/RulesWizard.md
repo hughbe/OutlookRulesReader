@@ -264,7 +264,7 @@ The template's name is saved after the rule's name, separated by a tab ([Rules Â
 
 Each exception opens its condition's dialog; only the prompts differ slightly.
 
-The other values use dialogs that belong to Outlook, MAPI or Windows. The address book and the form chooser were run as Windows Messaging's own MAPI shows them. The others were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
+The other values use dialogs that belong to Outlook, MAPI, Windows or the custom action. The address book and both form choosers were run as Windows Messaging's own MAPI shows them, the folder chooser in Outlook 97 itself, and a custom action's dialog with Microsoft's sample. The file dialogs were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
 
 * **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
   * Run with MAPI's own address book, for "from":
@@ -276,7 +276,14 @@ The other values use dialogs that belong to Outlook, MAPI or Windows. The addres
     * the chooser, titled "Rules Wizard", showed one library, "Application Forms", listing Appointment, Contact, Journal Entry, Message, Note, Post, Standard Default and Task;
     * under the list it described the selected form, for example "This form is used to create appointments.", with the contact "Microsoft";
     * Message was picked, and the rule was named "Message".
-  * The Document or Form Properties dialog offers the fields of the forms chosen with its "Forms..." item, through Outlook's chooser for several forms ([FormParameter](Parameters/FormParameter.md)).
+* **Forms' fields**: the Document or Form Properties dialog's "Forms..." item opens the forms registry's chooser for several forms, and the dialog then offers the chosen forms' fields ([FormParameter](Parameters/FormParameter.md#forms-fields)).
+  * Run with a Vacation Request form installed, which has a number field Days:
+    * the chooser was titled "Select Forms". It started on the Inbox's library, and its list of libraries held Inbox, Personal Forms and Application Forms;
+    * Application Forms listed hidden forms too, such as Accept Meeting Response and Task Request;
+    * under the list it described the selected form, with its contact. "Add ->" put the form in "Selected Forms:", and Close returned the forms chosen;
+    * the Field menu then held "Document fields", a separator, "Vacation Request" with Days, and "Forms...";
+    * "Days is at least 5" was saved as a named property of type `PT_LONG` in NumberValue2, with the form's name and class, and the rule was named "selected properties".
+* **Custom actions** (`0x013F`): the "Select Custom Action" dialog's Change button opens the action's own dialog. Run with Microsoft's AdContac sample, it was "AddSender - Select a Contact Folder" ([0x013F](Elements/0x013F.md#microsofts-adcontac-sample)).
 * **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". Run in Outlook 97 itself, the chooser showed the profile's folders as a tree, with the Inbox selected. Its New... button made a folder under the selected one, and the chooser then selected it. A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
 * **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([TemplateParameter](Parameters/TemplateParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
 

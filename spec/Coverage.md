@@ -91,7 +91,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The templates | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Changing the event, and the warnings it gives | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | The dialog for each kind of value | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
-| The values that come from outside dialogs: the address book, folders, files and forms | Ran it: the address book and the form chooser as Windows Messaging's MAPI shows them, the folder chooser as Outlook shows it, and the file dialogs stood in for | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
+| The values that come from outside dialogs: the address book, folders, files, forms and custom actions | Ran it: the address book and both form choosers as Windows Messaging's MAPI shows them, the folder chooser as Outlook shows it, a custom action's dialog with Microsoft's sample, and the file dialogs stood in for | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Finishing: unset values, the default name and turning the rule on | Ran it | [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97) |
 | Renaming | Ran it | [Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97) |
 | Modifying | Ran it | [Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97) |
@@ -114,6 +114,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | What | Checked | Where |
 |---|---|---|
 | The custom action interface | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
+| Microsoft's AdContac custom action in Outlook 97 | Ran it | [`0x013F`](Elements/0x013F.md#microsofts-adcontac-sample) |
 | The Exchange client extension: which contexts it installs in, its menu commands and toolbar, and how Outlook's events start the triggers | Ran it | [Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard) |
 | The folder dialog: Outlook's own with `OutlookChooseFolder`, Windows Messaging's without it | Ran it, on Windows Messaging's own MAPI | [Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard) |
 

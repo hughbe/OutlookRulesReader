@@ -132,6 +132,8 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Checked.** This was seen by running Outlook 97's own code with a stand-in DLL whose action is export `3`: after Change, the rule was saved as `4.0;C:\EXCHANGE\RULEACT.DLL`, NUL, `3`, and when it ran, Outlook asked the DLL for export `1`.
 
+Microsoft's AdContac sample, run in Outlook 97 itself, was saved the same way: `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL`, NUL, `1` ([0x013F](Elements/0x013F.md#microsofts-adcontac-sample)).
+
 The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
 
 **For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
