@@ -152,12 +152,13 @@ public extension RuleElement {
         case let parameter as AddressParameter:
             let names = parameter.recipients.compactMap { $0.displayName ?? $0.smtpAddress ?? $0.emailAddress }
             return names.isEmpty ? nil : names.joined(separator: parameter.matchAny ? " or " : " and ")
-        case is StringParameter:
-            let words = parameters.compactMap { ($0 as? StringParameter)?.value }
+        case is WordParameter, is StringParameter:
+            let words = parameters.compactMap { ($0 as? WordParameter)?.value ?? ($0 as? StringParameter)?.value }
             return words.isEmpty ? nil : words.map { "'\($0)'" }.joined(separator: " or ")
-        case let parameter as FlaggedForActionParameter:
-            return parameter.action
         case let parameter as FlagParameter:
+            if parameter.isCondition {
+                return parameter.action
+            }
             switch parameter.days {
             case 0: return parameter.action
             case 1: return "\(parameter.action) in 1 day"
@@ -195,7 +196,11 @@ public extension RuleElement {
             return parameter.name
         case let parameter as FolderParameter:
             return parameter.folderName
-        case let parameter as PathParameter:
+        case let parameter as TemplateParameter:
+            return parameter.path
+        case let parameter as SoundParameter:
+            return parameter.path
+        case let parameter as ApplicationParameter:
             return parameter.path
         case let parameter as MessageParameter:
             return "'\(parameter.message)'"
@@ -205,7 +210,7 @@ public extension RuleElement {
             return "\(parameter.minutes)"
         case let parameter as RelevanceParameter:
             return "\(parameter.value)"
-        case let parameter as TemplateParameter:
+        case let parameter as ServerReplyParameter:
             return parameter.name
         case let parameter as ScriptParameter:
             return parameter.name

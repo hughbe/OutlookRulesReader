@@ -23,7 +23,7 @@ FormTypeParameter holds a form name and a message class.
 | Name | variable | String. Form display name. |
 | MessageClass | variable | String8 (ANSI in every generation). For example `IPM.Contact` or `IPM.InfoPathForm.<id>$<id>`. |
 
-Outlook 97's wizard fills it from Outlook's form chooser, which picks one form: its display name and message class ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+Outlook 97's wizard fills it from the form chooser of MAPI's forms registry, which picks one form: its display name and message class ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 
 ## Versions
 

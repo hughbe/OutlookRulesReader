@@ -15,18 +15,36 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 * [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
 * [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
+* [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
+* [11. Outlook 97 drops an Inbox Assistant test with several words](#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)
+* [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
-**Versions.** Outlook 97. Outlook 98 handles the same rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+**Versions.** Outlook 97. Outlook 98 handles the same actions ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)); how it converts the bitmask test wasn't checked.
 
-**What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each action into an element. An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`. That element isn't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Adding it to the converted rule, Outlook 97 reads the missing definition through a null pointer.
+**What happens.** When the user agrees to convert the Inbox Assistant's server rules, Outlook 97 turns each test and action into an element. Some become elements that aren't in Outlook 97's definition table ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
 
-**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them. None of the Rules Wizard's handlers catches the error. **[Inferred]** Outlook 97 crashes. Nothing above the Rules Wizard, in Outlook itself, was run.
+* An action of type `OP_OOF_REPLY` (an out-of-office reply), `OP_BOUNCE`, or any type after `OP_DELETE`, such as `OP_MARK_AS_READ`, becomes `0x013D`.
+* A `RES_BITMASK` test of `PR_MESSAGE_FLAGS` whose mask isn't `MSGFLAG_HASATTACH` becomes `0x00DD`, or `0x0209` inside `RES_NOT`.
+
+Adding such an element to the converted rule, Outlook 97 reads the missing definition through a null pointer. Nothing catches the error. The program's start-up code passes it to Windows and then ends Outlook, so Outlook's own shutdown doesn't run. Outlook leaves Windows' error report on. **[Inferred]** So Windows first tells the user that Outlook failed, as it does for any program (Windows 95 says the program "has performed an illegal operation").
+
+Nothing is saved: the rules file isn't written and no rule is uploaded. But each Inbox Assistant rule read before the failing one has already been turned off on the server. Those rules then run nowhere: the server ignores them, and they aren't among the user's rules. They aren't deleted, so turning them on again with the Inbox Assistant brings them back ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)). The next time the user agrees to convert, Outlook 97 reads only the rules still on, and fails on the same rule.
+
+**Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them.
+
+* It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
+* Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
+* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `0xC0000005`.
+* Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
+* The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
+
+**Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
 
 ## 2. Outlook 97 converts "not sent to me" into "sent to me"
 
@@ -35,6 +53,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **What happens.** When it converts an Inbox Assistant rule, Outlook 97 turns any test of `PR_MESSAGE_TO_ME` into `0x00C8` ("where my name is in the To box"), whatever value the test looks for. So an Inbox Assistant rule for messages *not* sent to the user becomes a rule for messages that *are*. Tests of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` are handled in the same way. Outlook 97's own rules, read back from the server, don't have the problem: their test for `0`, the server form of `0x00CA` ("where my name is not in the To box"), comes back as `0x00CA` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 
 **Checked.** This was seen by running Outlook 97's own code.
+
+**Which rules.** Exchange 5.0's Inbox Assistant isn't affected: its "Sent directly to me" tests `PR_MESSAGE_TO_ME` for anything but `0`, and its "Only items that do not match" wraps the condition in `RES_NOT`, which converts to an exception ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)).
 
 **Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
@@ -103,12 +123,60 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)). To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs. The next save writes Location with the NUL in it. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`. If the action's export has another number, it isn't found, and the action is skipped without a message.
+**What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
+
+1. To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs.
+2. The next save writes Location with the NUL in it.
+3. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`.
+4. If the action's export has another number, it isn't found, and the action is skipped without a message.
 
 **Checked.** This was seen by running Outlook 97's own code with a stand-in DLL whose action is export `3`: after Change, the rule was saved as `4.0;C:\EXCHANGE\RULEACT.DLL`, NUL, `3`, and when it ran, Outlook asked the DLL for export `1`.
+
+Microsoft's AdContac sample, run in Outlook 97 itself, was saved the same way: `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL`, NUL, `1` ([0x013F](Elements/0x013F.md#microsofts-adcontac-sample)).
 
 The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
 
 **For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 10. Outlook 97 crashes on a recipient with no address type
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the run crashes. This happened even when an earlier recipient had already matched.
+
+**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type.
+
+**For a reader or writer.** Nothing in the rules file causes this. **[Inferred]** Real messages' recipients almost always have an address type, so it is rare.
+
+**Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator).
+
+## 11. Outlook 97 drops an Inbox Assistant test with several words
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In the Inbox Assistant, several words in the Subject or Message body box, separated by `;`, become a `RES_OR` with one test of the same property for each word ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)). Converting the rule, Outlook 97 recognises a `RES_OR` of words only when it tests the subject and the body for the same words.
+
+* Any other `RES_OR` of words is dropped without a message, and the rule is converted, turned on, without it. So a rule whose only condition is a subject with `hello` or `world` becomes a rule for every message, and its actions, such as a move or a delete, apply to all of them.
+* The same happens to a form property set in the Advanced dialog with several values, such as an author of `Smith; Jones` or a list value of `Low; High` ([Exchange assistants §5](ExchangeAssistants.md#form-properties)). Its `RES_EXIST` is dropped too, so nothing of the property's test is left.
+* The Inbox Assistant's rule is turned off, as every converted rule is ([§3](#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert)).
+
+**Checked.** This was seen by running Outlook 97's own code on the restrictions the Inbox Assistant writes.
+
+**Evidence.** [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+
+## 12. Outlook 97's Modify reads an event choice it never set
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory.
+
+* If that ticks a button, Next and Finish save that event.
+* If it ticks neither, the event is cleared: the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set.
+
+**Checked.** This was seen by running Outlook 97's own code. One run ticked neither button and another ticked "received", depending only on what was left in memory. The code that never sets the choice was read.
+
+**For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

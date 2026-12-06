@@ -24,7 +24,11 @@ EventParameter holds flags for when the rule runs.
 
 Observed values: `0x01` (272 rules) and `0x04` (6 rules).
 
-What each bit means was traced only in Outlook 97. Outlook 98–2024 read and write this parameter the same way. Outlook 98's resources still offer all three choices, including "after the server receives the message". Outlook 2003–2016 offer only "after the message arrives" and "after I send the message" (Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send"). When Outlook 2003–2016 run rules, `0x01` matches received messages and `0x04` sent ones ([Running §1](../Running.md#1-when-rules-run)).
+What each bit means was traced only in Outlook 97. Outlook 98–2024 read and write this parameter the same way.
+
+* Outlook 98's resources still offer all three choices, including "after the server receives the message".
+* Outlook 2003–2016 offer only "after the message arrives" and "after I send the message" (Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send").
+* When Outlook 2003–2016 run rules, `0x01` matches received messages and `0x04` sent ones ([Running §1](../Running.md#1-when-rules-run)).
 
 ## Versions
 
@@ -48,7 +52,7 @@ The wizard sets it from the kind of message the rule is for.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Modify saves `1` or `4`, and refuses flags with neither bit ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). |
 | Outlook 98 | Read the code | Its resources still offer all three choices, including "after the server receives the message". |
 | Outlook 2000–2002 | Not checked |  |
 | Outlook 2003–2016 | Read the code | Offer only "after the message arrives" and "after I send the message". Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

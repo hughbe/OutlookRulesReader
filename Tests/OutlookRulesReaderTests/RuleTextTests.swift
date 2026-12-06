@@ -32,15 +32,15 @@ final class RuleTextTests: XCTestCase {
                 [PropertyId.tagDisplayName.rawValue: "Accounts"],
             ])),
             RuleElement(identifier: .specificWordsInSubjectCondition, parameters: [
-                StringParameter(value: "invoice"),
-                StringParameter(value: "bill"),
+                WordParameter(value: "invoice"),
+                WordParameter(value: "bill"),
             ]),
         ], actions: [
             RuleElement(identifier: .assignToCategoryAction, parameter: CategoryParameter(categories: ["Finance"])),
             RuleElement(identifier: .stopProcessingMoreRulesAction),
         ], exceptions: [
             RuleElement(identifier: .hasAttachmentException),
-            RuleElement(identifier: .specificWordsInBodyException, parameter: StringParameter(value: "draft")),
+            RuleElement(identifier: .specificWordsInBodyException, parameter: WordParameter(value: "draft")),
             RuleElement(identifier: .importanceException, parameter: ImportanceParameter(importance: .high)),
         ])
 

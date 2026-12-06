@@ -393,14 +393,15 @@ public enum RuleElementIdentifier: UInt32 {
             return AddressParameter.self
         case .specificWordsInSubjectCondition, .specificWordsInBodyCondition, .specificWordsInSubjectOrBodyCondition,
              .specificWordsInRecipientsAddressCondition, .specificWordsInSendersAddressCondition,
-             .specificWordsInMessageHeaderCondition, .fromRSSFeedsWithSpecifiedTextInTitleCondition,
-             .hiddenServerReplyAction, .specificWordsInSubjectException, .specificWordsInBodyException,
+             .specificWordsInMessageHeaderCondition, .specificWordsInSubjectException, .specificWordsInBodyException,
              .specificWordsInSubjectOrBodyException, .specificWordsInRecipientsAddressException,
-             .specificWordsInSendersAddressException, .specificWordsInMessageHeaderException,
-             .fromRSSFeedsWithSpecifiedTextInTitleException:
+             .specificWordsInSendersAddressException, .specificWordsInMessageHeaderException:
+            return WordParameter.self
+        case .fromRSSFeedsWithSpecifiedTextInTitleCondition, .fromRSSFeedsWithSpecifiedTextInTitleException,
+             .hiddenServerReplyAction:
             return StringParameter.self
-        case .flaggedForActionCondition, .flaggedForActionException:
-            return FlaggedForActionParameter.self
+        case .flaggedForActionCondition, .flaggedForActionException, .flagAction:
+            return FlagParameter.self
         case .importanceCondition, .markImportanceAction, .importanceException:
             return ImportanceParameter.self
         case .sensitivityCondition, .markSensitivityAction, .sensitivityException:
@@ -431,12 +432,14 @@ public enum RuleElementIdentifier: UInt32 {
             return ReservedParameter.self
         case .moveToFolderAction, .moveCopyToFolderAction:
             return FolderParameter.self
-        case .replyUsingTemplateAction, .playSoundAction, .startApplicationAction:
-            return PathParameter.self
+        case .replyUsingTemplateAction:
+            return TemplateParameter.self
+        case .playSoundAction:
+            return SoundParameter.self
+        case .startApplicationAction:
+            return ApplicationParameter.self
         case .displayMessageInNewItemAlertWindowAction:
             return MessageParameter.self
-        case .flagAction:
-            return FlagParameter.self
         case .deferDeliveryAction:
             return DeferParameter.self
         case .performCustomActionAction:
@@ -444,7 +447,7 @@ public enum RuleElementIdentifier: UInt32 {
         case .addToRelevanceAction:
             return RelevanceParameter.self
         case .serverReplyAction:
-            return TemplateParameter.self
+            return ServerReplyParameter.self
         case .runScriptAction:
             return ScriptParameter.self
         case .flagColorAction:

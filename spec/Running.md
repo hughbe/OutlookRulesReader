@@ -26,15 +26,27 @@ Every trigger first sets a **run mode**, which says what kind of message is bein
 
 The event test matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4` ([EventParameter](Parameters/EventParameter.md)). The move and copy actions also check the message's store, but only in modes `0` and `4`.
 
-* **Outlook 97 and 98** have three triggers and only two modes: new mail (mode `0`), a message being sent (`2`) and deferred action messages (`0`). Running Outlook 97 showed that a deferred action message runs all its rules on the original message, and only for the messages waiting when its main window opens; one that arrives later is deleted without running them ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). Their event test matches "arrives" only in mode `0` and "sent" only in mode `2`. Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones. A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.
+* **Outlook 97 and 98** have three triggers and only two modes: new mail (mode `0`), a message being sent (`2`) and deferred action messages (`0`).
+  * Running Outlook 97 showed that a deferred action message runs all its rules on the original message, and only for the messages waiting when its main window opens; one that arrives later is deleted without running them ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
+  * Their event test matches "arrives" only in mode `0` and "sent" only in mode `2`. Running Outlook 97 showed that no other bit matches, and that it runs no rule in any other mode.
+  * Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones.
+  * A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.
+  * In Outlook 97, new mail comes from the default store's new-mail notifications ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). Running Outlook 97 on Windows Messaging's Personal Folders and Internet Mail showed the same for mail collected by POP3, which arrives with the class `IPM.Note.RFC822`, and for a message sent by SMTP. So a rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match that mail.
 * **Outlook 2000 and 2002** have the same three triggers, and add the folder run with mode `4`: it goes through a folder and its subfolders, 500 messages at a time, and **[Inferred]** is used by Run Rules Now and by "Run this rule now on messages already in the current folder". Their event test is Outlook 2003's: "arrives" in modes `0` and `4`, "sent" in modes `2` and `4`.
 * **Outlook 2003**'s Cached Exchange Mode trigger passes `4` ([§1.1](#11-cached-exchange-mode)), one trigger passes `2`, and the others `0`.
-* **Outlook 2007–2013** have four triggers: new mail (mode `0`, **[Inferred]** in Outlook 2007), a sent message (`2`), deferred action messages (`0`, or `4` when the cleanup has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), and messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
+* **Outlook 2007–2013** have four triggers:
+  * new mail (mode `0`, **[Inferred]** in Outlook 2007);
+  * a sent message (`2`);
+  * deferred action messages (`0`, or `4` when the cleanup has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions));
+  * messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
 * **Outlook 2016–2024** have the same four triggers, passing the same modes, and the same folder run. Microsoft 365 has the same four triggers and modes ([Decompilation §15.5](Decompilation.md#155-running-client-rules)).
 
 ### 1.1 Cached Exchange Mode
 
-* **Outlook 2003** exports a function, `HrTriggerCachedExchangeRules`, that Office 2003's Exchange store provider (`EMSMDB32.DLL`) calls to run the client rules on newly arrived items in the default store's Inbox. Outlook runs the job on its main thread. The store provider also gets this computer's 33-character ID from Outlook's `HrGetRulesMachineID`, and uses it to restrict the server's rules table to three providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`). For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly. The rules themselves are stored and read exactly as in online mode.
+* **Outlook 2003** exports a function, `HrTriggerCachedExchangeRules`, that Office 2003's Exchange store provider (`EMSMDB32.DLL`) calls to run the client rules on newly arrived items in the default store's Inbox. Outlook runs the job on its main thread.
+  * The store provider also gets this computer's 33-character ID from Outlook's `HrGetRulesMachineID`, and uses it to restrict the server's rules table to three providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
+  * For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly.
+  * The rules themselves are stored and read exactly as in online mode.
 * **Outlook 2007** no longer exports the trigger, but still exports `HrGetRulesMachineID`. It already handles cached mode as Outlook 2010 does.
 * **Outlook 2010–2024 and Microsoft 365** export neither function and have no separate trigger for Cached Exchange Mode. Their cached-mode work is in their handling of deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 
@@ -44,7 +56,11 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
 
 1. The run stops if it was aborted or a rule stopped processing.
 2. Rules Outlook can't run are skipped: rules newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), and rules it has marked in memory (not in the file's Flags).
-3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it. Such a rule is skipped while Outlook is online. When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`). Outlook 98 and 2000 don't have this check in this form; Outlook 2002–2024 have it. In Outlook 2003 "online" is **[Inferred]** the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit, which is what Outlook 2010–2024 test.
+3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it.
+   * Such a rule is skipped while Outlook is online.
+   * When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`).
+   * Outlook 98 and 2000 don't have this check in this form; Outlook 2002–2024 have it.
+   * In Outlook 2003 "online" is **[Inferred]** the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit, which is what Outlook 2010–2024 test.
 4. Disabled rules are skipped.
 5. The conditions and exceptions are tested in order, and testing stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)). If they all pass, the actions run in order ([§4](#4-actions)), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
 6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2002–2007, the Net Folders action (`0x0141`) set it. So do "delete it" and "permanently delete", which also mark the message as gone, so deleting a message always ends processing.
@@ -53,7 +69,10 @@ When the run finishes, Outlook saves the rules if any action failed and reported
 
 **Outlook 97** was checked by running its own rules code on test messages ([Decompilation §3.4](Decompilation.md#34-the-rule-evaluator)):
 
-* It runs the rules when a message arrives, and when one is sent. A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
+* It runs the rules when a message arrives, and when one is sent.
+  * Outlook 97 itself was also run: rules made in its Rules Wizard acted on a message that arrived in the Inbox. "Delete it" moved it to Deleted Items, and "move it to the specified folder" moved it to the folder chosen.
+  * A rule for sent messages with "move a copy to the specified folder" copied a message sent from Outlook's own message form to the folder chosen, before Outlook submitted it ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+  * A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
 * It first saves the message, then goes through the rules in list order.
 * It skips a rule whose Enabled is `0`; any other value counts as enabled.
 * A rule's conditions are combined with AND, and an exception is its condition inverted.
@@ -66,7 +85,13 @@ Outlook 2010 and 2013 run the same steps. Outlook 2016 makes the same checks in 
 
 Each condition is a test on the message being processed. Exceptions are tested as their condition with the result inverted. Each condition's page gives its test in each version ([Elements](Elements/README.md)). How the versions compare:
 
-* **Outlook 97** has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables). "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`. What each condition reads is on its page ([Elements](Elements/README.md)).
+* **Outlook 97** has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables), although it refuses to load a file that has one of those four.
+  * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.
+  * What each condition reads is on its page ([Elements](Elements/README.md)).
+  * The conditions on recipients and on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00CC`, `0x00E2`, `0x00E3` and `0x00E5`, and their exceptions) read the message's recipient table once. They then ask the address book (`IAddrBook::PrepareRecips`) to fill in each row's `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE`. If it can't, they use the table as it is.
+  * The user is the address entry `IMAPISession::QueryIdentity` gives, recognised by its `PR_SEARCH_KEY` ([`0x00C8`](Elements/0x00C8.md#running)).
+  * No other condition or action uses the address book while rules run.
+  * Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 * **Outlook 98** has the same design. `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test. Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * **Outlook 2000** has the same design and tests.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match.
@@ -91,23 +116,44 @@ The actions collect their changes to the message and save them together. Each ac
 
 ## 5. Errors
 
-When an action fails, Outlook 97, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running. Outlook 2010 posts the update to its main thread when needed. An action that has no handler reports an error for its rule.
+When an action fails, Outlook 97, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running.
+
+* Outlook 2010 posts the update to its main thread when needed.
+* An action that has no handler reports an error for its rule in Outlook 2003, 2010 and 2013. Outlook 97 skips it without an error ([`0x0140`](Elements/0x0140.md#running)).
 
 How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over time:
 
-* **Outlook 97** gives new rules `0`. When an action fails while running, it sets RunError to `1` and Enabled to `0`, and adds the rule to its Rules in Error window with a message, for example "Cannot move to the '*folder*' folder." The window is made, hidden, when Outlook's main window opens, and shown at the first failure. Checked by running a "move it to" rule whose folder wasn't in the store. Outlook 97 copies and saves the field but doesn't read it.
+* **Outlook 97** gives new rules `0`.
+  * When an action fails while running, it sets RunError to `1` and Enabled to `0`, and adds the rule to its Rules in Error window with a message, for example "Cannot move to the '*folder*' folder." The window is made, hidden, when Outlook's main window opens, and shown at the first failure. Checked by running a "move it to" rule whose folder wasn't in the store.
+  * Its list has a row for each failure: the rule's name and the message. Close empties the list and hides the window.
+  * The rule is off from then on, so the next message doesn't run it and adds no row.
+  * These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard. Run on Windows Messaging's own MAPI and Internet Mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+  * Outlook 97 copies and saves the field but doesn't read it.
 * **Outlook 98** runs the actions one by one. After each, it sets RunError to the action's HRESULT, so a failure stores an error code such as `0x80004005` rather than `1`, and sets Enabled to whether the action succeeded. A failure also shows an error naming the rule. The remaining actions still run, and a later success resets both fields.
 * **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.
-* **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed. When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message. Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.
+* **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed.
+  * When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message.
+  * Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.
 * **Outlook 2010–2024** do the same, but no longer keep RunError as a separate number. Like Enabled, it is a bit of the rule's state in memory. Loading sets the bit for any non-zero value, and saving writes `1` or `0`. So an older error code, such as the `0x80004005` Outlook 98 stores, is written back as `1`.
 * **Outlook 2010 updates** (14.0.7261), **Outlook 2016 updates** (16.0.5149.1000), **Outlook 2019**, **Outlook 2021** and **Outlook 2024** also mark a rule as failed when it contains an element that the update no longer allows ([§6](#6-unsafe-actions)): such a rule is saved with RunError `1`, and gets the RunError bit when it is loaded.
 
 ## 6. Unsafe actions
 
-Later updates to Outlook 2010 (14.0.7261.5000 was studied) added a registry value, `EnableUnsafeClientMailRules`, under Outlook's `Security` key. Outlook reads it once. Unless it is non-zero, Outlook refuses "perform a custom action" (`0x013F`), "start application" (`0x0149`) and "run a script" (`0x014B`), as well as relevance (`0x00ED`, `0x0145`), which Outlook 2010 RTM already refuses. The wizard won't use a refused element. A rule that contains one is saved with RunError `1`, and gets the RunError bit when it is loaded ([Rules §5.1](Rules.md#51-ruleheader)). The fields written are unchanged.
+Later updates to Outlook 2010 (14.0.7261.5000 was studied) added a registry value, `EnableUnsafeClientMailRules`, under Outlook's `Security` key. Outlook reads it once.
+
+* Unless it is non-zero, Outlook refuses "perform a custom action" (`0x013F`), "start application" (`0x0149`) and "run a script" (`0x014B`), as well as relevance (`0x00ED`, `0x0145`), which Outlook 2010 RTM already refuses.
+* The wizard won't use a refused element.
+* A rule that contains one is saved with RunError `1`, and gets the RunError bit when it is loaded ([Rules §5.1](Rules.md#51-ruleheader)).
+* The fields written are unchanged.
 
 Outlook 2013 RTM and its update 15.0.4517.1509 don't have the value. It came with later updates, as in Outlook 2010.
 
-Outlook 2016 RTM (16.0.4266.1001) doesn't have it either. Its update 16.0.5149.1000 (March 2021) does, and treats it as Outlook 2010's updates do for "perform a custom action", "start application" and "run a script": unless the value is non-zero, Outlook refuses them, the wizard won't use them, and a rule that contains one is saved with RunError `1` and gets the RunError bit when it is loaded. It doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. The update can also tell whether a rule contains one of these three actions, but nothing in it was found to ask ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
+Outlook 2016 RTM (16.0.4266.1001) doesn't have it either. Its update 16.0.5149.1000 (March 2021) does, and treats it as Outlook 2010's updates do for "perform a custom action", "start application" and "run a script". Unless the value is non-zero:
+
+* Outlook refuses them;
+* the wizard won't use them;
+* a rule that contains one is saved with RunError `1` and gets the RunError bit when it is loaded.
+
+It doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. The update can also tell whether a rule contains one of these three actions, but nothing in it was found to ask ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
 
 Outlook 2019 (16.0.12026.20320) already has the value and handles it as Outlook 2016's update does. Outlook 2019 also looks for a rule's unsafe elements, and **[Inferred]** logs diagnostic events about them ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters)). Outlook 2021 (16.0.14334.21048), Outlook 2024 (16.0.17932.21140) and Microsoft 365 do the same ([Decompilation §13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters), [§15.3](Decompilation.md#153-definitions-and-parameters)).

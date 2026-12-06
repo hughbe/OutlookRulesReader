@@ -35,9 +35,25 @@ How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](R
 
 ### 1.1 The ClientRules message
 
-Outlook 2019–2024 and Microsoft 365 can keep a second hidden message next to the rules message. Its class is `IPM.RuleOrganizer.ClientRules`, its subject is also `Outlook Rules Organizer`, and it holds a rules stream in the same format. Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAPI32.DLL` defines them as `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short), which is on by default, and `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`), which is off by default; Office's settings can change either. In Outlook 2019 and 2021 those settings are feature gates of Office's experimentation framework, looked up by the flag's name. The framework keeps its data in the registry under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Common` (for example `FeatureFlightMapping` and `ExperimentEcs`), and **[Inferred]** fills it from configuration that Office downloads from Microsoft. In Outlook 2019, until Office has set the framework up, every lookup returns the flag's default. No file in Office 2019 links to the step that sets it up, so **[Inferred]** Outlook 2019 gets the defaults unless something finds that step at run time; the code alone can't settle which. Which of its stores decides the two flags wasn't traced either ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)). With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, through a new routine that writes them in one batch ([Server rules §2.5](ServerRules.md#25-writing-the-rules-in-one-batch)), and doesn't use the `ClientRules` message. With both flags off, it works as Outlook 2016 does.
+Outlook 2019–2024 and Microsoft 365 can keep a second hidden message next to the rules message. Its class is `IPM.RuleOrganizer.ClientRules`, its subject is also `Outlook Rules Organizer`, and it holds a rules stream in the same format.
 
-**In Outlook 2021 both flags are on by default** (Office's settings can still turn them off). So by default Outlook 2021 works as described below: the `ClientRules` message is part of how it keeps its rules. **In Outlook 2024 they are always on**: its `OLMAPI32.DLL` no longer has their names, and answers their IDs with a gate that is always true. **Microsoft 365** (November 2026) is the same: its build numbers the two features differently, but answers them through the same always-true gate ([Decompilation §15.2](Decompilation.md#152-the-clientrules-message)).
+Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAPI32.DLL` defines them as:
+
+* `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short), which is on by default;
+* `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`), which is off by default.
+
+Office's settings can change either.
+
+* In Outlook 2019 and 2021 those settings are feature gates of Office's experimentation framework, looked up by the flag's name.
+* The framework keeps its data in the registry under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Common` (for example `FeatureFlightMapping` and `ExperimentEcs`), and **[Inferred]** fills it from configuration that Office downloads from Microsoft.
+* In Outlook 2019, until Office has set the framework up, every lookup returns the flag's default. No file in Office 2019 links to the step that sets it up, so **[Inferred]** Outlook 2019 gets the defaults unless something finds that step at run time; the code alone can't settle which.
+* Which of its stores decides the two flags wasn't traced either ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)).
+
+With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, through a new routine that writes them in one batch ([Server rules §2.5](ServerRules.md#25-writing-the-rules-in-one-batch)), and doesn't use the `ClientRules` message. With both flags off, it works as Outlook 2016 does.
+
+* **In Outlook 2021 both flags are on by default** (Office's settings can still turn them off). So by default Outlook 2021 works as described below: the `ClientRules` message is part of how it keeps its rules.
+* **In Outlook 2024 they are always on**: its `OLMAPI32.DLL` no longer has their names, and answers their IDs with a gate that is always true.
+* **Microsoft 365** (November 2026) is the same: its build numbers the two features differently, but answers them through the same always-true gate ([Decompilation §15.2](Decompilation.md#152-the-clientrules-message)).
 
 With both flags on:
 
@@ -55,7 +71,9 @@ Outlook creates some rules by itself: junk-mail rules and a Download Options rul
 
 * **Outlook 98** keeps its junk filter as a hidden rule in memory, not in the file ([§2.3](#23-outlook-98s-junk-filter)). Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)).
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags.
-* **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter. Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*"). It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
+* **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter.
+  * Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
+  * It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 * **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)). It doesn't delete rules by name when it saves.
 * **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule whose name starts with `#NET`, which includes the `#NET FOLDERS#` rule.
 * **Outlook 2013–2024** do the same as Outlook 2010.
@@ -66,7 +84,10 @@ Outlook 2007 and 2010 create this rule once, and record that they have done so i
 
 **Outlook 2007** checks the bit and the registry value `AcceptCategories` after loading the rules:
 
-* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule if WriterVersion is below 1000000, if a rule with exactly those elements already exists, or if a store property (`0x66570014`, an 8-byte value) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
+* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule:
+  * if WriterVersion is below 1000000;
+  * if a rule with exactly those elements already exists;
+  * if a store property (`0x66570014`, an 8-byte value) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
 * If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
 * If `AcceptCategories` is non-zero and the bit is set, Outlook marks the rule deleted and clears the bit.
 
@@ -98,6 +119,12 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 
 **Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: property `0x60030102` of the profile section.
 
+**The profile section first.** Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
+
+* In a profile that has never saved rules, the section doesn't exist. Outlook 97 then starts with no rules and doesn't open the file, even when one is there.
+* It makes the section the first time it saves rules. From then on the file is read.
+* This was run on Windows Messaging's own MAPI.
+
 **Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile.
 
 **A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
@@ -105,7 +132,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. drops the rules it has read;
 2. deletes the file;
 3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
-4. if it finds the default message store, **[Inferred]** updates the rules on the Exchange server (it shows the "Updating the server" dialog);
+4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)); with no Exchange mailbox it skips this step;
 5. shows "There was an error reading your rules:" followed by what went wrong:
    * "your rules contains an incorrect schema." for a version outside the range;
    * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist;
@@ -114,5 +141,5 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 
 It then goes on with no rules. The next save writes a file with those header fields and no rules.
 
-A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. **[Inferred]** The result depends on what was left in memory, so it can't be predicted.
+A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. Some reads past the end get nothing, and Outlook goes on with the values it already holds. The result depends only on the stream and where it ends: with other bytes left in memory, every length gave the same result.
 

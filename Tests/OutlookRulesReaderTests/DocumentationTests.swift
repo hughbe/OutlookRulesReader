@@ -22,7 +22,8 @@ final class DocumentationTests: XCTestCase {
     /// The sections of an element page, in order. Those marked true must be there.
     static let elementSections: [(String, Bool)] = [
         ("Contents", true), ("About", false), ("Parameter", true), ("In the file", true), ("Running", true),
-        ("On the Exchange server", true), ("The custom action interface", false), ("In the Rules Wizard", true),
+        ("On the Exchange server", true), ("The custom action interface", false), ("Microsoft's AdContac sample", false),
+        ("In the Rules Wizard", true),
         ("Importing from Outlook Express", false), ("Related elements", false), ("Samples", false),
         ("See also", false), ("Evidence", true),
     ]
