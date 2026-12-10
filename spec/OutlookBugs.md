@@ -98,9 +98,16 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Versions.** Outlook 97. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
 
-**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs *all* its rules on the message again, including the forward, so a second copy is sent. "Delete it" also runs again.
+**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
-**Checked.** Outlook 97's side was seen by running its own code: it uploaded the forward rule with `OP_FORWARD`, and running a deferred action message for the other rule sent a forward. **[Inferred]** The server also sends one, as its rule says.
+* It leaves out the forward rule when the rules file marks it as uploaded (ServerRule `1`, [Rules §5.1](Rules.md#51-ruleheader)) and the message is in an Exchange mailbox (or was received at an `EX` address).
+* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent. "Delete it" also runs again.
+
+**Checked.** Ran it end to end with the CD's Exchange client:
+
+* Outlook 97 uploaded `Outlook97_Forward.rwz`'s rule with `OP_FORWARD`, and `Outlook97_AssignToCategory.rwz`'s with `OP_DEFER_ACTION`, and set both rules' ServerRule.
+* Mail then arrived while Outlook wasn't running. With that rules file, Outlook set the category and submitted nothing. With the samples' own file (ServerRule `0`), it also submitted a forward.
+* **[Inferred]** The server sends its own forward, as its rule says.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
