@@ -50,7 +50,7 @@ Running Outlook 97's Rules Wizard showed how it uploads:
   * after Create Rule makes a rule, if updates are automatic ([§2.4](#24-keeping-the-server-up-to-date), [Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)).
 
   Nothing in the Rules Wizard uploads when Outlook starts.
-* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone.
+* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone. On a rules table that drops removed rows at once, it removes only every other one ([Outlook bugs §14](OutlookBugs.md#14-outlook-97-leaves-half-of-its-old-server-rules)).
 * **Which rules.** It skips rules that are turned off and rules that run "after I send the message": rules whose `0x0190` flags have `0x4` without `0x1`. Each other rule is added with a change of its own.
 * **Properties.** `PR_RULE_SEQUENCE` numbers the uploaded rules from `0`, in their order in the file. `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it". `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
 * **Its condition and actions** are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
@@ -289,7 +289,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
 From Outlook 97, Outlook compares the rules it has with the rules on the server, using the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)) and the newest timestamp in the server rules' provider data.
 
 * **Outlook 97** checks when the Rules Wizard window opens with an Exchange mailbox. The server's side is its Rules Wizard rules (provider "RuleOrganizer"). The local side is whether any local rule has ServerRule set ([Rules §5.1](Rules.md#51-ruleheader)), that is, has been uploaded. If neither side has rules, nothing happens. If both do and the footer Timestamp equals the server's newest, nothing happens either. Otherwise it shows dialog 234: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved. Which rules do you want to save?" with Client, Server and Cancel.
-  * **Client** keeps the local rules and their Timestamp, and uploads them at once, replacing the server's.
+  * **Client** keeps the local rules and their Timestamp, and uploads them at once, replacing the server's. The rules file is written only if the user then changes something in the window, so otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
   * **Server** takes the server's timestamp, deletes the local rules with ServerRule set, and reads the server's rules back ([§5](#5-reading-server-rules-back)). Other local rules stay.
   * If the chosen side has no rules, Outlook first asks "There are no rules in your current selection. Do you wish to proceed?" and shows the dialog again on No.
   * **Cancel**: the Rules Wizard window doesn't open.

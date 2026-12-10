@@ -74,7 +74,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Client-only parts and deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Reading the server's rules back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
-| The client and server conflict check when the window opens | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
+| The client and server conflict check when the window opens, also with the CD's Exchange client | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 
 ### 1.5 The Inbox Assistant

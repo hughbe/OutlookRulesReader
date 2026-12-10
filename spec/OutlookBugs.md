@@ -19,6 +19,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [11. Outlook 97 drops an Inbox Assistant test with several words](#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)
 * [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
 * [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
+* [14. Outlook 97 leaves half of its old server rules](#14-outlook-97-leaves-half-of-its-old-server-rules)
+* [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -209,3 +211,27 @@ So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with both properties.
 
 **Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).
+
+## 14. Outlook 97 leaves half of its old server rules
+
+**Versions.** Outlook 97.
+
+**What happens.** Before it uploads its rules, Outlook 97 removes its old server rules one at a time ([Server rules §2](ServerRules.md#2-uploading-rules)). It opens the rules table once. For the first removal it goes to row 0, for the second to row 1, and so on, and it stops when the row number reaches the number of rows. On a table that drops a removed row at once, the later rows move up after each removal. So Outlook removes the first, third, fifth… old rule, and stops halfway: of n old rules, n/2 rounded down stay. The server then has two copies of those rules, and runs both.
+
+Whether Exchange's rules table drops a removed row while it is open was not checked. MS-OXCTABL says tables are dynamic. With a table that doesn't change while open, every old rule is removed.
+
+**Checked.** Ran it with the CD's Exchange client, against a server whose rules table drops removed rows. With two old rules, the first was removed and the second stayed. With three, the second stayed.
+
+**For a reader or writer.** A server's rules table can hold older `RuleOrganizer` copies of rules that are in the rules file.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Updating the Exchange server".
+
+## 15. Outlook 97 asks about the conflict again after Client
+
+**Versions.** Outlook 97.
+
+**What happens.** When the user picks Client in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads the local rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the file stays as it was, so the next time the window opens Outlook makes the same comparison and asks again. Each Client answer uploads the rules again, with the removal of [§14](#14-outlook-97-leaves-half-of-its-old-server-rules).
+
+**Checked.** Ran it with the CD's Exchange client: the server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK with nothing changed, the file was unchanged and the window asked again. After Client, a change and OK, it didn't.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens".
