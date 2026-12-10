@@ -333,6 +333,10 @@ When the Rules Wizard window opens, Outlook 97 counts the server rules whose `PR
 If there are any, and PromptToConvertInboxAssistantRules is set, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" The prompt has Yes and No, "Do not prompt me again" and OK. With 10 rules or more, a window "Importing Inbox Rules" shows the progress. On Yes:
 
 * Outlook reads each rule's `PR_RULE_PROVIDER_DATA` first. Provider data starting with `2` is a rule Outlook 97 uploaded itself ([§2.1](#21-provider-data)), and the rule is read from it. Any other rule is converted from its condition and actions, as below.
+* Outlook doesn't check that the rule has provider data, or a `PR_RULE_NAME`. The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), so Outlook 97 can't convert the rules it makes ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)):
+  * With no provider data, Outlook stops converting at that rule, with no message, and the rule stays on.
+  * With provider data but no name, Outlook ends with an access violation.
+  * The rest of this section was seen with rules that have both.
 * The converted rules are added after the window's own rules, turned on.
 * Each Inbox Assistant rule it has read is turned off on the server (`PR_RULE_STATE` `0`, as a `ROW_MODIFY` change), even one it couldn't convert. This happens before the next rule is read. A rule whose provider doesn't start with `MSFT` in capitals is converted but stays on. The rules aren't deleted. A rule whose condition is a `RES_COMMENT` with no properties (tried around a subject test) is neither converted nor turned off.
 * A rule that can't be converted is reported with a reason, as in Outlook 98 below. For example, a test of `PR_MESSAGE_CLASS` gives "Inbox Assistant rule #1 failed to import; it contains form conditions whose import is not yet supported", and two `RES_NOT` parts give "…its type is not supported".

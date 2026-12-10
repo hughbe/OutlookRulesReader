@@ -19,7 +19,11 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 
 ## 1. The assistants and their dialogs
 
-`EMSUIX32.DLL` adds the commands "Inbox Assistant..." and "Out of Office Assistant...". Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog:
+`EMSUIX32.DLL` adds the commands "Inbox Assistant..." and "Out of Office Assistant...". Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog, below.
+
+In Outlook 97 they are on the Tools menu, after Synchronize. Outlook's setup registers the extension in every install ("Exchange Extensions", under Core Files). Installing the Rules Wizard removes "Inbox Assistant...", and "Rules Wizard..." takes its place ([Rules Wizard](RulesWizard.md)). Running Outlook 97 showed both menus.
+
+The dialogs:
 
 | Dialog | ID |
 |---|---|
@@ -73,7 +77,7 @@ A move or copy counts as staying in the mailbox only when the store's entry ID i
 
 **Properties.** A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_USER_FLAGS`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS` and `PR_RULE_PROVIDER`. It has no `PR_RULE_NAME`, `PR_RULE_LEVEL` or `PR_RULE_PROVIDER_DATA`. The assistant's own code doesn't refer to those three properties at all.
 
-**State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`, and an Out of Office rule also has `ST_ONLY_WHEN_OOF`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
+**State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`. An Out of Office rule also has `ST_ONLY_WHEN_OOF`. Ticking Delete also ticks "Do not process subsequent rules", and greys it out with Alert with, Move to, Copy to and Custom. Unticking Delete unticks it and makes them available again. So a Delete rule always has `ST_EXIT_LEVEL`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
 
 **Saving.** The window saves with one `IExchangeModifyTable::ModifyTable` call, with flags `0`:
 

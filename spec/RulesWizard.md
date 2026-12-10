@@ -388,7 +388,7 @@ The first object to install creates the alert window ([`0x0130`](Elements/0x0130
 
 | File | Entry point | Contexts | Interfaces | Commands |
 |---|---|---|---|---|
-| `RULESWIZ.ECF`, "Rules Wizard" | `1` | `01000111111000`: the main window, send note, read note, post notes, report and resend | `1011000`: commands, session events and message events | "Organizer" on the Tools menu after the Inbox Assistant, with a separator; "NewRule" on the read note's Tools menu after AutoSignature; "RemoveDupInboxAsst", which runs Exchange's `emsuix32.dll` |
+| `RULESWIZ.ECF`, "Rules Wizard" | `1` | `01000111111000`: the main window, send note, read note, post notes, report and resend | `1011000`: commands, session events and message events | "Organizer" on the Tools menu after the Inbox Assistant, with a separator; "NewRule" on the read note's Tools menu after AutoSignature; "RemoveDupInboxAsst", which runs Exchange's `emsuix32.dll` and removes its "Inbox Assistant..." from the Tools menu (Ran it) |
 | `RULESWZ2.ECF`, "Rules Wizard Processing/Delivery" | `2` | `10000000000000`: the session | — | none |
 
 The commands' texts are also in the file: "Rules Wi&zard..." for Organizer and "&Create Rule..." for NewRule. Its strings also hold "Run Rules &Now...", which no command uses.
