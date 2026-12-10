@@ -27,7 +27,7 @@ Every trigger first sets a **run mode**, which says what kind of message is bein
 The event test matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4` ([EventParameter](Parameters/EventParameter.md)). The move and copy actions also check the message's store, but only in modes `0` and `4`.
 
 * **Outlook 97 and 98** have three triggers and only two modes: new mail (mode `0`), a message being sent (`2`) and deferred action messages (`0`).
-  * Running Outlook 97 showed that a deferred action message runs all its rules on the original message, and only for the messages waiting when its main window opens; one that arrives later is deleted without running them ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
+  * Running Outlook 97 showed that a deferred action message runs all its rules on the original message (except uploaded rules the server runs by itself), and only for the messages waiting when its main window opens; one that arrives later is deleted without running them ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
   * Their event test matches "arrives" only in mode `0` and "sent" only in mode `2`. Running Outlook 97 showed that no other bit matches, and that it runs no rule in any other mode.
   * Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones.
   * A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.

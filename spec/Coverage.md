@@ -58,7 +58,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The conditions again inside Outlook 97, on Windows Messaging's own MAPI and mail collected by Internet Mail | Ran it | [Running §3](Running.md#3-condition-tests) |
 | Each action, with Outlook's object model and message window stood in for | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The actions again inside Outlook 97, with its own object model, on Windows Messaging's own MAPI and Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
-| The rules for sent mail inside Outlook 97, on a message sent by Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| The rules for sent mail inside Outlook 97, on a message sent by Internet Mail, and on one sent through the CD's Exchange client | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Exceptions, the date span and several rules on one message, inside Outlook 97 on Windows Messaging's own MAPI | Ran it | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 | A failing action inside Outlook 97 on Windows Messaging's own MAPI: Rules in Error, and what reaches the file | Ran it | [Running §5](Running.md#5-errors) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
@@ -74,7 +74,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Client-only parts and deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Reading the server's rules back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
-| The client and server conflict check when the window opens | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
+| The client and server conflict check when the window opens, also with the CD's Exchange client | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 
 ### 1.5 The Inbox Assistant
@@ -86,6 +86,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
 | What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, with only the Exchange server stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
 

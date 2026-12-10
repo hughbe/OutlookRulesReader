@@ -33,7 +33,7 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its prop
 
 | Field | Size | Description |
 |---|---|---|
-| Reserved1 | 4 | `ADRENTRY.ulReserved1`. Values vary and are often uninitialised memory; some are property tags such as `0x0FFF0102`. Readers MUST ignore it. Writers SHOULD write `0`. |
+| Reserved1 | 4 | `ADRENTRY.ulReserved1`. Values vary and are often uninitialised memory; some are property tags such as `PR_ENTRYID` (`0x0FFF0102`). Readers MUST ignore it. Writers SHOULD write `0`. |
 | NumberOfValues | 4 | `ADRENTRY.cValues`. |
 | BlockSize | 4 | Size in bytes of the block that follows: the PropValue array plus the data area. |
 | PropValues | 16 × NumberOfValues | SPropValue records. |
@@ -69,7 +69,7 @@ Observed property tags:
 | `0x3003001E/1F` | PR_EMAIL_ADDRESS | |
 | `0x39000003` | PR_DISPLAY_TYPE | |
 | `0x39FE000A` | PR_SMTP_ADDRESS | Stored as `PT_ERROR` `MAPI_E_NOT_FOUND` (`0x8004010F`) when unresolved. |
-| `0x3A13001F`, `0x3D010102`, … | others | Copied from the address book entry. |
+| `0x3A13001F`, `0x3D010102`, … | PR_ORIGINAL_DISPLAY_NAME, PR_AB_PROVIDERS and others | Copied from the address book entry. |
 
 Even G2 files may use `PT_STRING8` properties. The property types are independent of the format generation.
 

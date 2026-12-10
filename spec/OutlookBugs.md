@@ -18,6 +18,9 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
 * [11. Outlook 97 drops an Inbox Assistant test with several words](#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)
 * [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
+* [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
+* [14. Outlook 97 leaves half of its old server rules](#14-outlook-97-leaves-half-of-its-old-server-rules)
+* [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -36,11 +39,11 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 * It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
 * Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
-* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `0xC0000005`.
+* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
 * Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
 * The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
 
-**Which rules.** Any Inbox Assistant rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+**Which rules.** Outlook 97 gets this far only with rules that have provider data and a name, which the Inbox Assistant doesn't write ([§13](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)). Among those, any rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
@@ -98,9 +101,16 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Versions.** Outlook 97. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
 
-**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs *all* its rules on the message again, including the forward, so a second copy is sent. "Delete it" also runs again.
+**What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
-**Checked.** Outlook 97's side was seen by running its own code: it uploaded the forward rule with `OP_FORWARD`, and running a deferred action message for the other rule sent a forward. **[Inferred]** The server also sends one, as its rule says.
+* It leaves out the forward rule when the rules file marks it as uploaded (ServerRule `1`, [Rules §5.1](Rules.md#51-ruleheader)) and the message is in an Exchange mailbox (or was received at an `EX` address).
+* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent. "Delete it" also runs again.
+
+**Checked.** Ran it end to end with the CD's Exchange client:
+
+* Outlook 97 uploaded `Outlook97_Forward.rwz`'s rule with `OP_FORWARD`, and `Outlook97_AssignToCategory.rwz`'s with `OP_DEFER_ACTION`, and set both rules' ServerRule.
+* Mail then arrived while Outlook wasn't running. With that rules file, Outlook set the category and submitted nothing. With the samples' own file (ServerRule `0`), it also submitted a forward.
+* **[Inferred]** The server sends its own forward, as its rule says.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
@@ -180,3 +190,48 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 **For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 13. Outlook 97 can't convert the Inbox Assistant's own rules
+
+**Versions.** Outlook 97. Later versions weren't run on these rules.
+
+**What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA`, then its other properties, including `PR_RULE_NAME`. It doesn't check that either property is there. The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE).
+
+* With no provider data, Outlook takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. **[Inferred]** Since the rule is still on, Outlook asks again each time the Rules Wizard opens.
+* With provider data but no name, Outlook reads the error code as the address of the name, and ends with an access violation, as in [§1](#1-converting-some-inbox-assistant-rules-crashes-outlook-97).
+
+So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
+
+**Checked.** Ran it with the CD's Exchange client:
+
+* Outlook 97 without the Rules Wizard: Tools, Inbox Assistant, Add Rule, "Hello" in Subject, Delete, OK. The server got one rule, with `MSFT:TDX Rules` and no provider data or name.
+* Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged.
+* The same rule given provider data by hand: Outlook ended with the error `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
+
+**For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with both properties.
+
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).
+
+## 14. Outlook 97 leaves half of its old server rules
+
+**Versions.** Outlook 97.
+
+**What happens.** Before it uploads its rules, Outlook 97 removes its old server rules one at a time ([Server rules §2](ServerRules.md#2-uploading-rules)). It opens the rules table once. For the first removal it goes to row 0, for the second to row 1, and so on, and it stops when the row number reaches the number of rows. On a table that drops a removed row at once, the later rows move up after each removal. So Outlook removes the first, third, fifth… old rule, and stops halfway: of n old rules, n/2 rounded down stay. The server then has two copies of those rules, and runs both.
+
+Whether Exchange's rules table drops a removed row while it is open was not checked. MS-OXCTABL says tables are dynamic. With a table that doesn't change while open, every old rule is removed.
+
+**Checked.** Ran it with the CD's Exchange client, against a server whose rules table drops removed rows. With two old rules, the first was removed and the second stayed. With three, the second stayed.
+
+**For a reader or writer.** A server's rules table can hold older `RuleOrganizer` copies of rules that are in the rules file.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Updating the Exchange server".
+
+## 15. Outlook 97 asks about the conflict again after Client
+
+**Versions.** Outlook 97.
+
+**What happens.** When the user picks Client in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads the local rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the file stays as it was, so the next time the window opens Outlook makes the same comparison and asks again. Each Client answer uploads the rules again, with the removal of [§14](#14-outlook-97-leaves-half-of-its-old-server-rules).
+
+**Checked.** Ran it with the CD's Exchange client: the server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK with nothing changed, the file was unchanged and the window asked again. After Client, a change and OK, it didn't.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens".
