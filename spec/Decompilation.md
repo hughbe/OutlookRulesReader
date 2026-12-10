@@ -1880,6 +1880,11 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
     * `0x013C` added `'Display' <display@gmail.com>` as a Cc recipient. That address asks for rich text (`PR_SEND_RICH_INFO`), so Internet Mail sent it a message of its own, `multipart/mixed` with an `application/ms-tnef` part. Both messages had the `Cc` line.
     * `0x013A` and `0x013B` each set their property. Internet Mail wrote either one as `Return-Receipt-To` with the sender's address.
     * `0x013E` (1 minute) set `PR_DEFERRED_DELIVERY_TIME` a minute on, but Internet Mail sent the message at once.
+  * The same, sent through the CD's Exchange client (`test_a_send_rule_acts_on_a_message_sent_through_exchange` in `tests/test_exchange.py`). Each rule ran before Outlook submitted the message (one `RopSubmitMessage`, with `PidTagSentMailSvrEID` naming Sent Items), so the submitted message had what it set:
+    * `0x0131`: `PR_FLAG_STATUS` `2`, the flag text and `PR_REPLY_TIME` 20 days on.
+    * `0x013C`: `'Display'` <display@gmail.com> as a recipient with `PR_RECIPIENT_TYPE` `MAPI_CC`, and `PR_DISPLAY_CC`.
+    * `0x013A` and `0x013B`: `PR_READ_RECEIPT_REQUESTED` and `PR_ORIGINATOR_DELIVERY_REPORT_REQUESTED`.
+    * `0x013E`: `PR_DEFERRED_DELIVERY_TIME` a minute on, and no `PidTagDeferredSendTime`, `PidTagDeferredSendNumber` or `PidTagDeferredSendUnits`.
   * A failing action (`test_a_failing_action_puts_the_rule_in_rules_in_error_and_turns_it_off`): the `0x012C` sample, whose folder is the top of another Personal Folders file, on mail collected by Internet Mail.
     * The message stayed in the Inbox. The Rules in Error window, hidden until then, was shown with one row: the rule's name, "Personal Folders", and "Cannot move to the 'Personal Folders' folder.".
     * Close emptied its list and hid it. A second message didn't run the rule: no row, and the window stayed hidden.

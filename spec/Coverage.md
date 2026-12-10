@@ -58,7 +58,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The conditions again inside Outlook 97, on Windows Messaging's own MAPI and mail collected by Internet Mail | Ran it | [Running §3](Running.md#3-condition-tests) |
 | Each action, with Outlook's object model and message window stood in for | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The actions again inside Outlook 97, with its own object model, on Windows Messaging's own MAPI and Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
-| The rules for sent mail inside Outlook 97, on a message sent by Internet Mail | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| The rules for sent mail inside Outlook 97, on a message sent by Internet Mail, and on one sent through the CD's Exchange client | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Exceptions, the date span and several rules on one message, inside Outlook 97 on Windows Messaging's own MAPI | Ran it | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 | A failing action inside Outlook 97 on Windows Messaging's own MAPI: Rules in Error, and what reaches the file | Ran it | [Running §5](Running.md#5-errors) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
