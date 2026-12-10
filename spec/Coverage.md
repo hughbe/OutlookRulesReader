@@ -86,6 +86,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
 | What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, with only the Exchange server stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
 

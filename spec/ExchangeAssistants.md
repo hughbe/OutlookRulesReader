@@ -45,6 +45,12 @@ The same code also serves a *Folder Assistant*, whose rules "will be applied to 
 * Its button, Folder Assistant..., is on the Administration tab of a folder's Properties.
 * The button is on only for a folder in Exchange's public store whose user is one of its owners.
 * A mailbox or personal folder has the tab too, but there only "Initial view on folder" can be changed, by an owner.
+* A user who is neither an owner nor a contact of the folder gets no Administration tab. Instead, the extension's tabs are Summary, which reads the folder's permissions and names the user's role (such as Reviewer), and Internet News. An owner gets Administration, Form, Permissions and Internet News.
+* The Administration tab reads the folder's details the first time it is drawn: `PR_ADDRESS_BOOK_ENTRYID` (the folder's directory entry), `PR_DEFAULT_VIEW_ENTRYID`, and two unnamed true/false properties. `0x3FE5000B` picks "Drag/Drop posting is a": the first choice, Move/Copy, when false. `0x3FE4000B`, for a public folder, picks "Owners only" over "All users with access permission" when true. If the folder has no directory entry, the tab shows "Information on the Administration tab could not be displayed." and leaves every control off, Folder Assistant... included.
+
+Its window is like the Inbox Assistant's. Its Edit Rule dialog says "Sent directly to" and "Copied (Cc) to" without "me", and its actions are Return to Sender, Delete, Reply with and Forward: there is no Alert with, Move to, Copy to or Custom. Its rules are saved to the folder's own rules table, in the same way as the Inbox Assistant's ([§3](#3-rule-properties)).
+
+This was seen by running Outlook 97 with the CD's Exchange client, as a public folder's owner and as a user with only the folder's Reviewer rights.
 
 The Folder Assistant also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the Administration tab to change them. The moderated folder rules weren't traced further.
 
@@ -77,7 +83,7 @@ A move or copy counts as staying in the mailbox only when the store's entry ID i
 
 **Properties.** A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_USER_FLAGS`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS` and `PR_RULE_PROVIDER`. It has no `PR_RULE_NAME`, `PR_RULE_LEVEL` or `PR_RULE_PROVIDER_DATA`. The assistant's own code doesn't refer to those three properties at all.
 
-**State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`. An Out of Office rule also has `ST_ONLY_WHEN_OOF`. Ticking Delete also ticks "Do not process subsequent rules", and greys it out with Alert with, Move to, Copy to and Custom. Unticking Delete unticks it and makes them available again. So a Delete rule always has `ST_EXIT_LEVEL`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
+**State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`. An Out of Office rule also has `ST_ONLY_WHEN_OOF`. Ticking Delete also ticks "Do not process subsequent rules", and greys it out with Alert with, Move to, Copy to and Custom. In the Folder Assistant, which has none of those four, it greys out Return to Sender (ran it). Unticking Delete unticks it and makes them available again. So a Delete rule always has `ST_EXIT_LEVEL`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
 
 **Saving.** The window saves with one `IExchangeModifyTable::ModifyTable` call, with flags `0`:
 
@@ -182,14 +188,14 @@ The actions each check box of the Edit Rule dialog makes:
 | Check box | Action |
 |---|---|
 | Alert with | `OP_DEFER_ACTION` with an alert ([below](#alerts-and-custom-actions)). |
-| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`), with the action's flags set to `1`. In the Out of Office Assistant, `OP_DELETE`. |
+| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`), with the action's flags set to `1`. In the Out of Office and Folder Assistants, `OP_DELETE`. |
 | Move to, Copy to | `OP_MOVE`, `OP_COPY` |
 | Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
 | Reply with | `OP_REPLY`, with the template's GUID. |
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
-| Return to Sender (Out of Office Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
+| Return to Sender (Out of Office and Folder Assistants only) | `OP_BOUNCE` with code `38` (`0x26`) |
 
-So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office Assistant does. Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
+So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office and Folder Assistants do. Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
 
 ### Alerts and custom actions
 
