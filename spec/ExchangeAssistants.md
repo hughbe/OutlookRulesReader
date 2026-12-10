@@ -27,8 +27,8 @@ The dialogs:
 
 | Dialog | ID |
 |---|---|
-| Edit Rule, from the Inbox Assistant | 201 |
-| Edit Rule, from the Out of Office Assistant | 202 |
+| Edit Rule, from the Inbox and Out of Office Assistants | 201 |
+| Edit Rule, from the Folder Assistant | 202 |
 | Advanced (from Edit Rule) | 203 |
 | Alert Actions (from Edit Rule) | 204 |
 | Inbox Assistant | 205 |
@@ -36,7 +36,7 @@ The dialogs:
 | New Items of Interest | 209 |
 | Rules in Error | 210 |
 
-The two Edit Rule dialogs are the same code. The Out of Office one adds "Return to Sender", and its Delete works differently ([§6](#6-actions)).
+The two Edit Rule dialogs are the same code. The Folder Assistant's adds "Return to Sender", has none of Alert with, Move to, Copy to and Custom, and its Delete works differently ([§6](#6-actions)). The Out of Office Assistant uses the Inbox Assistant's dialog: running it in Outlook 97 loaded template 201, and its Edit Rule had no Return to Sender.
 
 Outlook starts the extension when it logs on. The extension then makes New Items of Interest and Rules in Error, hidden, and registers each with Outlook as a modeless window. Each is shown when something is added to it ([§8](#new-items-of-interest), [§9](#9-rules-in-error)).
 
@@ -52,7 +52,32 @@ Its window is like the Inbox Assistant's. Its Edit Rule dialog says "Sent direct
 
 This was seen by running Outlook 97 with the CD's Exchange client, as a public folder's owner and as a user with only the folder's Reviewer rights.
 
-The Folder Assistant also lists the rules Exchange makes for a moderated public folder ("Moderated Folder Rule"), and its messages send the user to the Administration tab to change them. The moderated folder rules weren't traced further.
+### Moderated folders
+
+The Administration tab's Moderated Folder... button, on for an owner, opens a dialog with these controls:
+
+* "Set folder up as a moderated folder";
+* "Forward new items to": an address, picked with To... or typed and checked with Check Names;
+* "Reply to new items with": Standard Response or Custom Response, whose Template... writes the reply;
+* Moderators: a list, with Add..., Remove and Properties.
+
+OK checks what was entered:
+
+* It needs at least one moderator. Without one it says "Unable to save the Moderated Folder changes. You must specify moderators for this folder."
+* Each address must be one the server can send to by SMTP. An Exchange address (`EX`) needs an entry starting `SMTP:` in its `PR_EMS_AB_PROXY_ADDRESSES` (`0x800F101E`). An `SMTP` address needs `PR_EMAIL_ADDRESS`. Other addresses are dropped. With none left, it says "Unable to save the Moderated Folder changes. The selected location is not a valid recipient for this feature."
+
+Then it writes two rules to the folder, both with provider `MSFT:MR` and state `ST_ENABLED`. It also writes an associated message in the folder, the reply template, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`:
+
+| Sequence | Condition | Actions |
+|---|---|---|
+| 1 | `RES_NOT` of "sent by a moderator" (below) | `OP_FORWARD` to the forward address, with flavor `3` (`FWD_PRESERVE_SENDER` and `FWD_DO_NOT_MUNGE_MSG`); `OP_REPLY` naming the template, with flavor `2` (`STOCK_REPLY_TEMPLATE`, the server's own text), seen with "Reply to new items with" ticked and Standard Response; `OP_DELETE` |
+| 2 | "sent by a moderator" | `OP_TAG` setting `PR_INTERNET_APPROVED` (`0x1030001E`) to the moderator's SMTP address |
+
+"Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` `RELOP_EQ` for each moderator. It tests an Exchange property that Microsoft's documents don't name (`0x66520102`) against the moderator's `PR_ENTRYID`. **[Inferred]** That property holds the sender's directory entry ID, so the server forwards, answers and removes an item from anyone else, and an item from a moderator stays, with `PR_INTERNET_APPROVED` set. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post.
+
+The Folder Assistant lists both rules as "Moderated Folder Rule", with the actions "Moderate Message" and "Forward to moderator". Editing one says "To edit this rule, select 'Moderated Folder...' on the Administration tab." Unticking "Set folder up as a moderated folder" and OK removes both rules and the template.
+
+This was seen by running Outlook 97 with the CD's Exchange client, as the folder's owner, with addresses picked from the address book.
 
 ## 2. Which rules belong to which assistant
 
@@ -77,7 +102,7 @@ A move or copy counts as staying in the mailbox only when the store's entry ID i
 
 **Reading the list.** The window reads the folder's rules table and keeps a rule when its provider starts with its own provider name, compared with case. So a rule whose provider is `msft:tdx rules` isn't shown. A rule belongs to this profile when its provider is the name alone, or the name followed by exactly this profile's GUID. Anything else is another profile's rule.
 
-**Other profiles' rules.** With "Show rules for all profiles" on, the window lists other profiles' rules as well. The command "Move Rule to this profile" gives such a rule this profile's GUID in place of the old one, and moves it to this profile's part of the list. **[Inferred]** With the option off, other profiles' rules aren't listed.
+**Other profiles' rules.** With "Show rules for all profiles" on, the window lists other profiles' rules as well. The command "Move Rule to this profile" gives such a rule this profile's GUID in place of the old one, and moves it to this profile's part of the list. With the option off, they aren't listed, and OK leaves them on the server unchanged. The window opens again with the option as it was left. This was seen by running Outlook 97 with the CD's Exchange client.
 
 ## 3. Rule properties
 
@@ -142,8 +167,8 @@ The Advanced dialog makes these restrictions:
 |---|---|
 | Size: At least *n* KB | `PR_MESSAGE_SIZE` `RELOP_GE` *n* × 1024 − 1023 |
 | Size: At most *n* KB | `PR_MESSAGE_SIZE` `RELOP_LE` *n* × 1024 |
-| Received: From *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_GE` the start of that day |
-| Received: To *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_LT` 23:59:30 on that day |
+| Received: From *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_GE` the start of that day, local time |
+| Received: To *date* | `PR_MESSAGE_DELIVERY_TIME` `RELOP_LT` 23:59:30 on that day, local time |
 | Only unread items | `RES_BITMASK` `BMR_EQZ` on `PR_MESSAGE_FLAGS` with `MSGFLAG_READ` |
 | Only items with attachments | `RES_BITMASK` `BMR_NEZ` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` |
 | Importance | `PR_IMPORTANCE` `RELOP_EQ`: High `2`, Normal `1`, Low `0` |
@@ -151,7 +176,9 @@ The Advanced dialog makes these restrictions:
 | Selected forms | A `RES_COMMENT` ([§4](#the-comments)) around a `RES_OR` with, for each form, `RES_CONTENT` on `PR_MESSAGE_CLASS` with `FL_PREFIX` and `FL_LOOSE` (`0x40002`) |
 | Form properties | A `RES_COMMENT` ([§4](#the-comments)) around the properties' tests ([below](#form-properties)) |
 
-So "At least 5 KB" means "more than 4 KB". The times were seen with the clock set to UTC, so whether they are converted from local time wasn't seen.
+So "At least 5 KB" means "more than 4 KB".
+
+The dates are local days. Each time is a local time, saved in UTC: with the clock at UTC−5, the start of 31 December is saved as 05:00 UTC, and with it at UTC+10 the start of 1 January is 14:00 UTC on 31 December. Both date boxes start on today's local date. This was seen by running Outlook 97 with the CD's Exchange client.
 
 "Show properties of" has three choices: `0` Selected forms, `1` Document, `2` Folder. With Folder, the selected forms are left out.
 
@@ -188,14 +215,24 @@ The actions each check box of the Edit Rule dialog makes:
 | Check box | Action |
 |---|---|
 | Alert with | `OP_DEFER_ACTION` with an alert ([below](#alerts-and-custom-actions)). |
-| Delete | In the Inbox Assistant, `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`), with the action's flags set to `1`. In the Out of Office and Folder Assistants, `OP_DELETE`. |
+| Delete | In the Inbox and Out of Office Assistants, `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`), with the action's flags set to `1`. In the Folder Assistant, `OP_DELETE`. |
 | Move to, Copy to | `OP_MOVE`, `OP_COPY` |
 | Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
-| Reply with | `OP_REPLY`, with the template's GUID. |
+| Reply with | `OP_REPLY`, naming the template ([below](#reply-templates)). |
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
-| Return to Sender (Out of Office and Folder Assistants only) | `OP_BOUNCE` with code `38` (`0x26`) |
+| Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
 
-So the Inbox Assistant never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. Only the Out of Office and Folder Assistants do. Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
+So the Edit Rule dialog of the Inbox and Out of Office Assistants never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. The Folder Assistant writes `OP_BOUNCE` and `OP_DELETE`, and the Out of Office Assistant writes `OP_OOF_REPLY` only for its AutoReply rule ([§7](#7-the-autoreply-rule)). Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
+
+### Reply templates
+
+Template... makes the template: an associated message in the Inbox, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`. It is opened in Outlook 97's own message window, titled "Untitled - Message", where the user writes the subject and text.
+
+* Closing the window asks "Do you want to save changes?", and Yes saves them.
+* Outlook adds its `PidLidCurrentVersion` and `PidLidCurrentVersionName` (`8.0`).
+* The rule's `OP_REPLY` names the template by its folder and message. Its GUID was all zeros.
+
+This was seen by running Outlook 97 with the CD's Exchange client.
 
 ### Alerts and custom actions
 
@@ -206,7 +243,15 @@ Both are `OP_DEFER_ACTION`. The server can't do them, so it hands each matching 
 
 ## 7. The AutoReply rule
 
-The Out of Office Assistant keeps its "AutoReply only once to each sender" text as a rule of its own. It has no condition and one `OP_OOF_REPLY` action, whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`. Its state is `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), its sequence `50` and its user flags `2`. It is saved like any other rule ([§3](#3-rule-properties)), with a `PR_RULE_CONDITION` that holds no restriction.
+The Out of Office Assistant keeps its "AutoReply only once to each sender" text as a rule of its own. It has no condition and one `OP_OOF_REPLY` action, whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`. Its state is `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), its sequence `50` and its user flags `2`. It is saved like any other rule ([§3](#3-rule-properties)), with a `PR_RULE_CONDITION` that holds no restriction. The Exchange client sends that as the one byte `0xFF`, a restriction type MS-OXCDATA doesn't list.
+
+Running the assistant in Outlook 97 with the CD's Exchange client showed:
+
+* "I am currently Out of the Office" and OK set `PR_OOF_STATE` on the mailbox. "I am currently In the Office" and OK clear it. The window opens showing the state and the text.
+* The text is the template's `PR_BODY`. The template is an associated message in the Inbox.
+* `OP_OOF_REPLY` names the template by its folder, the Inbox, and its message, with a GUID of all zeros.
+* Going back to "In the Office" leaves the AutoReply rule and the template.
+* A rule added in the window, such as "Hello" in Subject with Delete, has sequence `100` and state `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_EXIT_LEVEL`).
 
 ## 8. Running actions on the client
 
@@ -281,6 +326,8 @@ An alert with `T` adds the message to New Items of Interest (dialog 209) and sho
 ## 9. Rules in Error
 
 Rules in Error (dialog 210) lists the rules that failed: those with a deferred error message from the server, and those whose action on the client failed ([§8](#8-running-actions-on-the-client)). It is shown when a rule is added.
+
+Both kinds were seen by running Outlook 97 with the CD's Exchange client. One rule had a custom action that isn't registered, and the other moved mail to a folder of the mailbox that doesn't exist, so the server wrote a deferred error message (`PR_RULE_ERROR` `6`). Both rules were listed, the newer selected. An alert ran in the same way, and its message was listed in New Items of Interest.
 
 * Each rule is listed once, by its description ([§10](#10-rule-descriptions)). If it is listed already, the new error is dropped and the first one kept.
 * The newest rule is selected, and the Error box shows the text of its error.

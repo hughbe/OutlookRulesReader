@@ -87,6 +87,12 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, with only the Exchange server stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
+| Moderated public folders: the dialog's checks, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it. Check Names wasn't seen to the end. | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| "Show rules for all profiles" turned off, in Outlook 97 | Ran it | [Exchange assistants §2](ExchangeAssistants.md#2-which-rules-belong-to-which-assistant) |
+| The Out of Office Assistant in Outlook 97: the state, the AutoReply text and its rules | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
+| Alerts, failed client actions and the server's deferred errors, through the CD's Exchange client | Ran it | [Exchange assistants §9](ExchangeAssistants.md#9-rules-in-error) |
+| The Advanced dialog's Received dates on a clock that isn't UTC | Ran it | [Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions) |
+| Reply templates written in Outlook 97's message window | Ran it | [Exchange assistants §6](ExchangeAssistants.md#reply-templates) |
 
 ### 1.6 Making and editing rules
 
