@@ -500,8 +500,8 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
 * **`0x00DB` ("sent to *people or public group*").** As `0x00DA` ("sent to *people or public group* as Cc"), but the same test as `0x00CC` ("sent to *people or public group*").
 * **`0x00DC`.** **[O2003–2010]** Matches messages whose `PR_MESSAGE_CLASS` is `IPM.Note.Rules.OofTemplate.Microsoft`, ignoring case (`lstrcmpiA`), on the client and in the server form (Outlook 2007: `0x304E4BD8`, `0x30665A9E`; Outlook 2010: `0x309F8EE8`, `0x30A217B4`): the class of the Exchange Out of Office template, which Exchange's auto-replies carry.
   * **[O2010]** The UI text becomes "which is an automatic reply".
-  * **[O2013]** Outlook 2013's client case is the same (`0xEDE78A`) and keeps the class name; its server form is the same too (`0xEF8932`: a content restriction on `PR_MESSAGE_CLASS`, `0x001A001E`, with flags `0x10000`).
-  * **[O2016]** Outlook 2016's client case is still its own (`0x140FFF718`), and it still has the class name (`0x141580110`). Its server form is the same too (`0x141022CD8`, called from the server condition builder at `0x1410209DD`: a content restriction on `PR_MESSAGE_CLASS`, `0x001A001E`, with flags `0x10000`, `0x141022D10`).
+  * **[O2013]** Outlook 2013's client case is the same (`0xEDE78A`) and keeps the class name; its server form is the same too (`0xEF8932`: a content restriction on `PR_MESSAGE_CLASS` (`0x001A001E`) with flags `0x10000`).
+  * **[O2016]** Outlook 2016's client case is still its own (`0x140FFF718`), and it still has the class name (`0x141580110`). Its server form is the same too (`0x141022CD8`, called from the server condition builder at `0x1410209DD`: a content restriction on `PR_MESSAGE_CLASS` (`0x001A001E`) with flags `0x10000`, `0x141022D10`).
 * **`0x00E4` ("uses the *form name* form").** **[O2016]** **[O2019]** Outlook 2016 and 2019 still test it on the client: the test (Outlook 2016: `0x141012CF0`; Outlook 2019: `0x14156F08C`, with the same trace tag and structure) compares the message class with each form's class. **[O2021]** So does Outlook 2021 (`0x141582E64`). **[O2024]** So does Outlook 2024 (`0x14173D338`).
 * **`0x00E7`.** Only seen in the hidden `#NET FOLDERS#` rule created by Outlook 98/2000 Net Folders (`NetFolders/Outlook2000_NetFolders_Default.rwz`). Outlook 98 defines it with no parameter, the text "(none)" and empty masks, so the wizard never offers it **[O98]**. **[O2000]** It means "the subject begins with `#NET FOLDERS#`": Outlook 2000 turns it into a prefix content restriction on `PR_SUBJECT`. Net Folders' own messages carry that subject.
 * **`0x00E8` ("with *specific words* in the message header").** Added in Outlook 98 **[O98]**.
@@ -514,7 +514,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
 * **`0x00EB` ("suspected to be junk e-mail or from *Junk Senders*").** Added in Outlook 98, removed in 2003 (as `0x00E9`, and in Outlook 2010 and 2013 likewise). Parameter kind `0x1A` **[O98]**.
 * **`0x00EC` ("containing adult content or from *Adult Content Senders*").** Added in Outlook 98, removed in 2003 (as `0x00E9`, and in Outlook 2010 and 2013 likewise). Parameter kind `0x1B` **[O98]**.
 * **`0x00ED` ("with a relevance *in a specific range*").** Added in Outlook 2000 **[O2000]**. Hidden unless `HKCU\Software\Microsoft\Office\8.0\Outlook\Relevance` exists.
-  * **[O2002–2010]** Its test reads the message's property `0x1084` (`PT_LONG`) from the list of properties Outlook fetches for each message, and matches when the value is between the parameter's two numbers, inclusive, compared as unsigned numbers (Outlook 2002: case `0x34AA02A1`, message method `+0xDC`, `0x34AB356A`, entry `0x35` of the list `0x34BA298C`; Outlook 2003: case `0x305FC2B4`, `+0xE8`, `0x306112E9`, entry `0x35` of `0x30712D0C`; Outlook 2007: case `0x30281DB3`, `+0xF0`, `0x304E4D88`, entry `0x31` of `0x30AB409C`; Outlook 2010 RTM: `0x309F999E`, entry `0x30` of `0x30D2C9CC`).
+  * **[O2002–2010]** Its test reads the message's relevance property (`0x1084`, `PT_LONG`) from the list of properties Outlook fetches for each message, and matches when the value is between the parameter's two numbers, inclusive, compared as unsigned numbers (Outlook 2002: case `0x34AA02A1`, message method `+0xDC`, `0x34AB356A`, entry `0x35` of the list `0x34BA298C`; Outlook 2003: case `0x305FC2B4`, `+0xE8`, `0x306112E9`, entry `0x35` of `0x30712D0C`; Outlook 2007: case `0x30281DB3`, `+0xF0`, `0x304E4D88`, entry `0x31` of `0x30AB409C`; Outlook 2010 RTM: `0x309F999E`, entry `0x30` of `0x30D2C9CC`).
   * **[O2010]** Outlook 2010 RTM still has its own condition case for it (`0x30254FEF`), but its definition method `+0x18` refuses it ([§9](#9-outlook-2010)).
   * **[O2013]** Outlook 2013 switches it off: it still defines it, but with parameter kind `0` and empty masks, so the wizard never offers it and its parameter is read with the plain String class ([RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md)). Its condition case only raises a debug assertion and fails (`0xEDE865`).
   * **[O2016]** Outlook 2016 is the same (definition unchanged; case `0x140FFF877`, which calls the assertion helper `0x140254FE0` and then the default case).
@@ -555,7 +555,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2024]** So does Outlook 2024 (the same methods, `0x140AB1D50` and `0x14177A300`, and the default case `0x140B36E36`).
 * **`0x0140` (hidden, no text).** **[O97]** Defined by Outlook 97 with no UI text, no parameter and every flag clear: a hidden or retired action.
 * **`0x0141`.** Only seen in the hidden `#NET FOLDERS#` rule, with `0x00E7`. Defined by Outlook 98 as client-only, with empty masks **[O98]**.
-  * **[O2000]** It hands the message to Net Folders: Outlook 2000 moves it into a folder whose entry ID is kept in property `0x60010102`, schedules Net Folders to process it, and stops processing more rules.
+  * **[O2000]** It hands the message to Net Folders: Outlook 2000 moves it into a folder whose entry ID is kept in the Net Folders folder property (`0x60010102`), schedules Net Folders to process it, and stops processing more rules.
   * **[O2002]** Outlook 2002's case (`0x34AA0A2B`, in the action switch `0x34AA0951`, table `0x34AA0E49`) only sets the stop flag: it no longer hands the message to Net Folders.
   * **[O2003–2007]** Outlook 2003 (`0x305FD012`) and 2007 (`0x30282105`) still stop processing more rules after it.
   * **[O2010–2024]** Outlook 2010–2024 no longer do anything for it: the case only raises a debug assertion (Outlook 2010: `0x309E2D1D`, shared with `0x0143`; Outlook 2013: `0xEDF161`, shared with `0x0143` and `0x0145`; Outlook 2016: `0x14100032F`, shared with the same two; Outlook 2019: `0x14155C91B`, likewise).
@@ -567,7 +567,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2010–2024]** Outlook 2010–2024 still define it, without its UI text, and do nothing for it (Outlook 2016: `0x14100032F`; Outlook 2019: `0x14155C91B`).
 * **`0x0144` ("redirect it to *people or public group*").** Added in Outlook 2000 **[O2000]**.
 * **`0x0145` ("add *number* to relevance").** Added in Outlook 2000 **[O2000]**. Hidden; see `0x00ED` ("with a relevance *in a specific range*").
-  * **[O2000–2010]** It adds the parameter's number to the message's property `0x1084`, the entry `0x00ED` tests, and sets the property to the sum (Outlook 2000: message method `+0xC0`, `0x3A87984D`, entry `0x35` of `0x3A8E9214`; Outlook 2002: case `0x34AA0B44`, `+0xC4`, `0x34AB51FF`; Outlook 2003: `+0xD0`, `0x30611A1B`, [§7.4](#74-running-client-rules); Outlook 2007: case `0x30282234`, `+0xD0`, `0x306599F1`; Outlook 2010 RTM: case `0x309E2E9E`, `0x309FA329`; the 2010 update: `0x309B6D90`, `0x309CEDD9`).
+  * **[O2000–2010]** It adds the parameter's number to the message's relevance property (`0x1084`), the entry `0x00ED` tests, and sets the property to the sum (Outlook 2000: message method `+0xC0`, `0x3A87984D`, entry `0x35` of `0x3A8E9214`; Outlook 2002: case `0x34AA0B44`, `+0xC4`, `0x34AB51FF`; Outlook 2003: `+0xD0`, `0x30611A1B`, [§7.4](#74-running-client-rules); Outlook 2007: case `0x30282234`, `+0xD0`, `0x306599F1`; Outlook 2010 RTM: case `0x309E2E9E`, `0x309FA329`; the 2010 update: `0x309B6D90`, `0x309CEDD9`).
   * **[O2010]** Outlook 2010 RTM's definition method `+0x18` refuses it ([§9](#9-outlook-2010)).
   * **[O2013]** Outlook 2013 switches it off as it does `0x00ED`: parameter kind `0`, empty masks, the parameter read with the plain String class, and an action case that only raises a debug assertion (`0xEDF161`).
   * **[O2016]** Outlook 2016 is the same (case `0x14100032F`).
@@ -719,7 +719,7 @@ Supports [Rules §6](Rules.md#6-rulesfooter).
 * **[O98]** Outlook 98 keeps it at `+0x2C` of its rules object, of which there is one (created by `0x6E4061E3` and kept at `0x6E84C54C`; constructor `0x6E454341`, vtable `0x6E41B850`).
   * The loader (`0x6E4547C2`) only reads it (`0x6E454955`, after the version check at `0x6E454949`).
   * A separate saver (`0x6E76A157`) writes the header at 970812 (`0x6E76A18A`) and the footer, with Unknown at `0x6E76A2DA`.
-  * Both the profile save (`0x6E7692E2`, which writes property `0x60030102` of a profile section, calling the saver at `0x6E7693A9`) and Export Rules (`0x6E77B914`, at `0x6E77BB81`) use that saver.
+  * Both the profile save (`0x6E7692E2`, which writes the profile's rules property (`0x60030102`) of a profile section, calling the saver at `0x6E7693A9`) and Export Rules (`0x6E77B914`, at `0x6E77BB81`) use that saver.
   * Following the rules object from its getter, its global and its methods found no other use.
 * **[O2000–2016]** Loaded and saved unchanged; nothing else reads or writes it.
 * **[O2007–2010]** Outlook 2007 and 2010 keep it at `+0x38` of the rules object; apart from the loader and saver, only the code for new profiles (which leaves it `0`) and the copy routine use it ([Rules §4.2](Rules.md#42-unknown13)).
@@ -998,9 +998,9 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 
 **[O98–2002]** The client test doesn't read the parameter.
 
-* For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") it checks that the message's property `0x1083` (`PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2` (Outlook 98: `0x6E76FD4E`; Outlook 2002: `0x34AB3521`, tag array `0x34BA2988`).
+* For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") it checks that the message's junk-mail property (`0x1083`, `PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2` (Outlook 98: `0x6E76FD4E`; Outlook 2002: `0x34AB3521`, tag array `0x34BA2988`).
 * `0x00E9` ("from senders on my *Exception List*") never matches.
-* Outlook reads property `0x1083` from the message with `GetProps`, using the same static list as the other properties (Outlook 98: `0x6E4083F2`, list `0x6E84CE10`), so it is a property stored on the message.
+* Outlook reads the junk-mail property (`0x1083`) from the message with `GetProps`, using the same static list as the other properties (Outlook 98: `0x6E4083F2`, list `0x6E84CE10`), so it is a property stored on the message.
 * No code in `OUTLLIB.DLL` or `OUTLAS.DLL` writes it: its tag appears only in that list. What sets it was not found in these binaries.
 
 **[O2003–2024]** All four never match ([§7.8](#78-evaluating-conditions-on-the-client); Outlook 2010: the shared case `0x30254FDC`, which only raises a debug assertion; Outlook 2013: the same case, `0xEDE865`, which `0x00ED` now shares; Outlook 2016: `0x140FFF877`; Outlook 2019: `0x14155BF0C`).
@@ -1016,14 +1016,14 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 
 * **AccountName.** String: ANSI in the Outlook 2000 format **[O2000]**, UTF-16 in G2.
 
-* **[O2000]** Outlook 2000's account test (message method `+0x40`, `0x3A877427`) reads only the account stamp, named property `0x8581` in `PSETID_Common` as `PT_STRING8` (`0x3A87745D`), cuts it at its first U+0001 character (`0x3A8774A9`) and compares what is left exactly with the parameter's AccountStamp (getter `0x3A526C2D`, field `+0x14`; compared at `0x3A8774C6`).
-* **[O2002]** Outlook 2002's test (`+0x40`, `0x34AB2B8F`) works as Outlook 2003's below: it reads `0x8580` and `0x8581` as `PT_UNICODE` (`0x34AB2BD6`), finds the account through the account manager (`0x3496D7F0`, at `0x34AB2C76`), and compares its property `0x00030003` (`0x34AB2CDB`) with the parameter's number (`0x34AB2CF1`). When the message lacks them, it gets an account another way (`0x34640444`, `0x3463FA94`).
+* **[O2000]** Outlook 2000's account test (message method `+0x40`, `0x3A877427`) reads only the account stamp, the named property `PidLidInternetAccountStamp` (`0x8581` in `PSETID_Common`) as `PT_STRING8` (`0x3A87745D`), cuts it at its first U+0001 character (`0x3A8774A9`) and compares what is left exactly with the parameter's AccountStamp (getter `0x3A526C2D`, field `+0x14`; compared at `0x3A8774C6`).
+* **[O2002]** Outlook 2002's test (`+0x40`, `0x34AB2B8F`) works as Outlook 2003's below: it reads `PidLidInternetAccountName` (`0x8580`) and `PidLidInternetAccountStamp` (`0x8581`) as `PT_UNICODE` (`0x34AB2BD6`), finds the account through the account manager (`0x3496D7F0`, at `0x34AB2C76`), and compares its `PROP_ACCT_MINI_UID` (`0x00030003`, `0x34AB2CDB`) with the parameter's number (`0x34AB2CF1`). When the message lacks them, it gets an account another way (`0x34640444`, `0x3463FA94`).
 * **[O2002–2007]** AccountName is a String like any other: UTF-16 from version 1000000, ANSI below ([§6.1](#61-format)).
-* **[O2003]** The account test (`0x30612234`) reads the message's account from the named properties `0x8580` (account name) and `0x8581` (account stamp) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's property `0x00030003` with the number the AccountParameter gives (`0x30612384`). So accounts are matched by ID, not by name.
-* **[O2007]** Outlook 2007's test (`+0x3C`, `0x303AD3D5`) is the same: the two properties come from entries `0x48` and `0x49` of the message's property list, the account manager finds the account (`0x30A2C8AA`), and property `0x00030003` (`0x303AD3B4`) is compared at `0x303AD3C6`; the other way goes through `0x301005A9` and `0x30075C08`.
-* **[O2010]** Outlook 2010's test (`0x309FAE3C`) also matches by ID: it gets the account's property `0x00030003` (`0x309FAF97`) and compares it with the AccountParameter's number (`0x309FAFA9`).
+* **[O2003]** The account test (`0x30612234`) reads the message's account from the named properties `PidLidInternetAccountName` (`0x8580`) and `PidLidInternetAccountStamp` (`0x8581`) in `PSETID_Common` (`{00062008-0000-0000-C000-000000000046}`), looks the account up through Outlook's account manager, and compares the account's `PROP_ACCT_MINI_UID` (`0x00030003`) with the number the AccountParameter gives (`0x30612384`). So accounts are matched by ID, not by name.
+* **[O2007]** Outlook 2007's test (`+0x3C`, `0x303AD3D5`) is the same: the two properties come from entries `0x48` and `0x49` of the message's property list, the account manager finds the account (`0x30A2C8AA`), and its `PROP_ACCT_MINI_UID` (`0x00030003`, read at `0x303AD3B4`) is compared at `0x303AD3C6`; the other way goes through `0x301005A9` and `0x30075C08`.
+* **[O2010]** Outlook 2010's test (`0x309FAE3C`) also matches by ID: it gets the account's `PROP_ACCT_MINI_UID` (`0x00030003`, `0x309FAF97`) and compares it with the AccountParameter's number (`0x309FAFA9`).
 * **[O2013]** Outlook 2013's test (`0xEE9696`) is the same.
-* **[O2016]** So is Outlook 2016's (`0x14100EB68`: property `0x00030003` at `0x14100ED8D`, compared at `0x14100EDA5`).
+* **[O2016]** So is Outlook 2016's (`0x14100EB68`: `PROP_ACCT_MINI_UID` (`0x00030003`) at `0x14100ED8D`, compared at `0x14100EDA5`).
 
 **[ProfileStampParameter](Parameters/ProfileStampParameter.md) ProfileStampParameter.**
 
@@ -1048,7 +1048,7 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 * **[O2003–2007]** Outlook 2003 and 2007 read and write the parameter as Outlook 2002 does ([§7.1](#71-format), [§8.1](#81-format)).
 * **[O2010]** Outlook 2010's test (`0x309FCF13`) does the same with the same Unicode properties: `PR_SENDER_EMAIL_ADDRESS_W` (`0x0C1F001F`), `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`.
 * **[O2013]** Outlook 2013's test (`0xEEA320`) is the same, with the same three properties.
-* **[O2016]** So is Outlook 2016's (`0x141011CE0`: `0x0C1F001F` at `0x141011D90`, `0x3003001F`, `0x3002001F`).
+* **[O2016]** So is Outlook 2016's (`0x141011CE0`: `PR_SENDER_EMAIL_ADDRESS` (`0x0C1F001F`) at `0x141011D90`, `PR_EMAIL_ADDRESS` (`0x3003001F`), `PR_ADDRTYPE` (`0x3002001F`)).
 
 **[AlertParameter](Parameters/AlertParameter.md) AlertParameter.**
 
@@ -1407,7 +1407,7 @@ Readers SHOULD still accept them.
 
 * The job opens the address book (`IMAPISession::OpenAddressBook` with `AB_NO_DIALOG`) on every run.
 * The run saves the message first (`SaveChanges(KEEP_OPEN_READWRITE)`).
-* **The message wrapper.** The tests and actions are methods of a C++ wrapper around the message (vtable `0x10071CD8`, constructor at `0x1002B66E`). It reads 47 properties in one `GetProps`, among them `PR_ACCESS_LEVEL` (first), `PR_BODY`, `PR_DISPLAY_TO`, `PR_DISPLAY_CC`, `PR_IMPORTANCE`, `PR_MESSAGE_CLASS`, `PR_MESSAGE_FLAGS`, `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME`, `PR_SENSITIVITY`, `PR_SUBJECT`, `PR_MESSAGE_SIZE`, `PR_MESSAGE_DELIVERY_TIME` (entry 30), `PR_SENDER_SEARCH_KEY` (entry 44) and `PR_SENDER_ADDRTYPE` (entry 46), and six named properties: `Keywords` (`PS_PUBLIC_STRINGS`) and `0x8530`, `0x8531`, `0x8560`, `0x8502` and `0x8503` in `PSETID_Common`.
+* **The message wrapper.** The tests and actions are methods of a C++ wrapper around the message (vtable `0x10071CD8`, constructor at `0x1002B66E`). It reads 47 properties in one `GetProps`, among them `PR_ACCESS_LEVEL` (first), `PR_BODY`, `PR_DISPLAY_TO`, `PR_DISPLAY_CC`, `PR_IMPORTANCE`, `PR_MESSAGE_CLASS`, `PR_MESSAGE_FLAGS`, `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME`, `PR_SENSITIVITY`, `PR_SUBJECT`, `PR_MESSAGE_SIZE`, `PR_MESSAGE_DELIVERY_TIME` (entry 30), `PR_SENDER_SEARCH_KEY` (entry 44) and `PR_SENDER_ADDRTYPE` (entry 46), and six named properties: `Keywords` (`PS_PUBLIC_STRINGS`) and `PidLidFlagRequest` (`0x8530`), an undocumented flag property (`0x8531`), `PidLidReminderSignalTime` (`0x8560`), `PidLidReminderTime` (`0x8502`) and `PidLidReminderSet` (`0x8503`) in `PSETID_Common`.
 * **Conditions.** The evaluator's jump tables are `0x1006D590` (`0x00C9`–`0x00E6`) and `0x1006D608` (`0x01F4`–`0x0212`); each case calls a wrapper method with the element's parameter.
   * The date span is slot `+0x4C` (`0x1002E124`): it converts `PR_MESSAGE_DELIVERY_TIME` to an MFC `COleDateTime` and sets After to 23:59:59 and Before to 00:00:00 of their days (`0x100507EF`).
   * The sender's address is slot `+0x58` (`0x1002E467`): it compares `PR_SENDER_ADDRTYPE` with `SMTP` (`0x10084A10`) ignoring case (`0x10052B5B`), upper-cases the words (`0x1006054B`) and looks for them in `PR_SENDER_SEARCH_KEY` with MAPI32 ordinal 78 (`0x1002E500`), whose arguments (two property values and a fuzzy level, `1` here) and result match `FPropContainsProp`.
@@ -1520,9 +1520,9 @@ This table used to call the first row "Save to the profile" and give the loader 
 
 **Loading** (`0x10001D13`, a method of the application object; its argument is the session).
 
-* It opens the profile section (`IMAPISession::OpenProfileSection`, GUID at `0x10084E38`) and calls `0x1003EB29`, which reads the rules file into an `SPropValue` shaped like the profile property `0x60030102` (the tag is set at `0x1003EC26`).
+* It opens the profile section (`IMAPISession::OpenProfileSection`, GUID at `0x10084E38`) and calls `0x1003EB29`, which reads the rules file into an `SPropValue` shaped like the profile's rules property (`0x60030102`) (the tag is set at `0x1003EC26`).
 * The file's path comes from `0x1003EC4A`: `HrGetOneProp(PR_PROFILE_NAME)`, `GetWindowsDirectoryA`, `\` (`0x10084E98`), the profile name made safe by `0x1003EFB0`, and `.RWZ` (`0x10084E90`).
-* Only when `0x1003EB29` fails does the loader read the profile's own copy, with `HrGetOneProp(0x60030102)` (`0x1000C75A`). Run with the stream in that property and no file, it loaded the stream.
+* Only when `0x1003EB29` fails does the loader read the profile's own copy, with `HrGetOneProp` of the profile's rules property (`0x60030102`) (`0x1000C75A`). Run with the stream in that property and no file, it loaded the stream.
 * `0x1003EFB0` compares the name with the device names listed at `0x1006DE80` (`CON`, `CON:`, `CON::`, … `NUL::`) and, on a match, replaces its last character with `_` (`0x1003F042`).
   * The compare is case-sensitive.
   * It then replaces characters through the table at `0x1006DF40` (`0x1003F047`).
@@ -1592,8 +1592,8 @@ Run with no store, with the folder in its store, renamed, as the top of the stor
 * A non-zero result means the rule failed: its ServerRule stays `0`, and when the rule's vtable method `+0x30` is true it is turned off through `+0x28`, which writes Enabled (`0x1003AB2F`–`0x1003AB3C`).
   * After the loop, if a rule failed and `+0x184` is clear, message `0xE890`; if `+0x184` is set, `0x1003B161` instead, which opens the table for `MSFT:TDX Rules` (`0x10084D74`), and the run showed message `0xE748`.
   * Then ServerRulesOutOfDate (application `+0xDC`) is set to `0` (`0x1003AB7B`, setter `0x1003DC29`), whatever happened.
-* The first upload calls `CoCreateGuid` (`0x10016C09`) and stores the GUID in the profile with `SetProps` as property `0x60020048`, with `0x6001000B` set to true. `0x10016D15` works out the time 1,440 hours (`0x5A0`) before now with MAPI's `FtMulDw` and `FtSubFt` (MAPI32 ordinals 124 and 123, as named in the export table of the `MAPI32.DLL` on the Outlook 97 CD): `FtSubFt(local time now, 1,440 hours)`.
-* The flagged condition's named property comes from `GetIDsFromNames` on the object `IExchExtCallback::GetObject` gives (`0x1002A23D`), for `Keywords` in `PS_PUBLIC_STRINGS` (`0x100848D4`, GUID `0x10071C38`) and ID `0x8530` in `PSETID_Common` (`PidLidFlagRequest`).
+* The first upload calls `CoCreateGuid` (`0x10016C09`) and stores the GUID in the profile with `SetProps` as the profile GUID (`0x60020048`), with "show rules for all profiles" (`0x6001000B`) set to true. `0x10016D15` works out the time 1,440 hours (`0x5A0`) before now with MAPI's `FtMulDw` and `FtSubFt` (MAPI32 ordinals 124 and 123, as named in the export table of the `MAPI32.DLL` on the Outlook 97 CD): `FtSubFt(local time now, 1,440 hours)`.
+* The flagged condition's named property comes from `GetIDsFromNames` on the object `IExchExtCallback::GetObject` gives (`0x1002A23D`), for `Keywords` in `PS_PUBLIC_STRINGS` (`0x100848D4`, GUID `0x10071C38`) and `PidLidFlagRequest` (`0x8530` in `PSETID_Common`).
 
 Every Outlook 97 sample was uploaded. The rows the harness recorded are in [Server rules §2–§4](ServerRules.md#2-uploading-rules) and on the element pages.
 
@@ -1661,7 +1661,7 @@ Escape, then Tools and Rules Wizard (Alt, T, Z), opened the prompt, and Enter ch
 
 The window asks the callback for `IOutlookExtCallback` (`{0006720D-0000-0000-C000-000000000046}`, at `0x10012ECB`) only to give the Office Assistant (application `+0xEC`, cleared in the harness) its window; the harness's callback refuses it.
 
-**The profile's GUID.** `0x10016B9D` opens the profile section `{F86ED290-3A4A-11CF-B57E-524153480001}` (`0x10084E38`), the one the rules are kept in, and reads `0x6001000B` and `0x60020048`. When they are missing it makes a GUID (`CoCreateGuid`, `0x10016C09`) and writes both.
+**The profile's GUID.** `0x10016B9D` opens the profile section `{F86ED290-3A4A-11CF-B57E-524153480001}` (`0x10084E38`), the one the rules are kept in, and reads "show rules for all profiles" (`0x6001000B`) and the profile GUID (`0x60020048`). When they are missing it makes a GUID (`CoCreateGuid`, `0x10016C09`) and writes both.
 
 Its caller, `0x10016DC5`, formats the GUID as 32 hex digits (`%02X`, `0x10016CA8`) into its object's `+0x10`. The object (constructor `0x10016D91`, which also keeps local time now minus 1,440 hours at `+0x34`, `0x10016D15`) is kept in `0x10087428` and created on the first update (`0x10042E5B`, `0x1003E7A5`).
 
@@ -2294,7 +2294,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
 * The run copies the mode into the rule-evaluation object (`+0x13C`, at `0x305FD424` and in the deferred path `0x305FD2D1`).
 * The mode says which kind of message is being processed. The event test (`0x30610131`) matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. So `0` is a received message, `2` a sent one, and `4` (Cached Exchange Mode) runs both kinds of rule.
 * In mode `2` the run first saves the message (`SaveChanges(KEEP_OPEN_READWRITE)`, `0x305FD677`).
-* The move/copy helper (`0x30613960`) checks the message's store (`PR_MDB_PROVIDER`, `0x30237D10`) and may read named property `0x8578` (`0x30611642`), but only in modes `0` and `4`.
+* The move/copy helper (`0x30613960`) checks the message's store (`PR_MDB_PROVIDER`, `0x30237D10`) and may read an undocumented `PSETID_Common` named property (`0x8578`, `0x30611642`), but only in modes `0` and `4`.
 
 **[O2003]** For each rule:
 
@@ -2405,12 +2405,12 @@ It loads what it found in import mode, which clears every ServerRuleId, and rais
 * The rules themselves are stored and read exactly as in online mode.
 
 * **[O2007]** Outlook 2007 no longer exports it, but still exports `HrGetRulesMachineID`.
-* **[O2010]** Outlook 2010 exports neither. Outlook 2007 already works as Outlook 2010 does below: it has `HrCleanupDAM` (`0x304DF1B7`, named by the same debug messages), which reads property `0x0E2E0003` (`0x304DF104`) and sets bit `0x2` of the deferred action message's flags (`0x304DF161`), and that bit gives mode `4` when the deferred actions run (`0x302C66B6`). No separate Cached Exchange Mode trigger was found ([§7.4](#74-running-client-rules)).
+* **[O2010]** Outlook 2010 exports neither. Outlook 2007 already works as Outlook 2010 does below: it has `HrCleanupDAM` (`0x304DF1B7`, named by the same debug messages), which reads the message's stale flags (`0x0E2E0003`, `0x304DF104`) and sets bit `0x2` of the deferred action message's flags (`0x304DF161`), and that bit gives mode `4` when the deferred actions run (`0x302C66B6`). No separate Cached Exchange Mode trigger was found ([§7.4](#74-running-client-rules)).
 * **[O2010]** Outlook 2010 has no separate trigger that runs rules with mode `4` for Cached Exchange Mode. Its mode-`4` runs are the folder run used by Run Rules Now ([§7.4](#74-running-client-rules)) and deferred action messages whose flag bit `0x2` is set.
   * That bit is set by `HrCleanupDAM` (`0x309E912B`, named by its own debug messages). It opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
     * If the message can't be found, it deletes the deferred action message.
-    * Otherwise it reads the message's property `0x0E2E0003`.
-    * When bit `0x1` of that property is clear, it sets bit `0x2` (`0x309E923B`), runs the deferred actions (`0x309E8AB2`) and clears the bit again.
+    * Otherwise it reads the message's stale flags (`0x0E2E0003`).
+    * When bit `0x1` of those flags is clear, it sets bit `0x2` (`0x309E923B`), runs the deferred actions (`0x309E8AB2`) and clears the bit again.
     * When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
 * **[O2013]** Outlook 2013 exports neither function either, and has the same `HrCleanupDAM` (`0xEDF97C`) and folder run ([§10.4](#104-running-client-rules)).
 * **[O2016]** So does Outlook 2016 (`HrCleanupDAM`: `0x141001D74`; [§11.4](#114-running-client-rules)).
@@ -2466,7 +2466,7 @@ Outlook 2007 reads and writes the same layout as Outlook 2003. [§8.1](#81-forma
 
 At `0x309AD2C2`, Outlook 2007 reads the registry value `AcceptCategories` and checks header ClearCategoriesRuleCreated bit `0x1` ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)):
 
-* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" (string `0x7539`). The rule has "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`) and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule if WriterVersion is below 1000000, if a rule with exactly those elements already exists, or if a store property (`0x66570014`, an 8-byte value) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
+* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" (string `0x7539`). The rule has "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`) and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule if WriterVersion is below 1000000, if a rule with exactly those elements already exists, or if the store's 8-byte server version property (`0x66570014`) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
 * If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
 * If `AcceptCategories` is non-zero and the bit is set, Outlook marks the rule deleted and clears the bit.
 
@@ -2492,7 +2492,7 @@ The condition switch is at `0x3099D6CF`. New server forms:
 The client condition switch is at `0x302C459F` (IDs `0x0064`–`0x00F4`, later IDs by comparisons after it) and the action switch at `0x302F1676` (`0x012C`–`0x0152`). The tests and actions are methods of the message being processed (vtable `0x30197F1C`, with its property list at `0x30AB409C`). `0x0146` and `0x014D` (both "have server reply using *a specific message*") still run like "reply using a template" (`0x30282195`, [§2.9](#29-parameters)), and `0x014E` ("notify me using a .NET notification") still has no handler. The new elements:
 
 * `0x00F4` InfoPath form type: the message class against each parameter's message class.
-* `0x00F5` RSS feed name: the message class starts with `IPM.Post.Rss`, an RSS setting is on, and the feed's subscription name (the PostRss named property `0x8906`) equals one of the parameter's strings (`_wcsicmp`, so whole name, ignoring case). Despite the UI text, this is the feed's name, not the item's title.
+* `0x00F5` RSS feed name: the message class starts with `IPM.Post.Rss`, an RSS setting is on, and the feed's subscription name (`PidLidPostRssSubscription`, `0x8906` in `PSETID_PostRss`) equals one of the parameter's strings (`_wcsicmp`, so whole name, ignoring case). Despite the UI text, this is the feed's name, not the item's title.
 * `0x00F6` any category: the message's `Keywords` has at least one value.
 * `0x00F7` any RSS feed: the message class starts with `IPM.Post.Rss` and the RSS setting is on.
 * `0x0151` flag for follow-up: [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md).
@@ -2966,7 +2966,7 @@ Outlook 2016 reads and writes the same layout as Outlook 2013. It still writes s
   * Outlook 2013's called a real test (`0xEE9508`, from its case at `0xEDE5BF`), which compares the message class with each parameter's. So in Outlook 2016 RTM "of the *specific* form type" never matches, and its exception never excludes a message.
   * Outlook 2019 folds the two cases into the default case and the case of `0x0064` ([§12.5](#125-running-client-rules)).
 * **Action switch** (`0x141000112`, `0x012C`–`0x0153`, table `0x1410008E0`). The same groups as Outlook 2013. `0x012F`, `0x0146` share one case (`0x14100048A`), as do `0x0141`, `0x0143` and `0x0145` (`0x14100032F`). `0x0134`, `0x0135`, `0x013D`, `0x013F`, `0x0140`, `0x014D` and `0x014E` take the default case (`0x1410007D5`), so "perform a custom action" still doesn't run. "Start *application*" (`0x0149`, `0x1410006AB`) and "run *a script*" (`0x014B`, `0x1410006E0`) still have their own cases.
-* `HrCleanupDAM` (`0x141001D74`, named by its debug messages) is unchanged. It reads `0x0E2E0003` (`0x141001E62`). When bit `0x1` is clear, it sets bit `0x2` (`0x141001ED8`), runs the deferred actions (`0x141002BB8`) and clears the bit again.
+* `HrCleanupDAM` (`0x141001D74`, named by its debug messages) is unchanged. It reads the stale flags (`0x0E2E0003`, `0x141001E62`). When bit `0x1` is clear, it sets bit `0x2` (`0x141001ED8`), runs the deferred actions (`0x141002BB8`) and clears the bit again.
 * **The run's loop** makes the same checks in the same order as Outlook 2013's (`0xEDDEFD`), at matching offsets:
   1. the mode is copied into the message (`0x141000C3D`; Outlook 2013: `0xEDDF3A`);
   2. before each rule, the abort flag (context `+0x1C`, `0x141000C57`; Outlook 2013: `+0x18`, `0xEDDF51`) and the abort test (`0x140181CEC`; `0x51C8E4`);
@@ -2983,7 +2983,7 @@ Outlook 2016 reads and writes the same layout as Outlook 2013. It still writes s
 * **Event test** (`0x14100E0C4`): the run mode is at message `+0x190`; event bit `0x1` matches modes `0` and `4`, bit `0x4` modes `2` and `4`.
 * **Triggers.** The run entry (`0x141000FD8`) has four callers, as in Outlook 2013, and each builds the run's context (`0x140FFEE8C`) with the same mode: new mail `0` (`0x140649C54`), a sent message `2` (`0x1405374C3`), deferred action messages `0` or `4` (`0x1410037B7`–`0x1410037BF`) and the folder run `4` (`0x141063FBE`).
 * **Deferred actions.** The retest (`0x141000980`, called after the ServerRuleId match) retests the client-only conditions and exceptions other than `0x00EF`, and the RSS ones `0x00F5`, `0x00F7`, `0x0219` and `0x021B`. The Run Rules Now folder run has the same trace tags as Outlook 2013's (`0x141063580`, `0x141063AC0`).
-* **Condition tests.** Words (`0x141014750`, `Mso30Win32Client.dll` ordinal 43 with mode `1`); account (`0x14100EB68`, by the account's property `0x00030003`); address book (`0x141011CE0`, with `PR_SENDER_EMAIL_ADDRESS_W`, `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`); Alert E-mail (`PR_TRANSPORT_MESSAGE_HEADERS_W` searched with `wcsstr`, `0x14100EB3A`).
+* **Condition tests.** Words (`0x141014750`, `Mso30Win32Client.dll` ordinal 43 with mode `1`); account (`0x14100EB68`, by the account's `PROP_ACCT_MINI_UID` (`0x00030003`)); address book (`0x141011CE0`, with `PR_SENDER_EMAIL_ADDRESS_W`, `PR_EMAIL_ADDRESS_W` and `PR_ADDRTYPE_W`); Alert E-mail (`PR_TRANSPORT_MESSAGE_HEADERS_W` searched with `wcsstr`, `0x14100EB3A`).
 * **Actions.** Scripts still report error `0x1E025C` (`0x14100072A`); the follow-up action (`0x141012220`) has the same branches and sets the same properties as Outlook 2013's ([§2.9](#29-parameters)).
 
 ### 11.5 Import
@@ -3346,7 +3346,7 @@ The routine that creates a rules message (`0x1402B2EDC`, cold part `0x1407CFCB0`
   * This lookup uses only ServerRuleId, not the server sequence ([§12.4](#124-exchange-server-rules)).
 * **Condition tests.** Words (`0x141570780`, now `Mso30Win32Client.dll` ordinal 538 with mode `1`, `0x1415708B8`);
   * account (`0x14156B034`) and address book (`0x14156E144`), with the same trace tags;
-  * Alert E-mail (`0x14156AF88`: `PR_TRANSPORT_MESSAGE_HEADERS_W`, `0x007D001F`, searched with `wcsstr`).
+  * Alert E-mail (`0x14156AF88`: `PR_TRANSPORT_MESSAGE_HEADERS_W` (`0x007D001F`), searched with `wcsstr`).
   * The form test for `0x00E4` ("uses the *form name* form", `0x14156F08C`) has the same trace tag and structure as Outlook 2016's (`0x141012CF0`): it compares the message class (`+0xF8`) with each form's class.
   * The document-property matcher (`0x14156EB5C`) has the same trace tags and reads MatchIfMissing in the same place; its new constants come from a helper Outlook 2016 calls and Outlook 2019 inlines.
 * **Follow-up action** (`0x14156E680`): the same 13 trace tags as Outlook 2016's, and the same property slots and values. Only one error path moved to the function's cold part.
@@ -3483,8 +3483,8 @@ The mechanism is the one in [§12.2](#122-the-clientrules-message), with new fea
 * **The run entry** (`0x1415633C0`) has four callers, each building the context (`0x14156166C`) with the same mode: new mail `0` (`0x14156B3BE`), a sent message `2` (`0x1407B2889`), deferred action messages `0` or `4` (`0x1415677B2`–`0x1415677BB`), the folder run `4` (`0x1415B31E8`). Its test for an Exchange mailbox (`PR_MDB_PROVIDER`, `0x34140102`, equal to `pbExchangeProviderPrimaryUserGuid` `{C0A19454-7F29-1B10-A587-08002B2A2517}`, or an address type of `EX`; `0x14156352D`) is now inline; Outlook 2019 made the same test through `0x140330C10`.
 * **The run** (`0x14156309C`) makes the same checks in the same order, with the same message ID (`0x37005C`, `0x1415631EF`). RunError is set as before (`0x141561AFC`).
 * **New: action logging.** The action loop (`0x1415626E0`) logs a diagnostic event (`0x4FB9`) with the action's ID before running it (`0x14156274B`–`0x141562789`), when the same logging flag is set.
-* **Unchanged:** the event test (`0x14157EADC`), the retest (`0x141562EDC`), the deferred-action handler (`0x141567490`) and its ServerRuleId match, `HrCleanupDAM` (`0x141566174`), the words test (`0x1415843E0`), the address book test (`0x141581FA0`), Alert E-mail (`0x14157F434`, `0x007D001F` at `0x14157F485`), the `0x00E4` form test (`0x141582E64`), the follow-up action (`0x14158249C`) and the document-property matcher (`0x141582960`, which calls the `FILETIME` helper again instead of inlining it).
-* **The account test** (`0x14157F4F0`) still compares the account's property `0x00030003` (`0x14157F5F5`). Its lookup of the message's account gained a fallback (`0x14020DE54`, error tag `0x23650760`).
+* **Unchanged:** the event test (`0x14157EADC`), the retest (`0x141562EDC`), the deferred-action handler (`0x141567490`) and its ServerRuleId match, `HrCleanupDAM` (`0x141566174`), the words test (`0x1415843E0`), the address book test (`0x141581FA0`), Alert E-mail (`0x14157F434`, `PR_TRANSPORT_MESSAGE_HEADERS` (`0x007D001F`) at `0x14157F485`), the `0x00E4` form test (`0x141582E64`), the follow-up action (`0x14158249C`) and the document-property matcher (`0x141582960`, which calls the `FILETIME` helper again instead of inlining it).
+* **The account test** (`0x14157F4F0`) still compares the account's `PROP_ACCT_MINI_UID` (`0x00030003`, `0x14157F5F5`). Its lookup of the message's account gained a fallback (`0x14020DE54`, error tag `0x23650760`).
 * **The date-span test** (`0x141584F0C`, the case of `0x00E1` at `0x141562172`) has the same steps as Outlook 2019's, with the same kill switch: its number `0x30A93D` is recorded at `0x141584F6D` (through `0x1408F3330`). It also converts from UTC to the local zone: `0x1405A5B60` passes `0x141BA1C38` (all zeros) and then `0x1422BB700` to `0x1404F9728`.
 
 ### 13.6 Import
@@ -3531,7 +3531,7 @@ The behaviour is the same as Outlook 2021's, with two exceptions: **the `ClientR
 ### 14.1 Format
 
 * **Version table** (`0x142016258`): the same eight stamps, then `0`.
-* **Header loader** (`0x140B2C6F0`). It now inlines the helper that reads each `u32` (hence its extra trace tags and the read errors `0x800300FD` and `0x80070057`), but reads the same fields with the same checks: the Inbox Assistant bytes kept as `0`/`1` (`0x140B2CAD4`, `0x140B2CB29`), the footer's Unknown as a byte (`0x140B2CBCA`), the footer's version checks (960723, 960820, 960925), TemplateDirectory capped at `0x104` characters (`0x140B2D154`) and ExtraData at `+0x80`.
+* **Header loader** (`0x140B2C6F0`). It now inlines the helper that reads each `u32` (hence its extra trace tags and the read errors `STG_E_UNKNOWN` (`0x800300FD`) and `E_INVALIDARG` (`0x80070057`)), but reads the same fields with the same checks: the Inbox Assistant bytes kept as `0`/`1` (`0x140B2CAD4`, `0x140B2CB29`), the footer's Unknown as a byte (`0x140B2CBCA`), the footer's version checks (960723, 960820, 960925), TemplateDirectory capped at `0x104` characters (`0x140B2D154`) and ExtraData at `+0x80`.
 * **The same code as Outlook 2021's:**
   * the saver (`0x141747528`);
   * the copy routine (`0x1417463A8`);
@@ -3588,7 +3588,7 @@ The behaviour is the same as Outlook 2021's, with two exceptions: **the `ClientR
 * **Triggers.** The run entry (`0x14098EBD0`) has four callers with the same modes: a sent message `2` (`0x14069F460`), the folder run `4` (`0x14092DD7A`), new mail `0` (`0x14098B490`), and deferred action messages `0` or `4` (`0x140AF1AA8`–`0x140AF1AB1`).
 * **The run** (`0x14098DBDC`) makes the same checks; it inlines the "newer than `0x140000`, or state bit `0x20`/`0x40`" test (`0x14098DD5F`). The message ID it formats with the rule's name is now `0x370062` (`0x14098DD08`; Outlook 2021: `0x37005C`), a change in how resources are numbered.
 * **The action loop** (`0x140B367B0`) moved its diagnostic event `0x4FB9` into a small function (`0x140B36F68`, called at `0x140B3680E`).
-* **The same as Outlook 2021:** the event test (`0x14098CF90`, mode at message `+0x190`), RunError (`0x140B366CC`), the retest (`0x141728D4C`), the deferred-action handler (`0x140AF1680`), `HrCleanupDAM` (`0x140A27B88`), and the tests for words (`0x140AE3764`), accounts (`0x14173AA98`), the address book (`0x14173C4B0`), Alert E-mail (`0x007D001F` at `0x14173AA2D`) and `0x00E4` (`0x14173D338`), the matcher (`0x14173CE48`) and the follow-up action (`0x14173C984`).
+* **The same as Outlook 2021:** the event test (`0x14098CF90`, mode at message `+0x190`), RunError (`0x140B366CC`), the retest (`0x141728D4C`), the deferred-action handler (`0x140AF1680`), `HrCleanupDAM` (`0x140A27B88`), and the tests for words (`0x140AE3764`), accounts (`0x14173AA98`), the address book (`0x14173C4B0`), Alert E-mail (`PR_TRANSPORT_MESSAGE_HEADERS` (`0x007D001F`) at `0x14173AA2D`) and `0x00E4` (`0x14173D338`), the matcher (`0x14173CE48`) and the follow-up action (`0x14173C984`).
 * **The date-span test** (`0x14173E4B8`, the case of `0x00E1` at `0x14098E423`) has the same steps, with the same kill switch (`0x30A93D` at `0x14173E519`). It converts from UTC to the local zone: `0x140BEBE54` passes `0x141D50C88` (all zeros) and then `0x14248BD40` to `0x1405B0918`.
 
 ### 14.6 Import
@@ -3771,9 +3771,9 @@ Each routine gets this thread's context (`0x6C786F17`), with the MAPI session at
   * Dialog 402's controls start disabled. Its start-up (`0x6C7633CA`) enables 3990–4002 for a public folder's owner, 3990–3991 ("Initial view on folder") for any other owner, and 4001–4002 (the folder path) for a public folder's contact. Folder Assistant (3999) and Moderated Folder (4000) are in the first range only. The check at `0x6C78BDA3` turns both off again.
   * Run in Outlook 97 with the CD's Exchange client (`tests/test_exchange.py`). On Windows NT, Outlook loads `EMSUIX32NT.DLL`, a copy with the same image base whose addresses differ from those above. Its pages were OUTLLIB's General (`0x547`), then 402 Administration, 403 Form, 404 Permissions and 416 Internet News for an owner (`PR_RIGHTS` `0x7FB`), and 410 Summary and 416 Internet News for a user with `0x401`.
   * Administration's procedure (`0x6C76A330` in the NT copy) loads nothing on `WM_INITDIALOG`. Its `WM_PAINT` case (`0x6C76A6DD`) clears a flag at `+0x20` of its `DWL_USER` data and posts itself `WM_USER+0x12D` (`0x52D`). That message, like `PSN_APPLY`, calls `0x6C76A890`, which shows a wait cursor and calls the loader `0x6C76ABA0`, then enables the controls as above.
-  * The loader asks the folder for `0x3FE5000B`, `0x3FE4000B`, `PR_ADDRESS_BOOK_ENTRYID` and `PR_DEFAULT_VIEW_ENTRYID` in one `GetProps`. `0x3FE5000B` sets combo box 3993 (`CB_SETCURSEL`, `1` when true). For a public folder, `0x3FE4000B` checks 3998, "Owners only", when true and 3997 when not. The directory entry goes to the folder path step (`0x6C75F560`, control 4002). Without it that step failed with `0x82070057`, and the page showed "Information on the Administration tab could not be displayed." with every control off.
+  * The loader asks the folder for the drag/drop posting flag (`0x3FE5000B`), the owners-only flag (`0x3FE4000B`), `PR_ADDRESS_BOOK_ENTRYID` and `PR_DEFAULT_VIEW_ENTRYID` in one `GetProps`. The drag/drop posting flag sets combo box 3993 (`CB_SETCURSEL`, `1` when true). For a public folder, the owners-only flag checks 3998, "Owners only", when true and 3997 when not. The directory entry goes to the folder path step (`0x6C75F560`, control 4002). Without it that step failed with `0x82070057`, and the page showed "Information on the Administration tab could not be displayed." with every control off.
   * Summary read the folder's permissions table (`RopGetPermissionsTable`) and showed the role Reviewer for `0x401`.
-* **Profile GUID** (`0x6C771DF9`). Opens the profile section `{40DFAC42-5BCA-CD11-B7BA-00AA003CF7F1}` (`0x6C734A20`) and reads `0x6001000B` and `0x60020048`. When `0x60020048` is missing it makes a GUID (`CoCreateGuid`) and writes both, with `0x6001000B` true. Run: existing values, including `0x6001000B` false, were left alone (`test_suffix_exit_level_and_profile`). `0x6001000B` sets check box 2114, "Show rules for all profiles" (`0x6C772498`).
+* **Profile GUID** (`0x6C771DF9`). Opens the profile section `{40DFAC42-5BCA-CD11-B7BA-00AA003CF7F1}` (`0x6C734A20`) and reads "show rules for all profiles" (`0x6001000B`) and the profile GUID (`0x60020048`). When the GUID is missing it makes one (`CoCreateGuid`) and writes both, with "show rules for all profiles" true. Run: existing values, including "show rules for all profiles" false, were left alone (`test_suffix_exit_level_and_profile`). "Show rules for all profiles" sets check box 2114, "Show rules for all profiles" (`0x6C772498`).
 * **Suffix** (`0x6C7736FA`). One `%02X` (`0x6C797530`) per byte of the GUID, or 32 spaces with none, then a NUL.
 
 ### 16.2 Rule properties and saving
@@ -3815,7 +3815,7 @@ Each routine gets this thread's context (`0x6C786F17`), with the MAPI session at
   * The text is a `CString` at `+0x2C`, with its length at `+0x30`; a text editor whose length is `0` turns itself off.
   * The comparison's list index is at `+0x44` (numbers), `+0x34` (dates) or `+0x28` (yes/no). A date is a `FILETIME` at `+0x2C`.
 * **Building them** (`0x6C77618D`). Counts the editors that are on (`0x6C776161`); with none it returns `0x81003492`.
-  * It makes the `RES_COMMENT` with `0x60000003` `4` and `0x6001000B` (more than one), and calls slot `+0x34` of each editor that is on.
+  * It makes the `RES_COMMENT` with the comment's kind (`0x60000003`) `4` and "more than one" (`0x6001000B`), and calls slot `+0x34` of each editor that is on.
   * Every editor starts with `0x6C77A7D3`, which writes the `RES_AND` of `RES_EXIST` and the slot for the test.
   * Text goes through `0x6C784250`; a list of values splits its text with `0x6C782940`, and for `PT_LONG` (`0x6C77B1C7`) compares each name with `_stricmp` against `pfpevAvailable`, failing with `0x80004005` when none matches.
   * Numbers are converted by `0x6C782B62`, through `VariantChangeType` from `oleaut32.dll`, which the Advanced dialog binds when it is made (`0x6C7897EB`, called at `0x6C77528E`).

@@ -87,7 +87,7 @@ Outlook 2007 and 2010 create this rule once, and record that they have done so i
 * If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule:
   * if WriterVersion is below 1000000;
   * if a rule with exactly those elements already exists;
-  * if a store property (`0x66570014`, an 8-byte value) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
+  * if the store's 8-byte server version property (`0x66570014`) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
 * If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
 * If `AcceptCategories` is non-zero and the bit is set, Outlook marks the rule deleted and clears the bit.
 
@@ -117,7 +117,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
-**Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: property `0x60030102` of the profile section.
+**Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section.
 
 **The profile section first.** Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
 

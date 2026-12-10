@@ -46,7 +46,7 @@ The same code also serves a *Folder Assistant*, whose rules "will be applied to 
 * The button is on only for a folder in Exchange's public store whose user is one of its owners.
 * A mailbox or personal folder has the tab too, but there only "Initial view on folder" can be changed, by an owner.
 * A user who is neither an owner nor a contact of the folder gets no Administration tab. Instead, the extension's tabs are Summary, which reads the folder's permissions and names the user's role (such as Reviewer), and Internet News. An owner gets Administration, Form, Permissions and Internet News.
-* The Administration tab reads the folder's details the first time it is drawn: `PR_ADDRESS_BOOK_ENTRYID` (the folder's directory entry), `PR_DEFAULT_VIEW_ENTRYID`, and two unnamed true/false properties. `0x3FE5000B` picks "Drag/Drop posting is a": the first choice, Move/Copy, when false. `0x3FE4000B`, for a public folder, picks "Owners only" over "All users with access permission" when true. If the folder has no directory entry, the tab shows "Information on the Administration tab could not be displayed." and leaves every control off, Folder Assistant... included.
+* The Administration tab reads the folder's details the first time it is drawn: `PR_ADDRESS_BOOK_ENTRYID` (the folder's directory entry), `PR_DEFAULT_VIEW_ENTRYID`, and two true/false properties that Microsoft's documents don't name. The drag/drop posting flag (`0x3FE5000B`) picks "Drag/Drop posting is a": the first choice, Move/Copy, when false, and the second when true. The owners-only flag (`0x3FE4000B`), for a public folder, picks "Owners only" over "All users with access permission" when true. If the folder has no directory entry, the tab shows "Information on the Administration tab could not be displayed." and leaves every control off, Folder Assistant... included.
 
 Its window is like the Inbox Assistant's. Its Edit Rule dialog says "Sent directly to" and "Copied (Cc) to" without "me", and its actions are Return to Sender, Delete, Reply with and Forward: there is no Alert with, Move to, Copy to or Custom. Its rules are saved to the folder's own rules table, in the same way as the Inbox Assistant's ([§3](#3-rule-properties)).
 
@@ -73,7 +73,7 @@ An Inbox or Out of Office rule that needs this computer has the profile's GUID a
 
 A move or copy counts as staying in the mailbox only when the store's entry ID is longer than 20 bytes, the store opens, and its `PR_MDB_PROVIDER` is the Exchange private store. A personal folders (PST) file, a public folder, and a store that can't be found all need the client. Other actions, such as `OP_REPLY` and `OP_DELETE`, never do.
 
-**The profile's GUID.** The GUID is made the first time it is needed (`CoCreateGuid`) and kept in a profile section, as property `0x60020048`. At the same time `0x6001000B` is set to true. `0x6001000B` is the option "Show rules for all profiles" in the assistant's window. Once the GUID exists, neither property is changed again, so turning the option off sticks. Outlook 97 keeps a GUID of its own with the same two properties, in another profile section ([Server rules §2](ServerRules.md#2-uploading-rules)).
+**The profile's GUID.** The GUID is made the first time it is needed (`CoCreateGuid`) and kept in a profile section, as the profile GUID (`0x60020048`). At the same time "show rules for all profiles" (`0x6001000B`) is set to true. That is the option "Show rules for all profiles" in the assistant's window. Once the GUID exists, neither property is changed again, so turning the option off sticks. Outlook 97 keeps a GUID of its own with the same two properties, in another profile section ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
 **Reading the list.** The window reads the folder's rules table and keeps a rule when its provider starts with its own provider name, compared with case. So a rule whose provider is `msft:tdx rules` isn't shown. A rule belongs to this profile when its provider is the name alone, or the name followed by exactly this profile's GUID. Anything else is another profile's rule.
 
@@ -110,10 +110,10 @@ The Edit Rule dialog's condition boxes make these restrictions:
 
 | Property | Value |
 |---|---|
-| `0x60000003` | `1` (a person; see [the comments](#the-comments)) |
-| `0x00010102` | the person's `PR_ENTRYID` |
-| `0x0001001E` | the person's `PR_DISPLAY_NAME` |
-| `0x39000003` | the person's `PR_DISPLAY_TYPE` |
+| The comment's kind (`0x60000003`) | `1` (a person; see [the comments](#the-comments)) |
+| The person's entry ID (`0x00010102`) | the person's `PR_ENTRYID` |
+| The person's display name (`0x0001001E`) | the person's `PR_DISPLAY_NAME` |
+| `PR_DISPLAY_TYPE` (`0x39000003`) | the person's `PR_DISPLAY_TYPE` |
 
 * From an Exchange distribution list (an entry from the Exchange directory whose `PR_DISPLAY_TYPE` is `DT_DISTLIST`), the test is a `RES_OR` of `PR_SENDER_ENTRYID` `RELOP_MEMBER_OF_DL` the list's entry ID and the search-key test. So mail from any member matches. Sent To has no such membership test.
 * If a person's search key can't be read, the test is the name instead: `RES_CONTENT` (`0x50001`) on `PR_SENDER_NAME` for From, and on the recipient's `PR_DISPLAY_NAME` for Sent To. There is no `RES_COMMENT` then.
@@ -125,14 +125,14 @@ The Edit Rule dialog's condition boxes make these restrictions:
 
 ### The comments
 
-The assistants mark their own parts of a restriction with `RES_COMMENT`. Property `0x60000003` says what the comment holds:
+The assistants mark their own parts of a restriction with `RES_COMMENT`. The comment's kind (`0x60000003`) says what it holds:
 
-| `0x60000003` | Around | Other properties |
+| Kind (`0x60000003`) | Around | Other properties |
 |---|---|---|
-| `1` | a test of one person ([§4](#4-conditions)) | `0x00010102` entry ID, `0x0001001E` display name, `0x39000003` display type |
-| `2` | the Advanced dialog's restriction ([§5](#5-advanced-conditions)) | `0x68010003` "Show properties of" |
-| `3` | the selected forms ([§5](#5-advanced-conditions)) | `0x0001001E` the forms' name |
-| `4` | form properties ([§5](#5-advanced-conditions)) | `0x6001000B` true when there is more than one |
+| `1` | a test of one person ([§4](#4-conditions)) | the person's entry ID (`0x00010102`), the person's display name (`0x0001001E`), `PR_DISPLAY_TYPE` (`0x39000003`) |
+| `2` | the Advanced dialog's restriction ([§5](#5-advanced-conditions)) | the "Show properties of" choice (`0x68010003`) |
+| `3` | the selected forms ([§5](#5-advanced-conditions)) | the forms' name (`0x0001001E`) |
+| `4` | form properties ([§5](#5-advanced-conditions)) | "more than one" (`0x6001000B`), true when there is more than one property |
 
 ## 5. Advanced conditions
 
@@ -155,7 +155,7 @@ So "At least 5 KB" means "more than 4 KB". The times were seen with the clock se
 
 "Show properties of" has three choices: `0` Selected forms, `1` Document, `2` Folder. With Folder, the selected forms are left out.
 
-Several boxes give a `RES_AND`. The whole Advanced restriction is then wrapped in a `RES_COMMENT` whose `0x68010003` is the "Show properties of" choice.
+Several boxes give a `RES_AND`. The whole Advanced restriction is then wrapped in a `RES_COMMENT` whose "Show properties of" choice (`0x68010003`) is the dialog's.
 
 ### Form properties
 
@@ -173,12 +173,12 @@ The Advanced dialog lists properties of the selected forms, the document or the 
 
 * **Several values.** Text, and the names of a number's values, can be several, separated by `;`. Each gives a test, and the tests are joined with `RES_OR`. Text is used as typed, with its spaces. Spaces before a value's name are skipped. A name that matches none of the values makes the whole Advanced restriction fail (`E_FAIL`).
 * **Numbers** are converted from the text typed with OLE Automation's `VariantChangeType`.
-* **Decimals.** The test is wrapped in a `RES_COMMENT` with two properties: the property itself, holding the value typed, and `0x68030003`, the choice (`0` Less Than, `1` Equal To, `2` Greater Than).
+* **Decimals.** The test is wrapped in a `RES_COMMENT` with two properties: the property itself, holding the value typed, and the comparison choice (`0x68030003`: `0` Less Than, `1` Equal To, `2` Greater Than).
   * Equal To is a `RES_AND` of `RELOP_GT` a lower limit and `RELOP_LT` an upper one.
   * For `PT_DOUBLE` the limits are the value less and plus 0.00005% of its size.
   * For `PT_FLOAT` they are the value times 0.9999995 and times 1.0000005, rounded to single precision. For a negative value these are the wrong way round, so Equal To a negative `PT_FLOAT` value matches nothing.
   * Equal To 0 matches nothing for either type.
-* **Several properties.** With one property set, the comment holds that property's `RES_AND`, and its `0x6001000B` is false. With more, it holds a `RES_AND` of them, in the dialog's order, and `0x6001000B` is true. A property that isn't set adds nothing.
+* **Several properties.** With one property set, the comment holds that property's `RES_AND`, and its "more than one" (`0x6001000B`) is false. With more, it holds a `RES_AND` of them, in the dialog's order, and "more than one" is true. A property that isn't set adds nothing.
 * **Where.** The form properties come after the selected forms and before the other boxes. They are kept whatever "Show properties of" says.
 
 ## 6. Actions

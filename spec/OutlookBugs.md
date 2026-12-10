@@ -39,7 +39,7 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 * It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
 * Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
-* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `0xC0000005`.
+* None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
 * Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
 * The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
 
@@ -206,7 +206,7 @@ So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 
 * Outlook 97 without the Rules Wizard: Tools, Inbox Assistant, Add Rule, "Hello" in Subject, Delete, OK. The server got one rule, with `MSFT:TDX Rules` and no provider data or name.
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged.
-* The same rule given provider data by hand: Outlook ended with the error `0xC0000005`.
+* The same rule given provider data by hand: Outlook ended with the error `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
 
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with both properties.
 

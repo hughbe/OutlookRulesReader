@@ -54,7 +54,7 @@ Running Outlook 97's Rules Wizard showed how it uploads:
 * **Which rules.** It skips rules that are turned off and rules that run "after I send the message": rules whose `0x0190` flags have `0x4` without `0x1`. Each other rule is added with a change of its own.
 * **Properties.** `PR_RULE_SEQUENCE` numbers the uploaded rules from `0`, in their order in the file. `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it". `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
 * **Its condition and actions** are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
-* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it in the profile section that holds its rules, as property `0x60020048`, with property `0x6001000B` set to true; later uploads read it back. It keeps the GUID, as 32 hex digits, in the part of Outlook 97 that handles deferred action messages, which uses it to tell this profile's messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 never adds it to a provider name itself.
+* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it in the profile section that holds its rules, as the profile GUID (`0x60020048`), with "show rules for all profiles" (`0x6001000B`) set to true; later uploads read it back. It keeps the GUID, as 32 hex digits, in the part of Outlook 97 that handles deferred action messages, which uses it to tell this profile's messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 never adds it to a provider name itself.
 
 ### 2.1 Provider data
 
@@ -233,8 +233,8 @@ A rule with client-only parts still goes to the server, which hands each message
 **Cleaning up** (Outlook 2007–2024). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
 
 * If the message can't be found, it deletes the deferred action message.
-* Otherwise it reads the message's property `0x0E2E0003`.
-  * When bit `0x1` of that property is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)).
+* Otherwise it reads the message's stale flags (`0x0E2E0003`).
+  * When bit `0x1` of those flags is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)).
   * When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
 
 ## 5. Reading server rules back
