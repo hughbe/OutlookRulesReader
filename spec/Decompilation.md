@@ -3982,7 +3982,7 @@ Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
 
 `DLGSETP.DLL` 8.0 ("Microsoft Outlook Delegate Access Extension") is from `Office/` on the Outlook 97 CD (SHA-256 `3b668bef…200c`, image base `0x6E470000`). Setup installs it with `DLGSETP.ECF` in Core Files. It imports MAPI, the C runtime, OLE, common controls and Windows. It was run in Outlook 97 with the CD's Exchange client (`tests/test_exchange.py`), where it loaded at `0x6E560000`; the addresses below are the image's.
 
-* **Dialogs.** 2255 is the Delegates page: list 1102, Add... 1105, Remove 1106, Permissions... 1107, Properties... 1108, and 1110, "Send meeting requests and responses only to my delegates, not to me". 2256 is Delegate Permissions: the six role boxes 1210–1215 (Calendar, Tasks, Inbox, Contacts, Notes, Journal), 1230 "Delegate receives copies of meeting-related messages sent to me" and 1231, the summary message. Strings 4–7 are the role names; 20–35 are the summary message's text, not sent in these runs.
+* **Dialogs.** 2255 is the Delegates page: list 1102, Add... 1105, Remove 1106, Permissions... 1107, Properties... 1108, and 1110, "Send meeting requests and responses only to my delegates, not to me". 2256 is Delegate Permissions: the six role boxes 1210–1215 (Calendar, Tasks, Inbox, Contacts, Notes, Journal), 1230 "Delegate receives copies of meeting-related messages sent to me" and 1231, the summary message. Strings 4–7 are the role names; 20–35 are the summary message's text. 1109, "This account represents a conference room or other resource", has style `0x40012406`, without `WS_VISIBLE`, and no code shows it.
 * **Roles.** The rights for choices 1–4 are at `0x6E480010`: `0`, `0x1`, `0x1B`, `0x7B`. The rights-to-choice lookup (`0x6E47676C`) gives 5 for rights not in the table. A new delegate's choices are at `0x6E480020`: 4, 4, 1, 1, 1, 1 (Editor on Calendar and Tasks, None on the rest).
 * **Reading.** Run, with every MAPI call through a vtable logged:
   * The user's address book entry (`IAddrBook::OpenEntry`), then `PR_EMS_AB_PUBLIC_DELEGATES` opened as an `IABContainer` (`0x6E4755DE`) and its contents table: the delegates listed.
@@ -3997,7 +3997,24 @@ Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
   * The rule list (vtable `0x6E472B50`) then finds the delegate rule (slot 2, `0x6E47A04C`) by the two values at `0x6E480068`: `PR_RULE_PROVIDER` "Schedule+ EMS Interface" (`0x6E472AA4`) and `PR_RULE_NAME` "" (`0x6E472AA0`), set at `0x6E47590A`. The match (`0x6E474B8D`) finds each property by its exact tag and compares it with `RELOP_EQ`, so a row whose `PR_RULE_NAME` is an error doesn't match. Found, the rule is changed (slot 5) or, with no actions, deleted (slot 3); not found, it is added (slots 9 and 4).
   * The commit (`0x6E47E370`) writes every rule in the list with one `ModifyTable`, `ROWLIST_REPLACE` and a `ROW_ADD` for each. The permissions are written the same way.
 * **Run.** With the server returning an error for `PR_RULE_NAME`, the page opened again didn't find its rule, and its actions step found no row with the "receives copies" bit, so nothing was changed: removing a delegate wrote the old rule back, still naming them. With the server returning "", removing a delegate rewrote the rule without them. This is why [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) concludes that Exchange 5.0 returned "".
-* **Not checked.** The summary message (1231), Permissions... and Properties... on the page, and "This account represents a conference room or other resource" (1109, hidden).
+* **The page's flags.** The page keeps a flags word that it loads with the delegate list (`0x6E479ABD`). Outlook gives it a structure, which `OUTLLIB.DLL` fills from the Freebusy Data message (`0x6E097B65`):
+  * `PidTagScheduleInfoResourceType` (`0x68410003`) at `+0`;
+  * the delegate count, names and entry IDs at `+4`, `+8` and `+0xC`;
+  * `PidTagScheduleInfoDelegatorWantsCopy` (`0x6842000B`) at `+0x10`;
+  * `PidTagScheduleInfoDontMailDelegates` (`0x6843000B`) at `+0x14`;
+  * the three auto-accept settings (`0x686D000B`–`0x686F000B`) at `+0x18`–`+0x20`.
+
+  The loader sets bit 0 from `+0x10`, bit 1 from `+0x14`, and bit 2 when `+0` is `1` (`0x6E479B95`–`0x6E479BC1`). Saving writes the three back the same way (`0x6E479CC6`). The page ticks 1110 from bit 0, inverted (`0x6E4786BD`), and 1109 from bit 2. If loading fails, it turns off 1105, 1109 and 1110 (`0x6E478794`).
+  * In the runs, ticking 1110 changed the saved `PidTagScheduleInfoDelegatorWantsCopy` from true to false.
+  * Setting `PidTagScheduleInfoResourceType` or `0x686D000B` on the server's message while Outlook ran didn't change the page.
+* **The summary message** (`test_the_delegate_summary_message_reaches_the_delegate_and_stays_in_the_outbox`). With 1231 ticked, OK made a message in the Outbox, passed the delegate to `IAddrBook::PrepareRecips` and `IMessage::ModifyRecipients`, and submitted it (`RopSubmitMessage`). The delegate received it.
+  * EMSMDB writes an Exchange recipient's DN in the `RecipientRow` against the server's `szDNPrefix` (`EMSMDB32.DLL`, `0x6C0CE142`–`0x6C0CE196`). It upper-cases each letter of the DN in place and compares it with the prefix's character, then stops at the first that differs. That count (at most 255) is `AddressPrefixUsed`, and the rest of the DN follows.
+  * With a prefix of `/o=Example/…`, only "/" matched. The row carried `1` and `O=Example/ou=Site/cn=Recipients/cn=lee`, and the server built `/O=Example/…` back from the prefix.
+* **Permissions...** (`test_delegate_permissions_from_the_delegates_page_change_a_folder_s_rights`) opened "Delegate Permissions: Lee Park" with the roles as saved. Changing Inbox to Reviewer saved `0x1` on Kim's Inbox.
+* **Properties...** (`test_a_delegate_s_properties_are_the_address_book_s_details_from_the_server_s_template`) opened the address book's details, a property sheet from `WMSUI32.DLL`.
+  * EMSABP asked the server for the template with `NspiGetTemplateInfo`: flags `0x61` (`TI_TEMPLATE` and the two help-file flags), display type `0` (`DT_MAILUSER`), code page 1252, locale `0x409`.
+  * The server gave MS-OXOABKT §4.2's example template. The sheet was titled "Lee Park", with the tabs General, Organization, Phone/Notes, Member Of and E-mail Addresses.
+  * General showed the directory's values in read-only edits: Display "Lee Park" and Alias "lee".
 
 ## Appendix. Open questions
 

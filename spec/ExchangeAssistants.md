@@ -496,7 +496,11 @@ Outlook 97's Delegate Access extension (`DLGSETP.DLL`) adds a Delegates page to 
 
 A new delegate starts with Editor on Calendar and Tasks, None on the rest, and the first box ticked. The page itself has Remove, Permissions..., Properties... and "Send meeting requests and responses only to my delegates, not to me".
 
-**Saving.** OK writes three things.
+* **Permissions...** opens Delegate Permissions ("Delegate Permissions: " and the name) for the selected delegate, with the roles as saved. A change is saved with the page.
+* **Properties...** shows the delegate's details from the address book. With Exchange, the address book builds them from the server's display template for a mail user (MS-OXOABKT), one tab for each of its tabbed pages. The fields are read-only.
+* The page also has a hidden box: "This account represents a conference room or other resource (hidden because direct scheduling with Outlook isn't supported)". Its tick is `PidTagScheduleInfoResourceType` (`0x68410003`) `1`. This comes from reading the code: the box is never shown.
+
+**Saving.** OK writes four things, and may send a message.
 
 * **Permissions.** Each of the six folders' permissions table (`PR_ACL_TABLE` (`0x3FE0000D`)) is written again with the delegates' rights. The Freebusy Data folder gets the Calendar's rights. A removed delegate is left out.
 
@@ -510,6 +514,14 @@ A new delegate starts with Editor on Calendar and Tasks, None on the rest, and t
   None of them has FolderVisible (`0x400`).
 * **The delegates.** The user's `PR_EMS_AB_PUBLIC_DELEGATES` (`0x8015000D`) in the address book lists the delegates: the people who may send on the user's behalf. Added delegates are copied into it (`IABContainer::CopyEntries`), and removed ones deleted from it (`DeleteEntries`). The page lists the delegates from it when it opens.
 * **The rule.** The Inbox's rules are written with one `IExchangeModifyTable::ModifyTable` with `ROWLIST_REPLACE`. It holds every rule the page read when it opened, other providers' rules included, as `ROW_ADD`s, with the delegate rule added, changed or left out. So the other rules are kept, but the server gives each a new `PR_RULE_ID`.
+* **The free/busy settings.** The Freebusy Data folder's message (`IPM.Microsoft.ScheduleData.FreeBusy`) gets the delegates' names and entry IDs: `PidTagScheduleInfoDelegateNames` (`0x6844101E`) and `PidTagScheduleInfoDelegateEntryIds` (`0x68451102`). `PidTagScheduleInfoDelegatorWantsCopy` (`0x6842000B`) is false when "Send meeting requests and responses only to my delegates, not to me" is ticked, and true otherwise. In the runs, `PidTagScheduleInfoDontMailDelegates` (`0x6843000B`) was true and `PidTagScheduleInfoResourceType` (`0x68410003`) was `0`.
+* **The summary message.** With "Automatically send a message to delegate summarizing these permissions" ticked, OK sends the delegate a message. Its subject is "You have been designated as a delegate for" and the user's name. The body:
+  * says the message was sent automatically, and that the delegate can now send on the user's behalf;
+  * has one line for each of the six folders, giving its role (for example "Calendar:" and "Editor (can read, create, and modify items)");
+  * says how to open the folders;
+  * in the run, where "Delegate receives copies" was ticked, it ends by saying that the delegate will get copies of meeting requests.
+
+  The message is written in the Outbox, to the delegate (`PR_RECIPIENT_TYPE` `1`, with `PrepareRecips`' properties), and submitted. It has no `PidTagDeleteAfterSubmit` (`0x0E01000B`). MS-OXOMSG says a server then copies it to Sent Items and leaves it in the Outbox, and that is what happened in the run.
 
 **The rule's properties:**
 
@@ -528,5 +540,10 @@ Each delegate in the `OP_DELEGATE` is a recipient block of 11 properties: `PR_EN
 
 **Finding its rule.** The page finds its rule again by `PR_RULE_PROVIDER` and an empty `PR_RULE_NAME`, although it saves no name. **[Inferred]** So Exchange 5.0 returned an empty name for a rule saved without one. MS-OXORULE leaves a missing property's value to the server ("a default value or an error"). Removing a delegate then rewrites the rule without them.
 
-This was seen by running Outlook 97 with the CD's Exchange client: one delegate, two delegates, removing one, the two meeting options, and the page opened again.
+This was seen by running Outlook 97 with the CD's Exchange client. The runs covered:
+* one delegate, two delegates, and removing one;
+* the two meeting options;
+* the page opened again;
+* the summary message;
+* Permissions... and Properties....
 
