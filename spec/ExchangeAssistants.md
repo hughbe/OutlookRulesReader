@@ -75,9 +75,17 @@ Then it writes two rules to the folder, both with provider `MSFT:MR` and state `
 
 "Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` `RELOP_EQ` for each moderator. It tests an Exchange property that Microsoft's documents don't name (`0x66520102`) against the moderator's `PR_ENTRYID`. **[Inferred]** That property holds the sender's directory entry ID, so the server forwards, answers and removes an item from anyone else, and an item from a moderator stays, with `PR_INTERNET_APPROVED` set. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post.
 
+**Check Names.** A name typed in "Forward new items to" and checked with Check Names is looked up in the address book, and the entry found is put in the box. OK then saves the folder as if the entry had been picked with To....
+
+**Custom Response.** With Custom Response, Template... makes the reply template in the folder and opens it in Outlook 97's message window, "Untitled - Message", as for the Inbox Assistant's templates ([§6](#reply-templates)).
+
+* Closing the window asks "Do you want to save changes?", and Yes saves the subject and text.
+* The template is marked read (`MSGFLAG_READ` in `PR_MESSAGE_FLAGS`).
+* The first rule's `OP_REPLY` then has flavor `0`, not `2`. It names the template by its folder and message, with a GUID of all zeros.
+
 The Folder Assistant lists both rules as "Moderated Folder Rule", with the actions "Moderate Message" and "Forward to moderator". Editing one says "To edit this rule, select 'Moderated Folder...' on the Administration tab." Unticking "Set folder up as a moderated folder" and OK removes both rules and the template.
 
-This was seen by running Outlook 97 with the CD's Exchange client, as the folder's owner, with addresses picked from the address book.
+This was seen by running Outlook 97 with the CD's Exchange client, as the folder's owner, with addresses picked from the address book or typed and checked with Check Names.
 
 ## 2. Which rules belong to which assistant
 
@@ -180,9 +188,63 @@ So "At least 5 KB" means "more than 4 KB".
 
 The dates are local days. Each time is a local time, saved in UTC: with the clock at UTC−5, the start of 31 December is saved as 05:00 UTC, and with it at UTC+10 the start of 1 January is 14:00 UTC on 31 December. Both date boxes start on today's local date. This was seen by running Outlook 97 with the CD's Exchange client.
 
-"Show properties of" has three choices: `0` Selected forms, `1` Document, `2` Folder. With Folder, the selected forms are left out.
+"Show properties of" has three choices, saved in the comment as `0x68010003`: `1` Selected forms, `2` Folder, `3` Document. Folder is the default. Forms... can be used only with Selected forms.
+
+* With Folder, the selected forms are left out.
+* With Document, the forms are the Exchange client's own Document and Post forms, in place of the selected forms. The forms' name is `Document;Post`, and the tests are on `IPM.Document` and `IPM.POST`. The dialog's box still shows the forms that were selected.
 
 Several boxes give a `RES_AND`. The whole Advanced restriction is then wrapped in a `RES_COMMENT` whose "Show properties of" choice (`0x68010003`) is the dialog's.
+
+### Forms libraries
+
+Forms... opens Select Forms, which picks forms from a forms library. Its list of libraries had the folder's own library (here the Inbox), the organization's library for the user's locale (in the public folders), Personal Forms and Application Forms.
+
+Each form is an associated message in the library's folder. The list shows those whose:
+
+* `PR_MESSAGE_CLASS` is `IPM.Microsoft.FolderDesign.FormsDescription`;
+* flags (`0x68060003`) don't have `0x4`;
+* list of form hosts (`0x68051003`, multivalued) holds `0x00010005`.
+
+A row can be picked only if it is a plain row of the table (`PR_ROW_TYPE` `TBL_LEAF_ROW`). Picking it shows its comment, version and contact. Add adds the form. The forms' name in the Advanced dialog lists them separated by `;`, the last one added first.
+
+The description message keeps the form's properties (`IMAPIFormInfo`) in properties of its own:
+
+| Form property | Kept in the description as |
+|---|---|
+| `PR_MESSAGE_CLASS` | the form's message class (`0x6800001E`) |
+| `PR_DISPLAY_NAME` | `PR_DISPLAY_NAME` |
+| `PR_ICON` (`0x0FFC0102`) | the form's icon (`0x68240102`) |
+| `PR_MINI_ICON` (`0x0FFD0102`) | the form's small icon (`0x68230102`) |
+| `PR_COMMENT` (`0x3004001E`) | the form's comment (`0x6820001E`) |
+| `PR_FORM_VERSION` (`0x3301001E`) | the form's version (`0x6822001E`) |
+| `PR_FORM_CLSID` (`0x33020048`) | the form's class ID (`0x68040048`) |
+| `PR_FORM_CONTACT_NAME` (`0x3303001E`) | the form's contact (`0x6821001E`) |
+| `PR_FORM_CATEGORY` (`0x3304001E`) | the form's category (`0x6801001E`) |
+| `PR_FORM_CATEGORY_SUB` (`0x3305001E`) | the form's subcategory (`0x6802001E`) |
+| `PR_FORM_HOST_MAP` (`0x33061003`) | the list of form hosts (`0x68051003`) |
+| `PR_FORM_HIDDEN` (`0x3307000B`) | whether the form is hidden (`0x6803000B`) |
+| `PR_FORM_DESIGNER_NAME` (`0x3308001E`) | the form designer's name (`0x682D001E`) |
+| `PR_FORM_DESIGNER_GUID` (`0x33090048`) | the form designer's GUID (`0x682E0048`) |
+| `PR_FORM_MESSAGE_BEHAVIOR` (`0x330A0003`) | the form's message behavior (`0x68070003`) |
+| a named property (ID `0x8000` or more) | the ID less `0x1500` |
+
+The list also reads `0x682F001E`, `0x6808000B` and `0x68090048`, whose meanings weren't found. Installing a form writes `0x68060003` as `0`.
+
+**The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
+
+* the property records (`0x68340102`): one 48-byte `SMAPIFormProp` for each property, with its pointers stored as offsets;
+* the names (`0x6835001E`): text, each name ending in a line feed;
+* the named properties' names (`0x68360102`): UTF-16 text, each name ending in a line feed;
+* the rest (`0x68370102`): the display names, GUIDs and lists of values.
+
+In each record:
+
+* the display name is an offset into the rest;
+* the GUID of a named property is `-2` for `PS_MAPI`, `-3` for `PS_PUBLIC_STRINGS`, or else an offset into the rest;
+* a named property with a string name (`MNID_STRING`) has its name as an offset, in characters, into the named properties' names;
+* a property with a list of values (`FPST_ENUM_PROP`) has its list as an offset into the rest. Each value is 8 bytes, with its name as an offset into the names.
+
+Each line feed is turned into a NUL when the record is read.
 
 ### Form properties
 
@@ -207,6 +269,7 @@ The Advanced dialog lists properties of the selected forms, the document or the 
   * Equal To 0 matches nothing for either type.
 * **Several properties.** With one property set, the comment holds that property's `RES_AND`, and its "more than one" (`0x6001000B`) is false. With more, it holds a `RES_AND` of them, in the dialog's order, and "more than one" is true. A property that isn't set adds nothing.
 * **Where.** The form properties come after the selected forms and before the other boxes. They are kept whatever "Show properties of" says.
+* **From a library.** A text property defined by a form picked from a library was listed as a check box and a text box. Ticking it and typing `Apollo` gave the comment (kind `4`, "more than one" false) around `RES_EXIST` and `RES_CONTENT` (`0x50001`) on the property. A named property's tag is the ID the server gives its name in the mailbox. This was seen by running Outlook 97 with the CD's Exchange client.
 
 ## 6. Actions
 
@@ -258,6 +321,11 @@ Running the assistant in Outlook 97 with the CD's Exchange client showed:
 When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. The assistants' code reads that folder with these columns: `PR_MESSAGE_CLASS`, `PR_DAM_ORIGINAL_ENTRYID`, `PR_ENTRYID`, `PR_RULE_FOLDER_ENTRYID`, `PR_RULE_ID`, `PR_RULE_ERROR`, `PR_RULE_PROVIDER`, `PR_DAM_BACK_PATCHED`, `PR_CREATION_TIME` and `PR_RULE_IDS`.
 
 **Starting.** When Outlook starts the extension, the extension looks through the profile's stores for the Exchange mailbox: the store whose `PR_MDB_PROVIDER` is Exchange's private store. It opens the mailbox and its Deferred Action Folder (`PR_IPM_DAF_ENTRYID`). It also watches the profile's stores table.
+
+**Another user's mailbox.** Opening another user's Inbox (File, Open, Exchange Server Folder) logs on to that mailbox, but the extension doesn't watch its Deferred Action Folder. Running Outlook 97 with the CD's Exchange client, with Lee's Inbox shared with Kim for reading, showed:
+
+* Kim's alert rule, moved to Lee's Inbox, left a deferred action message in Lee's Deferred Action Folder when mail reached Lee, though its provider named Kim's profile. The message stayed, and New Items of Interest didn't appear.
+* In Lee's window, Tools had the Inbox Assistant as its fifth item. It showed Kim's own Inbox rules, not Lee's.
 
 **Store changes.** The extension keeps a list of the profile's stores. When the stores table reports a row added, removed or changed (`TABLE_ROW_ADDED`, `TABLE_ROW_DELETED`, `TABLE_ROW_MODIFIED`), the list is updated; other events, such as `TABLE_CHANGED`, are ignored. A change to the mailbox or to the default store makes the extension work out again whether only back-patched messages are handled (below).
 
