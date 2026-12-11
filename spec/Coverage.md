@@ -98,6 +98,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Another user's Inbox opened in Outlook 97: the assistants and the Rules Wizard with its deferred action messages | Ran it | [Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client), [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | The Out of Office Assistant next to the Rules Wizard in Outlook 97 | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Outlook 97 deleting a deferred error message for its own rule | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
+| Outlook 97's Delegates page: the delegate rule, the folders' permissions and `PR_EMS_AB_PUBLIC_DELEGATES`, adding and removing delegates, with the CD's Exchange client | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Form descriptions' `[Description]` keys, the conflict flag and the hidden flag | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
 

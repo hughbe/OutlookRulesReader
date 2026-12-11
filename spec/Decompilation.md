@@ -131,6 +131,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [16.5 Actions](#165-actions)
   * [16.6 Deferred actions](#166-deferred-actions)
   * [16.7 Outlook 97 converting these rules](#167-outlook-97-converting-these-rules)
+* [17. Outlook 97's Delegate Access extension (DLGSETP.DLL)](#17-outlook-97s-delegate-access-extension-dlgsetpdll)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -139,7 +140,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 
 | Version | Binaries studied | Findings |
 |---|---|---|
-| Outlook 97 | The Rules Wizard add-in, `docs/Internals/RULESWIZ.DLL`, disassembled. This shows how Outlook 97 writes and uses each field. From the Outlook 97 CD: `OUTLLIB.DLL` 8.01, `OUTLOOK.EXE`, `MSO97.DLL`, the type library `msoutl8.olb`, `outlook.srg`, the extension configuration files in `Addins`, and Exchange's client extension `EMSUIX32.DLL` 5.0.1457.3. | [§3](#3-outlook-97-ruleswizdll) |
+| Outlook 97 | The Rules Wizard add-in, `docs/Internals/RULESWIZ.DLL`, disassembled. This shows how Outlook 97 writes and uses each field. From the Outlook 97 CD: `OUTLLIB.DLL` 8.01, `OUTLOOK.EXE`, `MSO97.DLL`, the type library `msoutl8.olb`, `outlook.srg`, the extension configuration files in `Addins`, Exchange's client extension `EMSUIX32.DLL` 5.0.1457.3, and Outlook's Delegate Access extension `DLGSETP.DLL` 8.0. | [§3](#3-outlook-97-ruleswizdll), [§17](#17-outlook-97s-delegate-access-extension-dlgsetpdll) |
 | Outlook 98 | `OUTLLIB.DLL` from the Outlook 98 CD. | [§4](#4-outlook-98) |
 | Outlook 2000 | `OUTLLIB.DLL` and its Turkish resource DLL `1055/OUTLLIBR.DLL` from an Outlook 2000 CD. | [§5](#5-outlook-2000) |
 | Outlook 2002 | `OUTLLIB.DLL` and `IMPMAIL.DLL` from an English Outlook 2002 CD. | [§6](#6-outlook-2002) |
@@ -3830,6 +3831,14 @@ Each routine gets this thread's context (`0x6C786F17`), with the MAPI session at
   * Its columns: `0x6800001E`, `PR_DISPLAY_NAME`, `0x68040048`, `PR_ROW_TYPE`, `0x6801001E`, `0x6802001E`, `PR_DEPTH`, `0x682F001E`, `0x68070003`, `0x68060003`, `0x6808000B`, `0x68090048` and `PR_MESSAGE_CLASS`.
   * Add is enabled only when the selected row's `+0x48` is `1`, its `PR_ROW_TYPE` `TBL_LEAF_ROW`.
   * The form information's properties map to the description's at `0x6C7578AC`; a named property's ID is moved down by `0x1500`. Installing a form (`0x6C744C63`) writes `0x68060003` as `0`.
+* **Installing a form from its `.cfg`** (`0x6C744C40`, one `SetProps` of `0x17` values). The `[Description]` keys are read at `0x6C743780`–`0x6C743940` into the installer's object:
+  * `Locale` `+0x130`, `DesignerTool` `+0x154` (written as `0x682D001E`), `DesignerToolGuid` `+0x160` (`0x682E0048`), `DesignerRuntimeGuid` `+0x180` (`0x68090048`), `Number` `+0xCC` (`0x682B001E`), `ComposeInFolder` `+0x190` and `ComposeCommand` `+0x194` (`0x682F001E`).
+  * `0x68070003` is `ComposeInFolder` made `0` or `1` (`cmp ebx, 1; sbb; inc`).
+  * `0x6808000B` comes from `0x6C75DB80`, which looks the MAPINAMEID {`0x6C7352E0` = {77F69534-6B7D-101B-9F0D-00AA003BA905}, `MNID_ID`, `0`} up in the form's property set (`+0x12C`) and gives its value; the property is true if that value isn't `0`, false if it isn't there.
+* **Reading `0x6808000B`** (`0x6C752980`). It reads `0x68040048`, `0x68090048`, `PR_FORM_HOST_MAP`'s description property (`0x68051003`) and `0x6808000B` (tags at `0x6C7329B0`) and gives back the class ID and runtime GUID. When its third argument is set and `0x6808000B` is missing or false, it returns `0x01003441`.
+  * `IMAPIFormMgr::IsInConflict` (slot 14 of the vtable at `0x6C732A20`, `0x6C755E30`) calls it with the argument `1` (`0x6C755E84`).
+  * `IMAPIFormMgr::LoadForm` (slot 4, `0x6C7548C0`) passes `0x800` of the message status it reads with `GetProps` (`0x6C754A40`); MS-OXCMSG 2.2.1.8 names `0x00000800` of `PidTagMessageStatus` msInConflict.
+* **The flags `0x68060003`.** `0x6C73C520` sets `0x4` (`0x6C73CD65`) when a copied property list has `0x68060003`; `0x6C748730` sets `0x2`, and `0x1` too when its argument is set (`0x6C748882`); `0x6C761D10` sets `0x2` (`0x6C761FEE`).
   * Run: the list of libraries had the Inbox, the public folders' forms library for the user's locale, Personal Forms and Application Forms. A form picked from the Inbox and one from the public library gave the forms' name `Leave Request;Expense Report`, the last added first, and a `RES_OR` of `RES_CONTENT` (`0x40002`) on each form's class. The panel showed the form's comment, version and contact; "Form Number" stayed empty.
 * **A form's property definitions** (`0x6C75B700`). On Close the description is opened again, and `0x68340102`, `0x6835001E`, `0x68360102` and `0x68370102` are read. `0x6C75B540` (record, names, rest, named properties' names, GUID cursor) turns each `0x30`-byte record's offsets into pointers: `pszDisplayName` (`+0x14`) into `0x6837`; `lpguid` (`+0x08`) `-2` for `PS_MAPI` and `-3` for `PS_PUBLIC_STRINGS`, else into `0x6837`; for `MNID_STRING` (`+0x0C`), `+0x10` in characters into `0x6836`; for `FPST_ENUM_PROP` (`+0x18`), `pfpev` (`+0x2C`) into `0x6837`, whose 8-byte entries' names point into `0x6835`, and `nmidIdx` the same way. Each `\n` is made a NUL.
   * Run (`test_a_form_s_property_from_its_library_description_gives_a_form_property_test`): a text property `PS_PUBLIC_STRINGS` "Project" was listed as a window with a check box and a rich edit control. Ticking it and typing "Apollo" gave the comment of kind `4` around a `RES_AND` of `RES_EXIST` and `RES_CONTENT` (`0x50001`) on the ID the server gave the name.
@@ -3961,11 +3970,34 @@ Outlook 97's conversion was run on the actions above (`test_conversion_of_inbox_
 * **People.** The address list is built at `0x100276DC`: `PR_DISPLAY_NAME`, `PR_RECIPIENT_TYPE` `1`, `PR_SEARCH_KEY` from the test, `PR_ADDRTYPE` pointing at the same string as the display name (`0x1002772E`), `PR_ENTRYID` and `PR_DISPLAY_TYPE` from the comment.
 * **Bitmasks** (`0x10028CB0`: rule, tag, mask, relation, "exception"). Only `PR_MESSAGE_FLAGS` with bit `0x10` gives `0x00DE` or `0x020A`. Anything else asks for `0x00DD` (`0x10028EB3`), or `0x0209` as an exception (`0x10028D64`); the lookup returns `0`, and adding the element faults at `0x1003B7CB`, as for `0x013D` ([§3.6](#36-checked-by-running-it)).
 * **Words.** A `RES_OR` of `RES_CONTENT` tests of one property gave no element, and the rest of the rule was converted.
-* **The Inbox Assistant's own rules** (`test_the_rules_wizard_converts_none_of_the_inbox_assistant_s_own_rules` and `test_converting_an_inbox_assistant_rule_with_no_name_ends_outlook` in `tests/test_exchange.py`, with the CD's Exchange client and a rule the Inbox Assistant had saved).
+* **The Inbox Assistant's own rules** (`test_the_rules_wizard_converts_none_of_the_inbox_assistant_s_own_rules`, `test_converting_an_inbox_assistant_rule_with_no_name_ends_outlook_if_the_server_gives_an_error` and `test_converting_an_inbox_assistant_rule_with_provider_data_and_an_empty_name` in `tests/test_exchange.py`, with the CD's Exchange client and a rule the Inbox Assistant had saved).
   * `0x10035DD3` reads one rule (by index): `GetRowCount`, `SeekRow`, `SetColumns` with `PR_RULE_PROVIDER_DATA` alone (`0x10084D50`) and `QueryRows(1)`. It then allocates the value's `cb` (`MAPIAllocateBuffer`, `0x10035ECF`) without checking the type.
   * The column was `PT_ERROR`, so `cb` was `MAPI_E_NOT_FOUND`. `MAPIAllocateBuffer` failed (no heap gives `0x8004010F` bytes), the routine returned `E_FAIL`, and the caller left the loop (`0x100442D6` to `0x1004475E`). No `RopModifyRules` was sent and no message shown.
-  * With provider data, the routine went on: `SetColumns` with the 8 tags at `0x10084D18`, `QueryRows(1)`, then `strlen` of the eighth, `PR_RULE_NAME` (`0x10036092`–`0x100360A4`), whose value was `0x8004010F`: an access violation at `0x100360A4`.
+  * With provider data, the routine went on: `SetColumns` with the 8 tags at `0x10084D18`, `QueryRows(1)`, then `strlen` of the eighth, `PR_RULE_NAME` (`0x10036092`–`0x100360A4`). With the server giving an error, its value was `0x8004010F`: an access violation at `0x100360A4`. With the server giving "", the rule was converted, named "Inbox Assistant rule #1", and the Inbox Assistant's rule was turned off.
 * **Form properties** (`test_conversion_of_inbox_assistant_form_properties`). A test of one value on a form property, with its `RES_EXIST` and comment or as a bare `RES_CONTENT`, was refused with "Inbox Assistant rule #1 failed to import; its type is not supported.", for text, numbers, yes/no, dates, decimals and two properties. A `RES_OR` of `RES_CONTENT` or `RES_PROPERTY` tests of one form property gave no element, nor did its `RES_EXIST`: the rule was converted with no condition, or with only the subject beside it (`0x00CD`). The Inbox Assistant's rule was turned off each time.
+
+## 17. Outlook 97's Delegate Access extension (DLGSETP.DLL)
+
+Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
+
+`DLGSETP.DLL` 8.0 ("Microsoft Outlook Delegate Access Extension") is from `Office/` on the Outlook 97 CD (SHA-256 `3b668bef…200c`, image base `0x6E470000`). Setup installs it with `DLGSETP.ECF` in Core Files. It imports MAPI, the C runtime, OLE, common controls and Windows. It was run in Outlook 97 with the CD's Exchange client (`tests/test_exchange.py`), where it loaded at `0x6E560000`; the addresses below are the image's.
+
+* **Dialogs.** 2255 is the Delegates page: list 1102, Add... 1105, Remove 1106, Permissions... 1107, Properties... 1108, and 1110, "Send meeting requests and responses only to my delegates, not to me". 2256 is Delegate Permissions: the six role boxes 1210–1215 (Calendar, Tasks, Inbox, Contacts, Notes, Journal), 1230 "Delegate receives copies of meeting-related messages sent to me" and 1231, the summary message. Strings 4–7 are the role names; 20–35 are the summary message's text, not sent in these runs.
+* **Roles.** The rights for choices 1–4 are at `0x6E480010`: `0`, `0x1`, `0x1B`, `0x7B`. The rights-to-choice lookup (`0x6E47676C`) gives 5 for rights not in the table. A new delegate's choices are at `0x6E480020`: 4, 4, 1, 1, 1, 1 (Editor on Calendar and Tasks, None on the rest).
+* **Reading.** Run, with every MAPI call through a vtable logged:
+  * The user's address book entry (`IAddrBook::OpenEntry`), then `PR_EMS_AB_PUBLIC_DELEGATES` opened as an `IABContainer` (`0x6E4755DE`) and its contents table: the delegates listed.
+  * The Inbox's rules: `OpenProperty(PR_RULES_TABLE, IExchangeModifyTable)` (`0x6E47DA16`), then the columns `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS`, `PR_RULE_PROVIDER`, `PR_RULE_LEVEL` and `PR_RULE_NAME`, and up to 0x400 rows.
+  * Each folder's `PR_ACL_TABLE` (`0x6E47D5E8`), with the columns `PR_ENTRYID`, `PidTagMemberRights` and `PidTagMemberName`. The Freebusy Data folder is found by its display name (`FindRow`).
+* **Remove** (`0x6E4793EB`) takes the selected names (`LB_GETSELCOUNT`, `LB_GETSELITEMS`, `LB_GETTEXT`), finds each delegate's row by `PR_DISPLAY_NAME` and marks it removed: its `0x6001000B` became `1` in the run.
+* **Saving** (`0x6E4777C4`, called from the page's Apply at `0x6E478C25`):
+  * It queries the delegates' rows and blanks every row marked removed.
+  * The delegate list (`+0x158`) compares the old list with the new (`0x6E4756B5`): `IABContainer::DeleteEntries` (`0x6E4757EA`) for each delegate removed, `CopyEntries` (`0x6E475847`) for each added.
+  * The permissions (`+0x12C`) are written to each folder.
+  * The rule (`0x6E476FC5`). Its actions (`0x6E476DF8`) take each row whose private data `0x60000102` has bit 2 at `+0x18`, the "receives copies" box, and pass them to `IAddrBook::PrepareRecips` with `PR_SEARCH_KEY`, `PR_EMAIL_ADDRESS`, `PR_ENTRYID`, `PR_RECIPIENT_TYPE`, `PR_OBJECT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE`. The condition is made at `0x6E476B90`. With no such row there are no actions.
+  * The rule list (vtable `0x6E472B50`) then finds the delegate rule (slot 2, `0x6E47A04C`) by the two values at `0x6E480068`: `PR_RULE_PROVIDER` "Schedule+ EMS Interface" (`0x6E472AA4`) and `PR_RULE_NAME` "" (`0x6E472AA0`), set at `0x6E47590A`. The match (`0x6E474B8D`) finds each property by its exact tag and compares it with `RELOP_EQ`, so a row whose `PR_RULE_NAME` is an error doesn't match. Found, the rule is changed (slot 5) or, with no actions, deleted (slot 3); not found, it is added (slots 9 and 4).
+  * The commit (`0x6E47E370`) writes every rule in the list with one `ModifyTable`, `ROWLIST_REPLACE` and a `ROW_ADD` for each. The permissions are written the same way.
+* **Run.** With the server returning an error for `PR_RULE_NAME`, the page opened again didn't find its rule, and its actions step found no row with the "receives copies" bit, so nothing was changed: removing a delegate wrote the old rule back, still naming them. With the server returning "", removing a delegate rewrote the rule without them. This is why [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) concludes that Exchange 5.0 returned "".
+* **Not checked.** The summary message (1231), Permissions... and Properties... on the page, and "This account represents a conference room or other resource" (1109, hidden).
 
 ## Appendix. Open questions
 

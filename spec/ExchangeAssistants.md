@@ -16,6 +16,7 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 * [8. Running actions on the client](#8-running-actions-on-the-client)
 * [9. Rules in Error](#9-rules-in-error)
 * [10. Rule descriptions](#10-rule-descriptions)
+* [11. The delegate rule](#11-the-delegate-rule)
 
 ## 1. The assistants and their dialogs
 
@@ -45,7 +46,8 @@ The same code also serves a *Folder Assistant*, whose rules "will be applied to 
 * Its button, Folder Assistant..., is on the Administration tab of a folder's Properties.
 * The button is on only for a folder in Exchange's public store whose user is one of its owners.
 * A mailbox or personal folder has the tab too, but there only "Initial view on folder" can be changed, by an owner.
-* A user who is neither an owner nor a contact of the folder gets no Administration tab. Instead, the extension's tabs are Summary, which reads the folder's permissions and names the user's role (such as Reviewer), and Internet News. An owner gets Administration, Form, Permissions and Internet News.
+* The same holds for a folder in another user's mailbox. Opened from File, Open, Exchange Server Folder, its owner gets Administration, Form and Permissions, with Folder Assistant... off, and no Internet News. A Reviewer or Editor of it gets only Summary, which names the role.
+* A user who is neither an owner nor a contact of a public folder gets no Administration tab. Instead, the extension's tabs are Summary, which reads the folder's permissions and names the user's role (such as Reviewer), and Internet News. An owner gets Administration, Form, Permissions and Internet News.
 * The Administration tab reads the folder's details the first time it is drawn: `PR_ADDRESS_BOOK_ENTRYID` (the folder's directory entry), `PR_DEFAULT_VIEW_ENTRYID`, and two true/false properties that Microsoft's documents don't name. The drag/drop posting flag (`0x3FE5000B`) picks "Drag/Drop posting is a": the first choice, Move/Copy, when false, and the second when true. The owners-only flag (`0x3FE4000B`), for a public folder, picks "Owners only" over "All users with access permission" when true. If the folder has no directory entry, the tab shows "Information on the Administration tab could not be displayed." and leaves every control off, Folder Assistant... included.
 
 Its window is like the Inbox Assistant's. Its Edit Rule dialog says "Sent directly to" and "Copied (Cc) to" without "me", and its actions are Return to Sender, Delete, Reply with and Forward: there is no Alert with, Move to, Copy to or Custom. Its rules are saved to the folder's own rules table, in the same way as the Inbox Assistant's ([§3](#3-rule-properties)).
@@ -96,6 +98,7 @@ This was seen by running Outlook 97 with the CD's Exchange client, as the folder
 | Inbox Assistant | `MSFT:TDX Rules` |
 | Out of Office Assistant | `MSFT:TDX OOF Rules` |
 | Folder Assistant | `MSFT:TDX Rules`. Its list also takes rules whose provider is `MSFT:MR`, the moderated folder rules. |
+| Outlook 97's Delegates page (not an assistant, [§11](#11-the-delegate-rule)) | `Schedule+ EMS Interface` |
 
 An Inbox or Out of Office rule that needs this computer has the profile's GUID after the name, as 32 uppercase hex digits, as in `MSFT:TDX Rules4A0F…`. A Folder Assistant rule never has one.
 
@@ -228,7 +231,23 @@ The description message keeps the form's properties (`IMAPIFormInfo`) in propert
 | `PR_FORM_MESSAGE_BEHAVIOR` (`0x330A0003`) | the form's message behavior (`0x68070003`) |
 | a named property (ID `0x8000` or more) | the ID less `0x1500` |
 
-The list also reads `0x682F001E`, `0x6808000B` and `0x68090048`, whose meanings weren't found. Installing a form writes `0x68060003` as `0`.
+Installing a form from its configuration file (`.cfg`) writes, besides these, keys of the file's `[Description]` section:
+
+| `[Description]` key | Kept in the description as |
+|---|---|
+| `Number` | the form's number (`0x682B001E`) |
+| `ComposeCommand` | the form's compose command (`0x682F001E`) |
+| `ComposeInFolder` | the form's message behavior (`0x68070003`): `1` if set, else `0` |
+| `DesignerTool` | the form designer's name (`0x682D001E`) |
+| `DesignerToolGuid` | the form designer's GUID (`0x682E0048`) |
+| `DesignerRuntimeGuid` | the form designer's runtime GUID (`0x68090048`) |
+
+It also writes whether the form handles message conflicts (`0x6808000B`): true if the form's own properties have the named property {77F69534-6B7D-101B-9F0D-00AA003BA905}, ID `0`, set to a value other than `0`. The form manager reads it back:
+
+* `IsInConflict` treats a form without it as not handling conflicts;
+* `LoadForm` on a message whose `PR_MSG_STATUS` (`0x0E170003`) has `0x800` (msInConflict, MS-OXCMSG) does the same.
+
+Installing writes the flags (`0x68060003`) as `0`. Other code sets `0x4` (which hides the form from Select Forms), `0x2` and `0x1`; what `0x2` and `0x1` mean wasn't found.
 
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 
@@ -464,3 +483,50 @@ The actions are shown in the same way:
 | Do not process subsequent rules | nothing |
 
 They are joined with `; ` in this order: `REPLY; CUSTOM:Act; COPY TO:Archive; MOVE TO:Archive; FORWARD TO:Someone; ALERT:Sound, T; RETURN TO SENDER; DELETE`.
+
+## 11. The delegate rule
+
+Outlook 97's Delegate Access extension (`DLGSETP.DLL`) adds a Delegates page to Tools, Options. It isn't one of the assistants, but it keeps a rule in the same rules table.
+
+**The page.** Add... picks names from the address book ("Add Delegates"). Each new delegate then gets the Delegate Permissions dialog:
+
+* a role for each of Calendar, Tasks, Inbox, Contacts, Notes and Journal: None, Reviewer (can read items), Author (can read and create items) or Editor (can read, create, and modify items);
+* "Delegate receives copies of meeting-related messages sent to me";
+* "Automatically send a message to delegate summarizing these permissions".
+
+A new delegate starts with Editor on Calendar and Tasks, None on the rest, and the first box ticked. The page itself has Remove, Permissions..., Properties... and "Send meeting requests and responses only to my delegates, not to me".
+
+**Saving.** OK writes three things.
+
+* **Permissions.** Each of the six folders' permissions table (`PR_ACL_TABLE` (`0x3FE0000D`)) is written again with the delegates' rights. The Freebusy Data folder gets the Calendar's rights. A removed delegate is left out.
+
+  | Role | `PidTagMemberRights` |
+  |---|---|
+  | None | `0` |
+  | Reviewer | `0x1` (ReadAny) |
+  | Author | `0x1B` (ReadAny, Create, EditOwned, DeleteOwned) |
+  | Editor | `0x7B` (Author's, with EditAny and DeleteAny) |
+
+  None of them has FolderVisible (`0x400`).
+* **The delegates.** The user's `PR_EMS_AB_PUBLIC_DELEGATES` (`0x8015000D`) in the address book lists the delegates: the people who may send on the user's behalf. Added delegates are copied into it (`IABContainer::CopyEntries`), and removed ones deleted from it (`DeleteEntries`). The page lists the delegates from it when it opens.
+* **The rule.** The Inbox's rules are written with one `IExchangeModifyTable::ModifyTable` with `ROWLIST_REPLACE`. It holds every rule the page read when it opened, other providers' rules included, as `ROW_ADD`s, with the delegate rule added, changed or left out. So the other rules are kept, but the server gives each a new `PR_RULE_ID`.
+
+**The rule's properties:**
+
+| Property | Value |
+|---|---|
+| `PR_RULE_PROVIDER` | `Schedule+ EMS Interface` |
+| `PR_RULE_SEQUENCE` | `0` |
+| `PR_RULE_STATE` | `ST_ENABLED` |
+| `PR_RULE_LEVEL` | `0` |
+| `PR_RULE_CONDITION` | A `RES_AND` of three tests: `PR_MESSAGE_CLASS` starts with `IPM.Schedule.Meeting` (`RES_CONTENT`, `FL_PREFIX`); `PidTagDelegatedByRule` (`0x3FE3000B`) isn't there (`RES_NOT` of `RES_EXIST`); and either `PR_SENSITIVITY` isn't there or it isn't `2`, Private (`RES_OR` of `RES_NOT` `RES_EXIST` and `RELOP_NE`). |
+| `PR_RULE_ACTIONS` | One `OP_DELEGATE` naming every delegate whose "receives copies" box is ticked. "Send meeting requests and responses only to my delegates, not to me" adds `OP_DELETE` after it. |
+
+The rule has no `PR_RULE_NAME` or `PR_RULE_PROVIDER_DATA`. When no delegate has "receives copies" ticked, there is no delegate rule.
+
+Each delegate in the `OP_DELEGATE` is a recipient block of 11 properties: `PR_ENTRYID`, `PR_DISPLAY_NAME`, `PR_OBJECT_TYPE` (`6`, a mail user), `PR_DISPLAY_TYPE` (`0`), `PR_TRANSMITABLE_DISPLAY_NAME`, `PR_EMAIL_ADDRESS` (the Exchange DN), `PR_ADDRTYPE` (`EX`), `PR_SMTP_ADDRESS` (`0x39FE001E`), `PR_SEND_INTERNET_ENCODING` (`0x3A710003`, `0`), `PR_SEARCH_KEY` (`EX:` and the DN in capitals) and `PR_RECIPIENT_TYPE` (`1`, To). They are what the address book's `PrepareRecips` gives for the seven properties the page asks for. Two delegates make one `OP_DELEGATE` with two blocks.
+
+**Finding its rule.** The page finds its rule again by `PR_RULE_PROVIDER` and an empty `PR_RULE_NAME`, although it saves no name. **[Inferred]** So Exchange 5.0 returned an empty name for a rule saved without one. MS-OXORULE leaves a missing property's value to the server ("a default value or an error"). Removing a delegate then rewrites the rule without them.
+
+This was seen by running Outlook 97 with the CD's Exchange client: one delegate, two delegates, removing one, the two meeting options, and the page opened again.
+
