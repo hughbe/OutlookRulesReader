@@ -43,7 +43,7 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 * Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
 * The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
 
-**Which rules.** Outlook 97 gets this far only with rules that have provider data and a name, which the Inbox Assistant doesn't write ([§13](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)). Among those, any rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+**Which rules.** Outlook 97 gets this far only with rules that have provider data, and a name unless the server gives an empty one, which the Inbox Assistant doesn't write ([§13](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)). Among those, any rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
 **For a reader or writer.** Outlook 98 makes the same element for these actions, but it doesn't crash ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A rule containing `0x013D` still can't be loaded by any version.
 
@@ -198,7 +198,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 **What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA`, then its other properties, including `PR_RULE_NAME`. It doesn't check that either property is there. The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE).
 
 * With no provider data, Outlook takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. **[Inferred]** Since the rule is still on, Outlook asks again each time the Rules Wizard opens.
-* With provider data but no name, Outlook reads the error code as the address of the name, and ends with an access violation, as in [§1](#1-converting-some-inbox-assistant-rules-crashes-outlook-97).
+* With provider data but no name, it depends on the server, which may give a default value or an error for the missing name (MS-OXORULE). With an error, Outlook reads the error code as the address of the name, and ends with an access violation, as in [§1](#1-converting-some-inbox-assistant-rules-crashes-outlook-97). With an empty name, as Exchange 5.0 gave ([Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule)), the rule is converted under the name "Inbox Assistant rule #1", and the Inbox Assistant's rule is turned off.
 
 So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 
@@ -206,7 +206,7 @@ So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 
 * Outlook 97 without the Rules Wizard: Tools, Inbox Assistant, Add Rule, "Hello" in Subject, Delete, OK. The server got one rule, with `MSFT:TDX Rules` and no provider data or name.
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged.
-* The same rule given provider data by hand: Outlook ended with the error `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
+* The same rule given provider data by hand: with the server giving an error for the name, Outlook ended with the error `STATUS_ACCESS_VIOLATION` (`0xC0000005`); with the server giving "", the rule was converted and uploaded as a `RuleOrganizer` rule named "Inbox Assistant rule #1".
 
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with both properties.
 
