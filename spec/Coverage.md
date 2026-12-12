@@ -89,6 +89,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Moderated public folders: the dialog's checks, Check Names, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | A moderated folder's Custom Response template | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| Outlook 97 opening the server's non-delivery report | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A distribution list as a moderated folder's moderator | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | "Show rules for all profiles" turned off, in Outlook 97 | Ran it | [Exchange assistants §2](ExchangeAssistants.md#2-which-rules-belong-to-which-assistant) |
 | The Out of Office Assistant in Outlook 97: the state, the AutoReply text and its rules | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
 | Alerts, failed client actions and the server's deferred errors, through the CD's Exchange client | Ran it | [Exchange assistants §9](ExchangeAssistants.md#9-rules-in-error) |
@@ -100,8 +102,13 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Outlook 97 deleting a deferred error message for its own rule | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Outlook 97's Delegates page: the delegate rule, the folders' permissions and `PR_EMS_AB_PUBLIC_DELEGATES`, adding and removing delegates, with the CD's Exchange client | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
 | The Delegates page's summary message, Permissions... and Properties... (the server's mail user template), and the free/busy settings it saves | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
-| The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Read the code | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
-| Form descriptions' `[Description]` keys, the conflict flag and the hidden flag | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| The assistants' rules run on a server written from MS-OXORULE: AutoReply, Reply with, Return to Sender, a moderated folder and the delegate rule | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Outlook 97 opening a delegated meeting request | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A delegate answering a meeting request in Outlook 97: the delegate rule's copy, and the request in the manager's Inbox | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Form descriptions' `[Description]` keys, and the conflict flag and flags a form is installed with | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| A form's conflict flag set by its named property, and the flags `0x4`, `0x2` and `0x1` | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
@@ -147,7 +154,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
 | [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
-| [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it, for Outlook 97's side |
+| [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-loses-a-custom-actions-export-number) | Ran it |
 
