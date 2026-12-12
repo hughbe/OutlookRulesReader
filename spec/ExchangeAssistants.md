@@ -254,10 +254,17 @@ Installing writes the flags (`0x68060003`) as `0`. A form with no such entry was
 
 **The Forms Manager.** Tools, Options, the Exchange Server page's Manage Forms... opens the Forms Manager, and so does Manage... on a folder's Forms page. It shows two libraries side by side. From Tools, Options they are the organization's library for the user's locale on the left and Personal Forms on the right. Personal Forms is kept in the mailbox's Common Views folder. From a folder, the folder's own library is on the right.
 
-* **Copy** copies the selected form's description to the other library, with `0x2` added to the flags. It did this from the organization's library to Personal Forms, from Personal Forms to the organization's library, and to a folder's library.
+* **Copy** copies the selected form's description to the other library, with `0x2` added to the flags. It did this from the organization's library to Personal Forms, from Personal Forms to the organization's library, and to a folder's library. The copy also gets a record of where it came from (`0x68280102`): the original's store entry ID, then the original's own entry ID, each after its size in 4 bytes. The other list shows the copy at once.
+* **Update** is enabled only when every selected form's flags have `0x2` and the library they are in can be changed. It opens the original by the copy's record and copies it over the copy again, so the copy gets the original's properties and flags with `0x2` added. If the copy's flags have `0x1`, Update works differently:
+  * it doesn't copy the original's attachments, or the original's own record;
+  * it leaves only one host in the form's host map (`0x68051003`): the one Outlook itself runs on (`0x00010005` in the run);
+  * the flags become the original's with `0x1` added, and `0x2` isn't added.
+
+  So a form with `0x1` is kept as a copy for this computer's host only. Nothing on the Outlook 97 CD adds `0x1` to a form that doesn't already have it; Update only keeps it.
+* **Delete** asks "Do you want to delete the selected form(s)?", and with Yes deletes the selected forms' descriptions.
 * **Install...** installs a form from its `.cfg` into the library on the right, with the flags `0`. Its Form Properties dialog has a Hidden box, which sets whether the form is hidden (`0x6803000B`) and leaves the flags alone.
 
-The code Copy uses also adds `0x1` when its caller asks; Copy doesn't. Other code adds `0x4`, which hides the form from Select Forms. What `0x1` and `0x4` mean wasn't found.
+**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache (`FRMCACHE.DAT` in the Windows `FORMS` folder). The copy keeps only the host Outlook runs on in its host map, and has `0x4` added to its flags. Select Forms leaves out forms whose flags have `0x4`, so it never lists these cached copies. The description in the library keeps its own flags.
 
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 

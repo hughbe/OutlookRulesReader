@@ -109,7 +109,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Meeting responses and cancellations through the delegate rule, opened in Outlook 97 | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Form descriptions' `[Description]` keys, and the conflict flag and flags a form is installed with | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | A form's conflict flag set by its `[Extensions]` entry, and the Forms Manager's Copy (the flags `0x2`) and Install... with Hidden | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
-| The form flags `0x4` and `0x1` | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| The form flags `0x4` (opening an item caches its form) and `0x1` (kept by Update), and the Forms Manager's Update and Delete | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
