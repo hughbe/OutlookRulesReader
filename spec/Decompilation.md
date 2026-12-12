@@ -131,6 +131,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [16.5 Actions](#165-actions)
   * [16.6 Deferred actions](#166-deferred-actions)
   * [16.7 Outlook 97 converting these rules](#167-outlook-97-converting-these-rules)
+  * [16.8 On the server](#168-on-the-server)
 * [17. Outlook 97's Delegate Access extension (DLGSETP.DLL)](#17-outlook-97s-delegate-access-extension-dlgsetpdll)
 * [Appendix. Open questions](#appendix-open-questions)
 
@@ -3976,6 +3977,15 @@ Outlook 97's conversion was run on the actions above (`test_conversion_of_inbox_
   * With provider data, the routine went on: `SetColumns` with the 8 tags at `0x10084D18`, `QueryRows(1)`, then `strlen` of the eighth, `PR_RULE_NAME` (`0x10036092`–`0x100360A4`). With the server giving an error, its value was `0x8004010F`: an access violation at `0x100360A4`. With the server giving "", the rule was converted, named "Inbox Assistant rule #1", and the Inbox Assistant's rule was turned off.
 * **Form properties** (`test_conversion_of_inbox_assistant_form_properties`). A test of one value on a form property, with its `RES_EXIST` and comment or as a bare `RES_CONTENT`, was refused with "Inbox Assistant rule #1 failed to import; its type is not supported.", for text, numbers, yes/no, dates, decimals and two properties. A `RES_OR` of `RES_CONTENT` or `RES_PROPERTY` tests of one form property gave no element, nor did its `RES_EXIST`: the rule was converted with no condition, or with only the subject beside it (`0x00CD`). The Inbox Assistant's rule was turned off each time.
 
+### 16.8 On the server
+
+Supports [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server). The rules were saved by running Outlook 97 with the CD's Exchange client, then mail was delivered by the test server, which runs a folder's rules as MS-OXORULE 3.2.5.1 describes (`tests/test_exchange.py`):
+
+* **AutoReply** (`test_the_server_sends_the_out_of_office_assistant_s_autoreply_once_to_each_sender`). `OP_OOF_REPLY`'s data was the Inbox's FID, the template's MID and a zero GUID. Lee's two messages got one reply; Sam's with `PidTagAutoResponseSuppress` `0x10` got none and the next got one. After `PR_OOF_STATE` was cleared and set again, Lee got a second.
+* **Reply with** (`test_the_server_sends_the_inbox_assistant_s_reply_with_template`). The reply had the template's `PR_NORMALIZED_SUBJECT` and `PR_BODY`; a message with `PidTagAutoResponseSuppress` `0x20` got none. With the template deleted, the server wrote a deferred error message with `PR_RULE_ERROR` `0x0A` ("Error retrieving the reply template").
+* **Return to Sender** (`test_the_server_runs_the_folder_assistant_s_return_to_sender_rule`). Alt+E ticked it; the rule's `OP_BOUNCE` data was `0x26`.
+* **Moderated folders** (`test_the_server_runs_the_moderated_folder_s_rules`). Sam's item was forwarded to Kim and answered from the reply template, and wasn't kept. Kim's was kept with `PR_INTERNET_APPROVED` `kim@example.com`.
+
 ## 17. Outlook 97's Delegate Access extension (DLGSETP.DLL)
 
 Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
@@ -4007,10 +4017,12 @@ Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
   The loader sets bit 0 from `+0x10`, bit 1 from `+0x14`, and bit 2 when `+0` is `1` (`0x6E479B95`–`0x6E479BC1`). Saving writes the three back the same way (`0x6E479CC6`). The page ticks 1110 from bit 0, inverted (`0x6E4786BD`), and 1109 from bit 2. If loading fails, it turns off 1105, 1109 and 1110 (`0x6E478794`).
   * In the runs, ticking 1110 changed the saved `PidTagScheduleInfoDelegatorWantsCopy` from true to false.
   * Setting `PidTagScheduleInfoResourceType` or `0x686D000B` on the server's message while Outlook ran didn't change the page.
+  * Set to `1` before Outlook started (`test_the_hidden_resource_box_shows_the_free_busy_message_s_resource_type`), it ticked 1109, which stayed hidden. OK kept `1`; after a click sent to 1109, OK wrote `0`.
 * **The summary message** (`test_the_delegate_summary_message_reaches_the_delegate_and_stays_in_the_outbox`). With 1231 ticked, OK made a message in the Outbox, passed the delegate to `IAddrBook::PrepareRecips` and `IMessage::ModifyRecipients`, and submitted it (`RopSubmitMessage`). The delegate received it.
   * EMSMDB writes an Exchange recipient's DN in the `RecipientRow` against the server's `szDNPrefix` (`EMSMDB32.DLL`, `0x6C0CE142`–`0x6C0CE196`). It upper-cases each letter of the DN in place and compares it with the prefix's character, then stops at the first that differs. That count (at most 255) is `AddressPrefixUsed`, and the rest of the DN follows.
   * With a prefix of `/o=Example/…`, only "/" matched. The row carried `1` and `O=Example/ou=Site/cn=Recipients/cn=lee`, and the server built `/O=Example/…` back from the prefix.
 * **Permissions...** (`test_delegate_permissions_from_the_delegates_page_change_a_folder_s_rights`) opened "Delegate Permissions: Lee Park" with the roles as saved. Changing Inbox to Reviewer saved `0x1` on Kim's Inbox.
+* **The rule on the server** (`test_the_server_runs_the_delegate_rule`). Mail delivered to Kim with the delegate rule saved: a meeting request reached Lee with Kim's `PidTagReceivedRepresenting*` and `PidTagDelegatedByRule`; one already delegated, a Private one and an ordinary message weren't delegated; with 1110 ticked, Kim's copy was deleted.
 * **Properties...** (`test_a_delegate_s_properties_are_the_address_book_s_details_from_the_server_s_template`) opened the address book's details, a property sheet from `WMSUI32.DLL`.
   * EMSABP asked the server for the template with `NspiGetTemplateInfo`: flags `0x61` (`TI_TEMPLATE` and the two help-file flags), display type `0` (`DT_MAILUSER`), code page 1252, locale `0x409`.
   * The server gave MS-OXOABKT §4.2's example template. The sheet was titled "Lee Park", with the tabs General, Organization, Phone/Notes, Member Of and E-mail Addresses.

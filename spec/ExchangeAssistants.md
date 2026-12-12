@@ -17,6 +17,7 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 * [9. Rules in Error](#9-rules-in-error)
 * [10. Rule descriptions](#10-rule-descriptions)
 * [11. The delegate rule](#11-the-delegate-rule)
+* [12. On the server](#12-on-the-server)
 
 ## 1. The assistants and their dialogs
 
@@ -302,7 +303,7 @@ The actions each check box of the Edit Rule dialog makes:
 | Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
 | Reply with | `OP_REPLY`, naming the template ([below](#reply-templates)). |
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
-| Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
+| Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`), which MS-OXORULE gives as "The message delivery was denied for other reasons" |
 
 So the Edit Rule dialog of the Inbox and Out of Office Assistants never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. The Folder Assistant writes `OP_BOUNCE` and `OP_DELETE`, and the Out of Office Assistant writes `OP_OOF_REPLY` only for its AutoReply rule ([§7](#7-the-autoreply-rule)). Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
 
@@ -498,7 +499,7 @@ A new delegate starts with Editor on Calendar and Tasks, None on the rest, and t
 
 * **Permissions...** opens Delegate Permissions ("Delegate Permissions: " and the name) for the selected delegate, with the roles as saved. A change is saved with the page.
 * **Properties...** shows the delegate's details from the address book. With Exchange, the address book builds them from the server's display template for a mail user (MS-OXOABKT), one tab for each of its tabbed pages. The fields are read-only.
-* The page also has a hidden box: "This account represents a conference room or other resource (hidden because direct scheduling with Outlook isn't supported)". Its tick is `PidTagScheduleInfoResourceType` (`0x68410003`) `1`. This comes from reading the code: the box is never shown.
+* The page also has a hidden box: "This account represents a conference room or other resource (hidden because direct scheduling with Outlook isn't supported)". Its tick is `PidTagScheduleInfoResourceType` (`0x68410003`) `1`. The box is never shown. With the property set to `1` before Outlook started, the page opened with the box ticked, still hidden, and OK kept `1`. With the box cleared by a click sent to it, OK wrote `0`.
 
 **Saving.** OK writes four things, and may send a message.
 
@@ -547,3 +548,15 @@ This was seen by running Outlook 97 with the CD's Exchange client. The runs cove
 * the summary message;
 * Permissions... and Properties....
 
+## 12. On the server
+
+The server, not the assistants, runs these rules. MS-OXORULE says what a server does with each action. The rules were run on a server written from MS-OXORULE, with mail sent to the mailbox or public folder once Outlook 97 had saved them. What a server puts in a reply or a report is that server's own; MS-OXORULE doesn't fix it.
+
+* **AutoReply.** `OP_OOF_REPLY` names its template in the form MS-OXORULE gives for a standard rule, so the server found it. The template's class, `IPM.Note.Rules.OofTemplate.Microsoft`, is the class MS-OXORULE suggests for the reply itself. `ST_KEEP_OOF_HIST` is what makes it "only once to each sender": MS-OXORULE keeps a list of the senders for such a rule and clears it when the mailbox leaves Out of Office. Each sender got one reply, and got another after Kim came back and went out again.
+* **Suppressing replies.** MS-OXORULE says a server sends no AutoReply when the message's `PidTagAutoResponseSuppress` (`0x3FDF0003`) has `0x10`, and no other reply when it has `0x20`.
+* **Reply with.** `OP_REPLY` names its template in the same form. The reply had the template's subject and text.
+* **Return to Sender.** The item didn't stay in the public folder, and the sender got a report.
+* **Moderated folders.** The server put the sender's directory entry ID in the property that "sent by a moderator" tests (`0x66520102`), as [§1](#moderated-folders) infers. An item from someone else was forwarded to the moderator, answered from the template and deleted. A moderator's item stayed, with `PR_INTERNET_APPROVED` set.
+* **The delegate rule.** MS-OXORULE says `OP_DELEGATE` sends the message again with the user's `PidTagReceivedRepresenting*` properties and `PidTagDelegatedByRule`. A meeting request for Kim reached Lee from Pat, with Kim as received representing. The rule's test of `PidTagDelegatedByRule` stops a delegated copy from being delegated again. A Private meeting request and an ordinary message weren't delegated. With "Send meeting requests and responses only to my delegates, not to me", `OP_DELETE` removed Kim's copy.
+
+Not checked: Outlook 97 opening a delegated meeting request.
