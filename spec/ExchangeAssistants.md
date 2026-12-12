@@ -245,12 +245,26 @@ Installing a form from its configuration file (`.cfg`) writes, besides these, ke
 
 A form installed with all six keys, `ComposeInFolder=1` among them, kept each one this way.
 
-It also writes whether the form handles message conflicts (`0x6808000B`): true if the form's own properties have the named property {77F69534-6B7D-101B-9F0D-00AA003BA905}, ID `0`, set to a value other than `0`. The form manager reads it back:
+It also writes whether the form handles message conflicts (`0x6808000B`): true if the file's `[Extensions]` section gives the named property {77F69534-6B7D-101B-9F0D-00AA003BA905}, ID `0`, a value other than `0`. In MAPI's format for form configuration files, `[Extensions]` lists entries `Extension.`*x* `=` *name*, and each `[Extension.`*name*`]` section has `Type` (`3` for `PT_LONG`, `30` for `PT_STRING8`), `NmidPropset`, `NmidInteger` (or `NmidString`) and `Value`. A form installed with this property as `Type=3`, `Value=1` had the flag true; with `Value=0`, false. The form manager reads the flag back:
 
 * `IsInConflict` treats a form without it as not handling conflicts;
 * `LoadForm` on a message whose `PR_MSG_STATUS` (`0x0E170003`) has `0x800` (msInConflict, MS-OXCMSG) does the same.
 
-Installing writes the flags (`0x68060003`) as `0`. A form with no such named property was installed with the conflict flag false and the flags `0`. Other code sets `0x4` (which hides the form from Select Forms), `0x2` and `0x1`; what `0x2` and `0x1` mean wasn't found.
+Installing writes the flags (`0x68060003`) as `0`. A form with no such entry was installed with the conflict flag false and the flags `0`.
+
+**The Forms Manager.** Tools, Options, the Exchange Server page's Manage Forms... opens the Forms Manager, and so does Manage... on a folder's Forms page. It shows two libraries side by side. From Tools, Options they are the organization's library for the user's locale on the left and Personal Forms on the right. Personal Forms is kept in the mailbox's Common Views folder. From a folder, the folder's own library is on the right.
+
+* **Copy** copies the selected form's description to the other library, with `0x2` added to the flags. It did this from the organization's library to Personal Forms, from Personal Forms to the organization's library, and to a folder's library. The copy also gets a record of where it came from (`0x68280102`): the original's store entry ID, then the original's own entry ID, each after its size in 4 bytes. The other list shows the copy at once.
+* **Update** is enabled only when every selected form's flags have `0x2` and the library they are in can be changed. It opens the original by the copy's record and copies it over the copy again, so the copy gets the original's properties and flags with `0x2` added. If the copy's flags have `0x1`, Update works differently:
+  * it doesn't copy the original's attachments, or the original's own record;
+  * it leaves only one host in the form's host map (`0x68051003`): the one Outlook itself runs on (`0x00010005` in the run);
+  * the flags become the original's with `0x1` added, and `0x2` isn't added.
+
+  So a form with `0x1` is kept as a copy for this computer's host only. Nothing on the Outlook 97 CD adds `0x1` to a form that doesn't already have it; Update only keeps it.
+* **Delete** asks "Do you want to delete the selected form(s)?", and with Yes deletes the selected forms' descriptions.
+* **Install...** installs a form from its `.cfg` into the library on the right, with the flags `0`. Its Form Properties dialog has a Hidden box, which sets whether the form is hidden (`0x6803000B`) and leaves the flags alone.
+
+**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache (`FRMCACHE.DAT` in the Windows `FORMS` folder). The copy keeps only the host Outlook runs on in its host map, and has `0x4` added to its flags. Select Forms leaves out forms whose flags have `0x4`, so it never lists these cached copies. The description in the library keeps its own flags.
 
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 
@@ -571,5 +585,8 @@ The server, not the assistants, runs these rules. MS-OXORULE says what a server 
   * Outlook 97 reads Windows' time zones from the registry to send a meeting request. Without them it says "Cannot send this meeting request. Out of memory or system resources."
 * **A delegate answering.** Lee answered the same request two ways.
   * **The delegate rule's copy, in Lee's own Inbox.** Outlook 97 treated it as Lee's own request: the acceptance went to Sam from Lee alone, and the appointment went in Lee's Calendar. Outlook 97 doesn't read a copy's received representing properties.
-  * **The request in Kim's Inbox**, which Kim shared with Lee as Editor, opened with File, Open, Exchange Server Folder. Accepting asked "This meeting has been accepted and will be moved to your Calendar" with three choices: edit the response, send it now, or send none. Sent, the acceptance went to Sam from Lee on behalf of Kim: `PR_SENDER_NAME` "Lee Park" and `PR_SENT_REPRESENTING_NAME` "Kim Ellis". It went through Lee's own Outbox, with a copy in Lee's Sent Items. The appointment went in Kim's Calendar as busy and accepted, and the request left Kim's Inbox.
+  * **The request in Kim's Inbox**, opened with File, Open, Exchange Server Folder. Kim had given Lee Editor on Inbox on the Delegates page, so Lee's rights there were `0x7B`, without FolderVisible. MS-OXCPERM says a client MUST set FolderVisible with ReadAny, and says what a server does when FolderVisible is set but not when it isn't. **[Inferred]** Exchange 5.0 let a delegate open a folder with ReadAny alone, since the page never sets FolderVisible. Accepting asked "This meeting has been accepted and will be moved to your Calendar" with three choices: edit the response, send it now, or send none. Sent, the acceptance went to Sam from Lee on behalf of Kim: `PR_SENDER_NAME` "Lee Park" and `PR_SENT_REPRESENTING_NAME` "Kim Ellis". It went through Lee's own Outbox, with a copy in Lee's Sent Items. The appointment went in Kim's Calendar as busy and accepted, and the request left Kim's Inbox.
   * Left idle, Lee's Outlook also put the delegate rule's copy in Lee's own Calendar as tentative and not responded, as it does with any request it gets.
+* **Responses and cancellations.** The delegate rule's condition takes any class starting with `IPM.Schedule.Meeting`, so it delegates these too.
+  * **A response.** Kim sent Sam a meeting request, "Review", and Sam accepted it. The acceptance (`IPM.Schedule.Meeting.Resp.Pos`) reached Kim, and the rule sent Lee a copy, with Kim as received representing and `PidTagDelegatedByRule` true. Kim and Lee each opened theirs as "Accepted: Review - Meeting Response". Kim's form said "No attendees have declined."; Lee's said "Unknown".
+  * **A cancellation.** Outlook 97 has no command to cancel a meeting. Sam deleted "Planning" from his Calendar, and Outlook asked whether to send a cancellation: "Send cancellation and delete meeting" or "Delete without sending a cancellation". Sam sent it. Kim got the cancellation (`IPM.Schedule.Meeting.Canceled`), and the rule sent Lee a copy. Lee opened it as "Canceled: Planning - Meeting", with the time shown as Free. Sam's appointment went to his Deleted Items.

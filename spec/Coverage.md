@@ -105,9 +105,11 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
 | The assistants' rules run on a server written from MS-OXORULE: AutoReply, Reply with, Return to Sender, a moderated folder and the delegate rule | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Outlook 97 opening a delegated meeting request | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
-| A delegate answering a meeting request in Outlook 97: the delegate rule's copy, and the request in the manager's Inbox | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A delegate answering a meeting request in Outlook 97: the delegate rule's copy, and the request in the manager's Inbox with the Delegates page's Editor role | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Meeting responses and cancellations through the delegate rule, opened in Outlook 97 | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Form descriptions' `[Description]` keys, and the conflict flag and flags a form is installed with | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
-| A form's conflict flag set by its named property, and the flags `0x4`, `0x2` and `0x1` | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| A form's conflict flag set by its `[Extensions]` entry, and the Forms Manager's Copy (the flags `0x2`) and Install... with Hidden | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| The form flags `0x4` (opening an item caches its form) and `0x1` (kept by Update), and the Forms Manager's Update and Delete | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
