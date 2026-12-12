@@ -17,6 +17,7 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 * [9. Rules in Error](#9-rules-in-error)
 * [10. Rule descriptions](#10-rule-descriptions)
 * [11. The delegate rule](#11-the-delegate-rule)
+* [12. On the server](#12-on-the-server)
 
 ## 1. The assistants and their dialogs
 
@@ -73,9 +74,9 @@ Then it writes two rules to the folder, both with provider `MSFT:MR` and state `
 | Sequence | Condition | Actions |
 |---|---|---|
 | 1 | `RES_NOT` of "sent by a moderator" (below) | `OP_FORWARD` to the forward address, with flavor `3` (`FWD_PRESERVE_SENDER` and `FWD_DO_NOT_MUNGE_MSG`); `OP_REPLY` naming the template, with flavor `2` (`STOCK_REPLY_TEMPLATE`, the server's own text), seen with "Reply to new items with" ticked and Standard Response; `OP_DELETE` |
-| 2 | "sent by a moderator" | `OP_TAG` setting `PR_INTERNET_APPROVED` (`0x1030001E`) to the moderator's SMTP address |
+| 2 | "sent by a moderator" | `OP_TAG` setting `PR_INTERNET_APPROVED` (`0x1030001E`) to the forward address's SMTP address |
 
-"Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` `RELOP_EQ` for each moderator. It tests an Exchange property that Microsoft's documents don't name (`0x66520102`) against the moderator's `PR_ENTRYID`. **[Inferred]** That property holds the sender's directory entry ID, so the server forwards, answers and removes an item from anyone else, and an item from a moderator stays, with `PR_INTERNET_APPROVED` set. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post.
+"Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` for each moderator. It tests an Exchange property that Microsoft's documents don't name (`0x66520102`) against the moderator's `PR_ENTRYID`, with `RELOP_EQ`. When the moderator is a distribution list (`PR_OBJECT_TYPE` `8`), it uses `RELOP_MEMBER_OF_DL` (`0x64`) instead, which tests whether the sender is in the list. MS-OXCDATA says the property tested with `RELOP_MEMBER_OF_DL` must be the entry ID of a mail-enabled object in the address book. **[Inferred]** That object is the item's sender, so the server forwards, answers and removes an item from anyone else, and an item from a moderator stays, with `PR_INTERNET_APPROVED` set. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post.
 
 **Check Names.** A name typed in "Forward new items to" and checked with Check Names is looked up in the address book, and the entry found is put in the box. OK then saves the folder as if the entry had been picked with To....
 
@@ -302,7 +303,7 @@ The actions each check box of the Edit Rule dialog makes:
 | Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
 | Reply with | `OP_REPLY`, naming the template ([below](#reply-templates)). |
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
-| Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`) |
+| Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`), which MS-OXORULE gives as "The message delivery was denied for other reasons" |
 
 So the Edit Rule dialog of the Inbox and Out of Office Assistants never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. The Folder Assistant writes `OP_BOUNCE` and `OP_DELETE`, and the Out of Office Assistant writes `OP_OOF_REPLY` only for its AutoReply rule ([§7](#7-the-autoreply-rule)). Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
 
@@ -498,7 +499,7 @@ A new delegate starts with Editor on Calendar and Tasks, None on the rest, and t
 
 * **Permissions...** opens Delegate Permissions ("Delegate Permissions: " and the name) for the selected delegate, with the roles as saved. A change is saved with the page.
 * **Properties...** shows the delegate's details from the address book. With Exchange, the address book builds them from the server's display template for a mail user (MS-OXOABKT), one tab for each of its tabbed pages. The fields are read-only.
-* The page also has a hidden box: "This account represents a conference room or other resource (hidden because direct scheduling with Outlook isn't supported)". Its tick is `PidTagScheduleInfoResourceType` (`0x68410003`) `1`. This comes from reading the code: the box is never shown.
+* The page also has a hidden box: "This account represents a conference room or other resource (hidden because direct scheduling with Outlook isn't supported)". Its tick is `PidTagScheduleInfoResourceType` (`0x68410003`) `1`. The box is never shown. With the property set to `1` before Outlook started, the page opened with the box ticked, still hidden, and OK kept `1`. With the box cleared by a click sent to it, OK wrote `0`.
 
 **Saving.** OK writes four things, and may send a message.
 
@@ -547,3 +548,18 @@ This was seen by running Outlook 97 with the CD's Exchange client. The runs cove
 * the summary message;
 * Permissions... and Properties....
 
+## 12. On the server
+
+The server, not the assistants, runs these rules. MS-OXORULE says what a server does with each action. The rules were run on a server written from MS-OXORULE, with mail sent to the mailbox or public folder once Outlook 97 had saved them.
+
+* **Replies.** MS-OXORULE makes a reply from the template's properties, sent to the message's sender and the template's recipients. MS-OXOMSG sets the sender of a message the server sends: the mailbox owner, or, from a public folder, the folder as represented sender and no actual sender. The text a server uses for a stock reply (flavor `2`) is its own: MS-OXORULE calls it "an implementation detail".
+* **Reports.** MS-OXORULE asks only for "a reply message to the sender detailing why". MAPI's own non-delivery reports, as Outlook 97's MAPI writes them, have the class `REPORT.IPM.Note.NDR`, the subject "Undeliverable: " and the original subject, and come from "System Administrator". They have one recipient row for each recipient not reached, with the reason in `PR_REPORT_TEXT`, and hold the message as an embedded attachment. MAPI also copies the message's `PR_REPORT_TAG` (`0x00310102`) when it has one (read the code). The server's report for Return to Sender was written in the same form.
+
+* **AutoReply.** `OP_OOF_REPLY` names its template in the form MS-OXORULE gives for a standard rule, so the server found it. The template's class, `IPM.Note.Rules.OofTemplate.Microsoft`, is the class MS-OXORULE suggests for the reply itself. `ST_KEEP_OOF_HIST` is what makes it "only once to each sender". MS-OXORULE keeps a list of senders for such a rule: a sender is added whenever the rule's condition holds, even if no reply is sent. MS-OXCSTOR clears the lists whenever `PidTagOutOfOfficeState` is set. Each sender got one reply. A sender whose first message suppressed the reply got none for the second. Both got another after "In the Office", OK, "Out of the Office", OK.
+* **Suppressing replies.** MS-OXORULE says a server sends no AutoReply when the message's `PidTagAutoResponseSuppress` (`0x3FDF0003`) has `0x10`, and no other reply when it has `0x20`.
+* **Reply with.** `OP_REPLY` names its template in the same form. The reply had the template's subject and text.
+* **Return to Sender.** The item didn't stay in the public folder. The sender got a report whose one recipient row is the folder, with "The message delivery was denied for other reasons". Outlook 97 opened such a report in its report form: "Your message did not reach some or all of the intended recipients", with the original subject and the recipient not reached. A message Outlook 97 sends has `PR_SUBJECT_PREFIX` and `PR_NORMALIZED_SUBJECT` but no `PR_SUBJECT`. MS-OXCMSG makes `PidTagSubject` the two joined, and that is the report's original subject.
+* **Moderated folders.** The server put the sender's directory entry ID in the property that "sent by a moderator" tests (`0x66520102`), as [§1](#moderated-folders) infers. An item from someone else was forwarded, answered from the template on behalf of the folder, and deleted. A moderator's item stayed, with `PR_INTERNET_APPROVED` set to the forward address's SMTP address. With a distribution list as moderator, an item from a member of the list stayed.
+* **The delegate rule.** MS-OXORULE says `OP_DELEGATE` sends the message again with the user's `PidTagReceivedRepresenting*` properties and `PidTagDelegatedByRule`. A meeting request for Kim reached Lee from Pat, with Kim as received representing. The rule's test of `PidTagDelegatedByRule` stops a delegated copy from being delegated again. A Private meeting request and an ordinary message weren't delegated. With "Send meeting requests and responses only to my delegates, not to me", `OP_DELETE` removed Kim's copy.
+
+Not checked: Outlook 97 opening a delegated meeting request.

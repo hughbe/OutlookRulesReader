@@ -89,6 +89,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Moderated public folders: the dialog's checks, Check Names, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | A moderated folder's Custom Response template | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| Outlook 97 opening the server's non-delivery report | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A distribution list as a moderated folder's moderator | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | "Show rules for all profiles" turned off, in Outlook 97 | Ran it | [Exchange assistants §2](ExchangeAssistants.md#2-which-rules-belong-to-which-assistant) |
 | The Out of Office Assistant in Outlook 97: the state, the AutoReply text and its rules | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
 | Alerts, failed client actions and the server's deferred errors, through the CD's Exchange client | Ran it | [Exchange assistants §9](ExchangeAssistants.md#9-rules-in-error) |
@@ -100,7 +102,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Outlook 97 deleting a deferred error message for its own rule | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Outlook 97's Delegates page: the delegate rule, the folders' permissions and `PR_EMS_AB_PUBLIC_DELEGATES`, adding and removing delegates, with the CD's Exchange client | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
 | The Delegates page's summary message, Permissions... and Properties... (the server's mail user template), and the free/busy settings it saves | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
-| The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Read the code | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| The assistants' rules run on a server written from MS-OXORULE: AutoReply, Reply with, Return to Sender, a moderated folder and the delegate rule | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Outlook 97 opening a delegated meeting request | Not checked | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Form descriptions' `[Description]` keys, the conflict flag and the hidden flag | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
