@@ -89,6 +89,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Moderated public folders: the dialog's checks, Check Names, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | A moderated folder's Custom Response template | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| Outlook 97 opening the server's non-delivery report | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A distribution list as a moderated folder's moderator | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | "Show rules for all profiles" turned off, in Outlook 97 | Ran it | [Exchange assistants §2](ExchangeAssistants.md#2-which-rules-belong-to-which-assistant) |
 | The Out of Office Assistant in Outlook 97: the state, the AutoReply text and its rules | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
 | Alerts, failed client actions and the server's deferred errors, through the CD's Exchange client | Ran it | [Exchange assistants §9](ExchangeAssistants.md#9-rules-in-error) |
