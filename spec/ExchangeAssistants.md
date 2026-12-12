@@ -243,12 +243,14 @@ Installing a form from its configuration file (`.cfg`) writes, besides these, ke
 | `DesignerToolGuid` | the form designer's GUID (`0x682E0048`) |
 | `DesignerRuntimeGuid` | the form designer's runtime GUID (`0x68090048`) |
 
+A form installed with all six keys, `ComposeInFolder=1` among them, kept each one this way.
+
 It also writes whether the form handles message conflicts (`0x6808000B`): true if the form's own properties have the named property {77F69534-6B7D-101B-9F0D-00AA003BA905}, ID `0`, set to a value other than `0`. The form manager reads it back:
 
 * `IsInConflict` treats a form without it as not handling conflicts;
 * `LoadForm` on a message whose `PR_MSG_STATUS` (`0x0E170003`) has `0x800` (msInConflict, MS-OXCMSG) does the same.
 
-Installing writes the flags (`0x68060003`) as `0`. Other code sets `0x4` (which hides the form from Select Forms), `0x2` and `0x1`; what `0x2` and `0x1` mean wasn't found.
+Installing writes the flags (`0x68060003`) as `0`. A form with no such named property was installed with the conflict flag false and the flags `0`. Other code sets `0x4` (which hides the form from Select Forms), `0x2` and `0x1`; what `0x2` and `0x1` mean wasn't found.
 
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 
@@ -560,6 +562,7 @@ The server, not the assistants, runs these rules. MS-OXORULE says what a server 
 * **Reply with.** `OP_REPLY` names its template in the same form. The reply had the template's subject and text.
 * **Return to Sender.** The item didn't stay in the public folder. The sender got a report whose one recipient row is the folder, with "The message delivery was denied for other reasons". Outlook 97 opened such a report in its report form: "Your message did not reach some or all of the intended recipients", with the original subject and the recipient not reached. A message Outlook 97 sends has `PR_SUBJECT_PREFIX` and `PR_NORMALIZED_SUBJECT` but no `PR_SUBJECT`. MS-OXCMSG makes `PidTagSubject` the two joined, and that is the report's original subject.
 * **Moderated folders.** The server put the sender's directory entry ID in the property that "sent by a moderator" tests (`0x66520102`), as [§1](#moderated-folders) infers. An item from someone else was forwarded, answered from the template on behalf of the folder, and deleted. A moderator's item stayed, with `PR_INTERNET_APPROVED` set to the forward address's SMTP address. With a distribution list as moderator, an item from a member of the list stayed.
+* **Opening the replies.** The AutoReply and the Reply with reply opened in Outlook 97's message form, from the mailbox's owner, with the template's text. The AutoReply template has no subject, so its reply showed as "Untitled".
 * **The delegate rule.** MS-OXORULE says `OP_DELEGATE` sends the message again with the user's `PidTagReceivedRepresenting*` properties and `PidTagDelegatedByRule`. A meeting request for Kim reached Lee from Pat, with Kim as received representing. The rule's test of `PidTagDelegatedByRule` stops a delegated copy from being delegated again. A Private meeting request and an ordinary message weren't delegated. With "Send meeting requests and responses only to my delegates, not to me", `OP_DELETE` removed Kim's copy.
 * **Meeting requests from Outlook 97.** Sam's Outlook 97 sent Kim a meeting request through the server. Kim got it, and the delegate rule sent Lee a copy. Kim and Lee each opened theirs in Outlook's meeting form, "Planning - Meeting", with Sam Hill as organizer.
   * Outlook builds the meeting's `PidLidGlobalObjectId` from the appointment's `PidTagSearchKey` (`0x300B0102`). MS-OXCMSG lists that property on every message, and the client can't set it, so the server sets it. MS-OXCPRPT says only that it is unique and is copied with the object.

@@ -109,8 +109,8 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 **Checked.** Ran it end to end with the CD's Exchange client:
 
 * Outlook 97 uploaded `Outlook97_Forward.rwz`'s rule with `OP_FORWARD`, and `Outlook97_AssignToCategory.rwz`'s with `OP_DEFER_ACTION`, and set both rules' ServerRule.
-* Mail then arrived while Outlook wasn't running. With that rules file, Outlook set the category and submitted nothing. With the samples' own file (ServerRule `0`), it also submitted a forward.
-* **[Inferred]** The server sends its own forward, as its rule says.
+* Mail then arrived while Outlook wasn't running, on a server that runs `OP_FORWARD` as MS-OXORULE describes. The server forwarded it once.
+* With that rules file, Outlook set the category and submitted nothing, so one forward went out. With the samples' own file (ServerRule `0`), Outlook also submitted a forward, from the mailbox's owner, and two went out.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 

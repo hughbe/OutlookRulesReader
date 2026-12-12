@@ -105,7 +105,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Delegates page's hidden resource box and `PidTagScheduleInfoResourceType` | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
 | The assistants' rules run on a server written from MS-OXORULE: AutoReply, Reply with, Return to Sender, a moderated folder and the delegate rule | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Outlook 97 opening a delegated meeting request | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
-| Form descriptions' `[Description]` keys, the conflict flag and the hidden flag | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| Form descriptions' `[Description]` keys, and the conflict flag and flags a form is installed with | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| A form's conflict flag set by its named property, and the flags `0x4`, `0x2` and `0x1` | Read the code | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
+| Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
@@ -151,7 +153,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
 | [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
-| [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it, for Outlook 97's side |
+| [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-loses-a-custom-actions-export-number) | Ran it |
 
