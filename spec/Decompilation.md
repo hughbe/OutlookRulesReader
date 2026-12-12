@@ -4002,6 +4002,11 @@ Supports [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server). The
   * The global object ID. `0x6E0633D1` writes the 16 bytes at `0x6E334238` (`04 00 00 00 82 00 E0 00 74 C5 B7 10 1A 82 E0 08`, the Byte Array ID MS-OXOCAL gives a Global Object ID) and the data it is given. Its caller (`0x6E062495`) gives it the appointment's `PR_SEARCH_KEY` (`0x6E06247F`), unchecked.
   * The untyped request. `0x6E073717` calls `GetProps` on the message with each tag's type cleared. `EMSMDB32.DLL` reads each answer's type, then its flag, as MS-OXCDATA 2.11.6 gives them; a reply it can't read fails the call with `MAPI_E_CALL_FAILED` ("The client operation failed.", its string `0x501`).
 
+* **A delegate answering** (`test_a_delegate_answers_the_delegate_rule_s_copy_as_themself`, `test_a_delegate_answers_in_kim_s_inbox_on_kim_s_behalf`). Both start from the server after the meeting request run. Lee accepted with Alt+C, then Enter.
+  * `OUTLLIB.DLL` names `PR_RCVD_REPRESENTING_ENTRYID`, `_NAME`, `_ADDRTYPE`, `_EMAIL_ADDRESS` and `_SEARCH_KEY` only at `0x6E13C87D`, which writes them, never in a request for properties, typed or not. There they are set from the user's own `PR_ENTRYID`, `PR_ADDRTYPE`, `PR_EMAIL_ADDRESS`, `PR_SEARCH_KEY` and `PR_DISPLAY_NAME`, with `PR_DELETE_AFTER_SUBMIT` true, on a message whose recipients were just added, before `SubmitMessage`. [Inferred] It is Outlook's own forward of meeting messages to delegates.
+  * Named properties. In the server's request log, Lee's Outlook sent `RopGetPropertyIdsFromNames` only on its own logon, then read Kim's Inbox (another logon, the same REPLGUID) with those IDs.
+  * The busy and response statuses are `PidLidBusyStatus` and `PidLidResponseStatus` (PSETID_Appointment `0x8205` and `0x8218`): `2` and `3` (busy, accepted) on the appointment Lee accepted, `1` and `5` (tentative, not responded) on the one Lee's Outlook filed.
+
 
 ## 17. Outlook 97's Delegate Access extension (DLGSETP.DLL)
 
