@@ -96,6 +96,8 @@ public struct DocumentProperty {
         self.dateValue = OleDateTime()
     }
 
+    /// Creates a property that compares a number property with `numberValue`. As Outlook writes it, the value goes in
+    /// NumberValue1 for a 16-bit (`PT_I2`) property and in NumberValue2 otherwise, and the other field is zero.
     public init(field: String, propTag: PropertyTag, matchType: DocumentPropertyNumberMatchType, numberValue: Int32) {
         self.field = field
         var tagStream = OutputDataStream()
@@ -103,11 +105,12 @@ public struct DocumentProperty {
         var tagInput = DataStream(tagStream.data)
         self.rawPropTag = (try? tagInput.read(endianess: .littleEndian)) ?? 0
         self.rawNumberMatchType = matchType.rawValue
-        self.numberValue2 = numberValue
-        
+        let isShort = rawPropTag & 0xFFFF == 0x0002 /* PT_I2 */
+        self.numberValue1 = isShort ? numberValue : 0
+        self.numberValue2 = isShort ? 0 : numberValue
+
         self.rawStringMatchType = 0
         self.stringValue = ""
-        self.numberValue1 = numberValue
         self.rawBoolMatchType = 0
         self.rawDateMatchType = 0
         self.dateValue = OleDateTime()
