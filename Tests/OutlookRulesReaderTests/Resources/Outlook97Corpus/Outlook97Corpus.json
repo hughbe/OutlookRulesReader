@@ -1,0 +1,6358 @@
+{
+ "Outlook97_Actions_0x012C": {
+  "covers": "`0x012C` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012C",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x012D": {
+  "covers": "`0x012D` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012D",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x012E": {
+  "covers": "`0x012E` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012E",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x012F": {
+  "covers": "`0x012F` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x012F,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Reply.oft"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0130": {
+  "covers": "`0x0130` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0130,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0130",
+    "values": {
+     "0x0130": {
+      "message": "New mail from the boss"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0131": {
+  "covers": "`0x0131` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0131,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0131",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0131_Sent": {
+  "covers": "`0x0131` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0131,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0131",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0132": {
+  "covers": "`0x0132` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0132,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0132"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0132",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0133": {
+  "covers": "`0x0133` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0133,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0133",
+    "values": {
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0133_Sent": {
+  "covers": "`0x0133` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0133,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0133",
+    "values": {
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0136": {
+  "covers": "`0x0136` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0136,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0136"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0136",
+    "values": {
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\Ding.wav"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0137": {
+  "covers": "`0x0137` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0137,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0137",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0137_Sent": {
+  "covers": "`0x0137` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0137,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0137",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0138_Sent": {
+  "covers": "`0x0138` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0138,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0138",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0139": {
+  "covers": "`0x0139` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0139",
+    "values": {
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x0139_Sent": {
+  "covers": "`0x0139` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0139,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0139",
+    "values": {
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013A_Sent": {
+  "covers": "`0x013A` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x013A,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013A",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013B_Sent": {
+  "covers": "`0x013B` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x013B,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013B"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013B",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013C_Sent": {
+  "covers": "`0x013C` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x013C,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013C",
+    "values": {
+     "0x013C": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013E_Sent": {
+  "covers": "`0x013E` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x013E,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013E"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013E",
+    "values": {
+     "0x013E": {
+      "minutes": 30
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013F": {
+  "covers": "`0x013F` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x013F,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x013F",
+    "values": {
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Actions_0x013F_Sent": {
+  "covers": "`0x013F` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x013F,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013F",
+    "values": {
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook97_Conditions_0x00C8": {
+  "covers": "`0x00C8` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C8",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00C9": {
+  "covers": "`0x00C9` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C9",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C9",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CA": {
+  "covers": "`0x00CA` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CA",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CA",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CB": {
+  "covers": "`0x00CB` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CB",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CC": {
+  "covers": "`0x00CC` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CC_Sent": {
+  "covers": "`0x00CC` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00CC,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CD": {
+  "covers": "`0x00CD` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CD_Sent": {
+  "covers": "`0x00CD` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00CD,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CE": {
+  "covers": "`0x00CE` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CE_Sent": {
+  "covers": "`0x00CE` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00CE,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CF": {
+  "covers": "`0x00CF` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00CF_Sent": {
+  "covers": "`0x00CF` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00CF,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D0": {
+  "covers": "`0x00D0` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D0",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D2": {
+  "covers": "`0x00D2` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D2_Sent": {
+  "covers": "`0x00D2` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00D2,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D3": {
+  "covers": "`0x00D3` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D3_Sent": {
+  "covers": "`0x00D3` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00D3,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D7": {
+  "covers": "`0x00D7` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x00D7,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00D7_Sent": {
+  "covers": "`0x00D7` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00D7,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00DC": {
+  "covers": "`0x00DC` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DC",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00DE": {
+  "covers": "`0x00DE` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DE",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00DE_Sent": {
+  "covers": "`0x00DE` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00DE,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00DE",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00DF": {
+  "covers": "`0x00DF` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x00DF,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DF",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00DF_Sent": {
+  "covers": "`0x00DF` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00DF,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00DF",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E0": {
+  "covers": "`0x00E0` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E0_Sent": {
+  "covers": "`0x00E0` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00E0,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E1": {
+  "covers": "`0x00E1` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E1",
+    "values": {
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E2": {
+  "covers": "`0x00E2` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E2",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E3": {
+  "covers": "`0x00E3` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E3",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E4": {
+  "covers": "`0x00E4` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E4_Sent": {
+  "covers": "`0x00E4` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00E4,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E5": {
+  "covers": "`0x00E5` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x00E5,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E5_Sent": {
+  "covers": "`0x00E5` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x00E5,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Conditions_0x00E6": {
+  "covers": "`0x00E6` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E6",
+    "values": {
+     "0x00E6": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook97_Exceptions_0x01F4": {
+  "covers": "`0x01F4` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F4"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F4",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F5": {
+  "covers": "`0x01F5` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F5"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F5",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F6": {
+  "covers": "`0x01F6` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F6",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F7": {
+  "covers": "`0x01F7` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F7"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F7",
+    "values": {
+     "0x01F7": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F8": {
+  "covers": "`0x01F8` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F8_Sent": {
+  "covers": "`0x01F8` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01F8,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F9": {
+  "covers": "`0x01F9` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01F9_Sent": {
+  "covers": "`0x01F9` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01F9,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FA": {
+  "covers": "`0x01FA` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FA_Sent": {
+  "covers": "`0x01FA` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01FA,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FB": {
+  "covers": "`0x01FB` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FB_Sent": {
+  "covers": "`0x01FB` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01FB,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FC": {
+  "covers": "`0x01FC` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FC",
+    "values": {
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FE": {
+  "covers": "`0x01FE` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FE_Sent": {
+  "covers": "`0x01FE` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01FE,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FF": {
+  "covers": "`0x01FF` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x01FF_Sent": {
+  "covers": "`0x01FF` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x01FF,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0203": {
+  "covers": "`0x0203` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0203,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0203",
+    "values": {
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0203_Sent": {
+  "covers": "`0x0203` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0203,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0203",
+    "values": {
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0208": {
+  "covers": "`0x0208` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0208"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0208",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020A": {
+  "covers": "`0x020A` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020A",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020A_Sent": {
+  "covers": "`0x020A` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x020A,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020A",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020B": {
+  "covers": "`0x020B` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x020B,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020B",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020B_Sent": {
+  "covers": "`0x020B` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x020B,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020B",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020C": {
+  "covers": "`0x020C` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020C",
+    "values": {
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020C_Sent": {
+  "covers": "`0x020C` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x020C,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020C",
+    "values": {
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020D": {
+  "covers": "`0x020D` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020D",
+    "values": {
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020E": {
+  "covers": "`0x020E` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020E",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x020F": {
+  "covers": "`0x020F` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020F",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0210": {
+  "covers": "`0x0210` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0210",
+    "values": {
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0210_Sent": {
+  "covers": "`0x0210` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0210,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0210",
+    "values": {
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0211": {
+  "covers": "`0x0211` alone on its page, in a rule for received messages",
+  "messages": [
+   "This rule, \"Element 0x0211,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0211",
+    "values": {
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0211_Sent": {
+  "covers": "`0x0211` alone on its page, in a rule for sent messages",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Element 0x0211,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0211",
+    "values": {
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Exceptions_0x0212": {
+  "covers": "`0x0212` alone on its page, in a rule for received messages",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0212"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0212",
+    "values": {
+     "0x0212": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook97_Options_Prompt_Off": {
+  "covers": "\"Prompt to convert Inbox Assistant rules\" cleared",
+  "messages": [],
+  "ownHeader": {
+   "promptToConvertInboxAssistantRules": false,
+   "serverRulesOutOfDate": false,
+   "serverUpdateMode": 2
+  },
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Prompt_On": {
+  "covers": "\"Prompt to convert Inbox Assistant rules\" ticked",
+  "messages": [],
+  "ownHeader": {
+   "promptToConvertInboxAssistantRules": true,
+   "serverRulesOutOfDate": false,
+   "serverUpdateMode": 2
+  },
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Update_Automatically": {
+  "covers": "Update server: Automatically",
+  "messages": [],
+  "ownHeader": {
+   "serverRulesOutOfDate": false,
+   "serverUpdateMode": 2
+  },
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Update_Manually": {
+  "covers": "Update server: Manually",
+  "messages": [],
+  "ownHeader": {
+   "serverRulesOutOfDate": true,
+   "serverUpdateMode": 1
+  },
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Rules_EveryAction": {
+  "covers": "every action for received messages, in one rule",
+  "messages": [
+   "This rule, \"Every action,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x0139",
+     "0x012D",
+     "0x012E",
+     "0x012F",
+     "0x0130",
+     "0x0131",
+     "0x0132",
+     "0x0133",
+     "0x0136",
+     "0x0137",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every action",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Reply.oft"
+     },
+     "0x0130": {
+      "message": "New mail from the boss"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     },
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\Ding.wav"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_EveryCondition": {
+  "covers": "every condition for received messages, in one rule",
+  "messages": [
+   "This rule, \"Every condition,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x00C9",
+     "0x00E2",
+     "0x00E3",
+     "0x00CA",
+     "0x00CB",
+     "0x00CC",
+     "0x00E5",
+     "0x00E6",
+     "0x00CD",
+     "0x00CE",
+     "0x00CF",
+     "0x00D0",
+     "0x00D2",
+     "0x00D3",
+     "0x00D7",
+     "0x00DC",
+     "0x00DE",
+     "0x00DF",
+     "0x00E0",
+     "0x00E1",
+     "0x00E4",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every condition",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x00D0": {
+      "action": "Any"
+     },
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x00E5": {
+      "value": "report"
+     },
+     "0x00E6": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_EveryException": {
+  "covers": "every exception for received messages, in one rule",
+  "messages": [
+   "This rule, \"Every exception,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F4",
+     "0x01F5",
+     "0x020E",
+     "0x020F",
+     "0x01F6",
+     "0x01F7",
+     "0x01F8",
+     "0x0211",
+     "0x0212",
+     "0x01F9",
+     "0x01FA",
+     "0x01FB",
+     "0x01FC",
+     "0x01FE",
+     "0x01FF",
+     "0x0203",
+     "0x0208",
+     "0x020A",
+     "0x020B",
+     "0x020C",
+     "0x020D",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every exception",
+    "values": {
+     "0x01F7": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F9": {
+      "value": "report"
+     },
+     "0x01FA": {
+      "value": "report"
+     },
+     "0x01FB": {
+      "value": "report"
+     },
+     "0x01FC": {
+      "action": "Any"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x0211": {
+      "value": "report"
+     },
+     "0x0212": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Name_Accents": {
+  "covers": "a name outside ASCII",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Règle spéciale €",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Name_Default": {
+  "covers": "the name Outlook gives a rule",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "sent directly to me",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Name_Long": {
+  "covers": "a 255-character name",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_NoCondition": {
+  "covers": "a rule for every message",
+  "messages": [
+   "This rule will be applied to every message you receive. Is this correct?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every message",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Off": {
+  "covers": "a rule with \"Turn on this rule\" cleared",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": false,
+    "event": "received",
+    "name": "Off",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Sent_Everything": {
+  "covers": "every condition, action and exception for sent messages, in one rule",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Everything sent,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x00E5",
+     "0x00CD",
+     "0x00CE",
+     "0x00CF",
+     "0x00D2",
+     "0x00D3",
+     "0x00D7",
+     "0x00DE",
+     "0x00DF",
+     "0x00E0",
+     "0x00E4",
+     "0x0139",
+     "0x0131",
+     "0x0133",
+     "0x0137",
+     "0x0138",
+     "0x013A",
+     "0x013B",
+     "0x013C",
+     "0x013E",
+     "0x013F",
+     "0x01F8",
+     "0x0211",
+     "0x01F9",
+     "0x01FA",
+     "0x01FB",
+     "0x01FE",
+     "0x01FF",
+     "0x0203",
+     "0x020A",
+     "0x020B",
+     "0x020C",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Everything sent",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x00E5": {
+      "value": "report"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x0138": {
+      "rawSensitivity": 3
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     },
+     "0x013C": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x013E": {
+      "minutes": 30
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F9": {
+      "value": "report"
+     },
+     "0x01FA": {
+      "value": "report"
+     },
+     "0x01FB": {
+      "value": "report"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Sent_NoCondition": {
+  "covers": "a rule for every message sent",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule, \"Every message sent,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Every message sent",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Values_Categories_Accents": {
+  "covers": "Categories: characters outside ASCII",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Réunion;Übersicht"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Categories_Long": {
+  "covers": "Categories: a 255-character name",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Categories_Several": {
+  "covers": "Categories: two names",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business;Personal"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Categories_Tidied": {
+  "covers": "Categories: spaces and empty names, tidied",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Alpha;Beta, Gamma"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Cc_Several": {
+  "covers": "Cc the message to: three people",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x013C": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Copy_Accents": {
+  "covers": "Move a copy to: a folder name outside ASCII",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0139": {
+      "folderName": "Projets été 1997"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Copy_Customers": {
+  "covers": "Move a copy to: another mailbox folder",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0139": {
+      "folderName": "Customers"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Copy_Inbox": {
+  "covers": "Move a copy to: a mailbox's own Inbox",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0139": {
+      "folderName": "Inbox"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Copy_LongName": {
+  "covers": "Move a copy to: a 255-character folder name",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0139": {
+      "folderName": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Copy_Personal": {
+  "covers": "Move a copy to: a folder in Personal Folders, not the mailbox",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0139": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Dates_Before": {
+  "covers": "Date received: before only",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E1": {
+      "before": 35795.0,
+      "hasAfter": false,
+      "hasBefore": true
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Dates_Both": {
+  "covers": "Date received: after and before",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E1": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": true,
+      "hasBefore": true
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Dates_Early": {
+  "covers": "Date received: 1 January 1980",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E1": {
+      "after": 29221.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Defer_1": {
+  "covers": "Defer delivery: 1 minutes",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013E"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x013E": {
+      "minutes": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Defer_120": {
+  "covers": "Defer delivery: 120 minutes",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013E"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x013E": {
+      "minutes": 120
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_ExceptFrom_Several": {
+  "covers": "Except if from: three people",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F7"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x01F7": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_ExceptSentTo_Several": {
+  "covers": "Except if sent to: three people",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_0Days": {
+  "covers": "Flag message: by 0 days",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 0
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_30Days": {
+  "covers": "Flag message: by 30 days",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 30
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_365Days": {
+  "covers": "Flag message: by 365 days",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 365
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Call": {
+  "covers": "Flag message: \"Call\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Call",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_DonotForward": {
+  "covers": "Flag message: \"Do not Forward\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Do not Forward",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Followup": {
+  "covers": "Flag message: \"Follow up\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_ForYourInformation": {
+  "covers": "Flag message: \"For Your Information\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "For Your Information",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Forward": {
+  "covers": "Flag message: \"Forward\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Forward",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_NoResponseNecessary": {
+  "covers": "Flag message: \"No Response Necessary\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "No Response Necessary",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Read": {
+  "covers": "Flag message: \"Read\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Read",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Reply": {
+  "covers": "Flag message: \"Reply\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Reply",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_ReplytoAll": {
+  "covers": "Flag message: \"Reply to All\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Reply to All",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Review": {
+  "covers": "Flag message: \"Review\" in 1 day",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Review",
+      "days": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flag_Typed": {
+  "covers": "Flag message: a flag typed in",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0131": {
+      "action": "Chase invoice",
+      "days": 2
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Any": {
+  "covers": "Flagged for: \"Any\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Call": {
+  "covers": "Flagged for: \"Call\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Call"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_DonotForward": {
+  "covers": "Flagged for: \"Do not Forward\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Do not Forward"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Followup": {
+  "covers": "Flagged for: \"Follow up\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Follow up"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_ForYourInformation": {
+  "covers": "Flagged for: \"For Your Information\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "For Your Information"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Forward": {
+  "covers": "Flagged for: \"Forward\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Forward"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_NoResponseNecessary": {
+  "covers": "Flagged for: \"No Response Necessary\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "No Response Necessary"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Read": {
+  "covers": "Flagged for: \"Read\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Read"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Reply": {
+  "covers": "Flagged for: \"Reply\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Reply"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_ReplytoAll": {
+  "covers": "Flagged for: \"Reply to All\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Reply to All"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Review": {
+  "covers": "Flagged for: \"Review\"",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Review"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Flagged_Typed": {
+  "covers": "Flagged for: a flag typed in",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D0": {
+      "action": "Call back Kim"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Form_Expense": {
+  "covers": "Uses the form: another form",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Expense",
+      "name": "Expense Report"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Forward_Accents": {
+  "covers": "Forward it to: a name and address outside ASCII",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Zoë Ångström"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Forward_Exchange": {
+  "covers": "Forward it to: a mailbox from the Exchange directory",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Forward_List": {
+  "covers": "Forward it to: a distribution list",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Forward_Long": {
+  "covers": "Forward it to: a 255-character name",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Forward_Several": {
+  "covers": "Forward it to: three people",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_From_Accents": {
+  "covers": "From: a name and address outside ASCII",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Zoë Ångström"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_From_Exchange": {
+  "covers": "From: a mailbox from the Exchange directory",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_From_List": {
+  "covers": "From: a distribution list",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_From_Long": {
+  "covers": "From: a 255-character name",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_From_Several": {
+  "covers": "From: three people",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Importance_High": {
+  "covers": "Marked as importance: High",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Importance_Low": {
+  "covers": "Marked as importance: Low",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 0
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Importance_Normal": {
+  "covers": "Marked as importance: Normal",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkImportance_High": {
+  "covers": "Mark it as importance: High",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkImportance_Low": {
+  "covers": "Mark it as importance: Low",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0137": {
+      "rawImportance": 0
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkImportance_Normal": {
+  "covers": "Mark it as importance: Normal",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0137": {
+      "rawImportance": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkSensitivity_Confidential": {
+  "covers": "Mark it as sensitivity: Confidential",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkSensitivity_Normal": {
+  "covers": "Mark it as sensitivity: Normal",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 0
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkSensitivity_Personal": {
+  "covers": "Mark it as sensitivity: Personal",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_MarkSensitivity_Private": {
+  "covers": "Mark it as sensitivity: Private",
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Value",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 2
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Message_Accents": {
+  "covers": "Notify me using: characters outside ASCII",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0130": {
+      "message": "Réunion à 15h"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Message_Lines": {
+  "covers": "Notify me using: two lines",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0130": {
+      "message": "First line\r\nSecond line"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Message_Long": {
+  "covers": "Notify me using: 255 characters",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0130": {
+      "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Move_Accents": {
+  "covers": "Move it to: a folder name outside ASCII",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012C": {
+      "folderName": "Projets été 1997"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Move_Customers": {
+  "covers": "Move it to: another mailbox folder",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012C": {
+      "folderName": "Customers"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Move_Inbox": {
+  "covers": "Move it to: a mailbox's own Inbox",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012C": {
+      "folderName": "Inbox"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Move_LongName": {
+  "covers": "Move it to: a 255-character folder name",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012C": {
+      "folderName": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Move_Personal": {
+  "covers": "Move it to: a folder in Personal Folders, not the mailbox",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Accents": {
+  "covers": "A text value outside ASCII",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Author": {
+  "covers": "Document field Author",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Bytes": {
+  "covers": "Document field Bytes",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Category": {
+  "covers": "Document field Category",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Characters": {
+  "covers": "Document field Characters",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Comments": {
+  "covers": "Document field Comments",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Company": {
+  "covers": "Document field Company",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_CreationTime": {
+  "covers": "Document field Creation Time",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Date_after": {
+  "covers": "A date field's condition \"after\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Date_before": {
+  "covers": "A date field's condition \"before\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_DocumentSubject": {
+  "covers": "Document field Document Subject",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_EditTime": {
+  "covers": "Document field Edit Time",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_FormDate": {
+  "covers": "A form's field of type date",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_FormLong": {
+  "covers": "A form's field of type long",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_FormShort": {
+  "covers": "A form's field of type short",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_FormText": {
+  "covers": "A form's field of type text",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_HiddenSlides": {
+  "covers": "Document field Hidden Slides",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Keywords": {
+  "covers": "Document field Keywords",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_LastAuthor": {
+  "covers": "Document field Last Author",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_LastSavedTime": {
+  "covers": "Document field Last Saved Time",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Lines": {
+  "covers": "Document field Lines",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Manager": {
+  "covers": "Document field Manager",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_MultimediaClips": {
+  "covers": "Document field Multimedia Clips",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Notes": {
+  "covers": "Document field Notes",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_at_least": {
+  "covers": "A number field's condition \"at_least\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_at_most": {
+  "covers": "A number field's condition \"at_most\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_equals": {
+  "covers": "A number field's condition \"equals\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_less_than": {
+  "covers": "A number field's condition \"less_than\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_more_than": {
+  "covers": "A number field's condition \"more_than\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Number_not_equal": {
+  "covers": "A number field's condition \"not_equal\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Pages": {
+  "covers": "Document field Pages",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Paragraphs": {
+  "covers": "Document field Paragraphs",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_PresentationFormat": {
+  "covers": "Document field Presentation Format",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Printed": {
+  "covers": "Document field Printed",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_RevisionNumber": {
+  "covers": "Document field Revision Number",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Several": {
+  "covers": "Three criteria at once",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Slides": {
+  "covers": "Document field Slides",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Template": {
+  "covers": "Document field Template",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Text_contains": {
+  "covers": "A text field's condition \"contains\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Text_doesnt_contain": {
+  "covers": "A text field's condition \"doesnt_contain\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Text_is": {
+  "covers": "A text field's condition \"is\"",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Title": {
+  "covers": "Document field Title",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_TwoForms": {
+  "covers": "Two forms chosen",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request",
+       " Expense Report"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Property_Words": {
+  "covers": "Document field Words",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Sensitivity_Confidential": {
+  "covers": "Marked as sensitivity: Confidential",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Sensitivity_Normal": {
+  "covers": "Marked as sensitivity: Normal",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 0
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Sensitivity_Personal": {
+  "covers": "Marked as sensitivity: Personal",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Sensitivity_Private": {
+  "covers": "Marked as sensitivity: Private",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 2
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_SentTo_Several": {
+  "covers": "Sent to: three people",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)",
+       "Bob Jones",
+       "Sales Team"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Size_1_1": {
+  "covers": "Size: at least 1 KB, at most 1 KB",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E0": {
+      "maximum": 1,
+      "minimum": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Size_1_999999": {
+  "covers": "Size: at least 1 KB, at most 999999 KB",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E0": {
+      "maximum": 999999,
+      "minimum": 1
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Size_500_500": {
+  "covers": "Size: at least 500 KB, at most 500 KB",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E0": {
+      "maximum": 500,
+      "minimum": 500
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Size_999999_999999": {
+  "covers": "Size: at least 999999 KB, at most 999999 KB",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00E0": {
+      "maximum": 999999,
+      "minimum": 999999
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Sound_Long": {
+  "covers": "Play a sound: a long path",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0136"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x0136": {
+      "path": "C:\\SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\\Ding.wav"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Template_Accents": {
+  "covers": "Reply using: a path accents",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012F": {
+      "path": "C:\\Modèles\\Réponse.oft"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Template_Long": {
+  "covers": "Reply using: a path long",
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x012F": {
+      "path": "C:\\DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD\\Reply.oft"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Accents": {
+  "covers": "Words: characters outside ASCII (Windows-1252)",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "Café crème à €5"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Long": {
+  "covers": "Words: 255 characters",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_One": {
+  "covers": "Words: one character",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "x"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Phrase": {
+  "covers": "Words: a phrase of several words",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "quarterly sales report"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Quotes": {
+  "covers": "Words: quotation marks",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "\"quoted\" 'text'"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Semicolon": {
+  "covers": "Words: a semicolon, which Outlook 97 keeps as part of the phrase",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "alpha; beta"
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Words_Spaces": {
+  "covers": "Words: spaces before and after",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {
+     "0x00CD": {
+      "value": "  padded  "
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Window_Copy": {
+  "covers": "a rule copied: \"Copy of\" its name, at the end, turned off",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": false,
+    "event": "received",
+    "name": "Copy of First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Delete": {
+  "covers": "the middle rule deleted",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Third,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "Delete rule \"Second\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Third",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_DeleteAll": {
+  "covers": "the only rule deleted: Export Rules says \"There are no rules defined for export.\", so there is only Outlook's own copy",
+  "messages": [
+   "Delete rule \"First\"?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Window"
+ },
+ "Outlook97_Window_Many": {
+  "covers": "twenty rules",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 19",
+    "values": {
+     "0x00CD": {
+      "value": "word 19"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 18",
+    "values": {
+     "0x00CD": {
+      "value": "word 18"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 17",
+    "values": {
+     "0x00CD": {
+      "value": "word 17"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 16",
+    "values": {
+     "0x00CD": {
+      "value": "word 16"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 15",
+    "values": {
+     "0x00CD": {
+      "value": "word 15"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 14",
+    "values": {
+     "0x00CD": {
+      "value": "word 14"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 13",
+    "values": {
+     "0x00CD": {
+      "value": "word 13"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 12",
+    "values": {
+     "0x00CD": {
+      "value": "word 12"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 11",
+    "values": {
+     "0x00CD": {
+      "value": "word 11"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 10",
+    "values": {
+     "0x00CD": {
+      "value": "word 10"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 9",
+    "values": {
+     "0x00CD": {
+      "value": "word 9"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 8",
+    "values": {
+     "0x00CD": {
+      "value": "word 8"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 7",
+    "values": {
+     "0x00CD": {
+      "value": "word 7"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 6",
+    "values": {
+     "0x00CD": {
+      "value": "word 6"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 5",
+    "values": {
+     "0x00CD": {
+      "value": "word 5"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 4",
+    "values": {
+     "0x00CD": {
+      "value": "word 4"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 3",
+    "values": {
+     "0x00CD": {
+      "value": "word 3"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 2",
+    "values": {
+     "0x00CD": {
+      "value": "word 2"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 1",
+    "values": {
+     "0x00CD": {
+      "value": "word 1"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Rule 0",
+    "values": {
+     "0x00CD": {
+      "value": "word 0"
+     }
+    }
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_MoveDown": {
+  "covers": "the first rule moved down",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Third,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Third",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_MoveUp": {
+  "covers": "the last rule moved up",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Third,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Third",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Rename": {
+  "covers": "a rule renamed",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Renamed",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Three": {
+  "covers": "three rules: each new one goes to the top",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "This rule, \"Third,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Third",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_TurnOff": {
+  "covers": "a rule turned off in the list",
+  "messages": [
+   "This rule, \"Second,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": false,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_TurnOn": {
+  "covers": "a rule made off, turned on in the list",
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Was off",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ }
+}
