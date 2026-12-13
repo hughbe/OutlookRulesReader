@@ -264,7 +264,7 @@ Installing writes the flags (`0x68060003`) as `0`. A form with no such entry was
 * **Delete** asks "Do you want to delete the selected form(s)?", and with Yes deletes the selected forms' descriptions.
 * **Install...** installs a form from its `.cfg` into the library on the right, with the flags `0`. Its Form Properties dialog has a Hidden box, which sets whether the form is hidden (`0x6803000B`) and leaves the flags alone.
 
-**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache (`FRMCACHE.DAT` in the Windows `FORMS` folder). The copy keeps only the host Outlook runs on in its host map, and has `0x4` added to its flags. Select Forms leaves out forms whose flags have `0x4`, so it never lists these cached copies. The description in the library keeps its own flags.
+**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache (`FRMCACHE.DAT` in the Windows `FORMS` folder). The copy keeps only the host Outlook runs on in its host map, and has `0x4` added to its flags. It keeps the library's hidden (`0x6803000B`) and conflict (`0x6808000B`) flags. Select Forms leaves out forms whose flags have `0x4`, so it never lists these cached copies. The description in the library keeps its own flags.
 
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 
@@ -563,6 +563,25 @@ This was seen by running Outlook 97 with the CD's Exchange client. The runs cove
 * the page opened again;
 * the summary message;
 * Permissions... and Properties....
+
+**Sending to someone with delegates.** Sending a meeting request, Outlook 97 can send the recipient's delegates their own copies, but only for a sender whose address type isn't `EX`:
+
+* Outlook checks the address type it holds for the sender. With `EX` it does nothing more, and leaves the delegates to the recipient's delegate rule.
+* With any other address type, it reads each recipient's free/busy message in the public folders, as MS-OXOPFFB places it: in SCHEDULE+ FREE BUSY, the folder `EX:` and the recipient's address up to `/cn`, with the subject `USER-` and the address from `/cn`, in capitals. From it Outlook takes the delegate information properties: `PidTagScheduleInfoDelegateNames` (`0x6844101E`), `PidTagScheduleInfoDelegateEntryIds` (`0x68451102`), `PidTagScheduleInfoDelegatorWantsCopy` (`0x6842000B`) and `PidTagScheduleInfoDontMailDelegates` (`0x6843000B`).
+* When the message lists delegates and `PidTagScheduleInfoDontMailDelegates` is false, Outlook sends them a copy of the request. The copy is a new message to the delegates (`PR_RECIPIENT_TYPE` `1`, To) with the recipient as received representing, and `PR_DELETE_AFTER_SUBMIT` true:
+
+  | Property | Value |
+  |---|---|
+  | `PR_RCVD_REPRESENTING_ENTRYID` (`0x00430102`) | the recipient's entry ID |
+  | `PR_RCVD_REPRESENTING_NAME` (`0x0044001E`) | the recipient's display name |
+  | `PR_RCVD_REPRESENTING_SEARCH_KEY` (`0x00520102`) | `EX:` and the recipient's address in capitals |
+  | `PR_RCVD_REPRESENTING_ADDRTYPE` (`0x0077001E`), `PR_RCVD_REPRESENTING_EMAIL_ADDRESS` (`0x0078001E`) | `EX` and the recipient's address, which Outlook sets but the CD's Exchange client doesn't send to the server |
+
+  The CD's Exchange client also gives the copy `PidTagSentMailSvrEID`, so a copy of it lands in the sender's Sent Items before it leaves the Outbox (MS-OXOMSG).
+* With `PidTagScheduleInfoDontMailDelegates` true, Outlook sends nothing more. MS-OXODLGT has every client set it true, and the Delegates page does.
+* Outlook 97's own free/busy message in the public folders has no delegate information. When Kim's Outlook 97 published it, it had only `PidTagScheduleInfoResourceType` (`0x68410003`) `0` and `PidTagGatewayNeedsToRefresh` (`0x6846000B`) true. The delegates stay in the Freebusy Data folder's message. So between Outlook 97 users this copy is never sent.
+
+This was run with the CD's Exchange client, Sam sending Kim a request, and Kim's free/busy message in the public folders listing Lee. Sam's address type is `EX`, so the run made the address-type check fail, as it would for another address type. Both values of `PidTagScheduleInfoDontMailDelegates` were run.
 
 ## 12. On the server
 

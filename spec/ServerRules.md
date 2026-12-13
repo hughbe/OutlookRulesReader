@@ -389,13 +389,13 @@ How it converts an action:
 
 | Reason | Cause |
 |---|---|
-| Too complex | A recipient subrestriction on a property other than `PR_SENDER_NAME` or `PR_DISPLAY_NAME`. |
-| Type not supported | A restriction with more than one negated (`RES_NOT`) part. |
+| Too complex | A recipient subrestriction on a property other than `PR_SENDER_NAME` or `PR_DISPLAY_NAME`. A `RES_OR` of `RES_CONTENT` tests that tests the subject twice, or the body twice, as the Inbox Assistant writes several words (`hello; world`). |
+| Type not supported | A restriction with more than one negated (`RES_NOT`) part. A test of a property the converter doesn't know, such as a form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)). |
 | Form conditions | A test of `PR_MESSAGE_CLASS`, which is how forms are expressed. |
 | Reply template | A server reply whose template can't be imported. |
 | A limitation of the import | Anything else. |
 
-`RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions are skipped. Actions are converted by MAPI action type:
+`RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions are skipped. So is a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97 ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)). Actions are converted by MAPI action type:
 
 * `OP_MOVE` and `OP_COPY` to move or copy;
 * `OP_REPLY` to a reply;
