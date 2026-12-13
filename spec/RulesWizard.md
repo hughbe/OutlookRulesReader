@@ -20,6 +20,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [8. The rest of the window in Outlook 97](#8-the-rest-of-the-window-in-outlook-97)
 * [9. Create Rule in Outlook 97](#9-create-rule-in-outlook-97)
 * [10. How Outlook 97 loads the Rules Wizard](#10-how-outlook-97-loads-the-rules-wizard)
+* [11. How Outlook 97 describes a rule](#11-how-outlook-97-describes-a-rule)
 
 ## 1. Element definitions
 
@@ -205,7 +206,19 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
 
+A folder deleted through MAPI while Outlook 97 was running was seen the same way. Reopening the window showed no message: the rule was listed turned off, with the placeholder "specified" for its folder. The window's OK, or Export Rules, then showed the message below. The window's OK with nothing changed didn't rewrite Outlook 97's own copy, so an export then held the emptied folder while the own copy still held the old one.
+
 A rule whose folder was emptied has a value that isn't set, so the window's OK shows Finish's message: "A value in the Rule Description box has not been set." ([§5](#5-making-a-rule-in-outlook-97)). Seen in Outlook 97 itself. On Windows Messaging's own MAPI: a renamed folder, the top of the store's folders, a folder entry ID the store doesn't have, and a folder in another Personal Folders file, in the rules file and brought in by Import Rules. On the CD's Exchange client: a public folder whose owner the user had stopped being. **[Inferred]** Which rights leave `MAPI_ACCESS_MODIFY` out was the server model's.
+
+**Export Rules' file dialog.** Export Rules uses the Save As dialog, titled for Rules Wizard rules (\*.rwz), starting with "Untitled.rwz".
+
+* Cancel, or Esc, writes nothing.
+* An existing file asks "*NAME*.RWZ already exists. Do you want to replace it?". No returns to the dialog.
+* A file that can't be written, such as a read-only one, is refused after that question: "Unable to write to *path*; it is read-only or opened by someone else." The file is left as it was.
+* A path longer than 255 characters is refused, and the dialog stays open: "The filename you entered is too long. Please enter a shorter one."
+* A network path such as `\\SERVER\SHARE\Rules.rwz` is written like any other.
+
+Importing a file of every condition, action and exception, after deleting every rule, and exporting again gave a file byte for byte the same as the first export.
 
 **The Exchange server.**
 
@@ -223,7 +236,7 @@ What follows was seen by running Outlook 97's wizard for a new rule, which the N
 2. The conditions, 3. the actions and 4. the exceptions: each a list of elements to tick.
 5. The rule's name, and "Turn on this rule", which starts ticked.
 
-Every page shows the rule description, with each value to fill in underlined.
+Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page.
 
 **What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For messages the user receives, that is 22 conditions, 12 actions and 22 exceptions. For messages the user sends, it is 12, 10 and 12. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones.
 
@@ -296,13 +309,41 @@ The other values use dialogs that belong to Outlook, MAPI, Windows or the custom
 
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 
+**What the dialogs refuse.** Each dialog checks its boxes at OK and stays open after its message:
+
+| Dialog | Refused | Message |
+|---|---|---|
+| Search Text | Nothing: OK with an empty box keeps the words it had | |
+| Categories | An empty box, or spaces only | "The message category must have a description. Please type one in the Message Categories box." |
+| Flag Message | An empty flag | "The message flag must have a description. Please click a description or type your own text in the Flag box." |
+| Flag Message | "By" not a whole number from 0 to 365, such as letters or 366 | "Please enter a whole number between 0 and 365." |
+| Deferred Delivery | Not a number, such as letters or "30 min" | "Please enter a positive integer." |
+| Deferred Delivery | A number outside 1–120, such as 0, 121, a negative or a huge one | "Please enter an integer between 1 and 120." |
+| Message Size | A maximum smaller than the minimum, such as at least 500 and at most 1 | "Please enter an integer between 500 and 999999." |
+| Message Size | At least set with at most left at 0 | "Please enter an integer between 10 and 999999." |
+| Date Received | A box that isn't a date | "Please enter a valid date." |
+| Date Received | Before not after After | "Please enter a date in the 'Before' box that is after 12/31/97 .", with After's date |
+| Document or Form Properties | A number that is 0, not a number, or outside -2147483648 to 2147483647 | "Invalid property value(s); numeric value out of range" |
+| Document or Form Properties | A date that isn't a date | "Please enter a valid date." |
+
+What they accept:
+
+* Categories accepts ";;", which it tidies to an empty value; Finish then counts it as not set. A leading space in a flag is kept (" Call back"). A blank "By" is saved as 1 day.
+* Deferred Delivery takes "+5" as 5, and a number with spaces around it as the number. The Message Size boxes take at most six digits.
+* Date Received takes a date with a weekday ("Sat 3/15/97") or with text after it ("3/15/97 xyz") as the date. "1/1/10000" is taken without a message, and the box keeps its previous date. Dates before 1900 can be After: after 12/1/1899 was saved as -29. With it, Before 12/15/1899 and Before 1/1/1900 were both refused, with After's date shown as "12/1/99", a two-digit year; Before 1/1/2000 was accepted. After 1/1/1850 with Before 1/1/1851 was refused in the same way, with "after 1/1/50 .".
+* Document or Form Properties saves only the whole number at the start of a number box ([FormParameter](Parameters/FormParameter.md)): "1.5", "1e3" and "1e-320" are saved as 1, and "-7", "+7" and " 7" as -7, 7 and 7. "0.99999999999999999999" is accepted and saved as 0, a value the dialog otherwise refuses. **[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point. A form's 16-bit field takes the same range, so 40000 is accepted for it.
+* A form's yes/no field has the Condition choices Yes and No, and keeps its text box. A field with a list of values offers the list, and is saved as text. Fields of type double and currency aren't offered. A Unicode text field's value was saved as an empty string, and a multi-valued number field, offered with an empty Condition list, saved "3" as 0.
+* Closing Document or Form Properties with a criterion typed but not added asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". No keeps only the criteria added. Yes refills the boxes from the last criterion added, so what was typed is lost.
+* Choosing a personal distribution list in the address book asks, in a dialog of the Rules Wizard's own (2320, "Add Personal Distribution List"): "'*name*' is a personal distribution list that may not be used with this feature. Would you like to use the individual members of '*name*' instead?". Yes puts in the list's members; No puts in nothing.
+
 **Moving on.** Next refuses to leave the conditions, actions or exceptions page while an element of that page or an earlier one has a value that isn't set, with the message below. So every value is set before the last page is shown. Elements of later pages aren't checked. Next on the conditions page with no condition ticked asks "This rule will be applied to every message you receive. Is this correct?". For a rule for sent messages it asks "This rule will be applied to every message you send. Is this correct?" instead. No keeps the wizard on the conditions page, and Next there asks again. Yes moves on, and Finish didn't ask again. A file `rulewiz.ini` in Outlook's current directory whose `[RulesWizard]` section has `DontResolve=1` turns the question off; `DontResolve=0` leaves it on.
 
 **Finishing.**
 
 * Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list.
+* A rule with no action asks first: "This rule does not specify an action to be taken. Continue anyway?". No returns to the wizard.
 * Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.", with or without an Exchange mailbox. A long name is shortened in it to its first 21 characters and "...", for example "Alexandra Montgomery-...".
-* An empty name is refused: "This rule must have a name. Please specify a name for this rule." The name box takes up to 256 characters.
+* While the name box is empty, Finish is disabled. A name of spaces only is refused: "This rule must have a name. Please specify a name for this rule." A leading space is kept. The name box takes up to 256 characters.
 
 **The name.** When the last page is first shown, Outlook 97 fills in the name from the rule's first element after `0x0190` and `0x0064`, in the order below. It uses that element's value, or its whole text when it has no value. So a rule with "delete it" and no condition is called "delete it". With no such element, the name is the event's text, for example "after the message arrives". The name isn't changed afterwards, even when that value changes.
 
@@ -315,7 +356,8 @@ What follows was seen by running Rename in Outlook 97's Rules Wizard window ([De
 The Rename dialog (2324) is titled "Rename *name* rule" and starts with the rule's name, without the template.
 
 * The new name replaces the name, and the template is kept after the tab ([Rules §5.1](Rules.md#51-ruleheader)).
-* The dialog refuses an empty name ("The rule must have a name. Please type one in the "New name of rule" box, or click Cancel.") and a name longer than 256 characters ("Please enter no more than 256 characters.").
+* The dialog refuses an empty name, or one of spaces only ("The rule must have a name. Please type one in the "New name of rule" box, or click Cancel."), and keeps a leading space.
+* It also refuses a name longer than 256 characters ("Please enter no more than 256 characters.").
 * It keeps a tab typed into the name, so a rule renamed "Tab", TAB, "inside" is saved as `Tab\tinside\tBuild as I go`.
 
 ## 7. Modifying a rule in Outlook 97
@@ -338,9 +380,12 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
 
 * **New** puts the new rule at the top of the list.
 * **Copy** adds a copy named "Copy of *name*" at the end of the list. The copy keeps the rule's elements and template, and starts turned off, with ServerRule `0` ([Rules §5.1](Rules.md#51-ruleheader)).
-* **Delete** asks 'Delete rule "*name*"?', with a long name shortened, and deletes only on Yes.
+* **Delete** asks 'Delete rule "*name*"?', with a long name shortened to its first 22 characters and " ...", for example "Alexandra Montgomery-S ...", and deletes only on Yes.
 * **Move Up** and **Move Down** move the selected rule, and so the order in which the rules run.
 * **Options** (2322) shows the header's "Update server" and "Prompt to convert Inbox Assistant rules" settings, and OK writes them back and sets ServerRulesOutOfDate ([Rules §4.4](Rules.md#44-server-settings), [§4.5](Rules.md#45-inbox-assistant-settings)). The window's OK doesn't save the rules file for a change of options alone; the options are written with the next save.
+* **Keys.** The window's keys are Alt+N for New, Del for Delete and Esc for Cancel. F1 belongs to the window.
+* **The check boxes.** A click on a rule's check box, or Space on the selected rule, turns it on or off.
+* **The description.** Clicking an underlined value in the window's description opens its dialog, as in the wizard, and changes the rule in place.
 * **Rules in Error** (2326) isn't in the window. It is a window of its own, which lists rules that failed while running ([Running §5](Running.md#5-errors)).
 
 ## 9. Create Rule in Outlook 97
@@ -399,3 +444,78 @@ Run in Outlook 97 itself, the Tools menus showed the file's texts, not the ones 
 
 `RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`. `OutlookChooseFolder` makes Outlook show its own folder dialog for the Rules Wizard's folder links. Without it, Outlook shows Windows Messaging's folder dialog instead, from `wmsui32.dll`: it has Help and New Folder... buttons, and its folder tree starts at "Microsoft Exchange", with the stores under it. A folder chosen in either becomes the rule's folder. Both files give client version `4.0`. The maps match what the extension object accepts.
 
+## 11. How Outlook 97 describes a rule
+
+What follows was seen in Outlook 97's Rules Wizard window, for every rule of the Outlook 97 corpus: the window's description of each rule was compared with the rule's file ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). The wizard's pages describe a rule in the same words.
+
+**The lines.** The window's Rule Description box shows one line for each element:
+
+1. "Apply this rule " and the event: "after the message arrives" (`0x1`) or "after I send the message" (`0x4`). Outlook 97's text for `0x8` is "after the server receives the message". With no event chosen, it shows the placeholder "after arrival".
+2. The conditions, in the rule's order. The second and later start with "and ".
+3. The actions, in the same way.
+4. The exceptions. The second and later start with "or ".
+
+`0x0064` ("For each *message*") isn't shown. The box indents the lines: the first of each group by one space, "and" lines by three, and "or" lines by four.
+
+**The wording.** Outlook 97 words some elements differently from later versions, and has its own wording for each exception, with "except" in it. A value that isn't set shows its placeholder, shown here in italics.
+
+| Element | Outlook 97 | Exception | Outlook 97 |
+|---|---|---|---|
+| `0x00C8` | sent directly to me | `0x01F4` | except if sent directly to me |
+| `0x00C9` | sent only to me | `0x01F5` | except if sent only to me |
+| `0x00CA` | where my name is not in the To box | `0x01F6` | except where my name is not in the To box |
+| `0x00CB` | from *people or distribution list* | `0x01F7` | except if from *people or distribution list* |
+| `0x00CC` | sent to *people or distribution list* | `0x01F8` | except if sent to *people or distribution list* |
+| `0x00CD` | with *specific words* in the subject | `0x01F9` | except if the subject contains *specific words* |
+| `0x00CE` | with *specific words* in the body | `0x01FA` | except if the body contains *specific words* |
+| `0x00CF` | with *specific words* in the subject or body | `0x01FB` | except if the subject or body contains *specific words* |
+| `0x00D0` | flagged for *action* | `0x01FC` | except if it is flagged for *action* |
+| `0x00D2` | marked as *(importance)* | `0x01FE` | except if it is marked as *(importance)* |
+| `0x00D3` | marked as *(sensitivity)* | `0x01FF` | except if it is marked as *(sensitivity)* |
+| `0x00D7` | assigned to *category* | `0x0203` | except if assigned to *category* |
+| `0x00DC` | which is an Out of Office message | `0x0208` | except if it is an Out of Office message |
+| `0x00DE` | which has an attachment | `0x020A` | except if it has an attachment |
+| `0x00DF` | with *selected properties* of documents or forms | `0x020B` | except with *selected properties* of documents or forms |
+| `0x00E0` | with a size *in a specific range* | `0x020C` | except with a size *in a specific range* |
+| `0x00E1` | received *in a specific date span* | `0x020D` | except if received *in a specific date span* |
+| `0x00E2` | where my name is in the Cc box | `0x020E` | except where my name is in the Cc box |
+| `0x00E3` | where my name is in the To or Cc box | `0x020F` | except if my name is in the To or Cc box |
+| `0x00E4` | uses the *(form name)* form | `0x0210` | except if it uses the *(form name)* form |
+| `0x00E5` | with *specific words* in the recipient's address | `0x0211` | except with *specific words* in the recipient's address |
+| `0x00E6` | with *specific words* in the sender's address | `0x0212` | except with *specific words* in the sender's address |
+
+| Action | Outlook 97 |
+|---|---|
+| `0x012C` | move it to the *specified* folder |
+| `0x012D` | delete it |
+| `0x012E` | forward it to *people or distribution list* |
+| `0x012F` | reply using *a specific template* |
+| `0x0130` | notify me using *a specific message* |
+| `0x0131` | flag message for *action in a number of days* |
+| `0x0132` | clear the Message Flag |
+| `0x0133` | assign it to the *(category)* category |
+| `0x0136` | play *a sound* |
+| `0x0137` | mark it as *(importance)* |
+| `0x0138` | mark it as *(sensitivity)* |
+| `0x0139` | move a copy to the *specified* folder |
+| `0x013A` | notify me when it is read |
+| `0x013B` | notify me when it is delivered |
+| `0x013C` | Cc the message to *people or distribution list* |
+| `0x013E` | defer delivery by *a number of* minutes |
+| `0x013F` | perform *a custom action* |
+
+**The values.** Outlook 97 shows a value as it is stored, without quotes:
+
+* **People:** the recipients' display names, joined with " or " in conditions and exceptions and with " and " in actions, for example "from Alice Example (E-mail) or Bob Jones".
+* **Words:** the text as typed, spaces included: "with   padded   in the subject".
+* **Flags:** in "flagged for", the flag, or "Any" for any flag. In "flag message for", the flag and "within *n* days", whatever *n* is: "Follow up within 1 days", "Follow up within 0 days".
+* **Importance:** "low importance", "normal importance" or "high importance".
+* **Sensitivity:** "normal sensitivity", "personal", "private" or "confidential".
+* **Categories:** the names as stored, with each `;` shown as " and ": "assigned to Business and Personal".
+* **Size:** "at least *n*" and "at most *n*", joined with " and ", then " kilobytes". A bound of 0 is left out: "with a size at most 100 kilobytes".
+* **Dates:** "after *date*" and "before *date*" for the bounds that are ticked, joined with " and ". The date is month/day/two-digit year, so 2/29/2000 is "2/29/00" and 12/1/1899 is "12/1/99".
+* **Folders:** the folder's name, or the store's name for the top of a store: "move it to the Mailbox - Kim Ellis folder".
+* **Templates:** the whole path. **Sounds:** only the file's name: a sound saved as `C:\WINDOWS\MEDIA\Ding.wav` is "play Ding.wav".
+* **Notification messages:** the text as typed, a line break included.
+* **Custom actions:** the action's name, such as "perform AddSenderToContacts". **Deferring:** the number of minutes. **Forms:** the form's name.
+* **Document or form properties:** always the placeholder "selected properties", whatever the criteria.

@@ -1980,6 +1980,15 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
   * Of fields of 15 types, the menu offered the eight listed in [FormParameter](Parameters/FormParameter.md#forms-fields).
   * A `PT_MV_LONG` field offered no condition and was saved with StringMatch `-1`, and a `PT_UNICODE` field with the text "uni" was saved with an empty StringValue.
 
+**The Outlook 97 corpus.** Outlook 97 was also run with Windows Messaging's own MAPI (`MAPI32.DLL`, `MSPST32.DLL`, `EMSMDB32.DLL` and the rest), against a model of an Exchange server, to make the corpus of rules files in this library's tests (`Tests/OutlookRulesReaderTests/Resources/Outlook97Corpus`). Each of its 437 cases drives the Rules Wizard as a user would, then exports the rules and saves Outlook 97's own copy. The cases were chosen from branch coverage of `RULESWIZ.DLL`'s code: each branch a user can reach was taken both ways, apart from the Office Assistant's (the Assistant never appeared in the emulator) and a few that no input reaches. The messages Outlook 97 showed, and its description of each rule in the window, are kept with each case. [Rules Wizard §4, §5, §6, §8 and §11](RulesWizard.md#4-import-export-and-folders-in-outlook-97) give what was seen.
+
+**The descriptions' strings.** The wording of [Rules Wizard §11](RulesWizard.md#11-how-outlook-97-describes-a-rule) is in `RULESWIZ.DLL`'s string table. Every rule description in the corpus matched it.
+
+* Element texts: 3100 "For each %s", 3200–3227 the conditions, 3300–3319 the actions, 3400 "Apply this rule %s" and 3500–3527 the exceptions. Each placeholder is its text's ID + 1000, for example 4205 "specific words" and 4400 "after arrival".
+* The IDs follow the order of the definitions, not the element IDs: `0x00D7` uses 3214 and `0x00E1` uses 3222.
+* Values: 10100–10103 the events, 10200–10202 importance, 10300–10303 sensitivity, 10401 "%1 within %2 days%0", 10500–10503 "at least %d", " and ", "at most %d" and " kilobytes", and 10600–10602 "after %s", " and ", "before %s".
+* Joining: 59157 " or ", 59158 " and " and 59163 "and ".
+
 ### 3.7 Outlook 97's side of the extension
 
 From `OUTLLIB.DLL` 8.01 (image base `0x6DFF0000`), read, and run in Outlook 97 itself where a bullet says so.

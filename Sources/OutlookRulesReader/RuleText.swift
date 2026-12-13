@@ -131,6 +131,81 @@ public extension RuleElementIdentifier {
     }
 }
 
+public extension RuleElementIdentifier {
+    /// How Outlook 97's Rules Wizard words the element, with its value in asterisks, such as "with *specific words*
+    /// in the subject", or nil for an element Outlook 97 doesn't have. Unlike later versions, Outlook 97 has its own
+    /// wording for each exception, "except" included. The text is from Outlook 97's string table; the value shown
+    /// until one is chosen is its placeholder ([Rules Wizard §1.1](spec/RulesWizard.md)).
+    var outlook97TextTemplate: String? {
+        switch self {
+        case .eventFlags: return "Apply this rule *after arrival*"
+        case .itemType: return "For each *message*"
+        case .nameInToBoxCondition: return "sent directly to me"
+        case .sentOnlyToMeCondition: return "sent only to me"
+        case .nameNotInToBoxCondition: return "where my name is not in the To box"
+        case .fromCondition: return "from *people or distribution list*"
+        case .sentToCondition: return "sent to *people or distribution list*"
+        case .specificWordsInSubjectCondition: return "with *specific words* in the subject"
+        case .specificWordsInBodyCondition: return "with *specific words* in the body"
+        case .specificWordsInSubjectOrBodyCondition: return "with *specific words* in the subject or body"
+        case .flaggedForActionCondition: return "flagged for *action*"
+        case .importanceCondition: return "marked as *(importance)*"
+        case .sensitivityCondition: return "marked as *(sensitivity)*"
+        case .assignedToCategoryCondition: return "assigned to *category*"
+        case .automaticReplyCondition: return "which is an Out of Office message"
+        case .hasAttachmentCondition: return "which has an attachment"
+        case .withSelectedPropertiesOfDocumentOrFormsCondition: return "with *selected properties* of documents or forms"
+        case .sizeInSpecificRangeCondition: return "with a size *in a specific range*"
+        case .receivedInSpecificDateSpanCondition: return "received *in a specific date span*"
+        case .nameInCcBoxCondition: return "where my name is in the Cc box"
+        case .nameInToOrCcBoxCondition: return "where my name is in the To or Cc box"
+        case .usesFormCondition: return "uses the *(form name)* form"
+        case .specificWordsInRecipientsAddressCondition: return "with *specific words* in the recipient's address"
+        case .specificWordsInSendersAddressCondition: return "with *specific words* in the sender's address"
+        case .moveToFolderAction: return "move it to the *specified* folder"
+        case .deleteAction: return "delete it"
+        case .forwardAction: return "forward it to *people or distribution list*"
+        case .replyUsingTemplateAction: return "reply using *a specific template*"
+        case .displayMessageInNewItemAlertWindowAction: return "notify me using *a specific message*"
+        case .flagAction: return "flag message for *action in a number of days*"
+        case .clearFlagAction: return "clear the Message Flag"
+        case .assignToCategoryAction: return "assign it to the *(category)* category"
+        case .playSoundAction: return "play *a sound*"
+        case .markImportanceAction: return "mark it as *(importance)*"
+        case .markSensitivityAction: return "mark it as *(sensitivity)*"
+        case .moveCopyToFolderAction: return "move a copy to the *specified* folder"
+        case .notifyReadAction: return "notify me when it is read"
+        case .notifyDeliveredAction: return "notify me when it is delivered"
+        case .ccAction: return "Cc the message to *people or distribution list*"
+        case .deferDeliveryAction: return "defer delivery by *a number of* minutes"
+        case .performCustomActionAction: return "perform *a custom action*"
+        case .nameInToBoxException: return "except if sent directly to me"
+        case .sentOnlyToMeException: return "except if sent only to me"
+        case .nameNotInToBoxException: return "except where my name is not in the To box"
+        case .fromException: return "except if from *people or distribution list*"
+        case .sentToException: return "except if sent to *people or distribution list*"
+        case .specificWordsInSubjectException: return "except if the subject contains *specific words*"
+        case .specificWordsInBodyException: return "except if the body contains *specific words*"
+        case .specificWordsInSubjectOrBodyException: return "except if the subject or body contains *specific words*"
+        case .flaggedForActionException: return "except if it is flagged for *action*"
+        case .importanceException: return "except if it is marked as *(importance)*"
+        case .sensitivityException: return "except if it is marked as *(sensitivity)*"
+        case .assignedToCategoryException: return "except if assigned to *category*"
+        case .automaticReplyException: return "except if it is an Out of Office message"
+        case .hasAttachmentException: return "except if it has an attachment"
+        case .withSelectedPropertiesOfDocumentOrFormsException: return "except with *selected properties* of documents or forms"
+        case .sizeInSpecificRangeException: return "except with a size *in a specific range*"
+        case .receivedInSpecificDateSpanException: return "except if received *in a specific date span*"
+        case .nameInCcBoxException: return "except where my name is in the Cc box"
+        case .nameInToOrCcBoxException: return "except if my name is in the To or Cc box"
+        case .usesFormException: return "except if it uses the *(form name)* form"
+        case .specificWordsInRecipientsAddressException: return "except with *specific words* in the recipient's address"
+        case .specificWordsInSendersAddressException: return "except with *specific words* in the sender's address"
+        default: return nil
+        }
+    }
+}
+
 public extension RuleElement {
     /// The element as Outlook's Rules Wizard words it, with its value filled in, such as "from Hugh Bellamy" or
     /// "move it to the Invoices folder". Exceptions are worded as their condition; `Rule.text` adds "except".
@@ -143,6 +218,77 @@ public extension RuleElement {
 
         let placeholder = String(template[template.index(after: start)..<end])
         return String(template[..<start]) + (valueText ?? placeholder) + String(template[template.index(after: end)...])
+    }
+
+    /// The element as Outlook 97's Rules Wizard words it, with its value filled in as Outlook 97 shows it, such as
+    /// "with report in the subject" or "except if it is marked as high importance". An element Outlook 97 doesn't
+    /// have is worded as `text` words it.
+    var outlook97Text: String {
+        guard let template = identifier.outlook97TextTemplate else {
+            return text
+        }
+
+        return RuleElement.fill(template, with: outlook97ValueText)
+    }
+
+    private static func fill(_ template: String, with value: String?) -> String {
+        guard let start = template.firstIndex(of: "*"),
+              let end = template[template.index(after: start)...].firstIndex(of: "*") else {
+            return template
+        }
+
+        let placeholder = String(template[template.index(after: start)..<end])
+        return String(template[..<start]) + (value ?? placeholder) + String(template[template.index(after: end)...])
+    }
+
+    /// The element's value as Outlook 97 shows it, or nil to show the placeholder. Outlook 97 shows values as they
+    /// are stored, without quotes; a document or form property test always shows its placeholder.
+    private var outlook97ValueText: String? {
+        let isAction = identifier.rawValue >= 300 && identifier.rawValue < 400
+        switch parameter {
+        case let parameter as AddressParameter:
+            let names = parameter.recipients.compactMap { $0.displayName ?? $0.smtpAddress ?? $0.emailAddress }
+            return names.isEmpty ? nil : names.joined(separator: isAction ? " and " : " or ")
+        case is WordParameter, is StringParameter:
+            let words = parameters.compactMap { ($0 as? WordParameter)?.value ?? ($0 as? StringParameter)?.value }
+            return words.isEmpty ? nil : words.joined(separator: " or ")
+        case let parameter as FlagParameter:
+            return parameter.isCondition ? parameter.action : "\(parameter.action) within \(parameter.days) days"
+        case let parameter as ImportanceParameter:
+            return ["low importance", "normal importance", "high importance"].element(at: parameter.rawImportance)
+        case let parameter as SensitivityParameter:
+            return ["normal sensitivity", "personal", "private", "confidential"].element(at: parameter.rawSensitivity)
+        case let parameter as CategoryParameter:
+            return parameter.rawCategories.isEmpty ? nil
+                : parameter.rawCategories.components(separatedBy: ";").joined(separator: " and ")
+        case let parameter as SizeParameter:
+            var parts: [String] = []
+            if parameter.minimum != 0 {
+                parts.append("at least \(parameter.minimum)")
+            }
+            if parameter.maximum != 0 {
+                parts.append("at most \(parameter.maximum)")
+            }
+            return parts.isEmpty ? nil : parts.joined(separator: " and ") + " kilobytes"
+        case let parameter as TimeParameter:
+            var parts: [String] = []
+            if parameter.hasAfter {
+                parts.append("after \(RuleElement.formatShort(parameter.after))")
+            }
+            if parameter.hasBefore {
+                parts.append("before \(RuleElement.formatShort(parameter.before))")
+            }
+            return parts.isEmpty ? nil : parts.joined(separator: " and ")
+        case let parameter as SoundParameter:
+            // the file's name, without its folder
+            return parameter.path.split(separator: "\\", omittingEmptySubsequences: false).last.map(String.init)
+        case let parameter as MessageParameter:
+            return parameter.message
+        case is FormParameter:
+            return nil
+        default:
+            return valueText
+        }
     }
 
     /// The element's value in words, or nil if it has none to show.
@@ -239,6 +385,15 @@ public extension RuleElement {
         }
     }
 
+    /// A date as Outlook 97 shows it in English (United States): month/day/two-digit year, without its time.
+    private static func formatShort(_ date: OleDateTime) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "M/d/yy"
+        return formatter.string(from: date.date)
+    }
+
     /// A date without its time, as Outlook shows it: Outlook stores "after 26 Oct" as 23:59 on 26 Oct.
     private static func format(_ date: OleDateTime) -> String {
         let formatter = DateFormatter()
@@ -258,7 +413,13 @@ public extension Rule {
     ///     and with 'invoice' in the subject
     ///     move it to the Invoices folder
     ///     except if it has an attachment
+    ///
+    /// A rule read from an Outlook 97 file is worded as Outlook 97 words it (`outlook97Text`).
     var text: String {
+        if sourceVersion == .outlook97 || sourceVersion == .outlook97Profile {
+            return outlook97Text
+        }
+
         var lines: [String] = []
 
         let events: [(RuleEventFlags, String)] = [
@@ -277,6 +438,46 @@ public extension Rule {
         }
         for (index, exception) in exceptions.enumerated() {
             lines.append((index == 0 ? "except " : "or except ") + Rule.exceptionText(exception.text))
+        }
+        if let reason = unparsedReason {
+            lines.append("(elements not read: \(reason))")
+        }
+
+        return lines.joined(separator: "\n")
+    }
+
+    /// The rule as Outlook 97's Rules Wizard window describes it, one line per element: when it runs, its conditions
+    /// (the second and later starting "and"), its actions (the same) and its exceptions (the second and later
+    /// starting "or"). For example:
+    ///
+    ///     Apply this rule after the message arrives
+    ///     with report in the subject
+    ///     and marked as high importance
+    ///     move it to the Projects folder
+    ///     except if from Alice Example
+    ///     or except if it has an attachment
+    var outlook97Text: String {
+        var lines: [String] = []
+
+        let events: [(RuleEventFlags, String)] = [
+            (.afterReceived, "after the message arrives"),
+            (.afterSent, "after I send the message"),
+            (.afterServerReceived, "after the server receives the message"),
+        ]
+        let when = events.filter { eventFlags.contains($0.0) }.map { $0.1 }
+        lines.append("Apply this rule " + (when.isEmpty ? "after arrival" : when.joined(separator: " or ")))
+
+        for group in [conditions, actions] {
+            for (index, element) in group.enumerated() {
+                lines.append((index == 0 ? "" : "and ") + element.outlook97Text)
+            }
+        }
+        for (index, exception) in exceptions.enumerated() {
+            if exception.identifier.outlook97TextTemplate == nil {
+                lines.append((index == 0 ? "except " : "or except ") + exception.text)
+            } else {
+                lines.append((index == 0 ? "" : "or ") + exception.outlook97Text)
+            }
         }
         if let reason = unparsedReason {
             lines.append("(elements not read: \(reason))")

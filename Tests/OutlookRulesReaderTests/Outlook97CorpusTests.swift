@@ -19,6 +19,8 @@ final class Outlook97CorpusTests: XCTestCase {
         let rules: [[String: Any]]
         let ownHeader: [String: Any]?
         let exported: Bool
+        /// Outlook's own description of each rule, line by line, as its Rules Wizard window drew it.
+        let descriptions: [[String]]
 
         /// The case's files: its export, if Outlook made one, and its own copy, with the format each is in.
         var files: [(name: String, version: OutlookRulesVersion)] {
@@ -34,15 +36,16 @@ final class Outlook97CorpusTests: XCTestCase {
             let messages = entry["messages"] as? [String] ?? []
             return Case(stem: stem, rules: entry["rules"] as? [[String: Any]] ?? [],
                         ownHeader: entry["ownHeader"] as? [String: Any],
-                        exported: !messages.contains("There are no rules defined for export."))
+                        exported: !messages.contains("There are no rules defined for export."),
+                        descriptions: entry["descriptions"] as? [[String]] ?? [])
         }
     }
 
     /// Every file is read as Outlook 97's format and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(249, all.count)
-        XCTAssertEqual(497, all.flatMap(\.files).count)
+        XCTAssertEqual(437, all.count)
+        XCTAssertEqual(873, all.flatMap(\.files).count)
         for c in all {
             for (name, version) in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
@@ -62,6 +65,21 @@ final class Outlook97CorpusTests: XCTestCase {
                 XCTAssertEqual(c.rules.count, file.rules.count, name)
                 for (rule, expected) in zip(file.rules, c.rules) {
                     check(rule, expected, in: name)
+                }
+            }
+        }
+    }
+
+    /// Each rule's text is what Outlook 97's Rules Wizard window showed for it, line by line. The window indents its
+    /// lines, which the text doesn't.
+    func testTextIsOutlooksDescription() throws {
+        for c in try cases() {
+            for (name, _) in c.files {
+                let file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
+                XCTAssertEqual(c.descriptions.count, file.rules.count, name)
+                for (rule, lines) in zip(file.rules, c.descriptions) {
+                    let expected = lines.map { String($0.drop(while: { $0 == " " })) }.joined(separator: "\n")
+                    XCTAssertEqual(expected, rule.text, "\(name): rule \"\(rule.name)\"")
                 }
             }
         }

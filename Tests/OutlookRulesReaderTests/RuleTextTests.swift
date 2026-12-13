@@ -56,6 +56,48 @@ final class RuleTextTests: XCTestCase {
         """, rule.text)
     }
 
+    func testOutlook97Text() {
+        let rule = Rule(eventFlags: .afterReceived, name: "Invoices", conditions: [
+            RuleElement(identifier: .fromCondition, parameter: AddressParameter(values: [
+                [PropertyId.tagDisplayName.rawValue: "Hugh Bellamy"],
+                [PropertyId.tagDisplayName.rawValue: "Accounts"],
+            ])),
+            RuleElement(identifier: .specificWordsInSubjectCondition, parameter: WordParameter(value: "invoice")),
+            RuleElement(identifier: .sizeInSpecificRangeCondition, parameter: SizeParameter(minimum: 10, maximum: 0)),
+        ], actions: [
+            RuleElement(identifier: .forwardAction, parameter: AddressParameter(values: [
+                [PropertyId.tagDisplayName.rawValue: "Hugh Bellamy"],
+                [PropertyId.tagDisplayName.rawValue: "Accounts"],
+            ])),
+            RuleElement(identifier: .playSoundAction, parameter: SoundParameter(path: "C:\\WINDOWS\\MEDIA\\Ding.wav")),
+            RuleElement(identifier: .flagAction, parameter: FlagParameter(action: "Follow up", days: 1)),
+            RuleElement(identifier: .stopProcessingMoreRulesAction),
+        ], exceptions: [
+            RuleElement(identifier: .importanceException, parameter: ImportanceParameter(importance: .high)),
+            RuleElement(identifier: .assignedToCategoryException, parameter: CategoryParameter(categories: ["A", "B"])),
+            RuleElement(identifier: .withSelectedPropertiesOfDocumentOrFormsException),
+            RuleElement(identifier: .fromRSSFeedsWithSpecifiedTextInTitleException),
+        ])
+
+        // Elements Outlook 97 doesn't have, such as "stop processing more rules", are worded as later versions word them.
+        XCTAssertEqual("""
+        Apply this rule after the message arrives
+        from Hugh Bellamy or Accounts
+        and with invoice in the subject
+        and with a size at least 10 kilobytes
+        play Ding.wav
+        and flag message for Follow up within 1 days
+        and forward it to Hugh Bellamy and Accounts
+        and stop processing more rules
+        except if it is marked as high importance
+        or except if assigned to A and B
+        or except with selected properties of documents or forms
+        or except from RSS feeds with specified text in the title
+        """, rule.outlook97Text)
+        XCTAssertNotEqual(rule.outlook97Text, rule.text)
+        XCTAssertEqual("Apply this rule after arrival", Rule(eventFlags: [], name: "None").outlook97Text)
+    }
+
     func testParameterValues() {
         XCTAssertEqual("with a size between 1 KB and 2 KB", RuleElement(identifier: .sizeInSpecificRangeCondition, parameter: SizeParameter(minimum: 1, maximum: 2)).text)
         XCTAssertEqual("with a size of at most 5 KB", RuleElement(identifier: .sizeInSpecificRangeCondition, parameter: SizeParameter(maximum: 5)).text)
