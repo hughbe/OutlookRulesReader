@@ -61,6 +61,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The rules for sent mail inside Outlook 97, on a message sent by Internet Mail, and on one sent through the CD's Exchange client | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Exceptions, the date span and several rules on one message, inside Outlook 97 on Windows Messaging's own MAPI | Ran it | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 | A failing action inside Outlook 97 on Windows Messaging's own MAPI: Rules in Error, and what reaches the file | Ran it | [Running §5](Running.md#5-errors) |
+| Deferred action messages with the CD's Exchange client: which it handles, every rule run with its conditions, back-patching, rescans | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
+| The conditions Internet Mail can't give, on mail delivered through the CD's Exchange client: flag, Out of Office class, categories, importance, sensitivity, sender and recipient search keys | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
 | A failing action: RunError, Enabled and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 
@@ -73,7 +75,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Keeping the server up to date: ServerUpdateMode and ServerRulesOutOfDate | Ran it | [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Client-only parts and deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
-| Reading the server's rules back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
+| Reading the server's rules back, also with the CD's Exchange client | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | The client and server conflict check when the window opens, also with the CD's Exchange client | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 
@@ -83,8 +85,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 |---|---|---|
 | The prompt to convert, and the two header settings behind it | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Converting each kind of restriction and action | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
-| Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
-| What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, with only the Exchange server stood in for | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
+| Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, on Windows Messaging's own MAPI and the CD's Exchange client | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Moderated public folders: the dialog's checks, Check Names, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
@@ -112,6 +114,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | A form's conflict flag set by its `[Extensions]` entry, and the Forms Manager's Copy (the flags `0x2`) and Install... with Hidden | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | The form flags `0x4` (opening an item caches its form) and `0x1` (kept by Update), and the Forms Manager's Update and Delete | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Every condition, Advanced box, form property type and action of the Inbox Assistant's Edit Rule dialog, its deferred actions (alerts, copies to Personal Folders, custom actions, another profile's old messages) and Rules in Error, with the CD's Exchange client | Ran it | [Exchange assistants §4–§9](ExchangeAssistants.md#4-conditions) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 
 ### 1.6 Making and editing rules
@@ -153,13 +156,11 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 
 | Bug | Checked |
 |---|---|
-| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, for Outlook 97's side |
-| [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
-| [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-loses-a-custom-actions-export-number) | Ran it |
+| [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
 
 ## 2. Elements and parameters
 

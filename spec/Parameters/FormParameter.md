@@ -63,7 +63,7 @@ Outlook 97–2024 test the properties in order and need all of them to match. Ma
 
 So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (below).
 
-* **Outlook 97**'s dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` that has the same Field and PropTag. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Both records test the same property, so the pair behaves like one record with `0`: when the property is missing, the second record fails the condition.
+* **Outlook 97**'s dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` with the same Field and values. Only the first property of the list gets a copy with its own PropTag; a later one's copy has another property's tag ([Outlook bugs §19](../OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)). A pair with the same PropTag behaves like one record with `0`: when the property is missing, the second record fails the condition. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
 
 ## Office document properties
@@ -101,7 +101,7 @@ The document properties Outlook 2003 and later offer are named properties in `PS
 
 The first property of a pair has the internal name's tag, and Field holds the menu text. The menu texts differ slightly from the display names, for example `Creation Time` and `Last Author`. Outlook 2007's, 2010's and 2013's tables are identical to Outlook 2003's.
 
-Outlook 97's menu has the same 26 properties in this order, with these menu texts, under "Document fields". When its dialog opens, it asks the Inbox for the IDs of all 52 names in `PS_PUBLIC_STRINGS`. A record's PropTag has the internal name's ID with an ANSI type: `PT_STRING8` for the text properties, Keywords included, `PT_LONG` for the counts and `PT_SYSTIME` for the dates.
+Outlook 97's menu has the same 26 properties in this order, with these menu texts, under "Document fields". When its dialog opens, it asks the Inbox for the IDs of all 52 names in `PS_PUBLIC_STRINGS`. It asks for the 26 internal names first, in the menu's order, then the 26 display names. A record's PropTag has the internal name's ID with an ANSI type: `PT_STRING8` for the text properties, Keywords included, `PT_LONG` for the counts and `PT_SYSTIME` for the dates.
 
 ## Forms' fields
 
