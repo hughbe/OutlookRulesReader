@@ -299,7 +299,7 @@ The serialized form of an MFC `COleDateTime` (12 bytes).
 
 | Field | Size | Description |
 |---|---|---|
-| Status | 4 | `0` = valid, `1` = invalid, `2` = null. Only `0` and `2` have been observed. |
+| Status | 4 | `0` = valid, `1` = invalid, `2` = null. Samples have only `0` and `2`. Outlook 97 writes `1` in the footer Timestamp after the user picks Server in the conflict dialog with no rules on the server ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). |
 | Date | 8 | An OLE Automation date (`f64`). |
 
 When Status is null, Date is `0.0`. Dates before 1899-12-30 are negative, and their fractional part still counts the time of day forward from midnight: `-1.25` is 1899-12-29 06:00 ([MS-OAUT](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oaut)).

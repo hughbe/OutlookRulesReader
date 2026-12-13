@@ -188,11 +188,13 @@ The Advanced dialog makes these restrictions:
 | Selected forms | A `RES_COMMENT` ([§4](#the-comments)) around a `RES_OR` with, for each form, `RES_CONTENT` on `PR_MESSAGE_CLASS` with `FL_PREFIX` and `FL_LOOSE` (`0x40002`) |
 | Form properties | A `RES_COMMENT` ([§4](#the-comments)) around the properties' tests ([below](#form-properties)) |
 
+In the Inbox Assistant, Only unread items is greyed out, so its rules never have this test.
+
 So "At least 5 KB" means "more than 4 KB".
 
 The dates are local days. Each time is a local time, saved in UTC: with the clock at UTC−5, the start of 31 December is saved as 05:00 UTC, and with it at UTC+10 the start of 1 January is 14:00 UTC on 31 December. Both date boxes start on today's local date. This was seen by running Outlook 97 with the CD's Exchange client.
 
-"Show properties of" has three choices, saved in the comment as `0x68010003`: `1` Selected forms, `2` Folder, `3` Document. Folder is the default. Forms... can be used only with Selected forms.
+"Show properties of" has three choices, saved in the comment as `0x68010003`: `1` Selected forms, `2` Folder, `3` Document. In the Inbox Assistant the dialog opens on Selected forms, and Folder is greyed out, even with a form in the Inbox's forms library. So the Inbox Assistant's Advanced comment has `1` unless Document is chosen. Forms... can be used only with Selected forms.
 
 * With Folder, the selected forms are left out.
 * With Document, the forms are the Exchange client's own Document and Post forms, in place of the selected forms. The forms' name is `Document;Post`, and the tests are on `IPM.Document` and `IPM.POST`. The dialog's box still shows the forms that were selected.
@@ -289,14 +291,14 @@ The Advanced dialog lists properties of the selected forms, the document or the 
 | Property type | Choices | Test |
 |---|---|---|
 | Text (`PT_STRING8`) | the text | `RES_CONTENT` with `FL_SUBSTRING`, `FL_IGNORECASE` and `FL_LOOSE` (`0x50001`) |
-| Text with a list of values | the text | `RES_CONTENT` with `FL_FULLSTRING` (`0`) |
-| Number with a list of values (`PT_LONG`) | the values' names | `RELOP_EQ` the value whose name matches, ignoring case |
+| Text or number with a list of values (`FPST_ENUM_PROP`) | the values' names, typed in a combo box's box | `RELOP_EQ` the value whose name matches, ignoring case, on the property's index property (`nmidIdx`), as `PT_LONG` |
 | Whole number (`PT_I2`, `PT_LONG`), currency (`PT_CURRENCY`) | Less Than, Equal To, Greater Than | `RELOP_LT`, `RELOP_EQ`, `RELOP_GT` |
 | Decimal (`PT_FLOAT`, `PT_DOUBLE`) | Less Than, Equal To, Greater Than | As for a whole number, but Equal To is a range (below) |
 | Yes/no (`PT_BOOLEAN`) | Yes, No | Yes: `RELOP_NE` `0`. No: `RELOP_EQ` `0`. |
 | Date (`PT_SYSTIME`) | Before, After | `RELOP_LT` or `RELOP_GE` the start of the day, local time |
 
-* **Several values.** Text, and the names of a number's values, can be several, separated by `;`. Each gives a test, and the tests are joined with `RES_OR`. Text is used as typed, with its spaces. Spaces before a value's name are skipped. A name that matches none of the values makes the whole Advanced restriction fail (`E_FAIL`).
+* **Lists of values.** The test is on the index property the record names (`nmidIdx`), not on the property itself. A text property with a list is tested like a number: `Red` in a list `Red` `0`, `Blue` `1` gives `RELOP_EQ` `0`. This was seen by running Outlook 97 with the CD's Exchange client, with the index property a `PS_PUBLIC_STRINGS` name.
+* **Several values.** Text, and the names of a list's values, can be several, separated by `;`. Each gives a test, and the tests are joined with `RES_OR`. Text is used as typed, with its spaces. Spaces before a value's name are skipped. A name that matches none of the values stops OK: the Advanced dialog shows "Invalid property value(s): not allowed for the property" and stays open. So does a ticked text or list left empty, with "Invalid property value(s): field must be filled in". A ticked number starts at `0`.
 * **Numbers** are converted from the text typed with OLE Automation's `VariantChangeType`.
 * **Decimals.** The test is wrapped in a `RES_COMMENT` with two properties: the property itself, holding the value typed, and the comparison choice (`0x68030003`: `0` Less Than, `1` Equal To, `2` Greater Than).
   * Equal To is a `RES_AND` of `RELOP_GT` a lower limit and `RELOP_LT` an upper one.
@@ -395,7 +397,7 @@ Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart f
 
 **What each action does:**
 
-* **`OP_MOVE`, `OP_COPY`.** The target store is opened. A new message is made in the folder, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into it. The copy's `PR_MESSAGE_FLAGS` are the original's without `MSGFLAG_RN_PENDING`. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
+* **`OP_MOVE`, `OP_COPY`.** The target store is opened. A new message is made in the folder, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into it. The copy's `PR_MESSAGE_FLAGS` are the original's without `MSGFLAG_NRN_PENDING` (`0x200`). `MSGFLAG_RN_PENDING` (`0x100`) is kept. In a run, a downloaded message with flags `0x303` gave a copy in Personal Folders with `0x101`: Personal Folders cleared `MSGFLAG_UNMODIFIED` when the copy was saved. For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`).
 * **Alert** (`n`). The original message's sender (`PR_SENDER_NAME`), subject and received time (`PR_MESSAGE_DELIVERY_TIME`) are read.
   * If the data names a sound file, it is played with `sndPlaySound`, asynchronously, unless the message was found by the start-up read or `winmm.dll` reports no version (`mmsystemGetVersion` gives `0`).
   * With `T`, the message is added to New Items of Interest ([below](#new-items-of-interest)). Each alert adds an item, even for a message that is listed already.

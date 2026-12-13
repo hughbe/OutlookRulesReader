@@ -21,6 +21,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
 * [14. Outlook 97 leaves half of its old server rules](#14-outlook-97-leaves-half-of-its-old-server-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
+* [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 
 ## 1. Converting some Inbox Assistant rules crashes Outlook 97
 
@@ -37,11 +38,12 @@ Nothing is saved: the rules file isn't written and no rule is uploaded. But each
 
 **Checked.** This was seen by running Outlook 97's own code, with access violations handed to its exception handlers as Windows hands them.
 
-* It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on a profile whose only store was an Exchange mailbox holding three Inbox Assistant rules. Only the Exchange server was stood in for.
+* It was run as Outlook 97 starts: `OUTLOOK.EXE` with its main library and message loop, on Windows Messaging's own MAPI, with a profile whose only service was the CD's Exchange client. The mailbox held three Inbox Assistant rules, given provider data and names. Only the Exchange server was stood in for, by one written from Microsoft's protocol documents.
 * Tools, then Rules Wizard, asked "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?", and Yes was chosen.
 * None of Outlook's handlers caught the error. The start-up code passed it to Windows (`UnhandledExceptionFilter`) and ended Outlook with the error's code, `STATUS_ACCESS_VIOLATION` (`0xC0000005`).
 * Nothing had turned off Windows' error report. The error mode was `SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX`, without `SEM_NOGPFAULTERRORBOX`. The only top-level exception filter was the C++ run-time's in `RULESWIZ.DLL`, which passed the error on.
 * The rules file was unchanged, and only the first rule had been turned off on the server. Starting Outlook again asked again and failed the same way, with no change on the server.
+* Each action and test in **What happens** was run the same way, and each ended Outlook at the same place.
 
 **Which rules.** Outlook 97 gets this far only with rules that have provider data, and a name unless the server gives an empty one, which the Inbox Assistant doesn't write ([§13](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)). Among those, any rule with "Only unread items", in its Advanced dialog: that is a `RES_BITMASK` test of `MSGFLAG_READ` ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)). The actions don't come from Exchange 5.0's Inbox Assistant, whose Delete is a move to Deleted Items, and which makes no out-of-office reply or bounce. The Out of Office Assistant makes them, but Outlook 97 doesn't convert its rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
@@ -154,9 +156,9 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the run crashes. This happened even when an earlier recipient had already matched.
+**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97 (exit code `0xC0000005`). This happened even when an earlier recipient had already matched.
 
-**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type.
+**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type. It was also run inside Outlook 97 on the CD's Exchange client. A message delivered while Outlook ran, whose one recipient had only a display name and `MAPI_TO`, with or without a search key, ended Outlook 97. The message stayed in the Inbox.
 
 **For a reader or writer.** Nothing in the rules file causes this. **[Inferred]** Real messages' recipients almost always have an address type, so it is rare.
 
@@ -236,3 +238,17 @@ Whether Exchange's rules table drops a removed row while it is open was not chec
 **Checked.** Ran it with the CD's Exchange client: the server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK with nothing changed, the file was unchanged and the window asked again. After Client, a change and OK, it didn't.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens".
+
+## 19. Outlook 97 gives a document property's copy another property's tag
+
+**Versions.** Outlook 97.
+
+**What happens.** Outlook 97 saves each Office document property picked from the menu as two records. The second is a copy with MatchIfMissing `0` ([FormParameter](Parameters/FormParameter.md#matchifmissing)). The Document or Form Properties dialog keeps a list of 52 names, each with a type and the ID the store gave it. The list has the 26 internal names in the menu's order, then the 26 display names in the same order. The first record has the property's internal name. For the copy, Outlook 97 starts at the internal name's place and moves on as many places as the property's place in the dialog's list, counting from 0. It uses the tag of the name it reaches. The property's display name is 26 places on, so only the list's first property gets its own tag. For example, a list of Bytes, Author, Words and Creation Time gave copies with the tags of ByteCount, ByteCount, the display name Bytes and HiddenCount.
+
+The copy then tests that other property, with the criterion's condition and value. Take a rule with Author "is (exactly)" Smith, then Words "is at least" 7. Words' copy tests Author. A message by Smith with no word count matched the rule. A message by Smith with 7 words matched. A message with 7 words and no Author didn't, and nor did a message by Smith with 3 words.
+
+**Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. **[Inferred]** On Exchange the named property IDs came from a server model.
+
+**For a reader or writer.** The second record of a pair can name another property, with that property's type. Keep it as it is.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

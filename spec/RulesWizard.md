@@ -200,12 +200,12 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 |---|---|
 | Found, and the user can change it | Keeps it, with the folder's current display name as FolderName |
 | Found, and it is the top of the store's folders | Keeps it, with the store's display name as FolderName |
-| Found, but the user can't change it | Empties the folder (both entry IDs and FolderName), disables the rule and sets RunError |
+| Found, but the user can't change it: its `PR_ACCESS` lacks `MAPI_ACCESS_MODIFY` | Empties the folder (both entry IDs and FolderName), disables the rule and sets RunError |
 | Its store isn't in the profile, or it isn't in the store | The same |
 
 Loading Outlook 97's own copy checks nothing: a rule whose folder has gone keeps it until the dialog shows the rule.
 
-A rule whose folder was emptied has a value that isn't set, so the window's OK shows Finish's message: "A value in the Rule Description box has not been set." ([§5](#5-making-a-rule-in-outlook-97)). Seen on Windows Messaging's own MAPI, with a rule whose folder was in another Personal Folders file.
+A rule whose folder was emptied has a value that isn't set, so the window's OK shows Finish's message: "A value in the Rule Description box has not been set." ([§5](#5-making-a-rule-in-outlook-97)). Seen in Outlook 97 itself. On Windows Messaging's own MAPI: a renamed folder, the top of the store's folders, a folder entry ID the store doesn't have, and a folder in another Personal Folders file, in the rules file and brought in by Import Rules. On the CD's Exchange client: a public folder whose owner the user had stopped being. **[Inferred]** Which rights leave `MAPI_ACCESS_MODIFY` out was the server model's.
 
 **The Exchange server.**
 
@@ -268,11 +268,14 @@ Each exception opens its condition's dialog; only the prompts differ slightly.
 
 The other values use dialogs that belong to Outlook, MAPI, Windows or the custom action. The address book and both form choosers were run as Windows Messaging's own MAPI shows them, the folder chooser in Outlook 97 itself, and a custom action's dialog with Microsoft's sample. The file dialogs were stood in for, so what they look like wasn't seen, only what Outlook 97 asks them for and what it keeps:
 
-* **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to". Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
+* **People** (`0x00CB`, `0x00CC`, `0x012E`, `0x013C`, `0x01F7` were run): the address book, titled "Rule Address", with one box of names, "From" for "from" and "To" for "sent to", "forward it to" and "Cc the message to"; "except if from" (`0x01F7`) has "From" too. Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
   * Run with MAPI's own address book, for "from":
     * the dialog had "Show Names from the:" with the profile's address lists, "Type Name or Select from List:", the list of names, "From ->" beside "Specify the address of the sender:", and New..., Properties, Find..., OK, Cancel and Help;
     * with the Outlook Address Book in the profile, typing "Bob", From -> and OK gave Bob Example's Contacts entry, "Bob Example (E-mail)";
-    * the rule was named after the person.
+    * the rule was named after the person;
+    * the label beside the box was "Specify the address of the sender:" for "from" and "except if from", "Specify the address sent to:" for "sent to", "Specify whom to forward messages to:" for "forward it to", and "Specify the addresses to be Cc'ed:" for "Cc the message to";
+    * clicking the value again showed the chosen person in the box;
+    * with the CD's Exchange client, typing "Lee", From -> and OK gave Lee Park's Global Address List entry ([AddressParameter](Parameters/AddressParameter.md)).
 * **Forms**: for "uses the *form*" (`0x00E4`), the form chooser of MAPI's forms registry, which picks one form ([FormTypeParameter](Parameters/FormTypeParameter.md)).
   * Run with the forms setup registers:
     * the chooser, titled "Rules Wizard", showed one library, "Application Forms", listing Appointment, Contact, Journal Entry, Message, Note, Post, Standard Default and Task;
@@ -286,19 +289,18 @@ The other values use dialogs that belong to Outlook, MAPI, Windows or the custom
     * the Field menu then held "Document fields", a separator, "Vacation Request" with Days, and "Forms...";
     * "Days is at least 5" was saved as a named property of type `PT_LONG` in NumberValue2, with the form's name and class, and the rule was named "selected properties".
 * **Custom actions** (`0x013F`): the "Select Custom Action" dialog's Change button opens the action's own dialog. Run with Microsoft's AdContac sample, it was "AddSender - Select a Contact Folder" ([0x013F](Elements/0x013F.md#microsofts-adcontac-sample)).
-* **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". Run in Outlook 97 itself, the chooser showed the profile's folders as a tree, with the Inbox selected. Its New... button made a folder under the selected one, and the chooser then selected it. A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)).
+* **Folders** (`0x012C`, `0x0139`): Outlook's folder chooser, titled "Rules Wizard", with the label "Choose a folder:". Run in Outlook 97 itself, the chooser showed the profile's folders as a tree, with the Inbox selected. Its New... button made a folder under the selected one, and the chooser then selected it. A folder the user can't change is refused with "You don't have appropriate permissions for this folder." ([FolderParameter](Parameters/FolderParameter.md)). Run in Outlook 97 with a public folder the user could read but didn't own.
 * **Files**: the Open dialog. For "reply using" (`0x012F`) it is "Select a Reply Template", for Outlook templates (\*.oft), and it starts in the rules' template directory ([TemplateParameter](Parameters/TemplateParameter.md)). For "play" (`0x0136`) it is "Select a Sound to Play", for wave files (\*.wav) or all files.
 
 **From the keyboard.** The rule description takes the keys itself. Down and Right select the next line with a value, and Up and Left the previous one. Enter opens the selected value's dialog, as a click does. Escape is Cancel, and Tab and Shift+Tab move to the next or previous control. After "move it to the specified folder" was ticked, its value was selected, so Tab then Enter opened the folder chooser. With no line selected, Tab doesn't stop on the description: it passes the focus on to the next control. A click on the underlined value opens its dialog then.
 
 **What the dialogs keep.** Search Text keeps the text as it was typed ([WordParameter](Parameters/WordParameter.md)). Categories tidies the names ([CategoryParameter](Parameters/CategoryParameter.md)). Message Size refuses a maximum smaller than the minimum ([SizeParameter](Parameters/SizeParameter.md)). Date Received keeps the date of a bound whose box isn't ticked ([TimeParameter](Parameters/TimeParameter.md)).
 
-**Moving on.** Next refuses to leave the conditions, actions or exceptions page while an element of that page or an earlier one has a value that isn't set, with the message below. So every value is set before the last page is shown. Elements of later pages aren't checked.
+**Moving on.** Next refuses to leave the conditions, actions or exceptions page while an element of that page or an earlier one has a value that isn't set, with the message below. So every value is set before the last page is shown. Elements of later pages aren't checked. Next on the conditions page with no condition ticked asks "This rule will be applied to every message you receive. Is this correct?". For a rule for sent messages it asks "This rule will be applied to every message you send. Is this correct?" instead. No keeps the wizard on the conditions page, and Next there asks again. Yes moves on, and Finish didn't ask again.
 
 **Finishing.**
 
 * Finish refuses while any value hasn't been set: "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." An empty Search Text or Categories counts as not set, so Outlook 97 never makes an empty word or category list.
-* A rule for received messages with no condition asks first: "This rule will be applied to every message you receive. Is this correct?". A rule for sent messages with no condition asks "This rule will be applied to every message you send. Is this correct?" instead.
 * Finish on a client-only rule ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) then says: "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.", with or without an Exchange mailbox. A long name is shortened in it to its first 21 characters and "...", for example "Alexandra Montgomery-...".
 * An empty name is refused: "This rule must have a name. Please specify a name for this rule." The name box takes up to 256 characters.
 
@@ -353,7 +355,7 @@ In a window that shows a received message, Outlook 97 has "&Create Rule..." on t
 * "flagged for *action*" (`0x00D0`): the message's flag.
 * "assigned to *category*" (`0x00D7`): the message's categories, joined with "; " ([CategoryParameter](Parameters/CategoryParameter.md)).
 
-Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name. Outlook 97 then saves the rules and, if updates are automatic, updates the Exchange server ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
+Other values, such as the words in the body or the size, are left to fill in. The rule is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5](#5-making-a-rule-in-outlook-97), for example the sender's name. Outlook 97 then updates the Exchange server, if updates are automatic, and saves the rules ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 
 Run in Outlook 97 itself, on a message opened from the Inbox:
 
