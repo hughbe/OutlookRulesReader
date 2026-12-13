@@ -161,6 +161,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-loses-a-custom-actions-export-number) | Ran it |
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
+| [§20 Outlook 97 saves a number it refuses](OutlookBugs.md#20-outlook-97-saves-a-number-it-refuses) | Ran it |
+| [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish) | Ran it |
 
 ## 2. Elements and parameters
 

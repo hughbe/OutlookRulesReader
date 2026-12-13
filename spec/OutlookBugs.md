@@ -17,6 +17,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
+* [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
+* [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -70,7 +72,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * A multi-valued number field (`PT_MV_LONG`) offers no test to choose. Added to the list, its record has StringMatch `-1` and no value.
 * For a Unicode text field (`PT_UNICODE`), the dialog takes the text, but the record has an empty StringValue.
 
-**Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types.
+**Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types. It was seen again in real Outlook 97 on Windows Messaging's own MAPI, making the corpus case `Property_FormTypes`: the Unicode field's "draft" was saved as an empty StringValue, and the multi-valued number field, offered with an empty Condition list, saved "3" as 0.
 
 **For a reader or writer.** A DocumentProperty record from Outlook 97 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
 
@@ -168,3 +170,33 @@ The copy then tests that other property, with the criterion's condition and valu
 **For a reader or writer.** The second record of a pair can name another property, with that property's type. Keep it as it is.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 20. Outlook 97 saves a number it refuses
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), a number box is checked one way and saved another.
+
+* The check refuses 0, text that isn't a number, and numbers outside -2147483648 to 2147483647, with "Invalid property value(s); numeric value out of range".
+* The save keeps only the whole number at the start of the box. So "1.5", "1e3" and "1e-320" are saved as 1, without a message.
+* "0.99999999999999999999" passes the check and is saved as 0, the one value the check is there to refuse.
+
+**[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point.
+
+**Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, with the Office field Pages, making the corpus cases `Property_Number_*`. `Property_Number_AlmostOne` saved NumberValue `0`.
+
+**For a reader or writer.** A number criterion from Outlook 97 can have the value `0`, and its value can differ from what was typed ([FormParameter](Parameters/FormParameter.md)).
+
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 21. Outlook 97 loses an unfinished criterion it offers to finish
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first fills its boxes again from the last criterion added. What was typed is lost: the value box came back empty, and Add to List then saved the criterion with an empty value.
+
+**Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, making the corpus cases `Property_NotAdded_Yes` and `Property_NotAdded_No`. The Yes case types its value again before Add to List.
+
+**For a reader or writer.** A criterion from Outlook 97 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
+
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
