@@ -329,7 +329,7 @@ Modify keeps only one kind of message.
 * A rule whose `0x0190` ("apply this rule *after the message arrives*") flags have `0x1` is shown as received and saved with `1`; otherwise one with `0x4` is shown as sent and saved with `4`.
 * With neither bit, such as flags `0` or `8`, Outlook 97 never sets the start page's choice, so which button is chosen depends on whatever was left in memory ([Outlook bugs §12](OutlookBugs.md#12-outlook-97s-modify-reads-an-event-choice-it-never-set)).
   * When "received" or "sent" is chosen, Finish saves `1` or `4`.
-  * When neither is chosen, the description shows the placeholder "after arrival", no condition is offered, and Finish refuses the rule because a value isn't set.
+  * When neither is chosen, no condition is offered. Next or Finish asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". After Yes, the description shows the placeholder "after arrival", and Finish refuses the rule because a value isn't set.
 * Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever it was.
 
 ## 8. The rest of the window in Outlook 97

@@ -85,8 +85,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 |---|---|---|
 | The prompt to convert, and the two header settings behind it | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Converting each kind of restriction and action | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
-| Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Outlook bugs §3](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) |
-| What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, on Windows Messaging's own MAPI and the CD's Exchange client | [Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) |
+| Turning off the rules it read, and reporting the ones it couldn't convert | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| What Outlook does after the error when converting some rules | Ran it, from Outlook 97's own start-up and message loop, on Windows Messaging's own MAPI and the CD's Exchange client | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | The Out of Office Assistant's rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | The Folder Assistant: a public folder's Administration tab and the rules it saves, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Moderated public folders: the dialog's checks, Check Names, the two `MSFT:MR` rules and the reply template, with the CD's Exchange client | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
@@ -156,9 +156,6 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 
 | Bug | Checked |
 |---|---|
-| [§1 Converting some Inbox Assistant rules crashes Outlook 97](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97) | Ran it, for Outlook 97's side |
-| [§2 Outlook 97 converts "not sent to me" into "sent to me"](OutlookBugs.md#2-outlook-97-converts-not-sent-to-me-into-sent-to-me) | Ran it |
-| [§3 Outlook 97 switches off Inbox Assistant rules it can't convert](OutlookBugs.md#3-outlook-97-switches-off-inbox-assistant-rules-it-cant-convert) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |

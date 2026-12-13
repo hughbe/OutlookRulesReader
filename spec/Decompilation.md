@@ -1588,7 +1588,7 @@ Run with no store, with the folder in its store, renamed, as the top of the stor
 * `0x10041812` reads the stores table (`PR_DEFAULT_STORE`, `PR_ENTRYID`) and opens each store (flags `0x38`). It keeps the first whose `PR_MDB_PROVIDER` equals the GUID at `0x10084264` (`pbExchangeProviderPrimaryUserGuid`; compared by `0x10018EC4`), and caches the answer, even none, in `0x100880A0`–`0x100880A8`.
 * `IMsgStore::GetReceiveFolder` gives the Inbox (`0x10041A2F`), and `0x100353EE` opens its `PR_RULES_TABLE` as `IExchangeModifyTable`.
 * The old rows are found with a restriction on `PR_RULE_PROVIDER`, `FL_FULLSTRING | FL_IGNORECASE`, for `RuleOrganizer` (`0x100843B0`), and removed one per `ModifyTable` call.
-  * The loop `0x100441E2` calls `0x10035951` with i = 0, 1, 2, … until it fails. `0x10035951` gets the table's position and row count (`QueryPosition`, vtable `+0x24`), fails when i isn't below the count, seeks row i from the beginning (`SeekRow`, `+0x28`), sets the columns at `0x10084D40` (`+0x1C`), reads one row (`QueryRows`, `+0x4C`) and removes it (`0x10035A61`). The table is opened and restricted once, before the loop ([Outlook bugs §14](OutlookBugs.md#14-outlook-97-leaves-half-of-its-old-server-rules)).
+  * The loop `0x100441E2` calls `0x10035951` with i = 0, 1, 2, … until it fails. `0x10035951` gets the table's position and row count (`QueryPosition`, vtable `+0x24`), fails when i isn't below the count, seeks row i from the beginning (`SeekRow`, `+0x28`), sets the columns at `0x10084D40` (`+0x1C`), reads one row (`QueryRows`, `+0x4C`) and removes it (`0x10035A61`). The table is opened and restricted once, before the loop.
   * Run with the CD's Exchange client, against a server whose rules table drops a removed row at once (`test_picking_server_reads_the_server_s_rules_back_through_the_exchange_client`, `test_rules_uploaded_with_the_file_s_timestamp_don_t_conflict`): with two old rules, the first was removed, and the second `QueryPosition` gave row count 1, so the loop stopped. With three, the first and third were removed.
 * For each rule in the window's list (`+0x168`, an MFC list holding the `CRule` objects by value; Enabled, RunError and ServerRule are at `+0x58`, `+0x5C` and `+0x60`) that is turned on and runs on arriving mail, `0x10042E2F` builds the restriction (a switch on the element ID from `0x100431DD`) and the actions, and adds the row (`ModifyTable`, `0x10042FFF`).
 * A non-zero result means the rule failed: its ServerRule stays `0`, and when the rule's vtable method `+0x30` is true it is turned off through `+0x28`, which writes Enabled (`0x1003AB2F`–`0x1003AB3C`).
@@ -1793,7 +1793,10 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
     * Its dialog setup (`0x1002A76B`) sets it to `0` ("received") when the flags have `0x1`, otherwise to `1` ("sent") when they have `0x4`, and otherwise leaves it.
     * The radio exchange (`0x1002A734`, MFC's `DDX_Radio` at `0x10064A18` on control `0x44F`) ticks the button whose index matches, so a value other than `0` or `1` ticks neither.
     * On Next and Finish (`PSN_KILLACTIVE`, `PSN_WIZNEXT`, `PSN_WIZFINISH`), `0x1002A6BF` reads the buttons back and sets the event to `1`, `4`, or `0` for neither, when that differs from the rule's (vtable `+0x44` reads it, `+0x50` sets it).
-    * In one run neither button was ticked: the conditions page offered nothing, the description showed "after arrival", and Finish showed string `0xE001` (a value isn't set).
+    * Run in Outlook 97 on `Outlook97_AssignToCategory.rwz` with flags `0` and with flags `8`, neither button was ticked as Outlook left the field, which held `0x159CC`.
+      * The conditions page offered nothing.
+      * Next and Finish asked "Changing the event type will remove all conditions, actions and exceptions…". After Yes, the description showed "after arrival", and Finish showed string `0xE001` (a value isn't set).
+      * With `0`, `1` and `7` written into the field just before `DDX_Radio` read it, "received", "sent" and neither were ticked. With "received" or "sent", Finish asked whether the rule applies to every message, showed the client-only message, and saved `1` or `4`.
     * In another the leftover value was `0`: "received" was ticked, 22 conditions were offered, and Finish saved `1`.
     * That check is `0x100341EA` (rule vtable `+0x3C`, called from `0x1003D94D`): it returns `1` when an element with a parameter has an empty value text.
   * Run on `Outlook97_SubjectContains.rwz` with ItemTypes `0`, `2`, `3`, `4`, `0xFFFFFFFE` and `0xFFFFFFFF`, Modify saved `1`.
@@ -1850,6 +1853,9 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
     * running that rule asked for export `1`;
     * running the rule with `;3` restored called Run with Options `/copies=2` and the 12-byte entry ID `MESSAGE-0001`.
   * A failing Run, and a missing export, left the rule on with RunError `0` and no message.
+  * Run in Outlook 97 with AdContac, on `Outlook97_PerformCustomAction.rwz` with its action replaced by AdContac's:
+    * with Location `4.0;`*path*`;2`, arriving mail made Outlook call `GetProcAddress` on AdContac for ordinal `2`, which it doesn't export, and nothing was shown;
+    * with Location `4.0;`*path*, NUL, `2`, it asked for ordinal `1`, and AdContac's `Command` ran.
 * **The converter's flag.** The restriction converter (`0x100278BC`) has a last argument that is `1` when converting the Inbox Assistant's rules and `0` when reading back RuleOrganizer rules.
   * For `PR_MESSAGE_TO_ME`, `1` makes `0x00C8` at once (`0x10027AAD`), and `0` goes to a branch that reads the value (`0x100281A8`).
   * Read back, message-class tests on their own were dropped with their rules whether `RES_PROPERTY` or `RES_CONTENT`;

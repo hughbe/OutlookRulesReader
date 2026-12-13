@@ -50,7 +50,7 @@ Running Outlook 97's Rules Wizard showed how it uploads:
   * after Create Rule makes a rule, if updates are automatic ([§2.4](#24-keeping-the-server-up-to-date), [Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)).
 
   Nothing in the Rules Wizard uploads when Outlook starts.
-* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone. On a rules table that drops removed rows at once, it removes only every other one ([Outlook bugs §14](OutlookBugs.md#14-outlook-97-leaves-half-of-its-old-server-rules)).
+* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone. It removes them by position: row 0, then row 1, and so on, until the position reaches the number of rows, with the table opened once. So it removes them all only if the table keeps its rows while it is open. MS-OXCTABL says tables are dynamic; whether Exchange 5.0's rules table dropped a removed row at once wasn't checked.
 * **Which rules.** It skips rules that are turned off and rules that run "after I send the message": rules whose `0x0190` flags have `0x4` without `0x1`. Each other rule is added with a change of its own.
 * **Properties.** `PR_RULE_SEQUENCE` numbers the uploaded rules from `0`, in their order in the file. `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it". `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
 * **Its condition and actions** are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
@@ -338,7 +338,8 @@ If there are any, and PromptToConvertInboxAssistantRules is set, it asks: "Rules
 * Outlook doesn't check that the rule has provider data, or a `PR_RULE_NAME`. The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), so Outlook 97 can't convert the rules it makes ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)):
   * With no provider data, Outlook stops converting at that rule, with no message, and the rule stays on.
   * With provider data but no name, Outlook ends with an access violation if the server gives an error for the name. With an empty name, as Exchange 5.0 gave, the rule is converted as "Inbox Assistant rule #1".
-  * The rest of this section was seen with rules that have both.
+  * The rest of this section was seen with rules that have both, given to the server by hand. No program described in this specification writes an Inbox Assistant rule with provider data.
+* Outlook 97 rebuilds rules with the same code when the user picks Server in the conflict dialog ([§5](#5-reading-server-rules-back)), for rules other versions uploaded as `RuleOrganizer` (Outlook 98 and 2000, and Outlook 2002 and 2003 rules below version 1000000). That path never turns a rule off. Of the cases below that lose a test or end Outlook, none is in those versions' server forms ([§3](#3-server-forms-of-elements)), except that how Outlook 2000–2003 upload a condition with several words wasn't checked.
 * The converted rules are added after the window's own rules, turned on.
 * Each Inbox Assistant rule it has read is turned off on the server, even one it couldn't convert: `ST_ENABLED` is cleared in `PR_RULE_STATE`, as a `ROW_MODIFY` change, and the other bits stay. This happens before the next rule is read. A rule whose provider doesn't start with `MSFT` in capitals is converted but stays on. The rules aren't deleted.
 * A rule whose condition holds a `RES_COMMENT` with no properties (tried around a subject test) stops the conversion. Outlook can't copy the comment, so reading the rule fails, and Outlook stops converting there, with no message, as for a rule with no provider data. The rules before it are converted and turned off; it and the rules after it stay on.
@@ -352,7 +353,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `RES_CONTENT` on `PR_SUBJECT` | `0x00CD` ("with *specific words* in the subject") |
 | `RES_CONTENT` on `PR_BODY` | `0x00CE` ("with *specific words* in the body") |
 | `RES_OR` of those two, with the same words | `0x00CF` ("with *specific words* in the subject or body") |
-| `RES_OR` of several tests of the same property, as the Inbox Assistant writes `hello; world`, or a form property with several values ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) | nothing: the test is dropped without a message, and the rule is converted without it ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)) |
+| `RES_OR` of several tests of the same property, as the Inbox Assistant writes `hello; world`, or a form property with several values ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) | nothing: the test is dropped without a message, and the rule is converted without it |
 | A person's `RES_COMMENT` ([Exchange assistants §4](ExchangeAssistants.md#the-comments)) around a test of `PR_SENDER_SEARCH_KEY`, alone or with a `RELOP_MEMBER_OF_DL` test | `0x00CB` ("from *people or public group*") with the person's address: the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE`. Several people give one `0x00CB` with all of them. |
 | `RES_CONTENT` on `PR_SENDER_NAME` | `0x00CB`, with the display name only |
 | `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*"), with the address built in the same way |
@@ -362,7 +363,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `PR_IMPORTANCE`, `PR_SENSITIVITY` | `0x00D2`, `0x00D3` |
 | `PR_FLAG_STATUS` `2`, the flag text (`PidLidFlagRequest`), or both | one `0x00D0` ("flagged for *action*"), with the flag text, or `Any` when there is only `PR_FLAG_STATUS`. The Inbox Assistant writes no such test. |
 | `RES_BITMASK` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` | `0x00DE` ("which has an attachment") for `BMR_NEZ`, and its exception `0x020A` for `BMR_EQZ` |
-| `RES_BITMASK` with any other mask, such as the Inbox Assistant's "Only unread items" | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither, and Outlook 97 closes before saving anything ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97)). |
+| `RES_BITMASK` with any other mask, such as `MSGFLAG_READ` | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, nothing catches the error, and Outlook 97 closes before saving anything. |
 | `PR_MESSAGE_SIZE` | `0x00E0`, in KB rounded up: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there. So the Inbox Assistant's "At least 5 KB" (`≥ 4097`) comes back as 5. |
 | `PR_MESSAGE_DELIVERY_TIME` | `0x00E1` ("received *in a specific date span*") |
 | `RES_NOT` | the exception of the condition inside |
@@ -386,7 +387,7 @@ How it converts an action:
 | `OP_DEFER_ACTION` `"1"` | nothing |
 | `OP_TAG` | `0x0131` ("flag message"), with no parameter, whatever property it tags |
 | `OP_DELEGATE` | nothing |
-| `OP_OOF_REPLY`, `OP_BOUNCE`, and any type above `OP_DELETE` such as `OP_MARK_AS_READ` | `0x013D`, which Outlook 97's definition table doesn't have. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, nothing catches the error, and Outlook 97 closes before saving anything ([Outlook bugs §1](OutlookBugs.md#1-converting-some-inbox-assistant-rules-crashes-outlook-97)). |
+| `OP_OOF_REPLY`, `OP_BOUNCE`, and any type above `OP_DELETE` such as `OP_MARK_AS_READ` | `0x013D`, which Outlook 97's definition table doesn't have. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, nothing catches the error, and Outlook 97 closes before saving anything. |
 
 **Converting Inbox Assistant rules** (Outlook 98). When Outlook 98 finds active Inbox Assistant rules on the server, and the option in [Rules §4.5](Rules.md#45-inbox-assistant-settings) is on, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead". Converted rules are deleted from the server. Rules that can't be converted are reported one by one, with a reason:
 
@@ -398,7 +399,7 @@ How it converts an action:
 | Reply template | A server reply whose template can't be imported. |
 | A limitation of the import | Anything else. |
 
-`RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions are skipped. So is a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97 ([Outlook bugs §11](OutlookBugs.md#11-outlook-97-drops-an-inbox-assistant-test-with-several-words)). Actions are converted by MAPI action type:
+`RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions are skipped. So is a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97. Actions are converted by MAPI action type:
 
 * `OP_MOVE` and `OP_COPY` to move or copy;
 * `OP_REPLY` to a reply;
