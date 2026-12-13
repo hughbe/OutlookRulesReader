@@ -108,7 +108,7 @@ and stop processing more rules
 except if it has an attachment
 ```
 
-`rule.text` uses the wording Outlook's Rules Wizard uses for each condition, action and exception, recorded in the specification. `element.text` describes a single element, and `identifier.textTemplate` gives the wording with its placeholder, such as "from *people or public group*".
+`rule.text` uses the wording Outlook's Rules Wizard uses for each condition, action and exception, recorded in the specification. A rule read from an Outlook 97 file is worded as Outlook 97's Rules Wizard window describes it, such as "sent directly to me" and "except if it is marked as high importance"; `rule.outlook97Text` gives that wording for any rule. `element.text` describes a single element, and `identifier.textTemplate` gives the wording with its placeholder, such as "from *people or public group*".
 
 To work with the details instead, cast `element.parameter` to its type:
 
