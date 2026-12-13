@@ -188,13 +188,15 @@ The Advanced dialog makes these restrictions:
 | Selected forms | A `RES_COMMENT` ([§4](#the-comments)) around a `RES_OR` with, for each form, `RES_CONTENT` on `PR_MESSAGE_CLASS` with `FL_PREFIX` and `FL_LOOSE` (`0x40002`) |
 | Form properties | A `RES_COMMENT` ([§4](#the-comments)) around the properties' tests ([below](#form-properties)) |
 
-In the Inbox Assistant, Only unread items is greyed out, so its rules never have this test.
+In the Inbox Assistant, Only unread items is greyed out, so its rules never have this test. It is greyed out in the Folder Assistant too.
 
 So "At least 5 KB" means "more than 4 KB".
 
 The dates are local days. Each time is a local time, saved in UTC: with the clock at UTC−5, the start of 31 December is saved as 05:00 UTC, and with it at UTC+10 the start of 1 January is 14:00 UTC on 31 December. Both date boxes start on today's local date. This was seen by running Outlook 97 with the CD's Exchange client.
 
-"Show properties of" has three choices, saved in the comment as `0x68010003`: `1` Selected forms, `2` Folder, `3` Document. In the Inbox Assistant the dialog opens on Selected forms, and Folder is greyed out, even with a form in the Inbox's forms library. So the Inbox Assistant's Advanced comment has `1` unless Document is chosen. Forms... can be used only with Selected forms.
+"Show properties of" has three choices, saved in the comment as `0x68010003`: `1` Selected forms, `2` Folder, `3` Document. In the Inbox Assistant the dialog opens on Selected forms, and Folder is greyed out, even with a form in the Inbox's forms library. So the Inbox Assistant's Advanced comment has `1` unless Document is chosen. In the Folder Assistant the dialog also opens on Selected forms, but Folder and Document can both be chosen. Forms... can be used only with Selected forms.
+
+The choice is saved only when a box in the dialog is set: choosing Folder or Document alone adds no Advanced restriction to the rule.
 
 * With Folder, the selected forms are left out.
 * With Document, the forms are the Exchange client's own Document and Post forms, in place of the selected forms. The forms' name is `Document;Post`, and the tests are on `IPM.Document` and `IPM.POST`. The dialog's box still shows the forms that were selected.
@@ -377,7 +379,8 @@ When a rule's action needs the client, Exchange puts a *deferred action message*
 * At start-up the whole folder is read slowly: one message every 0.75 seconds, reading 50 rows at a time. Alerts found this way make no sound.
 * When the folder's table reports `TABLE_ROW_ADDED`, the new message is handled at once.
 * When it reports `TABLE_CHANGED` or `TABLE_RELOAD`, the whole folder is read again, at once.
-* `TABLE_ROW_MODIFIED` is ignored, except when only back-patched messages are handled (below). So is a new row that lacks any of the ten columns.
+* `TABLE_ROW_MODIFIED` is ignored, except when only back-patched messages are handled (below). So is a notification whose row doesn't have exactly the ten columns.
+* A message that lacks one of the ten properties still has all ten columns: that column holds an error. Its row is handled and the message deleted. Its alert sounds without `PR_CREATION_TIME`, but not without `PR_RULE_IDS` or `PR_MESSAGE_CLASS`.
 
 **Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled.
 
