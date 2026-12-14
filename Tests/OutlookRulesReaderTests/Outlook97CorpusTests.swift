@@ -17,6 +17,9 @@ final class Outlook97CorpusTests: XCTestCase {
     private struct Case {
         let stem: String
         let rules: [[String: Any]]
+        /// The rules Outlook's own copy holds, when they differ from the export's: a copy Outlook couldn't write, or
+        /// one it didn't write again after the window changed the rules.
+        let ownRules: [[String: Any]]?
         let ownHeader: [String: Any]?
         let exported: Bool
         /// Outlook's own description of each rule, line by line, as its Rules Wizard window drew it.
@@ -35,6 +38,7 @@ final class Outlook97CorpusTests: XCTestCase {
             let entry = manifest[stem]!
             let messages = entry["messages"] as? [String] ?? []
             return Case(stem: stem, rules: entry["rules"] as? [[String: Any]] ?? [],
+                        ownRules: entry["ownRules"] as? [[String: Any]],
                         ownHeader: entry["ownHeader"] as? [String: Any],
                         exported: !messages.contains("There are no rules defined for export."),
                         descriptions: entry["descriptions"] as? [[String]] ?? [])
@@ -44,8 +48,8 @@ final class Outlook97CorpusTests: XCTestCase {
     /// Every file is read as Outlook 97's format and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(437, all.count)
-        XCTAssertEqual(873, all.flatMap(\.files).count)
+        XCTAssertEqual(573, all.count)
+        XCTAssertEqual(1142, all.flatMap(\.files).count)
         for c in all {
             for (name, version) in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
@@ -62,8 +66,9 @@ final class Outlook97CorpusTests: XCTestCase {
         for c in try cases() {
             for (name, _) in c.files {
                 let file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
-                XCTAssertEqual(c.rules.count, file.rules.count, name)
-                for (rule, expected) in zip(file.rules, c.rules) {
+                let rules = name.hasSuffix("_Own") ? c.ownRules ?? c.rules : c.rules
+                XCTAssertEqual(rules.count, file.rules.count, name)
+                for (rule, expected) in zip(file.rules, rules) {
                     check(rule, expected, in: name)
                 }
             }
@@ -74,7 +79,8 @@ final class Outlook97CorpusTests: XCTestCase {
     /// lines, which the text doesn't.
     func testTextIsOutlooksDescription() throws {
         for c in try cases() {
-            for (name, _) in c.files {
+            // The window describes the rules it shows, which an own copy that differs doesn't hold
+            for (name, _) in c.files where !(name.hasSuffix("_Own") && c.ownRules != nil) {
                 let file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
                 XCTAssertEqual(c.descriptions.count, file.rules.count, name)
                 for (rule, lines) in zip(file.rules, c.descriptions) {

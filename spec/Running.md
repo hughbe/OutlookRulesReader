@@ -128,6 +128,10 @@ How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over tim
   * Its list has a row for each failure: the rule's name and the message. Close empties the list and hides the window.
   * The rule is off from then on, so the next message doesn't run it and adds no row.
   * These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard. Run on Windows Messaging's own MAPI and Internet Mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+  * When the rules are next saved from the Rules Wizard, the file gets RunError `1`. Turning the rule back on there doesn't clear it: the file then has Enabled `1` and RunError `1`. A failed move also leaves the rule's folder unset, as the Rules Wizard shows it.
+  * Importing a rule whose folder no longer exists gives it Enabled `0` and RunError `1`, with the folder unset.
+  * A message that is gone before the rules run adds a row to Rules in Error for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon).
+  * The Rules in Error and New Messages of Interest windows are minimised, not hidden, when Outlook's main window is activated.
   * Outlook 97 copies and saves the field but doesn't read it.
 * **Outlook 98** runs the actions one by one. After each, it sets RunError to the action's HRESULT, so a failure stores an error code such as `0x80004005` rather than `1`, and sets Enabled to whether the action succeeded. A failure also shows an error naming the rule. The remaining actions still run, and a later success resets both fields.
 * **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.

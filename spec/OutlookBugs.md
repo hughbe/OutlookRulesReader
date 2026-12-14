@@ -177,11 +177,11 @@ The copy then tests that other property, with the criterion's condition and valu
 
 **What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), a number box is checked one way and saved another.
 
-* The check refuses 0, text that isn't a number, and numbers outside -2147483648 to 2147483647, with "Invalid property value(s); numeric value out of range".
-* The save keeps only the whole number at the start of the box. So "1.5", "1e3" and "1e-320" are saved as 1, without a message.
-* "0.99999999999999999999" passes the check and is saved as 0, the one value the check is there to refuse.
+* The check refuses 0, text that isn't a number, and numbers outside -2147483648 to 2147483647, with "Invalid property value(s); numeric value out of range". It also refuses "0e1", ".e", "1e400" and "1e-400".
+* The save keeps only the whole number at the start of the box. So "1.5", "1e3", "1e+3", "1e+x", "1e-0", "1.5e3" and "1e-320" are saved as 1, and "07" as 7, without a message.
+* "0.99999999999999999999", ".5" and "0.05" pass the check and are saved as 0, the one value the check is there to refuse.
 
-**[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point.
+**[Inferred]** The check reads the box as a floating-point number, while the save reads only the digits before the point. As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" rounds to 1, "1e-320" is a tiny number that isn't 0, and "1e-400" is too small and becomes 0.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, with the Office field Pages, making the corpus cases `Property_Number_*`. `Property_Number_AlmostOne` saved NumberValue `0`.
 
