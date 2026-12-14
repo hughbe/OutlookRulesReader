@@ -1,6 +1,6 @@
 # Outlook 97 corpus
 
-Rules files made by Outlook 97's own Rules Wizard (`RULESWIZ.DLL` 97.04.30), run in the emulator harness (`orgharness/o97corpus.py`). Each case is a user's steps in the wizard and its window. `Outlook97_<section>_<case>.rwz` is what Export Rules wrote, and `_Own.rwz` is Outlook 97's own copy, which OK writes. `Outlook97Corpus.json` says what was typed in for each case.
+Rules files made by Outlook 97's own Rules Wizard (`RULESWIZ.DLL` 97.04.30), run in the emulator harness (`windowsharness/o97corpus.py`). Each case is a user's steps in the wizard and its window. `Outlook97_<section>_<case>.rwz` is what Export Rules wrote, and `_Own.rwz` is Outlook 97's own copy, which OK writes. `Outlook97Corpus.json` says what was typed in for each case.
 
 Outlook 97 ran on real MAPI: Windows Messaging's MAPI32, Personal Folders and the Outlook Address Book, the CD's Exchange client, and `AdContac.dll` as the custom action. The forms were installed by MAPI's own form installer. Only the Exchange server is the harness's model, built from the Exchange protocol documents.
 
