@@ -238,6 +238,8 @@ What follows was seen by running Outlook 97's wizard for a new rule, which the N
 
 Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page.
 
+**Tooltips.** Only the wizard's Office Assistant button (control `0x4001`) has a tooltip, "Office Assistant". It shows each time the mouse rests on the button, and not when the mouse leaves first. Next, the element lists and the rest of the wizard show none.
+
 **What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For messages the user receives, that is 22 conditions, 12 actions and 22 exceptions. For messages the user sends, it is 12, 10 and 12. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones.
 
 **Templates.** Each template starts the rule with some elements:
@@ -258,7 +260,7 @@ Every page shows the rule description, with each value to fill in underlined ([�
 
 The template's name is saved after the rule's name, separated by a tab ([Rules §5.1](Rules.md#51-ruleheader)).
 
-**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, nothing changes. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. Outlook 97 asks only once the rule has been changed: after the user picked another template, or ticked an element. Before that, it empties the rule without asking.
+**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, the rule keeps its elements but is now for the new kind of message. For example, a rule for sent messages with "which has an attachment", changed to received messages with No, was saved for received messages with that condition. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. Outlook 97 asks only once the rule has been changed: after the user picked another template, or ticked an element. Before that, it empties the rule without asking.
 
 **Values.** Clicking an underlined value opens a dialog for it:
 
@@ -331,7 +333,7 @@ What they accept:
 * Categories accepts ";;", which it tidies to an empty value; Finish then counts it as not set. A leading space in a flag is kept (" Call back"). A blank "By" is saved as 1 day.
 * Deferred Delivery takes "+5" as 5, and a number with spaces around it as the number. The Message Size boxes take at most six digits.
 * Date Received takes a date with a weekday ("Sat 3/15/97") or with text after it ("3/15/97 xyz") as the date. "1/1/10000" is taken without a message, and the box keeps its previous date. Dates before 1900 can be After: after 12/1/1899 was saved as -29. With it, Before 12/15/1899 and Before 1/1/1900 were both refused, with After's date shown as "12/1/99", a two-digit year; Before 1/1/2000 was accepted. After 1/1/1850 with Before 1/1/1851 was refused in the same way, with "after 1/1/50 .".
-* Document or Form Properties saves only the whole number at the start of a number box ([FormParameter](Parameters/FormParameter.md)): "1.5", "1e3" and "1e-320" are saved as 1, and "-7", "+7" and " 7" as -7, 7 and 7. "0.99999999999999999999" is accepted and saved as 0, a value the dialog otherwise refuses ([Outlook bugs §20](OutlookBugs.md#20-outlook-97-saves-a-number-it-refuses)). **[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point. A form's 16-bit field takes the same range, so 40000 is accepted for it.
+* Document or Form Properties saves only the whole number at the start of a number box ([FormParameter](Parameters/FormParameter.md)): "1.5", "1e3", "1e+x" and "1e-320" are saved as 1, and "-7", "+7", " 7" and "07" as -7, 7, 7 and 7. "0.99999999999999999999", ".5" and "0.05" are accepted and saved as 0, a value the dialog otherwise refuses ([Outlook bugs §20](OutlookBugs.md#20-outlook-97-saves-a-number-it-refuses)). **[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point. A form's 16-bit field takes the same range, so 40000 is accepted for it.
 * A form's yes/no field has the Condition choices Yes and No, and keeps its text box. A field with a list of values offers the list, and is saved as text. Fields of type double and currency aren't offered. A Unicode text field's value was saved as an empty string, and a multi-valued number field, offered with an empty Condition list, saved "3" as 0 ([Outlook bugs §8](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields)).
 * Closing Document or Form Properties with a criterion typed but not added asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". No keeps only the criteria added. Yes refills the boxes from the last criterion added, so what was typed is lost ([Outlook bugs §21](OutlookBugs.md#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)).
 * Choosing a personal distribution list in the address book asks, in a dialog of the Rules Wizard's own (2320, "Add Personal Distribution List"): "'*name*' is a personal distribution list that may not be used with this feature. Would you like to use the individual members of '*name*' instead?". Yes puts in the list's members; No puts in nothing.
@@ -386,6 +388,7 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
 * **Keys.** The window's keys are Alt+N for New, Del for Delete and Esc for Cancel. F1 belongs to the window.
 * **The check boxes.** A click on a rule's check box, or Space on the selected rule, turns it on or off.
 * **The description.** Clicking an underlined value in the window's description opens its dialog, as in the wizard, and changes the rule in place.
+* **`__%FIRE%DAM__`.** A rule with this name isn't listed in the window, and the window's next save drops it from the file.
 * **Rules in Error** (2326) isn't in the window. It is a window of its own, which lists rules that failed while running ([Running §5](Running.md#5-errors)).
 
 ## 9. Create Rule in Outlook 97
@@ -407,7 +410,11 @@ Run in Outlook 97 itself, on a message opened from the Inbox:
 * "from", "sent to" and the two subject conditions were listed first, with their values, and again in their usual places without;
 * importance and sensitivity were listed first too when the message had them, and so were the flag and categories;
 * ticking the flag and categories and "delete it" saved the message's flag text and its categories joined with "; ", in a rule named after the flag; Outlook 97 warned that the rule was client-only;
-* ticking "from" and "delete it" saved a rule named after the sender, with an empty template name.
+* ticking "from" and "delete it" saved a rule named after the sender, with an empty template name;
+* ticking the categories condition alone, on a message with the categories Business and Personal, saved a rule named "Business and  Personal", with two spaces: the name is the value's text in the description ([§11](#11-how-outlook-97-describes-a-rule)), and the space after the `;` is kept;
+* the new rule went at the top of the list, as New puts a rule, when rules already existed;
+* the actions "flag message for" and "assign it to the category" were not filled in from the message, and Finish then said "A value in the Rule Description box has not been set.";
+* with updates automatic and the server refusing the rule (its rules table full), Outlook 97 showed message `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …". It saved the rule on, with ServerRule `0`, and set ServerRulesOutOfDate to `1` ([Rules §4](Rules.md#4-rulesheader)).
 
 ## 10. How Outlook 97 loads the Rules Wizard
 

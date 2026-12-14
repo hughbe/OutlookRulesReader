@@ -125,7 +125,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 * It makes the section the first time it saves rules. From then on the file is read.
 * This was run on Windows Messaging's own MAPI.
 
-**Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile.
+**Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile. If the file is read-only, Outlook 97 can neither delete it nor write it again, and says nothing: the file keeps the rules it had.
 
 **A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
 
@@ -139,7 +139,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
    * "Out of memory." for an object tag that names an object where a class should be;
    * "An attempt was made to access past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
 
-It then goes on with no rules. The next save writes a file with those header fields and no rules.
+It then goes on with no rules. OK in the Rules Wizard writes no file while nothing has changed. The next save after a change writes a file with those header fields and the rules made since.
 
 A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. Some reads past the end get nothing, and Outlook goes on with the values it already holds. The result depends only on the stream and where it ends: with other bytes left in memory, every length gave the same result.
 

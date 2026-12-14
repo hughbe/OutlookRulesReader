@@ -357,6 +357,26 @@ Every choice and edge of each value's dialog.
 | `Property_Many` | Document properties: 33 criteria |
 | `Property_LongValue` | Document properties: a text value of 3001 characters |
 | `From_TwelveLong` | From: the 255-character name twelve times, a description line of over 3000 characters |
+| `Property_RemoveLast` | Document properties: two criteria added, the second selected and Removed |
+| `Property_RemoveOnly` | Document properties: one criterion added and Removed, leaving the list empty; then another added |
+| `Property_FormEnum_Copy` | Property_FormEnum's rule (a form's enumerated field, High) copied with the window's Copy |
+| `Property_Number_Syntax_Point5` | Document properties: Pages ".5", saved as 0 |
+| `Property_Number_Syntax_07` | Document properties: Pages "07", saved as 7 |
+| `Property_Number_Syntax_0e1` | Document properties: Pages "0e1", refused, then 7 |
+| `Property_Number_Syntax_PointE` | Document properties: Pages ".e", refused, then 7 |
+| `Property_Number_Syntax_0Point05` | Document properties: Pages "0.05", saved as 0 |
+| `Property_Number_Syntax_1Point5e3` | Document properties: Pages "1.5e3", saved as 1 |
+| `Property_Number_Syntax_1ePlus3` | Document properties: Pages "1e+3", saved as 1 |
+| `Property_Number_Syntax_1e3Plain` | Document properties: Pages "1e3", saved as 1 |
+| `Property_Number_Syntax_1eMinus0` | Document properties: Pages "1e-0", saved as 1 |
+| `Property_Number_Syntax_1ePlusX` | Document properties: Pages "1e+x", saved as 1 |
+| `Property_Number_Syntax_26Nines` | Document properties: Pages "99999999999999999999999999", refused, then 7 |
+| `Defer_Overflow` | Defer delivery: "4294967295", the largest unsigned long, refused ("Please enter an integer between 1 and 120."); then 30 |
+| `CustomAction_NoChoice` | Perform a custom action: OK in Select Custom Action with no action chosen, which leaves the value unset; then chosen |
+| `CustomAction_BadLocation` | Perform a custom action, with a registration for another version ("3.0;...") registered before the Rules Wizard opens: the action picked and Change... pressed, then whatever opened closed and the dialog cancelled; the registration put right and the action chosen |
+| `CustomAction_BadLocation_NoSemicolon` | Perform a custom action, with "4.0" without the ";" after it registered before the Rules Wizard opens: the action picked and Change... pressed, then whatever opened closed and the dialog cancelled; the registration put right and the action chosen |
+| `CustomAction_MissingDll` | Perform a custom action, with a DLL that isn't there registered before the Rules Wizard opens: the action picked and Change... pressed, then whatever opened closed and the dialog cancelled; the registration put right and the action chosen |
+| `CustomAction_BadOrdinal` | Perform a custom action, with an ordinal the DLL doesn't export registered before the Rules Wizard opens: the action picked and Change... pressed, then whatever opened closed and the dialog cancelled; the registration put right and the action chosen |
 
 ## Rules
 
@@ -411,6 +431,27 @@ A rule's name, "Turn on this rule", a rule for every message, and every element 
 | `CreateRule_From` | Create Rule on a message received from Bob Jones: "from Bob Jones" and "delete it" |
 | `CreateRule_Subject` | Create Rule on a received message: "with Budget review in the subject" and "delete it" |
 | `CreateRule_ClientOnly` | Create Rule on a received message: "from Bob Jones" and "assign it to the Business category", a client-only rule |
+| `CreateRule_Second` | a rule made in the Rules Wizard and OK; then Create Rule on mail from Bob Jones ("from Bob Jones", "delete it"): the new rule goes at the top of the list, before the one already there |
+| `Name_FireDam` | two rules, the second named __%FIRE%DAM__, and OK; the window opened again, where that rule isn't listed, the other renamed, and OK, which drops it from the file |
+| `Finish_Conditions_Empty` | New, Next and Finish on the conditions page with nothing ticked: only "This rule does not specify an action to be taken. Continue anyway?" (Yes), not "...every message..."; the rule is client-only |
+| `Finish_Page1_Empty` | New, and Finish at once on the first page: only "This rule does not specify an action..." (Yes) |
+| `Event_Finish` | a condition ticked, < Back, "When I send a message", and Finish (not Next): Yes to "Changing the event type will remove all conditions...", then to "...does not specify an action...": an empty rule for sent messages |
+| `Event_Finish_No` | a condition ticked, < Back, "When I send a message", and Finish: No to "Changing the event type...", and the wizard finishes the rule as it was, for received messages (Yes to "...does not specify an action...") |
+| `Event_No_Sent` | a rule for sent messages with a condition, < Back, "When I receive a message...", and No to "Changing the event type..."; then an action both events offer ("mark it as high importance") |
+| `Next_Unset_Exception` | "except if from people" ticked on the exceptions page and Next before it is set: refused, then set |
+| `Finish_LaterUnset` | the first template ("from" and "move it to the specified folder") with its person set, then Finish on the conditions page while the folder isn't: refused, then the folder set |
+| `CreateRule_Importance` | Create Rule on a message of high importance (PR_IMPORTANCE 2): "marked as high importance" ticked, its value the message's, and "delete it" |
+| `CreateRule_Sensitivity` | Create Rule on a private message (PR_SENSITIVITY 2): "marked as private" ticked, and "delete it" |
+| `CreateRule_Flagged` | Create Rule on a message flagged "Call" (PidLidFlagRequest, PR_FLAG_STATUS 2): "flagged for Call" ticked, its value the message's, and "delete it" |
+| `CreateRule_Categories` | Create Rule on a message with the categories Business and Personal (Keywords): "assigned to the categories" ticked, its value the message's, and "delete it" |
+| `CreateRule_NoRecipients` | Create Rule on a message with no recipients (sent with everyone on Bcc): "sent to" gets no value of the message's; "from Bob Jones" ticked and "delete it" |
+| `CreateRule_Back` | Create Rule on a received message: "from Bob Jones" ticked, Next, < Back (the condition is still ticked), Next, "delete it" and Finish |
+| `Wizard_TabToValue` | "with budget in the subject", then on the actions page "move it to the specified folder" ticked, Tab into the rule description (its first value is selected), Down to the folder's value and Enter, which opens the folder chooser |
+| `Wizard_ShiftTabDescription` | "sent directly to me" ticked (a description with no value), Tab, and Shift+Tab round the page and the wizard's buttons into the description from the control after it: the description passes the focus on each way |
+| `Description_ClickPlainText` | a click on the rule description's text that isn't a value (its first line): nothing opens |
+| `Description_DragToOtherValue` | "with specific words in the subject" and "from people" ticked, the button pressed on one value and let go on the other: the second's dialog opens |
+| `Wizard_OwnButton_Pressed` | the wizard's owner-drawn button (0x4001, left of Cancel) held down with the mouse and let go |
+| `Wizard_Tooltips` | the mouse left on the wizard's controls (EnableToolTips): on its own button (0x4001) but moved off the wizard before the tip's delay; on 0x4001 for a second; on Next, on the first page's list and on a bare part of the wizard; on 0x4001 again and a key pressed; then left there past the tip's autopop delay. The tip "Office Assistant" shows each time the mouse rests on 0x4001 |
 
 ## Window
 
@@ -447,6 +488,26 @@ The Rules Wizard window's own buttons, and the window opened again or at start-u
 | `Window_TurnOff_Click` | a rule turned off with a mouse click on its check box |
 | `Window_AltN` | New... by the window's accelerator, Alt+N |
 | `Window_DelKey` | Delete by its key, Del |
+| `Startup_FileMissing` | Outlook started in a profile it has saved rules in (Window_Three's), with the rules file gone: the loader falls back to the profile's own copy (0x60030102), which Outlook 97 never writes, so the window opens with no rules (the server is a new one, with no rules to conflict with). OK there, with no rules and nothing changed, writes no file, so a rule is made, which OK saves |
+| `Startup_Load_TemplateDirectory` | Outlook started with Template_Reopen's own copy, whose footer has a template folder: the folder is read as Outlook starts, and OK saves it again |
+| `Startup_NoArrivalRule` | Outlook started with Rules_Off's own copy, whose only rule is off: no rule runs on arriving mail, so Outlook sets up no new-mail handler |
+| `Save_ReadOnly` | a rule, OK; OUTLOOK.RWZ made read-only, the window opened again, the rule renamed and OK: Outlook can neither delete nor make the file, says nothing, and the file keeps the old name (the export has the new one) |
+| `Exit` | a rule, OK, and File > Exit: RULESWIZ's extension objects are released as Outlook ends, and the rules file isn't written again |
+| `Profile_COM1` | a rule, in a profile named "COM1", a device name: the rules file is COM_.RWZ, the name's last character replaced with _ |
+| `Profile_CON` | a rule, in a profile named "CON", a device name: the rules file is CO_.RWZ, the name's last character replaced with _ |
+| `Boundary_Footer` | 15 rules whose names put the ends of OK's 0x200-byte write buffer inside chosen fields of Outlook's own copy (Footer) |
+| `Startup_Load_Boundary_Footer` | Outlook started with Boundary_Footer's own copy: the ends of the start-up load's 0x200-byte read buffer fall inside the same fields |
+| `Boundary_Timestamp` | 14 rules whose names put the ends of OK's 0x200-byte write buffer inside chosen fields of Outlook's own copy (Timestamp) |
+| `Startup_Load_Boundary_Timestamp` | Outlook started with Boundary_Timestamp's own copy: the ends of the start-up load's 0x200-byte read buffer fall inside the same fields |
+| `Boundary_Addresses` | 14 rules whose names put the ends of OK's 0x200-byte write buffer inside chosen fields of Outlook's own copy (Addresses) |
+| `Startup_Load_Boundary_Addresses` | Outlook started with Boundary_Addresses's own copy: the ends of the start-up load's 0x200-byte read buffer fall inside the same fields |
+| `Modify_Second` | Modify on the second rule, through each page to Finish |
+| `Modify_Off` | Modify on a rule that is turned off, through each page to Finish |
+| `Modify_Rename` | Modify, and the name changed on the last page |
+| `Window_EditValue_Second` | a value of the second rule changed in the window's description: its words |
+| `Window_UnsetValue_UpdateNow` | Update server: Manually; a rule's category emptied in the window's description (";;", which leaves it unset); then Options and Update Now: "A value in the Rule Description box has not been set."; OK, and the category set again |
+| `Window_Empty_Tab` | the only rule deleted, and the Rules Wizard window's controls tabbed through: the empty list of rules and the empty description each take the focus |
+| `CustomAction_Uninstalled` | a custom action chosen and the rule made; the action's registration then removed, its value opened again in the window, and OK |
 
 ## Options
 
@@ -489,3 +550,78 @@ The Options dialog, Import Rules, and the Exchange server: Inbox Assistant rules
 | `Export_Overwrite` | Export Rules to a file that exists: Yes to "already exists. Do you want to replace it?" |
 | `Export_Overwrite_No` | Export Rules to a file that exists: No to replacing it, and another name typed |
 | `Export_UNC` | Export Rules to a network path (\\SERVER\SHARE) |
+| `Run_NoMatch` | "with Budget in the subject, assign it to the Business category" (client-only), OK; mail with another subject arrives while Outlook runs, then mail with Budget in it: the rule is tested on each, and only the second gets the category |
+| `Run_Exceptions` | "from Bob Jones, assign it to the Business category, except if the subject contains Lunch", OK; two messages from Bob arrive, one about lunch: only the other gets the category |
+| `Run_StopProcessing` | two rules for Budget mail, the first in the list "delete it", the second "assign it to the Business category"; Update server Manually, OK; Budget mail arrives: it goes to Deleted Items, and the second rule doesn't run |
+| `Run_FailingAction` | "with Budget in the subject, move it to Projects", Update server Manually, OK; Projects deleted, then Budget mail arrives: the move fails, the Rules in Error window lists the rule with "Cannot move to the 'Projects' folder.", and the rule is off. In the window again its folder is chosen again (Customers) and it is turned on |
+| `RulesInError_Deactivate` | Run_FailingAction, then a click in Outlook's main window while the Rules in Error window is active: it is minimised, not hidden |
+| `NewMessages_Deactivate` | "with Budget in the subject, notify me using New budget mail", OK; Budget mail arrives and New Messages of Interest lists it; a click in Outlook's main window minimises it |
+| `Run_FlagMessage` | "with Budget in the subject, flag message for Follow up in 3 days"; Budget mail arrives and is flagged: the flag's text is a PT_STRING8 change to the message |
+| `Categories_TwoRules` | two rules for Budget mail, "assign it to the Personal category" and, first in the list, "... Business ..."; Budget mail arrives: both run, and the message has both categories |
+| `Run_CategoriesSeveral` | "with Budget in the subject, assign it to the Business;Personal category" (Categories_Several's value); Budget mail arrives and gets both, Personal first |
+| `Run_CategoriesExisting` | "with Budget in the subject, assign it to the Business category"; Budget mail arrives that its sender already gave the category Personal (Keywords): the message keeps it and gets Business |
+| `ToMe_FromRecipients` | "sent directly to me, assign it to the Business category"; mail with Kim in its recipient table as To, then mail to Zoë with Kim as Cc, neither with PR_MESSAGE_TO_ME or PR_MESSAGE_CC_ME: Outlook finds Kim among the recipients, and only the first matches |
+| `CcMe_FromRecipients` | "where my name is in the Cc box, assign it to the Business category"; the same two messages: only the second matches |
+| `ToMe_ExchangeMailbox` | ToMe_FromRecipients's rule and messages, each with PR_RECEIVED_BY_ADDRTYPE EX (the other PidTagReceivedBy* and PidTagReceivedRepresenting* the mailbox owner's) and PR_MESSAGE_TO_ME, PR_MESSAGE_CC_ME and PR_MESSAGE_RECIP_ME as their recipient tables give them |
+| `Run_Sent` | a rule for sent messages with no condition ("Is this correct?" Yes): "Cc the message to Alice Example" and "assign it to the Business category"; OK, then a message written in Outlook's form to lee@example.org and sent: it goes out with Alice as Cc, and the copy in Sent Items has the category |
+| `Run_ServerRuleSkipped` | "from Bob Jones, move it to Projects", uploaded by OK as a server rule (ServerRule 1); mail from Bob arrives: the server moves it to Projects, and Outlook, told of new mail there, skips the rule |
+| `Run_PSTDefault_EX` | Personal Folders the default store: "from Bob Jones, assign it to the Business category" (client-only) and, first in the list, "from Bob Jones, move a copy to Projects" (run by the server); mail from Bob arrives with PR_RECEIVED_BY_ADDRTYPE EX and is downloaded to Personal Folders: the copy there gets the category, and the server's copy rule isn't run again by Outlook |
+| `Run_MessageGone` | "with Budget in the subject, assign it to the Business category"; Budget mail arrives and another client of the mailbox deletes it before Outlook takes the new-mail notification: Outlook can't open it, and the Rules in Error window lists, as rule "all", "Could not apply the rules;  the message may have been deleted or moved." |
+| `Forward_LongBody` | a message with about 50 KB of RTF (11 KB compressed, so the store gives PR_RTF_COMPRESSED and PR_BODY as NotEnoughMemory and they are read as streams) forwarded: the header is put in, and the rest of the RTF is as it was |
+| `Forward_Attachment` | a message with an attachment (\objattph in its RTF, rendering position 9) forwarded: the header is put in before it, and the forward's attachment is moved to 106 |
+| `Forward_SubjectSpecials` | a message whose subject and sender start with a small letter and hold \, {, }, é, a tab and CR LF forwarded: the header escapes them (\\, \{, \}, \'e9, \tab, and LF as \par, the CR dropped) |
+| `Forward_RichBody` | a message with Rich Edit 3.0's RTF (\*\generator, \info, \'e9, escaped braces and backslash, \~, \fi-360, a group after the text) forwarded: the header goes before the text, with Arial added to the font table as \f2; the RTF is written again as RULESWIZ reads it |
+| `Forward_Codepage1251` | a message whose RTF is \ansicpg1251 (a Cyrillic font, \fcharset204) forwarded: the header's font is still Arial, \fcharset0 (RULESWIZ's RTF code takes the system's code page, 1252, as its own) |
+| `Forward_Codepage932` | a message whose RTF is \ansicpg932 (a Japanese font, \fcharset128, its name in \'hh) forwarded: the header's font is still Arial, \fcharset0 |
+| `Forward_MacCharset` | a message whose RTF is in the Macintosh character set (\mac, é as \'8e) forwarded, its subject "Café": the header's é is still Windows' \'e9 |
+| `Forward_PcCharset` | a message whose RTF is in the IBM PC character set (\pc, code page 437, é as \'82) forwarded, its subject "Café": the header's é is still Windows' \'e9 |
+| `Forward_NoBody` | a message with neither PR_BODY nor PR_RTF_COMPRESSED forwarded: the forward has neither, so no header |
+| `Forward_UncompressedRtf` | a message whose PR_RTF_COMPRESSED is uncompressed ("MELA") forwarded: RULESWIZ's own RTF code doesn't read it, and the forward's PR_RTF_COMPRESSED is left as 16 bytes of 0 (the header it writes first); its PR_BODY is the original's |
+| `Forward_RePrefix` | a message with the subject "RE: FW: Hi", to Kim and Cc Zoë, forwarded: the forward's subject is "FW: " (PR_SUBJECT_PREFIX) and "RE: FW: Hi"; the header's To and Cc name them. The store's normalized subject, "FW: Hi", is what RULESWIZ strips its own prefixes from |
+| `Forward_Report` | a delivery report, a non-delivery report and the two read reports (REPORT.IPM.Note.DR, .NDR, .IPNRN, .IPNNRN) arrive at the forward rule: none is forwarded, and each is put in the category |
+| `CreateRule_ServerFull` | Create Rule ("from Bob Jones", "delete it") while the server refuses the upload: the long "not enough space" message, and the file saved with the rule on, ServerRule 0 and ServerRulesOutOfDate set; then the Rules Wizard and OK, whose upload is refused again: the rule is turned off, and ServerRulesOutOfDate cleared; the window opened again |
+| `CreateRule_RefusedThenWindow` | Create Rule while the server refuses the upload, as CreateRule_ServerFull; then space is freed on the server and the Rules Wizard opened: no conflict (no local server rules, an empty server), and the rule is uploaded as the window opens; OK, with nothing changed, writes no file, so the file still has ServerRulesOutOfDate set |
+| `Upload_ServerFull` | a rule made and OK while the server refuses the upload: "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated." The rule is saved turned off, with ServerRulesOutOfDate cleared; the window opened again |
+| `Upload_TwoExceptions` | uploaded: sent directly to me, delete it, except if the subject contains "report" or the body contains "draft" |
+| `Upload_ServerAndSent` | uploaded: a rule for sent messages made first and a rule for received messages after it, which New puts at the top: the list is a server rule, then a client one |
+| `Server_Conflict_Client_NoLocal` | the profile's only rule is for sent messages (not a server rule) and the server has Window_Three's rules: Client, and Yes to "There are no rules in your current selection. Do you wish to proceed?": the upload removes the server's old rules one row at a time and, with rows moving up as each goes, leaves one of the two (Outlook bugs §14) |
+| `Server_Conflict_Server_No` | the profile's rules (Window_Three's) and an empty server: Server, then No to "There are no rules in your current selection", which brings the question back; then Client, which uploads them |
+| `Server_Conflict_Server_AllServer` | the profile's only rule is a server rule and the server is empty: Server, and Yes, which removes it, so the window opens with no rules |
+| `Server_Conflict_Server_ClientTail` | the profile's rules are a server rule and, after it, a rule for sent messages (Upload_ServerAndSent's), and the server is empty: Server, and Yes, which removes the server rule and keeps the other |
+| `Server_Conflict_Server_Embedded` | the profile's rule (CreateRule_From's, uploaded) and a server with the 0x0133 case's client-only rule, which Outlook uploaded with the whole rule in its provider data (version 2): Server, which drops the profile's rule and reads that one back from its provider data, with its template's name |
+| `ServerReadBack_Importance` | the server has "with high importance", which Outlook uploaded in the 0x00D2 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_FormClass` | the server has "uses the Vacation Request form", which Outlook uploaded in the 0x00E4 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_OutOfOffice` | the server has "which is an Out of Office message" (a test of the message class alone, which isn't read back: no rule is left), which Outlook uploaded in the 0x00DC case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_ToMe` | the server has "sent directly to me", which Outlook uploaded in the 0x00C8 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_Size` | the server has "with a size between 10 and 100 KB", which Outlook uploaded in the 0x00E0 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_Sensitivity` | the server has "with confidential sensitivity", which Outlook uploaded in the 0x00D3 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_SubjectException` | the server has "except if the subject contains report", which Outlook uploaded in the 0x01F9 case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_TwoExceptions` | the server has a rule with two exceptions, which Outlook uploaded in the Upload_TwoExceptions case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_FromPeople` | the server has "from Alice Example" (a Contacts entry, which comes back with her display name only), which Outlook uploaded in the 0x00CB case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `ServerReadBack_SentToPeople` | the server has "sent to Alice Example" (a Contacts entry, which comes back with her display name only), which Outlook uploaded in the 0x00CC case; the profile has CreateRule_From's rule: Server drops that and reads the server's rule back |
+| `Convert_Fifty` | 51 Inbox Assistant rules on the server, converted (Yes): more than one batch of the rules table's rows |
+| `Convert_LowerCase` | two Inbox Assistant rules, the first under the provider "msft:tdx rules" (in lower case): Yes converts both, and turns off only the one in the right case |
+| `Convert_EmptyComment` | three Inbox Assistant rules, the second's condition a RES_COMMENT with no properties: Yes converts the first and stops there, with no message |
+| `Convert_NotSupported` | two Inbox Assistant rules, the second with two exceptions (two RES_NOTs): Yes converts the first and reports the second |
+| `Convert_TooComplex` | two Inbox Assistant rules, the second with the Advanced dialog's forms (a RES_COMMENT of forms): Yes converts the first and reports the second |
+| `Convert_FormConditions` | two Inbox Assistant rules, the second a test of the message class: Yes converts the first and reports the second |
+| `Convert_PeopleByName` | two Inbox Assistant rules that test a person by name, as the Inbox Assistant writes them when it can't read the person's search key: RES_CONTENT on PR_SENDER_NAME (From) and on a recipient's PR_DISPLAY_NAME (Sent To): Yes converts them to "from" and "sent to" with that display name |
+| `Convert_EmptyName` | an Inbox Assistant rule whose PR_RULE_NAME is empty: Yes converts it, and names it after its place |
+| `Convert_FireDam` | two Inbox Assistant rules, the second named __%FIRE%DAM__: Yes converts the first; the second is treated as not converted |
+| `Convert_InboxAssistant_AlertSound` | an Inbox Assistant rule with an alert and a sound (one OP_DEFER_ACTION): Yes converts it to "play a sound" and "notify me" |
+| `Convert_InboxAssistant_ServerFull` | an Inbox Assistant rule converted (Yes) while the server allows no more rules: the converted rule's upload is refused, and it is saved turned off; the window opened again |
+| `Convert_InboxAssistant_NoAgain` | an Inbox Assistant rule on the server: No, and the window's OK with nothing changed; the Rules Wizard again, which asks again with No chosen: OK, and a rule made |
+| `Import_LongStrings` | a 255-character name and 300-character words (the words dialog keeps 255) exported, the rule deleted, and the export imported: each string's length is read back from its 0xFF prefix and WORD; the second export is the first, byte for byte |
+| `Import_PropertyForms` | Property_TwoForms's rule (two forms chosen) exported, deleted and imported: the form parameter's message classes are read back |
+| `Import_Locked` | Import Rules from a file another program has open for writing (sharing only reading): Outlook opens an import for reading and shares reading and writing, so the import works and the rule is added again, with no message |
+| `Import_OwnCopy` | a rule, deleted and OK, so that Outlook's own copy (version 970102) has no rules; that copy imported into a window with a rule: "The file you are trying to import has an improper format. No rules were added.", and the rule is kept |
+| `Import_FolderDeleted` | a rule moving to Customers exported and deleted; Customers deleted, and the export imported: the rule comes in turned off, its folder unset (the second export shows it); then Projects chosen in the window's description and the rule turned on |
+| `Export_ShareViolation` | Export Rules over a .rwz file another program has open, sharing nothing: Yes to replacing it, then the Save As dialog's sharing violation (CDN_SHAREVIOLATION to Outlook's hook, which leaves the dialog's own warning); then another name |
+| `DAM_OtherProvider` | DAM_Waiting with the deferred action message's provider the Inbox Assistant's ("MSFT:TDX Rules"): the Rules Wizard leaves it, and the mail gets no category; Exchange's own extension takes it, says " The rule is too complex to be implemented." and deletes it |
+| `DAM_OtherProfile` | DAM_Waiting with the deferred action message's provider "RuleOrganizer" and another profile's GUID: Outlook leaves it, and the mail gets no category |
+| `DAM_MoveToPersonal` | Outlook started with Move_Personal's rule (sent directly to me, move it to Archive in Personal Folders), uploaded; mail delivered while it wasn't running left a deferred action message with the OP_MOVE, which Outlook does as it starts |
+| `DAM_CopyToPersonal` | DAM_MoveToPersonal with Copy_Personal's rule (move a copy to Archive): the OP_COPY |
+| `DAM_MoveFolderDeleted` | DAM_MoveToPersonal with Archive deleted from Personal Folders before Outlook starts: the move fails, the mail stays in the Inbox, and Outlook opens Rules in Error with "Server-Requested Client Action", "  MoveCopy, Unable to create dest msg." |
+| `DAM_DeferredError` | Outlook started with Move_Customers' rule (sent directly to me, move it to Customers), uploaded; Customers deleted by another client and mail delivered: the server's move fails and it leaves a deferred error message, which Outlook shows in Rules in Error (the rule's name, "Folder to move/copy to doesn't exist") and deletes |
+| `DAM_RescanTwice` | Outlook started with 0x0133's rule and Personal Folders the default store; mail arrives twice while it runs, so it looks for deferred action messages again (the transport's flags it read the first time kept); both are downloaded to Personal Folders |
+| `DAM_NoTransportFlags` | DAM_NotDefaultStore in a profile without PR_PROFILE_TRANSPORT_FLAGS in its global section: the transport doesn't download the mail to Personal Folders, and Outlook handles the deferred action message in the mailbox as it starts (the mail gets its category there) |

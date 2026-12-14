@@ -261,6 +261,9 @@ public extension RuleElement {
         case let parameter as CategoryParameter:
             return parameter.rawCategories.isEmpty ? nil
                 : parameter.rawCategories.components(separatedBy: ";").joined(separator: " and ")
+        case let parameter as FolderParameter:
+            // A folder Outlook 97 emptied (it was gone) is shown as unset: "move it to the specified folder"
+            return parameter.folderName.isEmpty ? nil : parameter.folderName
         case let parameter as SizeParameter:
             var parts: [String] = []
             if parameter.minimum != 0 {
