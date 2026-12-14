@@ -1518,7 +1518,7 @@ This table used to call the first row "Save to the profile" and give the loader 
 
 ### 3.6 Checked by running it
 
-`RULESWIZ.DLL` was also run, in the x86 emulator of the harness in the OrgPlusChartReader repository (`Harness/orgharness/ruleswiz.py`). Python code answers every Windows and MAPI call it makes, so none of it runs on a real system. The DLL's start-up (`DllMain`) runs first, and `0x100011E4` then gives MFC's application object, which holds the rules. A fake MAPI session supplies one profile section, whose properties are kept in Python, and an empty message-stores table.
+`RULESWIZ.DLL` was also run, in the x86 emulator of the WindowsHarness library (`windowsharness/ruleswiz.py`). Python code answers every Windows and MAPI call it makes, so none of it runs on a real system. The DLL's start-up (`DllMain`) runs first, and `0x100011E4` then gives MFC's application object, which holds the rules. A fake MAPI session supplies one profile section, whose properties are kept in Python, and an empty message-stores table.
 
 **Loading** (`0x10001D13`, a method of the application object; its argument is the session).
 
@@ -3780,7 +3780,7 @@ Supports [Exchange assistants](ExchangeAssistants.md).
 
 `EMSUIX32.DLL` 5.0.1457.3 is Exchange's client extension, from `Office/WMS/Win95/` on the Outlook 97 CD (SHA-256 `9244b412…48d1`, image base `0x6C730000`). It imports MAPI, the C runtime and Windows, and loads `wmsui32.dll` and `winmm.dll` at run time. Its strings say it is "TDX" code (`f:\tdx\xmfc\…`).
 
-**Running it.** The harness (`Harness/orgharness/emsuix.py`, tests in `tests/test_emsuix.py`) runs the DLL's start-up, then either single routines on objects whose fields are set from Python, or the extension as Outlook starts it (`Assistant.start`), with its window messages and timers delivered by `Assistant.pump`. Its C runtime calls are answered by `orgharness/msvcrt.py`, its MAPI calls by `orgharness/mapi.py`.
+**Running it.** The harness (`windowsharness/emsuix.py`, tests in `tests/test_emsuix.py`) runs the DLL's start-up, then either single routines on objects whose fields are set from Python, or the extension as Outlook starts it (`Assistant.start`), with its window messages and timers delivered by `Assistant.pump`. Its C runtime calls are answered by `windowsharness/msvcrt.py`, its MAPI calls by `windowsharness/mapi.py`.
 
 Each routine gets this thread's context (`0x6C786F17`), with the MAPI session at `+0x2AC` and the address book at `+0x2B4`.
 
