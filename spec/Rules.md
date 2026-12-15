@@ -277,12 +277,16 @@ A length-prefixed string. The same prefix encodes two kinds of character data:
 |---|---|---|
 | Length | 1 | Number of characters if less than `0xFF`. |
 | Length16 | 2, optional | Present only if Length is `0xFF`. Number of characters if less than `0xFFFF`. |
-| Length32 | 4, optional | Present only if Length16 is `0xFFFF`. Number of characters. **[Inferred]** from MFC; never observed. |
+| Length32 | 4, optional | Present only if Length16 is `0xFFFF`. Number of characters. **[Inferred]** from MFC. No sample has it, but Outlook 97 reads it (below). |
 | Value | variable | The characters. There is no NUL terminator. |
 
 Writers MUST use the shortest encoding: 1 byte for 0–254, 3 bytes for 255–65534.
 
-MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. This format never contains that marker: the format generation alone decides whether a string is ANSI or UTF-16.
+MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. No version writes that marker in this format: the format generation alone decides whether a string is ANSI or UTF-16. Outlook 97 still reads MFC's other forms when it loads an export:
+
+* a rule name of `0xFF`, `0xFFFE`, a length and UTF-16 characters loads, turned into ANSI ("résumé" with `é` as `0xE9`);
+* a short rule name with the 4-byte length (`0xFF`, `0xFFFF`, then Length32) loads too;
+* Export Rules writes both names back with a 1-byte length, as ANSI ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 In this document, **String** means "String8 in the ANSI generations and StringW in the Unicode generation" ([§3.1](#31-generations)). Outlook 2002–2013 decide this per version: a String is UTF-16 from version 1000000 and ANSI below it. StringW and String8 mean that encoding in every generation.
 
@@ -708,7 +712,7 @@ The footer is absent in G0. After the footer the stream MUST end: no sample has 
 
 Outlook 97 reads each footer field only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). Every stream with a version stamp is newer than that, so all three are always present. Outlook 98–2024 apply the same three checks. G0s streams (version 0) are the one case where they matter: Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
-**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Outlook 2000–2024 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
+**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Its read also stops at a line break. A directory ending in CR LF or LF, `C:\TEMPLATES\r\n` (length 14) or `C:\TEMPLATES\n` (13), loads with the fields after it in place, and the next save writes `C:\TEMPLATES` with length 12. Outlook 2000–2024 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
 
 **Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
