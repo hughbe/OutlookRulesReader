@@ -19,6 +19,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
 * [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
+* [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -127,7 +128,7 @@ The access violation needs the error value not to be a readable address, as on W
 * If that ticks a button, Next and Finish save that event.
 * If it ticks neither, the conditions page offers nothing. Next or Finish asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". After Yes, the description shows the placeholder "after arrival", and Finish refuses the rule because a value isn't set.
 
-**Checked.** This was seen by running Outlook 97 on a rule with flags `0`, and with flags `8`. As Outlook left memory, neither button was ticked. With `0` or `1` put in the choice just before Outlook read it, "received" or "sent" was ticked, and Finish saved `1` or `4`; with `7`, neither was ticked. The code that never sets the choice was read.
+**Checked.** This was seen by running Outlook 97 on a rule with flags `0`, and with flags `8`, with the choice set just before Outlook read it: `0` or `1` ticked "received" or "sent", and Finish saved `1` or `4`; `7` ticked neither. The code that never sets the choice was read. The choice is kept on the stack, so without that it holds what earlier code left there, which wasn't seen on Windows.
 
 **For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
@@ -188,7 +189,7 @@ The copy then tests that other property, with the criterion's condition and valu
 * The save keeps only the whole number at the start of the box. So "1.5", "1e3", "1e+3", "1e+x", "1e-0", "1.5e3" and "1e-320" are saved as 1, and "07" as 7, without a message.
 * "0.99999999999999999999", ".5" and "0.05" pass the check and are saved as 0, the one value the check is there to refuse.
 
-**[Inferred]** The check reads the box as a floating-point number, while the save reads only the digits before the point. As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" rounds to 1, "1e-320" is a tiny number that isn't 0, and "1e-400" is too small and becomes 0.
+The check reads the box as a floating-point number, while the save reads only the whole number at its start. As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" rounds to 1, "1e-320" is a tiny number that isn't 0, and "1e-400" is too small and becomes 0.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, with the Office field Pages, making the corpus cases `Property_Number_*`. `Property_Number_AlmostOne` saved NumberValue `0`.
 
@@ -200,10 +201,22 @@ The copy then tests that other property, with the criterion's condition and valu
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first fills its boxes again from the last criterion added. What was typed is lost: the value box came back empty, and Add to List then saved the criterion with an empty value.
+**What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first sets its boxes up again for the field, as picking the field does: the condition goes back to the field's first, and the value box is emptied. What was typed is lost, and Add to List then saves the criterion with an empty value.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, making the corpus cases `Property_NotAdded_Yes` and `Property_NotAdded_No`. The Yes case types its value again before Add to List.
 
 **For a reader or writer.** A criterion from Outlook 97 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
 
 **Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 22. Outlook 97 crashes modifying a rule with no event
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule Outlook writes always has the event `0x0190` ("apply this rule *after the message arrives*"), and it opens on the start page. A rule with no `0x0190` and no element with a parameter, such as "sent directly to me" and "delete it" alone, opens on the last page instead. That page's set-up uses the wizard's own Finish button, which Outlook adds to the window only after the first page is shown. So it reads through a null pointer, and the access violation ends Outlook 97.
+
+**Checked.** This was seen by running Outlook 97 on such a rule, made by hand and imported with Import Rules. The page that is shown first, and the code that reads the button, were read.
+
+**For a reader or writer.** Write `0x0190` in every rule.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
