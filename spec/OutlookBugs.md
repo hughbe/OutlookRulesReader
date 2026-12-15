@@ -53,13 +53,14 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
 * It leaves out the forward rule when the rules file marks it as uploaded (ServerRule `1`, [Rules §5.1](Rules.md#51-ruleheader)) and the message is in an Exchange mailbox (or was received at an `EX` address).
-* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent. "Delete it" also runs again.
+* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent.
 
 **Checked.** Ran it end to end with the CD's Exchange client:
 
 * Outlook 97 uploaded `Outlook97_Forward.rwz`'s rule with `OP_FORWARD`, and `Outlook97_AssignToCategory.rwz`'s with `OP_DEFER_ACTION`, and set both rules' ServerRule.
 * Mail then arrived while Outlook wasn't running, on a server that runs `OP_FORWARD` as MS-OXORULE describes. The server forwarded it once.
 * With that rules file, Outlook set the category and submitted nothing, so one forward went out. With the samples' own file (ServerRule `0`), Outlook also submitted a forward, from the mailbox's owner, and two went out.
+* Mail that arrived while Outlook was running gave the same: one forward with the rules file Outlook wrote, two with the samples' own file.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
@@ -105,9 +106,11 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97 (exit code `0xC0000005`). This happened even when an earlier recipient had already matched.
+**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97. This happened even when an earlier recipient had already matched.
 
-**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type. It was also run inside Outlook 97 on the CD's Exchange client. A message delivered while Outlook ran, with a recipient that had only a display name and `MAPI_TO`, with or without a search key, ended Outlook 97. It did so too when the recipient before it was one the condition matched. The message stayed in the Inbox.
+**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type. It was also run inside Outlook 97 on the CD's Exchange client. A message delivered while Outlook ran, with a recipient that had only a display name and `MAPI_TO`, with or without a search key, ended Outlook 97. It did so too when the recipient before it was one the condition matched, and when the recipient had the one-off EntryID a MIME reader gives such an address (MS-OXCMAIL 2.2.3.1.1), with an empty address type and address. The message stayed in the Inbox.
+
+The access violation needs the error value not to be a readable address, as on Windows NT 4.0, where this was run. Windows 95 wasn't checked.
 
 **Which messages.** A recipient without an address type is allowed: a recipient row's address type can be "no type" (MS-OXCDATA 2.8.3.1), and a MIME reader sets no address type for an Internet address with no address part (MS-OXCMAIL 2.2.3.1.1).
 
@@ -134,14 +137,18 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't run on these rules.
 
-**What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). Outlook then takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. Since the rule is still on, Outlook asks again the next time the Rules Wizard opens, and stops again.
+**What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
-So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
+* When the server gives an error, Outlook takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. Since the rule is still on, Outlook asks again the next time the Rules Wizard opens, and stops again.
+* When the server gives an empty value, the rule is converted: it was saved as "Inbox Assistant rule #1", and the Inbox Assistant's rule was turned off.
+
+**[Inferred]** So on a server that gives an error for the missing property, Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant. Which answer Exchange 5.0 gives wasn't seen.
 
 **Checked.** Ran it with the CD's Exchange client:
 
 * Outlook 97 without the Rules Wizard: Tools, Inbox Assistant, Add Rule, "Hello" in Subject, Delete, OK. The server got one rule, with `MSFT:TDX Rules` and no provider data or name.
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged. Opened again after Cancel, the Rules Wizard asked again, and again converted nothing.
+* The server's answer for the missing property, an error or an empty value, came from a server model.
 
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with provider data.
 
@@ -165,7 +172,7 @@ So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 
 The copy then tests that other property, with the criterion's condition and value. Take a rule with Author "is (exactly)" Smith, then Words "is at least" 7. Words' copy tests Author. A message by Smith with no word count matched the rule. A message by Smith with 7 words matched. A message with 7 words and no Author didn't, and nor did a message by Smith with 3 words.
 
-**Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. **[Inferred]** On Exchange the named property IDs came from a server model.
+**Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. On Exchange the named property IDs came from a server model that gives each name one ID, as MS-OXCPRPT 3.2.5.10 requires. The result doesn't depend on the IDs' values.
 
 **For a reader or writer.** The second record of a pair can name another property, with that property's type. Keep it as it is.
 
