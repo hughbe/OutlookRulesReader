@@ -19,6 +19,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
 * [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
+* [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
+* [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -53,13 +55,14 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 **What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
 * It leaves out the forward rule when the rules file marks it as uploaded (ServerRule `1`, [Rules §5.1](Rules.md#51-ruleheader)) and the message is in an Exchange mailbox (or was received at an `EX` address).
-* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent. "Delete it" also runs again.
+* When the forward rule's ServerRule is `0` but the server has the rule, the forward runs again, and a second copy is sent.
 
 **Checked.** Ran it end to end with the CD's Exchange client:
 
 * Outlook 97 uploaded `Outlook97_Forward.rwz`'s rule with `OP_FORWARD`, and `Outlook97_AssignToCategory.rwz`'s with `OP_DEFER_ACTION`, and set both rules' ServerRule.
 * Mail then arrived while Outlook wasn't running, on a server that runs `OP_FORWARD` as MS-OXORULE describes. The server forwarded it once.
 * With that rules file, Outlook set the category and submitted nothing, so one forward went out. With the samples' own file (ServerRule `0`), Outlook also submitted a forward, from the mailbox's owner, and two went out.
+* Mail that arrived while Outlook was running gave the same: one forward with the rules file Outlook wrote, two with the samples' own file.
 
 **Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
 
@@ -105,9 +108,11 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97 (exit code `0xC0000005`). This happened even when an earlier recipient had already matched.
+**What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97. This happened even when an earlier recipient had already matched.
 
-**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type. It was also run inside Outlook 97 on the CD's Exchange client. A message delivered while Outlook ran, with a recipient that had only a display name and `MAPI_TO`, with or without a search key, ended Outlook 97. It did so too when the recipient before it was one the condition matched. The message stayed in the Inbox.
+**Checked.** This was seen by running Outlook 97's own code, with a message whose recipient had a search key and a recipient type but no address type. It was also run inside Outlook 97 on the CD's Exchange client. A message delivered while Outlook ran, with a recipient that had only a display name and `MAPI_TO`, with or without a search key, ended Outlook 97. It did so too when the recipient before it was one the condition matched, and when the recipient had the one-off EntryID a MIME reader gives such an address (MS-OXCMAIL 2.2.3.1.1), with an empty address type and address. The message stayed in the Inbox.
+
+The access violation needs the error value not to be a readable address, as on Windows NT 4.0, where this was run. Windows 95 wasn't checked.
 
 **Which messages.** A recipient without an address type is allowed: a recipient row's address type can be "no type" (MS-OXCDATA 2.8.3.1), and a MIME reader sets no address type for an Internet address with no address part (MS-OXCMAIL 2.2.3.1.1).
 
@@ -124,7 +129,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 * If that ticks a button, Next and Finish save that event.
 * If it ticks neither, the conditions page offers nothing. Next or Finish asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". After Yes, the description shows the placeholder "after arrival", and Finish refuses the rule because a value isn't set.
 
-**Checked.** This was seen by running Outlook 97 on a rule with flags `0`, and with flags `8`. As Outlook left memory, neither button was ticked. With `0` or `1` put in the choice just before Outlook read it, "received" or "sent" was ticked, and Finish saved `1` or `4`; with `7`, neither was ticked. The code that never sets the choice was read.
+**Checked.** This was seen by running Outlook 97 on a rule with flags `0`, and with flags `8`, with the choice set just before Outlook read it: `0` or `1` ticked "received" or "sent", and Finish saved `1` or `4`; `7` ticked neither. The code that never sets the choice was read. The choice is kept on the stack, so without that it holds what earlier code left there, which wasn't seen on Windows.
 
 **For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
@@ -134,14 +139,18 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 **Versions.** Outlook 97. Later versions weren't run on these rules.
 
-**What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). Outlook then takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. Since the rule is still on, Outlook asks again the next time the Rules Wizard opens, and stops again.
+**What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
-So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
+* When the server gives an error, Outlook takes the error code in place of the data's size, and asks for that much memory (`0x8004010F` bytes, more than a program can have). That fails, and Outlook stops converting. It shows no message. With that rule alone, the Rules Wizard window opened with only the user's own rules, nothing was saved, and the rule stayed on. Since the rule is still on, Outlook asks again the next time the Rules Wizard opens, and stops again.
+* When the server gives an empty value, the rule is converted: it was saved as "Inbox Assistant rule #1", and the Inbox Assistant's rule was turned off.
+
+**[Inferred]** So on a server that gives an error for the missing property, Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant. Which answer Exchange 5.0 gives wasn't seen.
 
 **Checked.** Ran it with the CD's Exchange client:
 
 * Outlook 97 without the Rules Wizard: Tools, Inbox Assistant, Add Rule, "Hello" in Subject, Delete, OK. The server got one rule, with `MSFT:TDX Rules` and no provider data or name.
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged. Opened again after Cancel, the Rules Wizard asked again, and again converted nothing.
+* The server's answer for the missing property, an error or an empty value, came from a server model.
 
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with provider data.
 
@@ -165,7 +174,7 @@ So Outlook 97 converts no rule made by Exchange 5.0's Inbox Assistant.
 
 The copy then tests that other property, with the criterion's condition and value. Take a rule with Author "is (exactly)" Smith, then Words "is at least" 7. Words' copy tests Author. A message by Smith with no word count matched the rule. A message by Smith with 7 words matched. A message with 7 words and no Author didn't, and nor did a message by Smith with 3 words.
 
-**Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. **[Inferred]** On Exchange the named property IDs came from a server model.
+**Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. On Exchange the named property IDs came from a server model that gives each name one ID, as MS-OXCPRPT 3.2.5.10 requires. The result doesn't depend on the IDs' values.
 
 **For a reader or writer.** The second record of a pair can name another property, with that property's type. Keep it as it is.
 
@@ -181,7 +190,7 @@ The copy then tests that other property, with the criterion's condition and valu
 * The save keeps only the whole number at the start of the box. So "1.5", "1e3", "1e+3", "1e+x", "1e-0", "1.5e3" and "1e-320" are saved as 1, and "07" as 7, without a message.
 * "0.99999999999999999999", ".5" and "0.05" pass the check and are saved as 0, the one value the check is there to refuse.
 
-**[Inferred]** The check reads the box as a floating-point number, while the save reads only the digits before the point. As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" rounds to 1, "1e-320" is a tiny number that isn't 0, and "1e-400" is too small and becomes 0.
+The check reads the box as a floating-point number, while the save reads only the whole number at its start. As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" rounds to 1, "1e-320" is a tiny number that isn't 0, and "1e-400" is too small and becomes 0.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, with the Office field Pages, making the corpus cases `Property_Number_*`. `Property_Number_AlmostOne` saved NumberValue `0`.
 
@@ -193,10 +202,34 @@ The copy then tests that other property, with the criterion's condition and valu
 
 **Versions.** Outlook 97. Later versions weren't checked.
 
-**What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first fills its boxes again from the last criterion added. What was typed is lost: the value box came back empty, and Add to List then saved the criterion with an empty value.
+**What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first sets its boxes up again for the field, as picking the field does: the condition goes back to the field's first, and the value box is emptied. What was typed is lost, and Add to List then saves the criterion with an empty value.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, making the corpus cases `Property_NotAdded_Yes` and `Property_NotAdded_No`. The Yes case types its value again before Add to List.
 
 **For a reader or writer.** A criterion from Outlook 97 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
 
 **Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 22. Outlook 97 crashes modifying a rule with no event
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule Outlook writes always has the event `0x0190` ("apply this rule *after the message arrives*"), and it opens on the start page. A rule with no `0x0190` and no element with a parameter, such as "sent directly to me" and "delete it" alone, opens on the last page instead. That page's set-up uses the wizard's own Finish button, which Outlook adds to the window only after the first page is shown. So it reads through a null pointer, and the access violation ends Outlook 97.
+
+**Checked.** This was seen by running Outlook 97 on such a rule, made by hand and imported with Import Rules. The page that is shown first, and the code that reads the button, were read.
+
+**For a reader or writer.** Write `0x0190` in every rule.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
+
+**Checked.** This was seen by running Outlook 97 with a rules file stamped 970101 holding a document properties condition, exporting, and importing the export in the same run and in a new profile.
+
+**For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).

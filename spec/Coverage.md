@@ -163,6 +163,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97 saves a number it refuses](OutlookBugs.md#20-outlook-97-saves-a-number-it-refuses) | Ran it |
 | [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish) | Ran it |
+| [§22 Outlook 97 crashes modifying a rule with no event](OutlookBugs.md#22-outlook-97-crashes-modifying-a-rule-with-no-event) | Ran it |
+| [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 
 ## 2. Elements and parameters
 
