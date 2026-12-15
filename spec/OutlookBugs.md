@@ -20,6 +20,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
 * [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
 * [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
+* [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -218,5 +219,17 @@ The check reads the box as a floating-point number, while the save reads only th
 **Checked.** This was seen by running Outlook 97 on such a rule, made by hand and imported with Import Rules. The page that is shown first, and the code that reads the button, were read.
 
 **For a reader or writer.** Write `0x0190` in every rule.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
+
+**Checked.** This was seen by running Outlook 97 with a rules file stamped 970101 holding a document properties condition, exporting, and importing the export in the same run and in a new profile.
+
+**For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
