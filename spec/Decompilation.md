@@ -498,7 +498,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
 
 * **`0x00D4` ("where my name is in the To box and it is a meeting").** Never created by the Rules Wizard; supported by Outlook 97's evaluator ([§3.4](#34-the-rule-evaluator)).
 * **`0x00D5` ("where my name is not in the To box and it is a meeting").** As `0x00D4` ("where my name is in the To box and it is a meeting").
-* **`0x00DA` ("sent to *people or public group* as Cc").** As `0x00D4` ("where my name is in the To box and it is a meeting"). **[Inferred]** parameter, from the evaluator reading the element's address list.
+* **`0x00DA` ("sent to *people or public group* as Cc").** As `0x00D4` ("where my name is in the To box and it is a meeting"). No version reads or writes its parameter; **[Inferred]** an AddressParameter, from the evaluator and the server-rule builder reading the element's parameter as an address list ([§3.4](#34-the-rule-evaluator)).
 * **`0x00DB` ("sent to *people or public group*").** As `0x00DA` ("sent to *people or public group* as Cc"), but the same test as `0x00CC` ("sent to *people or public group*").
 * **`0x00DC`.** **[O2003–2010]** Matches messages whose `PR_MESSAGE_CLASS` is `IPM.Note.Rules.OofTemplate.Microsoft`, ignoring case (`lstrcmpiA`), on the client and in the server form (Outlook 2007: `0x304E4BD8`, `0x30665A9E`; Outlook 2010: `0x309F8EE8`, `0x30A217B4`): the class of the Exchange Out of Office template, which Exchange's auto-replies carry.
   * **[O2010]** The UI text becomes "which is an automatic reply".
@@ -1404,6 +1404,17 @@ So `0x00DA` and `0x00DB` were also run with the ID changed in the evaluator inst
 * `0x0206` excepted only a Cc recipient, and `0x0207` To and Cc, as `0x01F8` does.
 
 Readers SHOULD still accept them.
+
+**Why Outlook 97 has no layout for `0x00DA` and `0x00DB`.** Read in the code, and run where it says so.
+
+* The definition table is built at `0x1000625A` by 65 calls to the definition constructor `0x10008696`, each with a constant ID. None is `0x00DA`, `0x00DB`, `0x0206` or `0x0207`. A definition's own `Serialize` (`0x1004922A`) reads and writes only its kind (`+0x0C`), so no definition comes from data.
+* An element (`CRuleElement`, vtable `0x10072FB8`) holds only its definition (`+4`) and its parameter (`+8`). Its ID is always the definition's (`0x1003B7FC`).
+* The definition lookup (`0x1004A866`) returns 0 for an ID that isn't in the table. Every caller passes a constant that is in the table, except the file reader.
+* The file reader (`CRuleElement::Serialize`, `0x1003B475`) reads the ID (`0x1003B4C1`) and looks it up (`0x1003B4D8`). With no definition (`0x1003B4E5`) it throws `CArchiveException` `badIndex` (`0x1003B513`), before it reads NumberOfParameters (`0x1003B544`). Otherwise it makes the parameter from the definition's kind (`0x1003B633`, `0x100492B6`, table `0x1006E2C0`). No code picks a parameter class by element ID.
+* Run: Outlook 97 started with SentTo_Several's own copy, its `0x00CC` changed to `0x00DA` or `0x00DB`, once with its AddressParameter left in place and once with NumberOfParameters `0` and no parameter. All four showed "There was an error reading your rules:   has a bad format.", ran the block at `0x1003B4E7`, and then saved byte-identical files.
+* The evaluator (switch `0x100122DC`, table `0x1006D590`) sends `0x00DA` to `0x10012475` and `0x00DB` to `0x1001233A`, the same case as `0x00CC`. Both read `[[element+8]+8]` as an `LPADRLIST` (`0x1002D0A5`, `0x1002D0CF`). Only AddressParameter (vtable `0x100702E0`) keeps an `ADRLIST` at `+8`.
+* The server-rule builder (`0x10042E2F`, switch `0x100431DD`) sends `0x00DA` to `0x10043441` and `0x00DB` to `0x100432A7`, the same case as `0x00CC`. Both call `0x10042165`, which reads `[[element+8]+8]` as an `LPADRLIST` and builds a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` (`0x0E12000D`) with no `PR_RECIPIENT_TYPE` test. `0x0207` goes to `0x1004391D`, as `0x01F8` does: a `RES_NOT` around the same test. `0x0206` goes to `0x10043C91`: a `RES_NOT` around `0x10042326`, the "my name is in the Cc box" restriction that `0x00E2` and `0x020E` use, which reads no parameter.
+* Converting a server rule back (`0x100278BC`) makes no element for a `PR_RECIPIENT_TYPE` test (`0x10027B00` jumps to `0x10027B79`). Run: Inbox Assistant rules testing `PR_RECIPIENT_TYPE` = `MAPI_CC` with Bob's search key in one `RES_AND` inside the `RES_SUBRESTRICTION`, in either order, or `MAPI_TO` with Bob, all converted to "sent to Bob Jones" (`0x00CC`, his entry's `PR_RECIPIENT_TYPE` `1`). A rule testing only `PR_RECIPIENT_TYPE` = `MAPI_CC` converted with no condition. No message was shown.
 
 **Running it.** The harness (§3.6) runs the rules as the new-mail notification does (`0x1001A4C9`), through `0x10011FF6`: it builds a job (`0x100119A1`) from the session, the mode (`0` for an arriving message, `2` for a sent one), the store and the message, and runs it (`0x10011C56`).
 

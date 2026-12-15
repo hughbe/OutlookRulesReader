@@ -19,7 +19,7 @@ AddressParameter holds a list of recipients, MatchAny and IsCc.
 
 This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its properties copied into one block whose pointers are turned into offsets ([Versions](#versions) says how each version makes the block).
 
-**[Inferred]** [`0x00DA`](../Elements/0x00DA.md) ("sent to *people or public group* as Cc") and [`0x00DB`](../Elements/0x00DB.md) ("sent to *people or public group*"), which no definition table has, also carry one, because Outlook 97 reads an address list from them when it runs them.
+**[Inferred]** [`0x00DA`](../Elements/0x00DA.md) ("sent to *people or public group* as Cc") and [`0x00DB`](../Elements/0x00DB.md) ("sent to *people or public group*"), which no definition table has, also carry one. No version reads or writes the bytes after these IDs. Outlook 97's rule evaluator and server-rule builder would read their parameter as an address list.
 
 | Field | Size | Description |
 |---|---|---|
