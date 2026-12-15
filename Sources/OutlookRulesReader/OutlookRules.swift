@@ -35,6 +35,9 @@ public struct OutlookRules: CustomDebugStringConvertible {
     /// Bytes after the last rule of an Outlook 97 export, which has no footer to hold them. Kept so the file
     /// round-trips exactly.
     private var outlook97TrailingData = Data()
+    /// An Outlook 97 export whose document properties have no MatchIfMissing: Outlook 97 exports so after loading a
+    /// copy of its rules stamped below 970102 (spec FormParameter, MatchIfMissing).
+    private var outlook97WithoutMatchIfMissing = false
     public var templateDirectory: String {
         get {
             footer?.templateDirectory ?? ""
@@ -104,9 +107,28 @@ public struct OutlookRules: CustomDebugStringConvertible {
         /// The count comes from the file, so don't reserve more than it could hold: every rule is at least 10 bytes.
         rules.reserveCapacity(min(Int(header.numberOfRules), dataStream.remainingCount / 10))
         let rulesVersion = OutlookRules.rulesVersion(header.version, versionStamp: header.versionStamp)
-        for _ in 0..<Int(header.numberOfRules) {
-            let rule = try Rule(dataStream: &dataStream, version: rulesVersion, classDeclared: &classDeclared)
-            rules.append(rule)
+        let rulesStart = dataStream.position
+        do {
+            for _ in 0..<Int(header.numberOfRules) {
+                let rule = try Rule(dataStream: &dataStream, version: rulesVersion, classDeclared: &classDeclared)
+                rules.append(rule)
+            }
+        } catch let error as OutlookRulesReadError where header.version == .outlook97 {
+            /// Read the export again in the layout without MatchIfMissing, which is the version-0 layout (spec §3.1).
+            dataStream.position = rulesStart
+            classDeclared = ClassDeclaration()
+            rules = []
+            do {
+                for _ in 0..<Int(header.numberOfRules) {
+                    var rule = try Rule(dataStream: &dataStream, version: .signatureZero, classDeclared: &classDeclared)
+                    rule.sourceVersion = .outlook97
+                    rules.append(rule)
+                }
+            } catch _ {
+                /// Neither layout reads: report the first error.
+                throw error
+            }
+            self.outlook97WithoutMatchIfMissing = true
         }
         
         self.rules = rules
@@ -153,7 +175,8 @@ public struct OutlookRules: CustomDebugStringConvertible {
         let versionStamp = version == self.header.version ? self.header.versionStamp : nil
         var classDeclared = ClassDeclaration(schema: classSchema)
         let writtenStamp = versionStamp ?? RulesHeader.defaultVersionStamp(for: version)
-        let rulesVersion = OutlookRules.rulesVersion(version, versionStamp: writtenStamp)
+        let rulesVersion = version == .outlook97 && outlook97WithoutMatchIfMissing
+            ? .signatureZero : OutlookRules.rulesVersion(version, versionStamp: writtenStamp)
         for rule in rules {
             rule.write(to: &dataStream, version: rulesVersion, versionStamp: versionStamp, classDeclared: &classDeclared)
         }
