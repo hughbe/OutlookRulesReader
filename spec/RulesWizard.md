@@ -260,7 +260,7 @@ Every page shows the rule description, with each value to fill in underlined ([ย
 
 The template's name is saved after the rule's name, separated by a tab ([Rules ยง5.1](Rules.md#51-ruleheader)).
 
-**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, the rule keeps its elements but is now for the new kind of message. For example, a rule for sent messages with "which has an attachment", changed to received messages with No, was saved for received messages with that condition. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. Outlook 97 asks only once the rule has been changed: after the user picked another template, or ticked an element. Before that, it empties the rule without asking.
+**Changing the event.** After the user picks a template from the list, choosing the other kind of message asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". If the answer is No, nothing changes: the rule keeps its elements and its event. Otherwise the rule becomes "Build as I go" for the new kind of message, with no other elements. Outlook 97 asks only once the rule has been changed: after the user picked another template, or ticked an element. Before that, it empties the rule without asking.
 
 **Values.** Clicking an underlined value opens a dialog for it:
 
