@@ -135,7 +135,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)); with no Exchange mailbox it skips this step;
 5. shows "There was an error reading your rules:" followed by what went wrong:
    * "your rules contains an incorrect schema." for a version outside the range;
-   * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist;
+   * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist. The message has no file name, so it reads "There was an error reading your rules:   has a bad format.", with three spaces;
    * "Out of memory." for an object tag that names an object where a class should be;
    * "An attempt was made to access past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
 

@@ -3211,6 +3211,92 @@
   ],
   "section": "Options"
  },
+ "Outlook97_Options_Convert_Assistant_SentToAsCc": {
+  "covers": "Inbox Assistant rules testing a recipient's type with Sent To: PR_RECIPIENT_TYPE = MAPI_CC and Bob's search key in one RES_AND inside the RES_SUBRESTRICTION on PR_MESSAGE_RECIPIENTS (type first, and type second), PR_RECIPIENT_TYPE = MAPI_TO with Bob, and PR_RECIPIENT_TYPE = MAPI_CC alone: Yes converts them; the type test makes no element, so the first three become \"sent to Bob Jones\" (0x00CC), never 0x00DA or 0x00DB, and the last has no condition",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Cc Bob",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Bob Cc",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Bob",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Cc only",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
  "Outlook97_Options_Convert_Assistant_ToCc": {
   "covers": "Inbox Assistant rules \"Sent directly to me\", \"Copied (Cc) to me\" and both (one RES_OR, Cc first): Yes converts them to \"where my name is in the To box\", \"... Cc box\" and \"... To or Cc box\"",
   "descriptions": [
@@ -7944,6 +8030,1505 @@
   ],
   "section": "Options"
  },
+ "Outlook97_Options_R4F_Alice_ReadBack": {
+  "covers": "the server has R4F_Alice_Upload's rules; the profile has CreateRule_From's: Server drops that and reads each of the server's rules back from its restriction and actions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " forward it to Alice Example (E-mail)"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if sent to Alice Example (E-mail)"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent to Alice Example (E-mail)",
+    " move it to the Deleted Items folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Forward to Alice",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Except Alice",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Sent to Alice",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Alice_Upload": {
+  "covers": "uploaded: Alice Example (a Contacts entry, picked in the address book) in \"sent to\" (0x00CC), \"except if sent to\" (0x01F8) and \"forward it to\" (0x012E)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " forward it to Alice Example (E-mail)"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if sent to Alice Example (E-mail)"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent to Alice Example (E-mail)",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Forward to Alice",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Except Alice",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Sent to Alice",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_FlagsOnly": {
+  "covers": "\"sent directly to me, delete it, except if received between 1/1/97 and 12/31/97\" exported, deleted, and the export imported with only HasAfter and HasBefore set to 0 (the dates kept); OK uploads",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received in a specific date span"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": false,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_FlagsOnly_Added": {
+  "covers": "\"sent directly to me, delete it, except if received between 1/1/97 and 12/31/97\", OK (uploaded with both dates), the Rules Wizard again: the rule exported, deleted, and the export imported with only HasAfter and HasBefore set to 0, without deleting the rule first: both rules are kept and uploaded",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received after 1/1/97 and before 12/31/97"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received in a specific date span"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": true,
+      "hasBefore": true
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": false,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_FlagsOnly_Uploaded": {
+  "covers": "\"sent directly to me, delete it, except if received between 1/1/97 and 12/31/97\", OK (uploaded with both dates), the Rules Wizard again: the rule exported, deleted, and the export imported with only HasAfter and HasBefore set to 0; OK uploads it again, with no date test",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received in a specific date span"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": false,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_Moved": {
+  "covers": "as R4F_Dates_FlagsOnly, with the dates moved too (2/1/97 and 11/30/97)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received in a specific date span"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35462.0,
+      "before": 35765.0,
+      "hasAfter": false,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_Moved_Uploaded": {
+  "covers": "\"sent directly to me, delete it, except if received between 1/1/97 and 12/31/97\", OK (uploaded with both dates), the Rules Wizard again: the rule exported, deleted, and the export imported with HasAfter and HasBefore 0 and the dates moved; OK uploads it again, with no date test",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received in a specific date span"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35462.0,
+      "before": 35765.0,
+      "hasAfter": false,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_Same": {
+  "covers": "as R4F_Dates_FlagsOnly, with nothing changed: the export imported as it is",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received after 1/1/97 and before 12/31/97"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": true,
+      "hasBefore": true
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Dates_Same_Uploaded": {
+  "covers": "\"sent directly to me, delete it, except if received between 1/1/97 and 12/31/97\", OK (uploaded with both dates), the Rules Wizard again: the rule exported, deleted, and the export imported as it is; OK uploads it again, with the dates",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received after 1/1/97 and before 12/31/97"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Upload\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Upload",
+    "values": {
+     "0x020D": {
+      "after": 35431.0,
+      "before": 35795.0,
+      "hasAfter": true,
+      "hasBefore": true
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Errors_ClientThenServer": {
+  "covers": "Outlook started with Move_Customers' rule (sent directly to me, move it to Customers; uploaded). Three rules for Budget mail made (Mike to the 255-Q folder, Alpha to Projets été 1997, Zulu to Projects; the window lists Zulu, Alpha, Mike), Update server Manually, OK; the three folders deleted, Budget mail arrives (Kim in Cc) and the client's three moves fail; then Customers deleted and mail sent directly to Kim arrives: the server's move fails and leaves a deferred error message. Rules in Error's rows each time",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Zulu\"?",
+   "Delete rule \"Alpha\"?",
+   "Delete rule \"Mike\"?",
+   "Delete rule \"Value\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Last",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Errors_DamThenClient": {
+  "covers": "Outlook started with Move_Personal's rule (sent directly to me, move it to Archive in Personal Folders; uploaded, handed back to Outlook), mail delivered while it wasn't running and then deleted by another client, its deferred action message left: Rules in Error opens as Outlook starts with \"Server-Requested Client Action\". Left open, the Rules Wizard: three rules for Budget mail as R4F_Errors_ClientThenServer's, Update server Manually, OK; the folders deleted and Budget mail arrives (Kim in Cc): the three client moves fail",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Delete rule \"Zulu\"?",
+   "Delete rule \"Alpha\"?",
+   "Delete rule \"Mike\"?",
+   "Delete rule \"Value\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Last",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4F_Sequence_ThreeUploads": {
+  "covers": "PR_RULE_SEQUENCE across uploads in one Outlook session: \"A\" made and Options > Update Now (A uploaded); \"B\" made and OK (B and A uploaded again from the same window); the Rules Wizard again, \"C\" made and OK (C, B, A uploaded). RULESWIZ numbers the rows from a static counter (0x10084D64) that nothing resets, so the sequences go on 0; 1, 2; 3, 4, 5",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "C",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "B",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "A",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_AlertTwice_Exit": {
+  "covers": "two rules for Budget mail, \"notify me using Budget one\" and \"... Budget two\"; Budget mail arrives and New Messages of Interest lists it twice; then File > Exit with both rows still there",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " notify me using Budget two"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " notify me using Budget one"
+   ]
+  ],
+  "messages": [
+   "This rule, \"One,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it.",
+   "This rule, \"Two,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Two",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0130": {
+      "message": "Budget two"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "One",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0130": {
+      "message": "Budget one"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Convert_BareKeys": {
+  "covers": "Inbox Assistant rows testing a search key with RES_PROPERTY RELOP_EQ outside a person's RES_COMMENT, the sender's (PR_SENDER_SEARCH_KEY) and PR_SEARCH_KEY: Yes converts them to rules with no people, which are deleted in the window before Export and OK (saving them ends Outlook with an access violation); both rows are turned off",
+  "descriptions": [],
+  "messages": [
+   "Delete rule \"Sender key\"?",
+   "Delete rule \"Search key\"?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Convert_ByName_Several": {
+  "covers": "Inbox Assistant rows with two people each, tested by name: From (RES_OR of RES_CONTENT on PR_SENDER_NAME) and Sent To (a RES_OR of a RES_SUBRESTRICTION on the recipients around RES_CONTENT on PR_DISPLAY_NAME for each): Yes converts them, Sent To with only its first person; and a row with the Advanced dialog's document property Author \"Apollo\", a test of a named property the converter doesn't know: \"Inbox Assistant rule #3 failed to import; its type is not supported.\"",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Lee Park or Pat Kim",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent to Lee Park",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Inbox Assistant rule #3 failed to import; its type is not supported."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "From two",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Lee Park",
+       "Pat Kim"
+      ]
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To two",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Lee Park"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Convert_Unusual": {
+  "covers": "Inbox Assistant rows, each with one test of a kind the Inbox Assistant's dialogs don't write: RES_CONTENT FL_SUBSTRING on PR_SENDER_SEARCH_KEY with 300 bytes, RES_PROPERTY on PR_SENDER_NAME, RES_BITMASK BMR_EQZ on PR_MESSAGE_FLAGS with MSGFLAG_HASATTACH, and a RES_OR of people's RES_COMMENTs around tests of PR_SENDER_NAME, and a RES_AND of two tests of PR_FLAG_STATUS: Yes converts them. The words become 254 bytes, lower-cased; the test of PR_SENDER_NAME is dropped, leaving the rule with no condition; BMR_EQZ of MSGFLAG_HASATTACH becomes the exception \"except if it has an attachment\"; the two flag tests become one \"flagged for Any\"; and the people tested by name give \"Inbox Assistant rule #4 failed to import due to a limitation of the import process.\"",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa in the sender's address",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " delete it",
+    " except if it has an attachment"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Any",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Inbox Assistant rule #4 failed to import due to a limitation of the import process."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Long sender words",
+    "values": {
+     "0x00E6": {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Sender name",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x012D",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "No attachment",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Flagged twice",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Forward_DelayedReport": {
+  "covers": "a delay notification (REPORT.IPM.Note.Delayed) arrives at the forward rule: Outlook passes over only the four report classes it knows (.DR, .NDR, .IPNRN, .IPNNRN), so this one is forwarded like any message",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " assign it to the Business category",
+    "   and forward it to Bob Jones"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Forward and file",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_FromAndTo": {
+  "covers": "\"from Bob Jones and sent to Bob Jones, assign it to the Business category\"",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    "   and sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Bob to Bob,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Bob to Bob",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_MoveNoSenderName": {
+  "covers": "\"with Budget in the subject, move it to Archive\" (in Personal Folders), Update server Manually (so Outlook runs it); Budget mail arrives with no PR_SENDER_NAME, then Budget mail whose PR_SENDER_NAME is empty: Outlook copies each to Archive (a new message there, IMessage::CopyTo) and, as the copy's sender name is missing or empty, sets the copy's sender properties itself",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Archive",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_NoRecipientType": {
+  "covers": "Outlook started with R4x_FromAndTo's own copy, each address's PR_RECIPIENT_TYPE retagged PR_ROWID; mail from Bob to Bob and Kim arrives: Outlook compares an address only when it has a recipient type, so neither \"from\" nor \"sent to\" matches, and the mail gets no category",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    "   and sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Bob to Bob",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_NoSearchKey": {
+  "covers": "Outlook started with R4x_FromAndTo's own copy, each address's PR_SEARCH_KEY retagged PR_RECORD_KEY; mail from Bob to Bob and Kim arrives: with no search key Outlook compares the sender's and recipients' display names, and the mail gets the category",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    "   and sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Bob to Bob",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_SentTo_Cc": {
+  "covers": "\"sent to Bob Jones, assign it to the Business category\"; mail to Kim with Bob as Cc arrives: Outlook tests the To recipients first (no match), then the Cc recipients, where Bob's search key matches",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"To Bob,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Bob",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_SentTo_LongCcMail": {
+  "covers": "\"sent to Bob Jones, assign it to the Business category\"; mail to Lee Park (a cc:Mail address longer than Bob's DN) and Kim: Outlook compares the start of Lee's search key with Bob's without its last byte, and the mail doesn't match",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"To Bob,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Bob",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Run_SentTo_Match": {
+  "covers": "\"sent to Bob Jones, assign it to the Business category\"; mail to Bob and Kim arrives: Bob's recipient row has his search key, which matches, and the mail gets the category",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"To Bob,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Bob",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_ServerReadBack": {
+  "covers": "the server has R4x_Upload_ReadBack's rules; the profile has CreateRule_From's: Server drops that and reads each of the server's rules back from its restriction",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa in the sender's address",
+    " move it to the Deleted Items folder"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if the subject or body contains report"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if received after 3/15/97"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if my name is in the To or Cc box"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except where my name is not in the To box"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if it has an attachment"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Call",
+    " move it to the Deleted Items folder",
+    " except if it is flagged for Reply"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if it is flagged for Call"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Deleted Items folder",
+    " except if it is flagged for Any"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Call",
+    " move it to the Deleted Items folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Long address words",
+    "values": {
+     "0x00E6": {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not report",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not dated",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x020D": {
+      "after": 35504.99998842592,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not to or cc",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not not to me",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "No attachment",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00D0",
+     "0x012C",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Call not Reply",
+    "values": {
+     "0x00D0": {
+      "action": "Call"
+     },
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x01FC": {
+      "action": "Reply"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not Call",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x01FC": {
+      "action": "Call"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not flagged",
+    "values": {
+     "0x012C": {
+      "folderName": "Deleted Items"
+     },
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00D0",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Flagged Call",
+    "values": {
+     "0x00D0": {
+      "action": "Call"
+     },
+     "0x012C": {
+      "folderName": "Deleted Items"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_R4x_Upload_ReadBack": {
+  "covers": "uploaded: \"flagged for Call\", \"except if flagged for Any\", \"... for Call\", \"flagged for Call except if flagged for Reply\", \"except if it has an attachment\", \"except where my name is not in the To box\", \"except where my name is in the To or Cc box\", \"except if received after 3/15/97\", \"except if report in the subject or body\", and 300 characters of words in the sender's address",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa in the sender's address",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if the subject or body contains report"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if received after 3/15/97"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if my name is in the To or Cc box"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except where my name is not in the To box"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if it has an attachment"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Call",
+    " delete it",
+    " except if it is flagged for Reply"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if it is flagged for Call"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it",
+    " except if it is flagged for Any"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Call",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Long address words",
+    "values": {
+     "0x00E6": {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not report",
+    "values": {
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not dated",
+    "values": {
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not to or cc",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not not to me",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "No attachment",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Call not Reply",
+    "values": {
+     "0x00D0": {
+      "action": "Call"
+     },
+     "0x01FC": {
+      "action": "Reply"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not Call",
+    "values": {
+     "0x01FC": {
+      "action": "Call"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Not flagged",
+    "values": {
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Flagged Call",
+    "values": {
+     "0x00D0": {
+      "action": "Call"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
  "Outlook97_Options_RulesInError_Deactivate": {
   "covers": "Run_FailingAction, then a click in Outlook's main window while the Rules in Error window is active: it is minimised, not hidden",
   "descriptions": [
@@ -10642,6 +12227,753 @@
   ],
   "section": "Options"
  },
+ "Outlook97_Options_Y_DAM_AlertAndMove": {
+  "covers": "Y_Run_AlertAndMove_Upload's world; two Alert mails delivered while Outlook isn't running leave a deferred action message each, which Outlook takes as it starts (its rule's actions on the message in the Inbox, the store's receive folder): it moves each to Projects and lists it in New Messages of Interest; the second move is told to the window, which already lists the first mail",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Alert in the subject",
+    " notify me using New alert",
+    "   and move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Alert and move",
+    "values": {
+     "0x00CD": {
+      "value": "Alert"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0130": {
+      "message": "New alert"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Forward_ManyAttachments": {
+  "covers": "ForwardCategory_Upload's world; a message with 300 attachments (none placed in its RTF) delivered while Outlook isn't running, and forwarded as Outlook starts: the attachment table, read for the attachments' rendering positions, comes back in more than one batch",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " assign it to the Business category",
+    "   and forward it to Bob Jones"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Forward and file",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Import_NoEventFirstNoParameter_Modify": {
+  "covers": "Import Rules from a file made by hand whose rule has no event (0x0190) and no item type (0x0064): \"sent directly to me\" (no parameter), \"with report in the subject\" and \"delete it\"; Modify, then Cancel; the rule deleted",
+  "descriptions": [],
+  "messages": [
+   "Delete rule \"Made by hand\"?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Import_StringDwordLength_AtBufferEnd": {
+  "covers": "Import Rules from a file made by hand of rules \"sent directly to me, delete it\", the last named with a CArchive string placed so that its length is read across the end of Import's 0x1000-byte read buffer (DwordLength): it loads, and Export writes every rule back",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "P",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Boundary DwordLength",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Import_StringWordLength_AtBufferEnd": {
+  "covers": "Import Rules from a file made by hand of rules \"sent directly to me, delete it\", the last named with a CArchive string placed so that its length is read across the end of Import's 0x1000-byte read buffer (WordLength): it loads, and Export writes every rule back",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "PP",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Boundary WordLength ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Run_AlertAndMove_Upload": {
+  "covers": "one rule, \"with Alert in the subject, notify me using New alert and move it to Projects\" (client-only, for the notice), OK uploads it: the server's rule only leaves a deferred action message (OP_DEFER_ACTION)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Alert in the subject",
+    " notify me using New alert",
+    "   and move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Alert and move,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Alert and move",
+    "values": {
+     "0x00CD": {
+      "value": "Alert"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0130": {
+      "message": "New alert"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Run_AlertThenMove_SameMessage": {
+  "covers": "\"with Alert in the subject, notify me using New alert\" and, after it in the list, \"with Alert in the subject, move it to Projects\"; Update server Manually, OK; Alert mail arrives: the first rule lists it in New Messages of Interest, the second moves it, and the alert window is told of the move of a message it lists",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Alert in the subject",
+    " notify me using New alert"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Alert in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Alert,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Alert",
+    "values": {
+     "0x00CD": {
+      "value": "Alert"
+     },
+     "0x0130": {
+      "message": "New alert"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Alert to Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Alert"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Run_ReplyTemplate_ManySubjects": {
+  "covers": "Y_Run_ReplyTemplate_SameSubject's rule; 1,002 Internet mails from Lee Park with different subjects, \"Hello 0000\" to \"Hello 1001\", arrive at once, then four of them again: Outlook keeps the keys it has replied to in two sets, starting the second past 800 and dropping the first past 1000, so it replies again to Hello 0000, 0799 and 0800 but not 1001",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Hello in the subject",
+    " reply using C:\\TEMPLATES\\Reply.oft"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Reply,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Reply",
+    "values": {
+     "0x00CD": {
+      "value": "Hello"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Reply.oft"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook97_Options_Y_Run_ReplyTemplate_SameSubject": {
+  "covers": "\"with Hello in the subject, reply using C:\\TEMPLATES\\Reply.oft\" (client-only), Update server Manually, OK; the template saved from Outlook's own message (its object model's SaveAs, Outlook Template); Internet mail from Lee Park (SMTP) \"Hello\", then \"RE: Hello\", then \"Hello again\" arrives: Outlook replies to the first and the third, and not to the second, whose subject without its prefix it has already replied to with this template",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Hello in the subject",
+    " reply using C:\\TEMPLATES\\Reply.oft"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Reply,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Reply",
+    "values": {
+     "0x00CD": {
+      "value": "Hello"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Reply.oft"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
  "Outlook97_Rules_Back_Conditions": {
   "covers": "a condition ticked, Next, < Back, Next, and an action ticked",
   "descriptions": [
@@ -12508,6 +14840,223 @@
   ],
   "section": "Rules"
  },
+ "Outlook97_Rules_R4x_Cancel_Conditions": {
+  "covers": "Modify, Next, \"which has an attachment\" ticked on the conditions page, and Cancel: \"Any changes made to this rule are not yet saved; do you really wish to discard these changes?\" No keeps the wizard open; Cancel again and Yes: the rule is as it was",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?",
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_R4x_Cancel_Page1": {
+  "covers": "Modify, \"When I send a message\" on the first page (Yes to \"Changing the event type...\"), and Cancel: Yes to \"...discard these changes?\": the rule is as it was",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?",
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_R4x_CreateRule_InProjects_BackNext": {
+  "covers": "\"with Budget in the subject, move it to Projects\" (Update server Manually), OK; Budget mail arrives and the rule moves it; Go to Folder (Ctrl+Y) Projects, the message opened and Tools > Create Rule: \"with Budget review in the subject\" ticked, Next, \"move it to the specified folder\" (which starts with Projects, the message's folder) ticked, < Back and Next again: the actions page lists Create Rule's move with it already in the rule; Next, Next, Finish",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget review in the subject",
+    " move it to the Projects folder"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget review",
+    "values": {
+     "0x00CD": {
+      "value": "Budget review"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_R4x_CreateRule_InProjects_InboxBackNext": {
+  "covers": "as R4x_CreateRule_InProjects_BackNext, with the move's folder changed from Projects (Create Rule's choice) to the Inbox before < Back and Next: the actions page is built again with the move in the rule but not with the folder Create Rule offered",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget review in the subject",
+    " move it to the Inbox folder"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget review",
+    "values": {
+     "0x00CD": {
+      "value": "Budget review"
+     },
+     "0x012C": {
+      "folderName": "Inbox"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_R4x_Finish_EveryMessage_No": {
+  "covers": "rulewiz.ini with DontResolve=1, nothing ticked on the conditions page, \"delete it\", and Finish on the last page: No to \"This rule will be applied to every message you receive. Is this correct?\" keeps the wizard open; Finish again and Yes",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you receive. Is this correct?",
+   "This rule will be applied to every message you receive. Is this correct?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "delete it",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_R4x_Finish_Page1_No": {
+  "covers": "New, Next with no condition (Yes to \"...every message...\"), \"delete it\", < Back twice and Finish on the first page: No to the question asked again keeps the wizard open; Finish again and Yes",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you receive. Is this correct?",
+   "This rule will be applied to every message you receive. Is this correct?",
+   "This rule will be applied to every message you receive. Is this correct?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "delete it",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
  "Outlook97_Rules_Rule_Empty": {
   "covers": "nothing ticked on any page, and Yes to both questions: the name is the event's",
   "descriptions": [
@@ -13317,6 +15866,31 @@
     "enabled": true,
     "event": "received",
     "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook97_Rules_Y_Description_PageKeys": {
+  "covers": "fourteen conditions ticked, so the page's rule description holds more lines than it shows; its first line clicked, then Page Down twice, Page Up twice, End, Home and \"x\" (keys its WM_KEYDOWN handler passes on to the list box), Shift+Tab back to the list of conditions, Tab into the description again and Tab out of it (WM_NEXTDLGCTL), and Escape, which cancels the wizard; then rule A",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
     "values": {}
    }
   ],
@@ -20134,6 +22708,170 @@
   ],
   "section": "Values"
  },
+ "Outlook97_Values_R4x_Export_ClassCountBoundary": {
+  "covers": "Outlook started with Property_TwoForms's own copy, the rule's name made longer (\"Value\" and 3,800-odd x's) so that Export writes the 0x00DF parameter's NumberOfClasses (2: Vacation Request's and Expense's classes) at byte 4094 of the export, across the end of CArchive's 4096-byte buffer",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "values": {
+     "0x00DF": {
+      "forms": [
+       "Vacation Request",
+       " Expense Report"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_R4x_Property_Date2": {
+  "covers": "Outlook started with Property_Date_before's own copy, its document property Creation Time with DateMatch 2 (outside the dialog's list of conditions); Modify, Next, and the value clicked in the conditions page's description opens the Document or Form Properties dialog; the criterion double-clicked in its list, Cancel, and Cancel in the wizard (Yes to \"...discard these changes?\")",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_R4x_Property_None": {
+  "covers": "Outlook started with Property_Number_equals's own copy, its 0x00DF parameter with no document properties (NumberOfProperties 0)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_R4x_Property_Number7": {
+  "covers": "Outlook started with Property_Number_equals's own copy, its document property Pages with NumberMatch 7 (outside the dialog's list of conditions); Modify, Next, and the value clicked in the conditions page's description opens the Document or Form Properties dialog; the criterion double-clicked in its list, Cancel, and Cancel in the wizard (Yes to \"...discard these changes?\")",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_R4x_Property_ShortNumber7": {
+  "covers": "Outlook started with Property_Number_equals's own copy, its document property's tag made PT_I2 (a short number) with NumberMatch 7; Modify, Next, the value clicked, the criterion double-clicked in the Document or Form Properties dialog's list, Cancel, and Cancel in the wizard (Yes to \"...discard these changes?\")",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_R4x_Property_Text3": {
+  "covers": "Outlook started with Property_Text_is's own copy, its document property Title with StringMatch 3 (outside the dialog's list of conditions); Modify, Next, and the value clicked in the conditions page's description opens the Document or Form Properties dialog; the criterion double-clicked in its list, Cancel, and Cancel in the wizard (Yes to \"...discard these changes?\")",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Any changes made to this rule are not yet saved; do you really wish to discard these changes?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
+   }
+  ],
+  "section": "Values"
+ },
  "Outlook97_Values_Sensitivity_Confidential": {
   "covers": "Marked as sensitivity: Confidential",
   "descriptions": [
@@ -21058,6 +23796,33 @@
       "value": "  padded  "
      }
     }
+   }
+  ],
+  "section": "Values"
+ },
+ "Outlook97_Values_Y_Property_Number_Syntax_1e": {
+  "covers": "Document properties: Pages \"1e\" (an exponent letter with no digit after it: strtod backs up to before the letter)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Value,\" is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Value",
+    "values": {}
    }
   ],
   "section": "Values"
@@ -22042,6 +24807,114 @@
   ],
   "problems": [],
   "rules": [],
+  "section": "Window"
+ },
+ "Outlook97_Window_Elements_Load_00DA_Address": {
+  "covers": "Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DA with its AddressParameter left in place: refused with \"has a bad format.\" before anything after the ID is read; a rule is made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:   has a bad format."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Elements_Load_00DA_NoParameter": {
+  "covers": "Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DA, NumberOfParameters 0 and no parameter: refused with \"has a bad format.\" before anything after the ID is read; a rule is made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:   has a bad format."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Elements_Load_00DB_Address": {
+  "covers": "Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DB with its AddressParameter left in place: refused with \"has a bad format.\" before anything after the ID is read; a rule is made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:   has a bad format."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Elements_Load_00DB_NoParameter": {
+  "covers": "Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DB, NumberOfParameters 0 and no parameter: refused with \"has a bad format.\" before anything after the ID is read; a rule is made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:   has a bad format."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
   "section": "Window"
  },
  "Outlook97_Window_Exit": {
@@ -25303,6 +28176,33 @@
   ],
   "section": "Window"
  },
+ "Outlook97_Window_R4x_Startup_CutInSecondRule": {
+  "covers": "Outlook started with Window_Three's own copy cut short inside its second rule (after 0xC8 bytes, in its second element), so the first rule is loaded before the read fails: \"There was an error reading your rules...\"; a rule made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:  An attempt was made to access  past its end."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Window"
+ },
  "Outlook97_Window_Rename": {
   "covers": "a rule renamed",
   "descriptions": [
@@ -27517,6 +30417,62 @@
       "rawCategories": "Business"
      }
     }
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Y_Startup_TemplateFolder_CRAtBufferEnd": {
+  "covers": "Outlook started with Template_Reopen's own copy, its rule renamed with a longer name and its template folder made \"C:\\TEMPLATES\\r\\n\" (length 14), so that the CR is the last byte of the start-up load's 0x200-byte read buffer: the LF after it is read after a refill, and the string ends at the line break; the rule turned off and on again, and OK saves the folder",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " reply using C:\\TEMPLATES\\Other.oft"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    "values": {
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Other.oft"
+     }
+    }
+   }
+  ],
+  "section": "Window"
+ },
+ "Outlook97_Window_Y_Startup_UnknownElement": {
+  "covers": "Outlook started with Window_Three's own copy whose rule \"First\" has the element ID 0x0213 (a later version's) in place of 0x00C8: the start-up load stops with CArchiveException badIndex, which names no file; \"There was an error reading your rules:\" and its message, the file is deleted and the window opens with no rules; a rule made and OK",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "There was an error reading your rules:   has a bad format."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
    }
   ],
   "section": "Window"
