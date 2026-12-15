@@ -21,6 +21,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
 * [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
+* [24. Outlook 97 crashes uploading a converted person test with no people](#24-outlook-97-crashes-uploading-a-converted-person-test-with-no-people)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -233,3 +234,15 @@ The check reads the box as a floating-point number, while the save reads only th
 **For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+
+## 24. Outlook 97 crashes uploading a converted person test with no people
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A `RES_PROPERTY` test with neither around it still gives the element, but with no address list. The Rules Wizard window shows the rule, and OK then uploads it. Building the element's server form, Outlook counts the entries of the missing address list, reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
+
+**Checked.** This was seen by running Outlook 97 on Inbox Assistant rows put on the server by hand: one testing `PR_SENDER_SEARCH_KEY` with `RELOP_EQ`, and one testing `PR_SEARCH_KEY` with `RELOP_EQ`. Each ended Outlook on its own. With both rules deleted in the window before OK, Outlook went on, and both rows were turned off either way. The Inbox Assistant's own dialogs always put the comment or the subrestriction around these tests ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)), so only another program's rows do this.
+
+**For a reader or writer.** A `0x00CB` or `0x00CC` with no address list can't be uploaded by Outlook 97.
+
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).

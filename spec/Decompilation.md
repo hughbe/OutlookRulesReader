@@ -1485,6 +1485,7 @@ Readers SHOULD still accept them.
     * the window got `ShowWindow`, `BringWindowToTop` and `SetForegroundWindow`.
 
     A second message also went in at item `0`, with three rows already there.
+  * **A moved message** (the corpus's `Y_Run_AlertThenMove_SameMessage` and `Y_DAM_AlertAndMove`). The window is told when a rule moves a message, and compares the move with its rows (`0x100322A2`). Only the deferred-action path (`0x100177FF` to `0x100175AB`) gives the message's wrapper a folder entry ID, the store's receive folder; the path that runs rules as a message arrives gives none. Run both ways, the rows stayed: one row after an alert rule and then a move rule, and both rows after two deferred "notify me and move it to Projects" messages. Within one rule, the move ran before the alert.
   * Open (`IDOK`, `0x10032619`):
     1. takes the selected row;
     2. opens the store, the folder and the message (`0x100324FE`, `0x10032530`);
@@ -1510,6 +1511,11 @@ Readers SHOULD still accept them.
     * with `PR_NORMALIZED_SUBJECT` `Hello` it was "RE: Hello";
     * with `re: Hello` it stayed `re: Hello`.
   * A template subject that wasn't empty was kept.
+  * **Reports.** `0x1002D596`, called only from the reply at `0x1002D496`, returns `1` (no reply) for a class whose first 7 characters are `REPORT.` (`0x100849A8`) and whose part from the last `.` is `.NDR`, `.DR`, `.IPNRN` or `.IPNNRN` (`0x100849A0`, `0x1008499C`, `0x10084994`, `0x1008498C`). These are the strings' only uses, so the forward has no such test: the corpus's `R4x_Forward_DelayedReport` forwarded a `REPORT.IPM.Note.Delayed`.
+  * **Once per subject** (the corpus's `Y_Run_ReplyTemplate_SameSubject` and `Y_Run_ReplyTemplate_ManySubjects`). The key is the last 20 characters of the template's path and the last 20 of the subject, less a prefix of up to three letters and ": " (`0x1002D657`). It is stored before the template is opened (`0x1002D469`).
+    * "Hello", "RE: Hello" and "Hello again" from Lee Park gave "RE: Hello" and "RE: Hello again".
+    * The keys are kept in a table at `0x1003ED46`. With more than 800 (`0x320`, `0x1003EDAB`), each new key also goes into a second table at `+0xC4`. With more than 1,000 (`0x3E8`, `0x1003EDE9`), the first table is released and the second takes its place (`0x1003EE05`).
+    * Run: "Hello 0000" to "Hello 1001", 1,002 subjects, got 1,002 replies. Then "Hello 0000", "Hello 0799" and "Hello 0800" got replies again, and "Hello 1001" didn't: the table then held "Hello 0801" to "Hello 1001".
   * Outlook 97's type library `msoutl8.olb` has every member these calls name, on the interfaces they are made on, and `outlook.srg` registers `Outlook.Application` as `{0006F033-0000-0000-C000-000000000046}`, a local server in `OUTLOOK.EXE`.
 * **Actions that load a DLL.**
   * "Perform a custom action" loads the action's DLL (`LoadLibraryA`, `0x10015AA7`); when it can't be loaded, the action is skipped, and with a stand-in DLL it runs ([`0x013F`](Elements/0x013F.md#the-custom-action-interface)).
@@ -4081,6 +4087,14 @@ Outlook 97's conversion was run inside Outlook 97 on Windows Messaging's own MAP
 * **People.** The address list is built at `0x100276DC`: `PR_DISPLAY_NAME`, `PR_RECIPIENT_TYPE` `1`, `PR_SEARCH_KEY` from the test, `PR_ADDRTYPE` pointing at the same string as the display name (`0x1002772E`), `PR_ENTRYID` and `PR_DISPLAY_TYPE` from the comment.
 * **Bitmasks** (`0x10028CB0`: rule, tag, mask, relation, "exception"). Only `PR_MESSAGE_FLAGS` with bit `0x10` gives `0x00DE` or `0x020A`. Anything else asks for `0x00DD` (`0x10028EB3`), or `0x0209` as an exception (`0x10028D64`); the lookup returns `0`, and adding the element faults at `0x1003B7CB`, as for `0x013D` ([§3.6](#36-checked-by-running-it)).
 * **Words.** A `RES_OR` of `RES_CONTENT` tests of one property gave no element, and the rest of the rule was converted.
+* **Other restrictions** (the corpus's `R4x_Convert_Unusual`, `R4x_Convert_ByName_Several` and `R4x_Convert_BareKeys`, with rows another program could write):
+  * `RES_CONTENT` `FL_SUBSTRING` on `PR_SENDER_SEARCH_KEY` with 300 bytes of `A` gave `0x00E6` with 254 bytes of `a`.
+  * `RES_PROPERTY` `RELOP_EQ` on `PR_SENDER_NAME` gave no element and no message; the rule was saved with only "delete it".
+  * `RES_BITMASK` `BMR_EQZ` of `MSGFLAG_HASATTACH` gave the exception `0x020A`.
+  * A `RES_AND` of two `RES_PROPERTY` tests of `PR_FLAG_STATUS` gave one `0x00D0` `Any`. The converter reuses the rule's flag element when a second flag test comes (`0x10027EAC`).
+  * A `RES_OR` of two people's `RES_COMMENT`s, each around `RES_PROPERTY` on `PR_SENDER_NAME`, gave "Inbox Assistant rule #4 failed to import due to a limitation of the import process."
+  * A `RES_OR` of `RES_CONTENT` on `PR_SENDER_NAME` for two people gave one `0x00CB` with both; a `RES_OR` of two `RES_SUBRESTRICTION`s on the recipients around `RES_CONTENT` on `PR_DISPLAY_NAME` gave one `0x00CC` with the first only.
+  * **No people** ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-crashes-uploading-a-converted-person-test-with-no-people)). `RES_PROPERTY` `RELOP_EQ` on `PR_SENDER_SEARCH_KEY` outside a person's comment asks for `0x00CB` (`0x10028580`), and on `PR_SEARCH_KEY` outside a recipients' subrestriction for `0x00CC` (`0x100288A1`), with no address list. OK's upload builds their server forms: "from" at `0x10042123` (tests of `PR_SENDER_NAME`, `0x0C1A001E`, through `0x10044DDD`) and "sent to" at `0x1004219F` (a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS`). Both reach `0x10044F6F`, which counts the list's entries with a non-null `rgPropVals` and reads `cEntries` without checking the pointer: the access violation is at `0x10044F75`, address `0`. Run one row at a time, each faulted there, the `0x00CB` from `0x10042128` and the `0x00CC` from `0x100421A4`. With both rules deleted in the window first, OK went on, and both rows had been turned off.
 * **The corpus's cases** (`Convert_Assistant_People`, `Convert_Assistant_ToCc`, `Convert_Assistant_Advanced` and `Convert_Assistant_NotMatch`), with rows as the Inbox Assistant writes them, comments and all:
   * "Only items that do not match" around a person in From, "Sent directly to me", "Copied (Cc) to me" and both gave `0x01F7`, `0x01F4`, `0x020E` and `0x020F`. Around Sent To or an Advanced condition it gave "Inbox Assistant rule #2 failed to import; its type is not supported." The walker (`0x1002944E`) counts the calls made with the exception flag (rule `+0x4C`). With the Inbox Assistant flag, a count above 1 returns `3`, the reason "its type is not supported".
   * Sent To Bob or Zoë gave one `0x00CC` with Bob only, with no message; the element is added to the rule at `0x10033989`. From Bob or Zoë gave one `0x00CB` with both.
