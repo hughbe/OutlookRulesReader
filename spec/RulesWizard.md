@@ -401,6 +401,11 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
 * **The description.** Clicking an underlined value in the window's description opens its dialog, as in the wizard, and changes the rule in place.
 * **`__%FIRE%DAM__`.** A rule with this name isn't listed in the window, and the window's next save drops it from the file.
 * **Rules in Error** (2326) isn't in the window. It is a window of its own, which lists rules that failed while running ([Running §5](Running.md#5-errors)).
+* **Messages and the Office Assistant.** With Outlook's Office Assistant shown, the Rules Wizard shows its messages in the Assistant's balloon instead of a message box. This applies to the window, the wizard and Create Rule.
+  * The balloon's heading is "Rules Wizard". A line break in the message is shown as a space.
+  * A question, such as 'Delete rule "*name*"?', has Yes and No buttons. Every other message has an OK button. The Rules Wizard has no other kinds of message.
+  * The button clicked counts as the same answer as in the message box. For example, No in "Any changes made to this rule are not yet saved; do you really wish to discard these changes?" kept the wizard open.
+  * Two messages were still message boxes with the Assistant shown. One was "There was an error reading your rules", shown while Outlook started and loaded the rules file. The other was `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …", after converting Inbox Assistant rules. That message box is titled "Rules Wizard" and keeps its line break. The same message after Create Rule went to the balloon.
 
 ## 9. Create Rule in Outlook 97
 

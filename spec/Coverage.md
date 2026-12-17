@@ -141,6 +141,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Import Rules and Export Rules | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Checking the folders of "move" and "copy" rules | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Rules in Error | Ran it | [Running §5](Running.md#5-errors) |
+| Messages in the Office Assistant's balloon | Ran it | [Rules Wizard §8](RulesWizard.md#8-the-rest-of-the-window-in-outlook-97) |
 | Run Rules Now | Not in this version: no code opens its dialog | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 
 ### 1.8 How the Rules Wizard plugs into Outlook

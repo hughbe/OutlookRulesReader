@@ -1683,7 +1683,26 @@ Escape, then Tools and Rules Wizard (Alt, T, Z), opened the prompt, and Enter ch
 * `Install` itself, for every context from 1 to 14, uploads nothing. Nothing else reads ServerRulesOutOfDate but the serializer (`0x1003E187`).
 * With no Exchange mailbox, the update's open fails (`0x1003AA64`) and ServerRulesOutOfDate is set to `1` (`0x1003AC57`–`0x1003AC5C`).
 
-The window asks the callback for `IOutlookExtCallback` (`{0006720D-0000-0000-C000-000000000046}`, at `0x10012ECB`) only to give the Office Assistant (application `+0xEC`, cleared in the harness) its window; the harness's callback refuses it.
+**The Office Assistant.** `0x10012EB0` (called at `0x1003E5D5`) asks Outlook's callback for `IOutlookExtCallback` (`{0006720D-0000-0000-C000-000000000046}`, at `0x10012ECB`). The interface's method `+0x10`, `GetOfficeCharacter` (after `GetObject`, as Microsoft's white paper on Outlook and Exchange client extensions, KB 286408, declares the interface), gives the Office Assistant. It is kept at `+0x10` of a helper object, which the application keeps at `+0xEC`.
+* The same function reads the DWORD `AssistantLocalState` from `HKLM\Software\Microsoft\Office\8.0\Outlook\Rules Wizard` into the helper's `+0x38` (`0x10012F12`–`0x10012F3F`). `0x1001305C` sets it and writes it back (`RegSetValueExA`). It is called at `0x10012F71` and `0x10012F7E` (in `0x10012F51`, for its codes 1 and 2), `0x100131B6` and `0x100400CE`. What the value means wasn't traced.
+* The application's message function (`0x1003E6DD`, text and type, 24 callers) uses the Assistant when the helper exists and `0x100131D3` holds: the Assistant exists and the low two bits of its method `+0x30` are `1`. It then calls `0x100131EF`. The string-ID form (`0x1003E68D`) needs only the helper, and calls `0x1001349A`, which loads the string and calls `0x100131EF`. Otherwise each calls `AfxMessageBox` (`0x10064ED4`, `0x10064EF3`) and then puts the foreground window back.
+* `0x100131EF` (text, type) shows a message box instead when the helper has no Assistant, when the `DWORD` at offset 8 of what the Assistant's method `+0xA8` fills in is `0`, or when `0x100131D3` fails (`0x1001321E`, `0x10013272`).
+  * Otherwise it loads string `0xE000`, "Rules Wizard", as the heading, and changes each line feed in the text to a space (`0x100132DD`–`0x100132F2`).
+  * It passes the buttons as `0` for `MB_OK`, `1` for `MB_OKCANCEL`, `4` for `MB_YESNO` and `0` for any other set. It passes the icon as `0` for `MB_ICONHAND` and `MB_ICONASTERISK` and `3` for the rest (`0x100132F4`–`0x10013333`).
+  * It calls the Assistant's method `+0x70` with them and returns its result (`0x100133AB`). Then it activates the window that was in front and brings it to the front (`SetActiveWindow`, `SetForegroundWindow`).
+* The 24 callers pass only the types `0`, `4`, `0x10`, `0x30` and `0x34`: `MB_OK` or `MB_YESNO`, with no icon, `MB_ICONHAND` or `MB_ICONEXCLAMATION`. Some take the type from a register, which holds `0` (`MB_OK`) at each call.
+* `0xE748` is shown from two places. `0x1000C4FA` goes through `0x1003E68D`. `0x100454A8` calls `CWnd::MessageBox` (`0x10064F72`) with the caption `0xE000`, so it never reaches the Assistant.
+* Run in Outlook 97 with the Assistant shown, as a default install shows it (corpus cases, with a watch on `0x100131EF`, its branches and the balloon):
+  * these went through `0x100131EF` to the balloon (`0x10013283`):
+    * 'Delete rule "*name*"?', "Changing the event type will remove all conditions, actions and exceptions. …" and "Any changes made to this rule are not yet saved; …" (type `4`);
+    * "This rule does not specify an action to be taken. Continue anyway?", "This rule will be applied to every message you receive. Is this correct?" and "There are no rules in your current selection. Do you wish to proceed?" (`0x34`);
+    * the client-only message, "Please enter a whole number between 0 and 365." and `0xE748` after Create Rule (`0x30`);
+    * "A value in the Rule Description box has not been set. …", whose text has a line feed (`0x10`);
+    * "There are no rules defined for export.", "Please enter a valid date.", "The file you are trying to import has an improper format. …" and "Inbox Assistant rule #2 failed to import; its type is not supported." (`0`);
+  * each balloon was headed "Rules Wizard", with "&Yes" and "&No" for types `4` and `0x34` and "OK" for the rest, and the line feed was shown as a space;
+  * the function returned `1` for OK, `6` for Yes and `7` for No, as `MessageBox` does, and No in the discard-changes question kept the wizard open;
+  * the load error at Outlook's start, "There was an error reading your rules: …", went to the message box at `0x1003E712`;
+  * `0xE748` after converting Inbox Assistant rules went to `CWnd::MessageBox` at `0x100454D2`.
 
 **The profile's GUID.** `0x10016B9D` opens the profile section `{F86ED290-3A4A-11CF-B57E-524153480001}` (`0x10084E38`), the one the rules are kept in, and reads "show rules for all profiles" (`0x6001000B`) and the profile GUID (`0x60020048`). When they are missing it makes a GUID (`CoCreateGuid`, `0x10016C09`) and writes both.
 
