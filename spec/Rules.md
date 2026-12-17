@@ -264,7 +264,7 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. **[Inferred]** Later versions write the same bytes. No sample has a count of 65535 or more, so the 6-byte form has never been observed. Outlook 97 also reads the 6-byte form of a small count, for rules and for elements, and writes it back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. **[Inferred]** Later versions write the same bytes. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ### 2.2 String
 
@@ -276,11 +276,11 @@ A length-prefixed string. The same prefix encodes two kinds of character data:
 | Field | Size | Description |
 |---|---|---|
 | Length | 1 | Number of characters if less than `0xFF`. |
-| Length16 | 2, optional | Present only if Length is `0xFF`. Number of characters if less than `0xFFFF`. |
-| Length32 | 4, optional | Present only if Length16 is `0xFFFF`. Number of characters. **[Inferred]** from MFC. No sample has it, but Outlook 97 reads it (below). |
+| Length16 | 2, optional | Present only if Length is `0xFF`. Number of characters if less than `0xFFFE`. `0xFFFE` is MFC's Unicode marker (below). |
+| Length32 | 4, optional | Present only if Length16 is `0xFFFF`. Number of characters. Outlook 97 writes it for 65534 characters or more, and reads it (below). |
 | Value | variable | The characters. There is no NUL terminator. |
 
-Writers MUST use the shortest encoding: 1 byte for 0–254, 3 bytes for 255–65534.
+Writers MUST use the shortest encoding: 1 byte for 0–254, 3 bytes for 255–65533 and 7 bytes for 65534 or more. Outlook 97 does the same: Export Rules and its own copy write rule names of 65533 characters with Length16, and of 65534 and 65535 characters with Length32 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. No version writes that marker in this format: the format generation alone decides whether a string is ANSI or UTF-16. Outlook 97 still reads MFC's other forms when it loads an export:
 

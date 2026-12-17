@@ -113,11 +113,12 @@ final class BuildingTests: XCTestCase {
     }
 
     /// Strings of 255 characters or more have the longer length prefixes (spec Rules §2.2), and the sizes the library
-    /// gives count them.
+    /// gives count them. From 65534 characters the prefix is the 7-byte form: a Length16 of `0xFFFE` is MFC's Unicode
+    /// marker.
     func testLongStringsCountTheirLengthPrefix() throws {
-        for count in [254, 255, 0xFFFE, 0xFFFF, 70_000] {
+        for count in [254, 255, 0xFFFD, 0xFFFE, 0xFFFF, 70_000] {
             let message = String(repeating: "x", count: count)
-            let prefix = count < 0xFF ? 1 : count < 0xFFFF ? 3 : 7
+            let prefix = count < 0xFF ? 1 : count < 0xFFFE ? 3 : 7
             for version in [OutlookRulesVersion.outlook98, .outlook2010] {
                 let read = try roundTrip(MessageParameter(message: message), version) as! MessageParameter
                 XCTAssertEqual(message, read.message)
