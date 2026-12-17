@@ -19,8 +19,9 @@ final class SpecTests: XCTestCase {
             return []
         }
 
+        // Bug_ samples are Outlook samples edited to show a bug in Outlook (spec/OutlookBugs.md); not every one can be read.
         return enumerator.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "rwz" }
+            .filter { $0.pathExtension == "rwz" && !$0.lastPathComponent.hasPrefix("Bug_") }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 

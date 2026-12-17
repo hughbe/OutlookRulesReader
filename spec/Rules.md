@@ -325,6 +325,7 @@ How Outlook handles tags:
 
 * **Reading in Outlook 97.** Outlook 97 reads tags as MFC does.
   * It refuses the stream when a class reference names an entry that doesn't exist, or an entry that is an object rather than a class ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
+  * It refuses the stream when the class descriptor's Schema isn't `0`, `CRuleElement`'s own, with "contains an incorrect schema." ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers of Outlook 97's formats SHOULD refuse it too.
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 2000–2013 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking the name, and they treat **any** other tag as a reference to `CRuleElement`.
@@ -645,7 +646,7 @@ Parameter counts:
 * "Simple" elements, such as "sent only to me" and "delete it", have **0** parameters.
 * Most elements have **1** parameter.
 * Word-list elements ([WordParameter](Parameters/WordParameter.md)) have **one parameter per word or phrase**. The condition matches if any of them matches.
-* A simple element with a non-zero count is invalid.
+* A simple element with a non-zero count is invalid. Outlook 97 reads one anyway: a Reserved field and one String ([§2.2](#22-string)), which it never uses, and saves them back with NumberOfParameters `1` and Reserved `0`. Readers of Outlook 97's formats SHOULD read them so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 **NumberOfParameters over time.**
 
@@ -680,6 +681,8 @@ These are followed by conditions, then actions, then exceptions. Outlook 97 keep
 * **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
 
 Every sample rule, from every version, has Outlook 97's elements in this order. Whether later versions sort the elements wasn't checked. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
+
+Outlook 97 doesn't need them when it reads: it loads a rule without `0x0190`, or with no elements at all, with no message, and saves it back unchanged ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers SHOULD accept such a rule.
 
 ### 5.5 Rules from newer versions
 

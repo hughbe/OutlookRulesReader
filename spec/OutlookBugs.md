@@ -16,6 +16,9 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
 * [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
+* [16. Outlook 97 reads an address value from outside its block](#16-outlook-97-reads-an-address-value-from-outside-its-block)
+* [17. Outlook 97 can't save an address list with a property type MAPI refuses](#17-outlook-97-cant-save-an-address-list-with-a-property-type-mapi-refuses)
+* [18. Outlook 97 reads past the end of a rules file](#18-outlook-97-reads-past-the-end-of-a-rules-file)
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
 * [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
@@ -166,6 +169,60 @@ The access violation needs the error value not to be a readable address, as on W
 **Checked.** Ran it with the CD's Exchange client: the server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK with nothing changed, the file was unchanged and the window asked again. After Client, a change and OK, it didn't.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens".
+
+## 16. Outlook 97 reads an address value from outside its block
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
+
+**Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. In `Outlook97_SentTo.rwz`, whose block is `0xF9` bytes, `PR_SEARCH_KEY` (`0x300B0102`)'s 27 bytes were moved from offset `0xC8` to `0xF0`. Outlook 97 loaded the rule with no message. The save wrote the key back at `0xC8`: its first 9 bytes were the end of the block, and the other 18 were the bytes after the block in memory. Offsets `0x7FFF` and `0x1000000` were saved as zeros, the emulator's empty memory.
+
+**Samples.** In `Bugs/`:
+
+* `Bug_Outlook97_SearchKeyPastItsBlock.rwz`: `Outlook97_SentTo.rwz` with that offset changed to `0xF0`.
+* `Bug_Outlook97_AddressPointsNowhere.rwz`: `Outlook97_From.rwz`'s rules, in Outlook 97's own copy, with 6 bytes of the address block repeated at 199. One of the entry's strings then points at memory that isn't there (`0xBFF08042` in the run).
+
+**For a reader or writer.** Readers SHOULD reject a value that doesn't lie inside its block. A rules file saved by Outlook 97 can hold values made of other memory, where the file it loaded had such a value.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists".
+
+## 17. Outlook 97 can't save an address list with a property type MAPI refuses
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-reads-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
+
+**Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. With `PR_RECIPIENT_TYPE` (`0x0C150003`)'s type changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`, Outlook 97 loaded the rules with no message. In every save, the size left on the stack was `0x10004800` bytes (256 MB), and the pointer was an address in the stack. Outlook 97's buffer for the file grew to that size, and copying that many bytes from the stack ran off its end. Nothing caught the access violation, and the rules file was left as it was. Where the buffer can't grow that far, the save ends with MFC's `CMemoryException` instead, also uncaught. **[Inferred]** On a real system the stack holds other values, so the save may instead write a block of the wrong size.
+
+**Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` (`0x0C150003`) made `PT_UNSPECIFIED`.
+
+**For a reader or writer.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists".
+
+## 18. Outlook 97 reads past the end of a rules file
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 reads the rules file through MFC's archive, which fills its buffer from the file in blocks. When the file ends early, a fill copies nothing and reports no error, so the archive goes on reading the bytes it already had. Outlook 97 doesn't check for the end of the file either. So a file that ends early isn't always refused: according to where it ends, Outlook 97 refuses it with a message, loads it with values that aren't in the file, or ends with an access violation. A file it loads is then saved with those values. A count read from those bytes can be large: Outlook 97 then makes that many rules or values, which can take a long time and a lot of memory.
+
+**Checked.** This was seen by running Outlook 97's own code. `Outlook97_BodyContains.rwz`'s rules, in Outlook 97's own copy, are 162 bytes. Cut at every length from 30 bytes, they were refused with "An attempt was made to access past its end." (71 lengths), "has a bad format." (16) or "contained an unexpected object." (14), were loaded (19), or ended with an access violation (12). Cut at 63 bytes, inside the rule's header, the rule was loaded with no message and saved with no elements and with RunError and ServerRule `0x000E0000`, half of each made of bytes not in the file.
+
+Two more files show how far this goes:
+
+* With 4 bytes taken out of the header of `Outlook97_NotifyDelivered.rwz`'s rules, the rule count is read from the rule's name: `0x6C65`. Outlook 97 loaded 27,749 rules with no message, and saved them in a file of 444,146 bytes.
+* Cut at 157 bytes, inside the form names of `0x00DF` ("with *selected properties* of documents or forms") in `Outlook97_FormFieldsNotTested.rwz`'s rules, the count of names was `0xECD01`: the file's last byte, then three bytes left in the buffer from the start of the file. Outlook 97 read 970,497 names, about 1.3 billion instructions, then refused the file with "has a bad format." and kept no rules.
+
+**Samples.** In `Bugs/`, each in Outlook 97's own copy:
+
+* `Bug_Outlook97_CutShort.rwz`: `Outlook97_BodyContains.rwz`'s rules cut at 63 bytes.
+* `Bug_Outlook97_HeaderShifted.rwz`: `Outlook97_NotifyDelivered.rwz`'s rules without bytes 12–15.
+* `Bug_Outlook97_CutInAStringList.rwz`: `Outlook97_FormFieldsNotTested.rwz`'s rules cut at 157 bytes.
+
+**For a reader or writer.** Readers SHOULD refuse a file that ends early. A rules file saved by Outlook 97 may have values that weren't in the file it loaded.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Streams that end early".
 
 ## 19. Outlook 97 gives a document property's copy another property's tag
 

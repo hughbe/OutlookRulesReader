@@ -14,11 +14,14 @@ public enum OutlookRulesReadError: Error, Equatable {
     /// The `CRuleElement` class descriptor appears more than once, or an element refers to it before it appears
     /// (spec §2.5).
     case invalidClassDeclaration
+    /// In an Outlook 97 stream, the `CRuleElement` class descriptor has a schema other than 0, which Outlook 97 refuses
+    /// (spec §2.5).
+    case incorrectSchema(schema: UInt16)
     /// A rule element has an identifier that no version of Outlook defines (spec §7).
     case unknownElement(identifier: UInt32)
     /// A rule element that takes no parameters declares one (spec §7).
     case unexpectedParameter(element: RuleElementIdentifier)
-    /// A rule has no "apply this rule" (0x0190) element.
+    /// A rule's "apply this rule" (0x0190) element has no event parameter.
     case missingEventFlags
     /// A rule's DataSize doesn't match the size of its elements, so the rule was misread (spec §5.1).
     case dataSizeMismatch(dataSize: UInt32, actualSize: Int)
