@@ -114,6 +114,10 @@ public struct OutlookRules: CustomDebugStringConvertible {
                 rules.append(rule)
             }
         } catch let error as OutlookRulesReadError where header.version == .outlook97 {
+            /// Outlook 97 refuses another class schema in either layout (spec §2.5).
+            if case .incorrectSchema = error {
+                throw error
+            }
             /// Read the export again in the layout without MatchIfMissing, which is the version-0 layout (spec §3.1).
             dataStream.position = rulesStart
             classDeclared = ClassDeclaration()

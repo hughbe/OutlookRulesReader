@@ -204,6 +204,91 @@ final class RobustnessTests: XCTestCase {
         XCTAssertEqual(.invalidClassDeclaration, readError(redeclared))
     }
 
+    // MARK: - Streams Outlook 97 loads
+
+    /// An Outlook 97 export of the rule "attachment" (template "Build as I go") with the given elements, each a
+    /// four-byte identifier followed by its data. The first carries the CRuleElement class descriptor.
+    private func outlook97Rule(_ elements: [[UInt8]]) -> Data {
+        var data: [UInt8] = [0x01, 0x00, 0x18] + Array("attachment\tBuild as I go".utf8)
+        data += [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+        data += [UInt8(elements.count), 0x00]
+        for (index, element) in elements.enumerated() {
+            data += index == 0 ? [0xFF, 0xFF, 0x00, 0x00, 0x0C, 0x00] + Array("CRuleElement".utf8) : [0x01, 0x80]
+            data += element
+        }
+        return Data(data)
+    }
+
+    private let itemTypeElement: [UInt8] = [0x64, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+                                            0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]
+    private let hasAttachmentElement: [UInt8] = [0xDE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+
+    /// Outlook 97 loads a rule with no "apply this rule" (0x0190) element, or with no elements at all, and saves it
+    /// back unchanged (spec §5.3).
+    func testOutlook97RuleWithoutEventFlagsRoundTrips() throws {
+        let noEvent = outlook97Rule([itemTypeElement, hasAttachmentElement])
+        let rules = try OutlookRules(data: noEvent)
+        XCTAssertEqual([], rules.rules[0].eventFlags)
+        XCTAssertEqual([.itemType, .hasAttachmentCondition], rules.rules[0].elements.map { $0.identifier })
+        XCTAssertEqual(noEvent, rules.getData())
+
+        let empty = outlook97Rule([])
+        XCTAssertEqual([], try OutlookRules(data: empty).rules[0].elements.map { $0.identifier })
+        XCTAssertEqual(empty, try OutlookRules(data: empty).getData())
+
+        // Given event flags, the rule gets its element again, first.
+        var changed = rules
+        changed.rules[0].eventFlags = .afterReceived
+        XCTAssertEqual([.eventFlags, .itemType, .hasAttachmentCondition], try OutlookRules(data: changed.getData()).rules[0].elements.map { $0.identifier })
+    }
+
+    /// A rule keeps the order its elements were read in when written back in the same format, even with the
+    /// mandatory elements elsewhere than first; written in another format, they go first (spec §5.4).
+    func testElementOrderIsKeptInTheFormatItWasReadFrom() throws {
+        let event: [UInt8] = [0x90, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00]
+        let data = outlook97Rule([hasAttachmentElement, itemTypeElement, event])
+        let rules = try OutlookRules(data: data)
+        XCTAssertEqual(data, rules.getData())
+        let other = try OutlookRules(data: rules.getData(version: .outlook2010))
+        XCTAssertEqual([.eventFlags, .itemType, .hasAttachmentCondition], other.rules[0].elements.map { $0.identifier })
+    }
+
+    /// Outlook 97 reads a parameter for an element that takes none when its NumberOfParameters isn't zero: its plain
+    /// String parameter, Reserved and one string. It writes the count back as 1 (spec §5.3).
+    func testOutlook97ReadsAStringParameterOnASimpleElement() throws {
+        let element: [UInt8] = [0xDE, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, // NumberOfParameters 0x100
+                                0x00, 0x00, 0x00, 0x00, 0x01, 0x78] // Reserved 0, then the string "x"
+        let data = outlook97Rule([[0x90, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00],
+                                  itemTypeElement, element])
+        let rules = try OutlookRules(data: data)
+        let parameter = try XCTUnwrap(rules.rules[0].elements[2].parameter as? StringParameter)
+        XCTAssertEqual("x", parameter.value)
+        let written = rules.getData()
+        XCTAssertEqual(try replacing([0xDE, 0x00, 0x00, 0x00, 0x00, 0x01], with: [0xDE, 0x00, 0x00, 0x00, 0x01, 0x00], in: data), written)
+    }
+
+    /// Outlook 97 refuses a `CRuleElement` class descriptor whose schema isn't 0; later versions don't check it
+    /// (spec §2.5).
+    func testOutlook97RefusesAnotherSchema() throws {
+        let data = try getData(name: "Outlook97_HasAttachment", fileExtension: "rwz")
+        let declaration: [UInt8] = [0xFF, 0xFF, 0x00, 0x00, 0x0C, 0x00]
+        for schema: UInt16 in [1, 7, 0x8000, 0xFFFF] {
+            let changed = try replacing(declaration, with: [0xFF, 0xFF, UInt8(schema & 0xFF), UInt8(schema >> 8), 0x0C, 0x00], in: data)
+            XCTAssertEqual(.incorrectSchema(schema: schema), readError(changed))
+        }
+    }
+
+    /// The samples of Outlook 97's bugs in reading rules files (spec/OutlookBugs.md §16–18): Outlook 97 loads each of
+    /// them, but what it keeps isn't in the file, so they are refused.
+    func testOutlook97BugSamplesAreRefused() throws {
+        XCTAssertEqual(.lengthOutOfRange, readError(try getData(name: "Bug_Outlook97_SearchKeyPastItsBlock", fileExtension: "rwz")))
+        XCTAssertEqual(.lengthOutOfRange, readError(try getData(name: "Bug_Outlook97_AddressPointsNowhere", fileExtension: "rwz")))
+        XCTAssertEqual(.unsupportedPropertyType(type: 0), readError(try getData(name: "Bug_Outlook97_RecipientTypeUnspecified", fileExtension: "rwz")))
+        for name in ["Bug_Outlook97_CutShort", "Bug_Outlook97_HeaderShifted", "Bug_Outlook97_CutInAStringList"] {
+            XCTAssertThrowsError(try OutlookRules(data: getData(name: name, fileExtension: "rwz")), name)
+        }
+    }
+
     /// In Outlook 2002 and later formats, a rule with elements this library can't read is kept, using its DataSize,
     /// instead of failing the whole file (spec §5.1).
     func testRuleWithUnknownElementIsKept() throws {

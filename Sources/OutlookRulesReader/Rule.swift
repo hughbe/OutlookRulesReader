@@ -69,6 +69,10 @@ public struct Rule: CustomDebugStringConvertible {
     internal var versionStamp: UInt32?
     internal var sourceVersion: OutlookRulesVersion?
 
+    /// False for a rule read without an event-flags element, which Outlook 97 keeps (spec §5.3). Such a rule is written
+    /// back the same way in the format it was read from while its event flags are still empty.
+    internal var hadEventFlagsElement: Bool = true
+
     /// False for a rule read with DataSize 0, which stores no element list (spec §5.5). Such a rule is written
     /// back the same way in the Outlook 2002 and later formats while it still has no elements.
     internal var hasElementList: Bool = true
@@ -205,6 +209,11 @@ public struct Rule: CustomDebugStringConvertible {
             for _ in 0..<header.numberOfElements {
                 /// Object Tag (2 bytes, or more for the first element of the stream)
                 try ObjectTag.read(from: &dataStream, classDeclared: &classDeclared)
+                // Outlook 97 reads the class descriptor as MFC does, and refuses any schema but CRuleElement's own, 0.
+                // Later versions don't check it (spec §2.5).
+                if contentVersion == .outlook97 || contentVersion == .outlook97Profile, classDeclared.schema != 0 {
+                    throw OutlookRulesReadError.incorrectSchema(schema: classDeclared.schema)
+                }
 
                 /// Element (variable)
                 elements.append(try RuleElement(dataStream: &dataStream, version: contentVersion))
@@ -259,12 +268,16 @@ public struct Rule: CustomDebugStringConvertible {
             return
         }
 
-        guard let eventElement = elements.first(where: { $0.identifier == .eventFlags }),
-              let eventParameter = eventElement.parameter as? EventParameter else {
-            throw OutlookRulesReadError.missingEventFlags
+        /// Outlook 97 loads a rule without an event-flags element, and saves it without one (spec §5.3).
+        if let eventElement = elements.first(where: { $0.identifier == .eventFlags }) {
+            guard let eventParameter = eventElement.parameter as? EventParameter else {
+                throw OutlookRulesReadError.missingEventFlags
+            }
+            self.eventFlags = eventParameter.flags
+        } else {
+            self.eventFlags = []
+            self.hadEventFlagsElement = false
         }
-
-        self.eventFlags = eventParameter.flags
 
         if let itemTypeParameter = elements.first(where: { $0.identifier == .itemType })?.parameter as? ItemTypeParameter {
             self.itemTypes = itemTypeParameter.itemTypes
@@ -360,22 +373,45 @@ public struct Rule: CustomDebugStringConvertible {
         var itemType = self.elements.first { $0.identifier == .itemType }?.parameter as? ItemTypeParameter ?? ItemTypeParameter(itemTypes: itemTypes)
         itemType.itemTypes = itemTypes
         let readItemTypeElement = self.elements.first { $0.identifier == .itemType }
-        var elements: [RuleElement] = [
+        var eventElement: RuleElement?
+        if hadEventFlagsElement || !eventFlags.isEmpty || sourceVersion != version {
             /// "Apply this rule <after the message arrives>"
-            RuleElement(identifier: .eventFlags, parameter: event),
-        ]
+            eventElement = RuleElement(identifier: .eventFlags, parameter: event)
+        }
 
         /// "For each <message>". A rule read without one is written without one while its item types are the default.
         let hadItemType = self.elements.contains { $0.identifier == .itemType }
+        var itemTypeElement: RuleElement?
         if let read = readItemTypeElement, read.parameters.isEmpty, itemTypes == .message {
             /// Read with no parameter: write it the same way while the item types are the default.
-            elements.append(read)
+            itemTypeElement = read
         } else if hadItemType || sourceVersion == nil || itemTypes != .message {
-            elements.append(RuleElement(identifier: .itemType, parameter: itemType))
+            itemTypeElement = RuleElement(identifier: .itemType, parameter: itemType)
         }
-        // The mandatory elements above are written first, so skip them here. All other elements
-        // are written in their original order.
-        elements.append(contentsOf: self.elements.filter { $0.identifier != .eventFlags && $0.identifier != .itemType })
+
+        /// The mandatory elements come first, then the others in their order (spec §5.4). A rule written back in the
+        /// format it was read from keeps the order it was read in, wherever the mandatory elements were: Outlook writes
+        /// them first, but reads them anywhere. A mandatory element it was read without still goes first.
+        var elements: [RuleElement] = []
+        var placedEvent = false, placedItemType = false
+        if sourceVersion == version {
+            for element in self.elements {
+                switch element.identifier {
+                case .eventFlags:
+                    if let eventElement, !placedEvent { elements.append(eventElement) }
+                    placedEvent = true
+                case .itemType:
+                    if let itemTypeElement, !placedItemType { elements.append(itemTypeElement) }
+                    placedItemType = true
+                default:
+                    elements.append(element)
+                }
+            }
+        } else {
+            elements = self.elements.filter { $0.identifier != .eventFlags && $0.identifier != .itemType }
+        }
+        if let itemTypeElement, !placedItemType { elements.insert(itemTypeElement, at: 0) }
+        if let eventElement, !placedEvent { elements.insert(eventElement, at: 0) }
 
         /// Elements (variable), each preceded by its object tag. These are written first so that the
         /// header's data size is measured rather than calculated.
