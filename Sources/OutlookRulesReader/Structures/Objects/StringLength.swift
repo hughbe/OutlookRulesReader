@@ -8,8 +8,9 @@
 import DataStream
 
 /// The length prefix of a length-prefixed string. This is the encoding MFC's `CArchive` uses for `CString`:
-/// one byte if the length is less than 0xFF, otherwise 0xFF followed by two bytes if the length is less than 0xFFFF,
-/// otherwise 0xFF 0xFFFF followed by four bytes. See spec §2.2.
+/// one byte if the length is less than 0xFF, otherwise 0xFF followed by two bytes if the length is less than 0xFFFE,
+/// otherwise 0xFF 0xFFFF followed by four bytes. Two bytes of 0xFFFE would be MFC's Unicode marker, so a length of
+/// 65534 is written with four. See spec §2.2.
 internal enum StringLength {
     static func read(from dataStream: inout DataStream) throws -> Int {
         /// Length (1 byte)
@@ -32,7 +33,7 @@ internal enum StringLength {
     static func write(_ length: Int, to dataStream: inout OutputDataStream) {
         if length < 0xFF {
             dataStream.write(UInt8(length))
-        } else if length < 0xFFFF {
+        } else if length < 0xFFFE {
             dataStream.write(0xFF as UInt8)
             dataStream.write(UInt16(length), endianess: .littleEndian)
         } else {
@@ -45,7 +46,7 @@ internal enum StringLength {
     static func size(of length: Int) -> UInt32 {
         if length < 0xFF {
             return 1
-        } else if length < 0xFFFF {
+        } else if length < 0xFFFE {
             return 3
         } else {
             return 7

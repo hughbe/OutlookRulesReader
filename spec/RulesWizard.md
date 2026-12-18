@@ -406,6 +406,11 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
   * A question, such as 'Delete rule "*name*"?', has Yes and No buttons. Every other message has an OK button. The Rules Wizard has no other kinds of message.
   * The button clicked counts as the same answer as in the message box. For example, No in "Any changes made to this rule are not yet saved; do you really wish to discard these changes?" kept the wizard open.
   * Two messages were still message boxes with the Assistant shown. One was "There was an error reading your rules", shown while Outlook started and loaded the rules file. The other was `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …", after converting Inbox Assistant rules. That message box is titled "Rules Wizard" and keeps its line break. The same message after Create Rule went to the balloon.
+  * With "Display alerts" turned off in the Assistant's Options, every message is a message box, which keeps its line breaks.
+* **The Office Assistant's help.** When a new rule is started with the Assistant shown, the Assistant asks "Would you like help with this feature?", with "Yes, please provide help" and "No, don't provide help now".
+  * After Yes, each page of the wizard has a tip in the Assistant's balloon: "Welcome to the Rules Wizard." on the first page, then "Conditions" and so on. Moving to another page closes the old tip and shows the new one.
+  * The wizard's Office Assistant button turns the help off and hides the Assistant when the help is on. When it is off, the button shows the Assistant with "What kind of help would you like?", and "Help with this feature" turns the tips on.
+  * Outlook 97 keeps whether the Assistant helps in the Rules Wizard in `AssistantLocalState` under `HKLM\Software\Microsoft\Office\8.0\Outlook\Rules Wizard` ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ## 9. Create Rule in Outlook 97
 

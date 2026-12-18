@@ -48,8 +48,8 @@ final class Outlook97CorpusTests: XCTestCase {
     /// Every file is read as Outlook 97's format and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(714, all.count)
-        XCTAssertEqual(1416, all.flatMap(\.files).count)
+        XCTAssertEqual(730, all.count)
+        XCTAssertEqual(1448, all.flatMap(\.files).count)
         for c in all {
             for (name, version) in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
