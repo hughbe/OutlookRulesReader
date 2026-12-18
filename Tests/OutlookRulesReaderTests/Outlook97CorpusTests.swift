@@ -12,7 +12,8 @@ import XCTest
 /// The Outlook 97 corpus: rules files made by Outlook 97's own Rules Wizard, run in the emulator harness, one case for
 /// each thing it can write (`Resources/Outlook97Corpus/Outlook97Corpus.md` lists them). Each case has Outlook 97's
 /// export (`.rwz`) and its own copy (`_Own.rwz`). A case with no rules has only its own copy: Outlook 97 refuses to
-/// export none. `Outlook97Corpus.json` says what was typed into the wizard for each.
+/// export none. `Outlook97Corpus.json` says what was typed into the wizard for each. A save that failed on a full
+/// disk leaves an own copy of 0 bytes, which can't be read.
 final class Outlook97CorpusTests: XCTestCase {
     private struct Case {
         let stem: String
@@ -48,11 +49,16 @@ final class Outlook97CorpusTests: XCTestCase {
     /// Every file is read as Outlook 97's format and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(730, all.count)
-        XCTAssertEqual(1448, all.flatMap(\.files).count)
+        XCTAssertEqual(871, all.count)
+        XCTAssertEqual(1730, all.flatMap(\.files).count)
         for c in all {
             for (name, version) in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
+                guard !data.isEmpty else {
+                    XCTAssertThrowsError(try OutlookRules(data: data), name)
+                    XCTAssertEqual(0, c.ownRules?.count, name)
+                    continue
+                }
                 let file = try OutlookRules(data: data)
                 XCTAssertEqual(version, file.header.version, name)
                 XCTAssertEqual(data, file.getData(), name)
@@ -65,7 +71,11 @@ final class Outlook97CorpusTests: XCTestCase {
     func testFilesHoldWhatWasTyped() throws {
         for c in try cases() {
             for (name, _) in c.files {
-                let file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
+                let data = try getData(name: name, fileExtension: "rwz")
+                guard !data.isEmpty else {
+                    continue
+                }
+                let file = try OutlookRules(data: data)
                 let rules = name.hasSuffix("_Own") ? c.ownRules ?? c.rules : c.rules
                 XCTAssertEqual(rules.count, file.rules.count, name)
                 for (rule, expected) in zip(file.rules, rules) {
