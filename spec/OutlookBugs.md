@@ -25,6 +25,13 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 * [24. Outlook 97 crashes uploading a converted person test with no people](#24-outlook-97-crashes-uploading-a-converted-person-test-with-no-people)
+* [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
+* [26. Outlook 97 starts with no rules when another program has its rules file open](#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open)
+* [27. Outlook 97's Export Rules and Import Rules misreport file errors](#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors)
+* [28. Outlook 97 turns rules off when the server goes down during an upload](#28-outlook-97-turns-rules-off-when-the-server-goes-down-during-an-upload)
+* [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
+* [30. Outlook 97 stops converting and reading back server rules at one it can't copy](#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy)
+* [31. The Exchange assistants write an unset reply template GUID](#31-the-exchange-assistants-write-an-unset-reply-template-guid)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -212,7 +219,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 **What happens.** Outlook 97 reads the rules file through MFC's archive, which fills its buffer from the file in blocks. When the file ends early, a fill copies nothing and reports no error, so the archive goes on reading the bytes it already had. Outlook 97 doesn't check for the end of the file either. So a file that ends early isn't always refused: according to where it ends, Outlook 97 refuses it with a message, loads it with values that aren't in the file, or ends with an access violation. A file it loads is then saved with those values. A count read from those bytes can be large: Outlook 97 then makes that many rules or values, which can take a long time and a lot of memory.
 
-**Checked.** This was seen by running Outlook 97's own code. `Outlook97_BodyContains.rwz`'s rules, in Outlook 97's own copy, are 162 bytes. Cut at every length from 30 bytes, they were refused with "An attempt was made to access past its end." (71 lengths), "has a bad format." (16) or "contained an unexpected object." (14), were loaded (19), or ended with an access violation (12). Cut at 63 bytes, inside the rule's header, the rule was loaded with no message and saved with no elements and with RunError and ServerRule `0x000E0000`, half of each made of bytes not in the file.
+**Checked.** This was seen by running Outlook 97's own code. `Outlook97_BodyContains.rwz`'s rules, in Outlook 97's own copy, are 162 bytes. Cut at every length from 30 bytes, they were refused with "An attempt was made to access  past its end." (71 lengths), "has a bad format." (16) or "contained an unexpected object." (14), were loaded (19), or ended with an access violation (12). Cut at 63 bytes, inside the rule's header, the rule was loaded with no message and saved with no elements and with RunError and ServerRule `0x000E0000`, half of each made of bytes not in the file.
 
 Two more files show how far this goes:
 
@@ -308,3 +315,120 @@ The check reads the box as a floating-point number, while the save reads only th
 **For a reader or writer.** A `0x00CB` or `0x00CC` with no address list can't be uploaded by Outlook 97.
 
 **Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).
+
+## 25. Outlook 97 empties its rules file on a full disk
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 saves its own copy of the rules by deleting the rules file, creating it again and writing the whole stream in one write, with no temporary file ([Storage §3](Storage.md#3-outlook-97s-rules-file)). It doesn't check whether the save worked, and shows no message when it fails. On a full disk, deleting the old file frees its space, so a save that needs no more disk clusters than the old file works. A save that needs more, such as the first save of a profile or a save after rules were added, creates the file and then can't write to it. The file is left with 0 bytes, and the rules saved before are lost. At the next start, Outlook 97 reports the empty file as a stream that ends early and starts with no rules.
+
+**Checked.** This was seen by running Outlook 97 with a disk that had no free space:
+
+* The first save left a file of 0 bytes.
+* A save that grew the file from 164 to 166 bytes, in the same cluster, worked.
+* A save that needed one more cluster than the old file, which was 621 bytes, left a file of 0 bytes.
+* Outlook 97 started on a file of 0 bytes said "There was an error reading your rules:  An attempt was made to access  past its end." and went on with no rules. The next OK, with room on the disk, wrote a normal file.
+
+**For a reader or writer.** A rules file of 0 bytes in the Windows directory can be what is left of Outlook 97's rules after a full disk. It holds no rules to recover.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors".
+
+## 26. Outlook 97 starts with no rules when another program has its rules file open
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** When Outlook 97 can't open or read its rules file at start-up, it reads the rules from the profile instead, where it never writes them ([Storage §3](Storage.md#3-outlook-97s-rules-file)). So a rules file that another program has open for writing, or has locked part of, gives Outlook 97 no rules, and it shows no message. Outlook 97 opens the file letting others only read it, so this happens even when the other program lets others write the file.
+
+What follows depends on whether the rules were uploaded to an Exchange server:
+
+* **[Inferred]** Without uploaded rules, the Rules Wizard window shows no rules. If the other program has closed the file by the time the user saves changed rules, the save replaces the file with only the rules made since.
+* With uploaded rules, the window asks about the conflict with the server's rules ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Client keeps no rules and takes Outlook's rules off the server, and the next save replaces the file. Server brings back only the rules the server runs, without the rules for sent messages and with "delete it" changed to "move it to the Deleted Items folder".
+
+Either way, the rules that were in the file are lost if the window saves after the other program has let go of the file. While the other program still has it open without letting others delete it, the save fails ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and the file keeps its rules.
+
+**Checked.** This was seen by running Outlook 97 with the rules file held by another program:
+
+* Held open for reading and writing, with reading and writing shared, by a program that then closed it: no rules and no message. The rules had been uploaded. Client and Yes to "There are no rules in your current selection. Do you wish to proceed?", a new rule and OK wrote a file with only the new rule.
+* Held in the same way by a program that kept it open: Server brought back the two rules for received messages and not the one for sent messages. The window's save couldn't replace the file, which kept its three rules.
+* With its first 16 bytes locked by a program that had it open for reading: no rules and no message. The window's save couldn't replace the file either.
+* A read-only file loaded as usual.
+
+**For a reader or writer.** None. The file itself is unchanged until the next save.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors".
+
+## 27. Outlook 97's Export Rules and Import Rules misreport file errors
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Two of the Rules Wizard's file messages name the wrong error ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)):
+
+* When a write fails during Export Rules, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by the system's description, such as "Disk full while accessing C:\FULL.RWZ.". The file was opened; the write failed. Export Rules writes straight into the chosen file, which it has already emptied, so the failed export also leaves a file with only the export's first blocks of 4096 bytes, or none. That file isn't a whole rules file. **[Inferred]** An existing file chosen for the export is lost in the same way, because Export Rules empties it before it writes.
+* When Import Rules can't read a file because another program has locked part of it, Outlook 97 says "The file you are trying to import has an improper format. No rules were added.", as for a file that isn't a rules file.
+
+**Checked.** This was seen by running Outlook 97:
+
+* Export Rules of 108 bytes to a disk with no free space showed the full-disk message and left a file of 0 bytes.
+* Export Rules of 4450 bytes to a disk with one free cluster showed the same message and left the export's first 4096 bytes, which end inside a rule's name.
+* Import Rules of a file with a locked range showed the improper-format message and added no rules.
+
+**For a reader or writer.** A file that ends after a multiple of 4096 bytes, part of the way through a rule, can be an export cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The Rules Wizard dialog, Import Rules and Export Rules".
+
+## 28. Outlook 97 turns rules off when the server goes down during an upload
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** When the Exchange server can't be reached while the Rules Wizard window's OK uploads the rules, every rule's write fails. Outlook 97 treats this as the server refusing the rules for lack of space ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)):
+
+* It shows "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", although the problem was the network.
+* Each rule that the server would have run is saved turned off, with ServerRule `0`.
+* It saves ServerRulesOutOfDate as `0`, although the upload had already taken Outlook's old rules off the server and none were added.
+
+When the server is back, nothing uploads the rules again, because ServerRulesOutOfDate says the server is up to date. The rules the outage turned off stay off on the client, and the server has none of them, until the user turns them on again and clicks OK. The same happens when the server goes down as the upload looks up the named property of a "flagged for *action*" rule.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client, with the server stopped during the upload of two rules, one the server could run and one client-only. The first was saved turned off and the second stayed on, both with ServerRule `0`, and the server had no `RuleOrganizer` rules. After the server came back, opening the window uploaded nothing. With the server stopped at the named-property lookup, the "flagged for Follow up" rule was saved turned off, after the same message.
+
+**For a reader or writer.** A rules file with ServerRulesOutOfDate `0` and rules turned off with ServerRule `0` can mean that the server has none of the rules.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached".
+
+## 29. Outlook 97 deletes a deferred action message after a server outage without running it
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** While Outlook 97 runs, it runs its rules on new mail when it is told of the mail, and deletes the server's deferred action message for that mail without running anything ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). When the server goes down after the mail is delivered and before Outlook is told of it, Outlook never runs its rules on the mail. When the server comes back, the Exchange client connects again and Outlook reads the Deferred Action Folder again. That rescan deletes the deferred action message without running any rules, as it does for a message whose mail Outlook has already handled. The client-only actions of the rules that matched the mail never run, and nothing is shown.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client and an uploaded client-only rule that shows the New Item Alert window. Mail that matched it was delivered, the server was stopped before Outlook was told of the mail, and the server was started again. The deferred action message was deleted, the mail stayed in the Inbox, and the New Item Alert window was never shown.
+
+**For a reader or writer.** None.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached".
+
+## 30. Outlook 97 stops converting and reading back server rules at one it can't copy
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 reads a server rule's condition and actions by copying them, with code that refuses some restrictions and actions that MS-OXCDATA and MS-OXORULE allow: an empty `RES_OR` or `RES_AND`, a `RES_COMMENT` with no restriction, a value of type `PtypServerId`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The CD's Exchange client also can't read a rule with a `RES_COUNT`. When one rule fails in this way, Outlook stops reading rules there, with no message:
+
+* Converting Inbox Assistant rules, the rules before it are converted and turned off on the server. That rule and every rule after it are left on the server, turned on and not converted.
+* Reading the server's rules back after Server in the conflict dialog, the rules before it are kept and the rest are dropped ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The next upload removes Outlook's old rules by their position in the table ([Server rules §2](ServerRules.md#2-uploading-rules)), so it can leave the rule that stopped the read and remove a later rule of Outlook's that wasn't read back.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client, on three rules written by another client, with each of these as the second: an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` and inside a `RES_NOT`; a `RES_COMMENT` with no restriction; a `RES_COUNT`; a `RES_PROPERTY` and a `RES_CONTENT` on `PidTagSentMailSvrEid` (`0x674000FB`); an `OP_DEFER_ACTION` with no data; and an `OP_MOVE` with an empty FolderEID. Each time the first rule was converted and turned off, and the second and third stayed on. In the read-back run, the server had Outlook's rule "Bob Jones", then "Empty or" with an empty `RES_OR`, then "Beta", the last two written by another client under `RuleOrganizer`. Server kept "Bob Jones", and OK's upload left the server with "Empty or" and "Bob Jones". "Beta" was gone from both the server and the client.
+
+**For a reader or writer.** A program that writes server rules for Outlook 97 to read SHOULD avoid these forms. A `RES_OR` with no restrictions can be left out, and a `RES_COMMENT` can hold the restriction it describes.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Server rules Outlook 97 can't copy".
+
+## 31. The Exchange assistants write an unset reply template GUID
+
+**Versions.** The Inbox Assistant and Out of Office Assistant of `EMSUIX32.DLL` 5.0.1457.3, from the Outlook 97 CD.
+
+**What happens.** A "Reply with" rule's `OP_REPLY` names its template by its folder and message, and has a 16-byte ReplyTemplateGUID. MS-OXORULE 2.2.5.1.2.2 says it equals the template's `PR_REPLY_TEMPLATE_ID` (`0x65C20102`). The assistants never set it: the 16 bytes are whatever was in memory when the rule was made, and they are written to the server as they are ([Exchange assistants §6](ExchangeAssistants.md#reply-templates)). Opening the rule again and clicking OK writes the same bytes again. The AutoReply rule's `OP_OOF_REPLY` had a GUID of all zeros in every run.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client. In an Inbox Assistant run, and in the Folder Assistant's moderated folder with Custom Response ([Exchange assistants §1](ExchangeAssistants.md#moderated-folders)), the GUID was all zeros. In two Out of Office Assistant runs, one making the rule and one opening it again, the server held `00 00 00 00 00 00 00 00 20 15 07 6C 00 00 00 00`. The value `0x6C071520` in it is an address in the Exchange client's address book provider, which is loaded in Outlook's memory.
+
+**For a reader or writer.** A reader SHOULD NOT expect an assistant's reply GUID to match its template. **[Inferred]** A server that finds the template by the GUID, as MS-OXORULE describes, doesn't find it for these rules.
+
+**Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97).

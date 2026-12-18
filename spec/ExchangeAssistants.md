@@ -2,7 +2,7 @@
 
 Before Outlook had rules of its own, Exchange users made server rules with the Exchange client's *Inbox Assistant* and *Out of Office Assistant*. This document describes those rules: what the assistants write to the server, and what they do on the client when a rule needs it. Outlook meets these rules on the server and offers to convert them ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97 can't convert them ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)).
 
-The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version described here is 5.0.1457.3, from the Outlook 97 CD. Everything below was seen by running its code. Where something is a conclusion rather than an observation, it is marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version described here is 5.0.1457.3, from the Outlook 97 CD. The CD has two builds of this version, one for Windows 95 and one for Windows NT, and Outlook's setup installs the Windows NT build on Windows NT. Everything below was seen by running its code. Where something is a conclusion rather than an observation, it is marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
 
 ## Contents
 
@@ -116,16 +116,47 @@ A move or copy counts as staying in the mailbox only when the store's entry ID i
 
 **Other profiles' rules.** With "Show rules for all profiles" on, the window lists other profiles' rules as well. The command "Move Rule to this profile" gives such a rule this profile's GUID in place of the old one, and moves it to this profile's part of the list. With the option off, they aren't listed, and OK leaves them on the server unchanged. The window opens again with the option as it was left. This was seen by running Outlook 97 with the CD's Exchange client.
 
+* In a new profile the option is on the first time an assistant opens, because making the profile's GUID turns it on (above). So another profile's rules are listed then.
+* They are listed after this profile's rules.
+* "Move Rule to this profile" is the only command of a menu that a right-click on another profile's rule opens. A right-click on one of this profile's rules opens no menu.
+* A rule moved in this way is saved with this profile's GUID when the window's OK saves. This was run in both assistants.
+
+**The two assistants' rules.** Each assistant lists only its own rules and leaves the other's alone. A rule added in the Inbox Assistant beside an Out of Office rule was numbered as the first rule of an empty list, and the Out of Office rule was left as it was. The same held the other way round.
+
 ## 3. Rule properties
 
 **Properties.** A rule has `PR_RULE_SEQUENCE`, `PR_RULE_STATE`, `PR_RULE_USER_FLAGS`, `PR_RULE_CONDITION`, `PR_RULE_ACTIONS` and `PR_RULE_PROVIDER`. It has no `PR_RULE_NAME`, `PR_RULE_LEVEL` or `PR_RULE_PROVIDER_DATA`. The assistant's own code doesn't refer to those three properties at all.
 
 **State.** A new rule's state is `ST_ENABLED`. "Do not process subsequent rules" adds `ST_EXIT_LEVEL`. An Out of Office rule also has `ST_ONLY_WHEN_OOF`. Ticking Delete also ticks "Do not process subsequent rules", and greys it out with Alert with, Move to, Copy to and Custom. In the Folder Assistant, which has none of those four, it greys out Return to Sender (ran it). Unticking Delete unticks it and makes them available again. So a Delete rule always has `ST_EXIT_LEVEL`. Unticking "Do not process subsequent rules" clears `ST_EXIT_LEVEL` and leaves the other bits alone.
 
+These states were seen:
+
+| Rule | `PR_RULE_STATE` |
+|---|---|
+| Inbox Assistant, with Delete | `0x11` (`ST_ENABLED`, `ST_EXIT_LEVEL`) |
+| Out of Office Assistant, with Delete | `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF`, `ST_EXIT_LEVEL`) |
+| Out of Office Assistant, with other actions | `0x5` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF`), or `0x15` with "Do not process subsequent rules" ticked |
+| Out of Office Assistant's AutoReply rule | `0xD` ([§7](#7-the-autoreply-rule)) |
+
+**Turning a rule on and off.** Each rule in the window's list has a check box at its left. A click on the box, or Space or the Select key on a selected rule, turns the rule off or on: it clears or sets `ST_ENABLED` and leaves the other bits alone. A rule in error (`ST_ERROR`) can't be turned on or off in this way. Another client's rule that was off (`0x14`) was turned on with Space.
+
+**Sequence.** The window keeps the rules in the order of `PR_RULE_SEQUENCE`, lowest first, and gives a rule its sequence when it is added:
+
+* The first rule in an empty list gets `100`.
+* Add Rule... puts the new rule above the selected rule, or at the top of the list when no rule is selected. A rule placed below the last rule gets the last rule's sequence plus `5`.
+* Between two rules whose sequences differ by more than `1`, the new rule gets the larger of the two sequences less half the difference, with the half rounded down: between `100` and `105` it gets `103`.
+* Otherwise the new rule takes the sequence of the rule at its place, and that rule and the ones below it are numbered again from there, each `5` more than the one above. With rules `3` and `4` and the second selected, the new rule got `4`, and the old `4` became `9`. With one rule at `7` and none selected, the new rule got `7` at the top and the old rule became `12`.
+* Delete Rule and the Delete key ask "Are you sure you wish to delete the rule?". Yes removes the rule and No leaves it. Deleting doesn't number the other rules again.
+* Move Up and Move Down swap the sequences of the two rules.
+
+**Cancel.** Cancel after a change asks "Some rules have been modified, but have not yet been saved, do you really wish to discard your changes?". Yes closes the window and saves nothing.
+
 **Saving.** The window saves with one `IExchangeModifyTable::ModifyTable` call, with flags `0`:
 
 * A new rule is a `ROW_ADD` with exactly the six properties above.
 * Changing a saved rule's state, as the assistants do when an action fails ([§8](#8-running-actions-on-the-client)), is a `ROW_MODIFY` with only `PR_RULE_ID` and `PR_RULE_STATE`.
+* A saved rule that was edited or numbered again in the window is a `ROW_MODIFY` with the six properties above and `PR_RULE_ID`. An edited rule keeps its sequence. Because the row is changed in place, a rule that another client wrote with `PR_RULE_NAME` and `PR_RULE_PROVIDER_DATA` keeps both when it is edited, in either assistant.
+* A rule that wasn't changed isn't written. Another client's rule opened in the window, with OK and nothing changed, was left as it was.
 
 ## 4. Conditions
 
@@ -154,11 +185,27 @@ The Edit Rule dialog's condition boxes make these restrictions:
 
 * From an Exchange distribution list (an entry from the Exchange directory whose `PR_DISPLAY_TYPE` is `DT_DISTLIST`), the test is a `RES_OR` of `PR_SENDER_ENTRYID` `RELOP_MEMBER_OF_DL` the list's entry ID and the search-key test. So mail from any member matches. Sent To has no such membership test.
 * If a person's search key can't be read, the test is the name instead: `RES_CONTENT` (`0x50001`) on `PR_SENDER_NAME` for From, and on the recipient's `PR_DISPLAY_NAME` for Sent To. There is no `RES_COMMENT` then.
+* A name typed in From or Sent To that the address book doesn't have, with OK clicked without Check Names, is kept as text in the same way. From gives `RES_CONTENT` (`0x50001`) on `PR_SENDER_NAME`. Sent To gives a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` around `RES_CONTENT` (`0x50001`) on `PR_DISPLAY_NAME`. Neither has a `RES_COMMENT`.
 * Several people give a `RES_OR`.
 
-**Combining.** Sent To, "Sent directly to me" and "Copied (Cc) to me" are one `RES_OR`: a message passes if it meets any of them. With only the last two, the `RES_OR` is `PR_MESSAGE_CC_ME` and then `PR_MESSAGE_TO_ME`. Everything else is joined with `RES_AND`. A box left empty adds nothing, and a single test isn't wrapped in `RES_AND` or `RES_OR`.
+**Combining.** Sent To, "Sent directly to me" and "Copied (Cc) to me" are one `RES_OR`: a message passes if it meets any of them. With only the last two, the `RES_OR` is `PR_MESSAGE_CC_ME` and then `PR_MESSAGE_TO_ME`. With Sent To and "Sent directly to me", it is the `PR_MESSAGE_TO_ME` test and then the recipient test. Everything else is joined with `RES_AND`: Subject, From and "Sent directly to me" give a `RES_AND` in that order. A box left empty adds nothing, and a single test isn't wrapped in `RES_AND` or `RES_OR`.
 
 **Only items that do not match.** This option, in the Advanced dialog, wraps the whole condition in `RES_NOT`, including the Advanced part.
+
+### Reading a rule back
+
+When a rule is opened in Edit Rule, the dialog fills its boxes from the rule's restriction. It reads these tests:
+
+* `RES_CONTENT` on `PR_SUBJECT` (Subject), `PR_BODY` (Message body), `PR_SENDER_NAME` (`0x0C1A001E`, From as text) and `PR_DISPLAY_NAME` (`0x3001001E`, Sent To as text, inside a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS`);
+* `RES_PROPERTY` only on `PR_MESSAGE_TO_ME` and `PR_MESSAGE_CC_ME` with `RELOP_NE` `0`, as the dialog writes them;
+* the people's comments and the Advanced comment ([below](#the-comments)).
+
+A rule with every box of the Edit Rule dialog filled in, saved, opened again and saved with OK, was written with the same bytes.
+
+Other restrictions, which another client can write, are handled in two ways:
+
+* Any other `RES_PROPERTY`, such as `PR_MESSAGE_TO_ME` `RELOP_EQ` `1`, makes the window say "The Out Of Office Assistant could not be displayed. The rule is too complex to be implemented." when it opens, and the rule is left on the server as it was. That was run in the Out of Office Assistant.
+* Other restriction types, such as `RES_EXIST`, `RES_SIZE` and `RES_COMPAREPROPS`, are dropped without a message. The rule is listed with no conditions, and its row on the server stays as it was until the rule is edited. Edit Rule then shows no condition, and OK asks "This rule will fire for all incoming messages.  Is this what you want?" (two spaces after the full stop). Yes saves the rule with no restriction, which the Exchange client sends as the byte `0xFF` ([§7](#7-the-autoreply-rule)), so the rule then matches every message.
 
 ### The comments
 
@@ -327,13 +374,22 @@ The actions each check box of the Edit Rule dialog makes:
 
 So the Edit Rule dialog of the Inbox and Out of Office Assistants never writes `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELETE` or any type above it. The Folder Assistant writes `OP_BOUNCE` and `OP_DELETE`, and the Out of Office Assistant writes `OP_OOF_REPLY` only for its AutoReply rule ([§7](#7-the-autoreply-rule)). Editing an Inbox Assistant rule that has `OP_DELETE` asks "This rule contains invalid actions. Do you wish to clear the actions?"
 
+* The Out of Office Assistant asks the same for a rule with `OP_DELETE` or `OP_TAG`.
+* It asks only when the rule is opened in Edit Rule. Opening the window leaves the rule as it was, listed.
+* Yes clears the rule's actions, and Edit Rule opens with no action ticked. OK with none ticked says "The rule could not be edited. You must select one or more actions to be taken." With Delete then ticked, OK saved the rule with Delete's `OP_MOVE`.
+* No doesn't open Edit Rule, and the rule is left as it was.
+
+**Order.** With several boxes ticked, Copy to, Forward and Alert with gave `OP_COPY`, `OP_FORWARD` and `OP_DEFER_ACTION`, in that order. The order of the rule's text in the window is in [§10](#10-rule-descriptions).
+
+**Alert Actions.** Alert with needs "Notify with the text" or a sound. OK in the Alert Actions dialog with neither says "You must take an alert action or press cancel".
+
 ### Reply templates
 
 Template... makes the template: an associated message in the Inbox, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`. It is opened in Outlook 97's own message window, titled "Untitled - Message", where the user writes the subject and text.
 
 * Closing the window asks "Do you want to save changes?", and Yes saves them.
 * Outlook adds its `PidLidCurrentVersion` and `PidLidCurrentVersionName` (`8.0`).
-* The rule's `OP_REPLY` names the template by its folder and message. Its GUID was all zeros.
+* The rule's `OP_REPLY` names the template by its folder and message. The assistants never set its ReplyTemplateGUID, which MS-OXORULE 2.2.5.1.2.2 says equals the template's `PR_REPLY_TEMPLATE_ID` (`0x65C20102`). The 16 bytes are whatever was in memory: they were all zeros in an Inbox Assistant run, and `00 00 00 00 00 00 00 00 20 15 07 6C 00 00 00 00` in two Out of Office Assistant runs, where opening the rule again and clicking OK wrote the same bytes again ([Outlook bugs §31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid)).
 
 This was seen by running Outlook 97 with the CD's Exchange client.
 
@@ -354,7 +410,12 @@ Running the assistant in Outlook 97 with the CD's Exchange client showed:
 * The text is the template's `PR_BODY`. The template is an associated message in the Inbox.
 * `OP_OOF_REPLY` names the template by its folder, the Inbox, and its message, with a GUID of all zeros.
 * Going back to "In the Office" leaves the AutoReply rule and the template.
-* A rule added in the window, such as "Hello" in Subject with Delete, has sequence `100` and state `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_EXIT_LEVEL`).
+* A rule added in the window, such as "Hello" in Subject with Delete, has sequence `100` and state `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_EXIT_LEVEL`). With the AutoReply text and a rule, the AutoReply rule is `50` and the rule `100`.
+* "I am currently Out of the Office" with no text still saves the AutoReply rule, with a template whose `PR_BODY` is empty.
+* Text typed while "I am currently In the Office" is selected is saved in the same way, and `PR_OOF_STATE` stays clear.
+* Changing the text writes the new text to the same template. The rule isn't added again.
+
+**At logon.** When Outlook logs on and the mailbox's `PR_OOF_STATE` is set, the extension asks "Out of Office is currently on.  Would you like to turn it off?" (two spaces after the full stop). Yes clears `PR_OOF_STATE`, and No leaves it set.
 
 ## 8. Running actions on the client
 
