@@ -572,6 +572,14 @@ The Rules Wizard window's own buttons, and the window opened again or at start-u
 | `Elements_Load_00DA_NoParameter` | Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DA, NumberOfParameters 0 and no parameter: refused with "has a bad format." before anything after the ID is read; a rule is made and OK |
 | `Elements_Load_00DB_Address` | Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DB with its AddressParameter left in place: refused with "has a bad format." before anything after the ID is read; a rule is made and OK |
 | `Elements_Load_00DB_NoParameter` | Outlook started with SentTo_Several's own copy, its 0x00CC changed to 0x00DB, NumberOfParameters 0 and no parameter: refused with "has a bad format." before anything after the ID is read; a rule is made and OK |
+| `R6a_Save_DiskFull_First` | a rule, and OK on a full disk, the first save: Outlook makes the file (CREATE_NEW), its one WriteFile fails with ERROR_DISK_FULL, and nothing is said; a file of 0 bytes is left |
+| `R6a_Startup_EmptyFile` | Outlook started with the 0-byte rules file R6a_Save_DiskFull_First left; then a rule and OK |
+| `R6a_Save_DiskFull_Rewrite` | a rule, OK; the window opened again, the rule renamed, the disk filled up, and OK: deleting the old file frees the cluster the new one needs, so the save works |
+| `R6a_Save_DiskFull_Grows` | a rule of 621 bytes, OK (one cluster); the window opened again, the rule copied 7 times (over 4096 bytes), the disk filled up, and OK: the old file is deleted, the new one made, its write fails, and a file of 0 bytes is left |
+| `R6a_Startup_Locked` | Outlook started with Window_Three's rules file open in another program for reading and writing (sharing both): Outlook's open, which shares only reading, fails, and it starts with no rules; the Rules Wizard then finds the server's rules conflict with the profile's (none): Client, and Yes to "There are no rules in your current selection. Do you wish to proceed?"; the program closes the file, and a rule and OK replace the file |
+| `R6a_Startup_Locked_Held` | as R6a_Startup_Locked, but Server in the conflict (the two rules for received messages come back from the server, "delete it" as a move to Deleted Items), and the program keeps the file open: OK can't delete it, and the file keeps Window_Three's rules |
+| `R6a_Startup_ByteLocked` | Outlook started with the first 16 bytes of Window_Three's rules file locked by another program that has it open for reading (LockFile): the open works, ReadFile fails with ERROR_LOCK_VIOLATION, and Outlook starts with no rules; Client in the conflict with the server; OK can't delete the file, which keeps Window_Three's rules |
+| `R6a_Startup_ReadOnly` | Outlook started with Window_Three's rules file read-only: it reads it, and OK can't replace it |
 
 ## Options
 
@@ -781,3 +789,136 @@ The Options dialog, Import Rules, and the Exchange server: Inbox Assistant rules
 | `R5C_Import_RefusedEntry_Describe_Ends` | rule A made and saved; the Rules Wizard again, Import Rules from the same file, and its rule clicked in the window's list: describing "sent to" reads the entry's display name from its missing property array, and Outlook ends with an access violation |
 | `R5C_Import_LongNames` | Import Rules from a file made by hand of three rules "sent directly to me, delete it" whose names (with the tab and template) are 65,533, 65,534 and 65,535 characters, each written with a DWORD length (0xFF, 0xFFFF, then the DWORD): Export and OK write the first with 0xFF and a WORD, and the other two with the DWORD form, which the CString writer (0x1006349F) uses from 0xFFFE. Update server is set to Manually before OK: names this long don't fit in the server's space for rules |
 | `R5C_Import_WideCounts` | Import Rules from a file made by hand of two rules "sent directly to me, delete it" whose rule count and element counts are all written in WriteCount's 6-byte form (0xFFFF, then a DWORD), though they are small: ReadCount (0x10063C97) takes them, and Export and OK write them back as WORDs |
+| `R6a_Export_DiskFull` | Export Rules on a full disk: CFile::Write's WriteFile fails with ERROR_DISK_FULL, MFC's file exception, and its message; then room is made and the rules exported again |
+| `R6a_Export_DiskFull_CutShort` | a rule and 7 copies (an export over 4096 bytes) exported with room for one cluster: the archive's first 4096 bytes are written, the rest isn't |
+| `R6a_Export_HeldOpen` | Export Rules over a file another program has open for reading, sharing only reading: the Save As dialog's own test passes, Yes to replacing it, and Outlook's CFile::Open for writing fails with a sharing violation |
+| `R6a_Import_ByteLocked` | a rule exported; another program locks the export's first 16 bytes (LockFile), and Import Rules reads it: CFile::Read's ReadFile fails with ERROR_LOCK_VIOLATION, and the rules are unchanged |
+| `R6a_Import_HeldOpen` | Import Rules from a file another program has open, sharing nothing: the Open dialog's sharing violation; then Cancel |
+| `R6a_Run_MovePersonal_DiskFull` | "with Budget in the subject, move it to Archive" (Archive in Personal Folders; client-only); the disk fills up, and Budget mail with a 520,000-character body arrives: Personal Folders can't make the copy, the Rules in Error window lists "MoveCopy, Unable to create dest msg.", and the mail stays in the Inbox; then room is made, Close, and the window opened again |
+| `R6a_Run_MovePersonal_BigBody` | R6a_Run_MovePersonal_DiskFull with room on the disk: the 520,000-character mail is moved to Archive |
+| `R6B_Start_WorkOffline` | Upload_TwoExceptions' world (its rule uploaded), with the Exchange server down when Outlook starts: EMSMDB32 says "Your Microsoft Exchange Server is unavailable..." and the user clicks Work Offline. Outlook opens on Personal Folders. The Rules Wizard finds no mailbox (it opens each store in the stores table and none answers), so it sets up no deferred action handling and reads nothing from the server; the window opens with no question and no message |
+| `R6B_Start_WorkOffline_ServerBack` | As R6B_Start_WorkOffline; then the server comes back, and a new rule is made and OK clicked: the Rules Wizard still finds no mailbox (it keeps the answer from start-up), so nothing is uploaded and no message is shown; opening the window again doesn't upload either. Only starting Outlook again reaches the server |
+| `R6B_Start_Retry` | Upload_TwoExceptions' world, with the server down when Outlook starts: Retry while it is still down shows the dialog again; the server comes back and Retry connects, and Outlook starts as usual (the deferred action folder is set up, the window opens with nothing to ask) |
+| `R6B_Start_DownAtDeferredSetUp` | Upload_TwoExceptions' world; Outlook logs on, and the server goes down as the Rules Wizard sets up its deferred action handling: EMSMDB32 defers its errors, so GetProps(PR_IPM_DAF_ENTRYID), OpenEntry, GetContentsTable and SetColumns all succeed and the set-up succeeds. The server comes back, EMSMDB32 connects again, and the window opens as usual |
+| `R6B_Ok_ServerDown` | "sent directly to me, delete it" made; the server goes down; OK saves the rules, and the upload's open of the mailbox fails without a message: the file has ServerRulesOutOfDate 1 and the rule ServerRule 0. The server comes back, and Tools > Rules Wizard uploads the rule as the window opens |
+| `R6B_Upload_ServerGoesDown` | "sent directly to me, delete it" and the client-only "with Alert in the subject, notify me" made; OK uploads, and the server goes down as the first rule is uploaded: each ModifyTable fails, Outlook says the server has no space for the rules, turns off the rule the server would have run by itself, keeps the client-only one, and clears ServerRulesOutOfDate. The server comes back; the window opened again uploads nothing |
+| `R6B_Upload_DownAtNamedProperty` | "flagged for Follow up, delete it" made; OK uploads, and the server goes down as the flag's named property (PidLidFlagRequest) is looked up: GetIDsFromNames fails with MAPI_E_NETWORK_ERROR and no tag array, so the lookup gives its fallback; the rule's ModifyTable fails, Outlook says the server has no space, and the rule is off |
+| `R6B_DAM_LostInOutage` | the client-only "with Alert in the subject, notify me using New alert" uploaded with OK; Alert mail arrives and the server leaves a deferred action message, then goes down before Outlook has fetched the notification. The server comes back; EMSMDB32 connects again and reloads the deferred action table (TABLE_RELOAD), and the Rules Wizard reads it again and deletes its own deferred action message without running the rule: no New Messages of Interest |
+| `R6B_Alert_OpenWhileDown` | "with Budget in the subject, notify me using New budget mail", Update server Manually, OK; Budget mail arrives and New Messages of Interest lists it; the server goes down, and the row is opened: "That message is no longer available; it may have been deleted." |
+| `R6B_Move_DownAtAction` | "with Budget in the subject, move it to Projects", Update server Manually, OK; Budget mail arrives, and the server goes down as the rule's actions start: the move fails and Rules in Error lists the rule |
+| `R6B_DAM_DownAtRow` | Y_Run_AlertAndMove_Upload's world ("with Alert in the subject, notify me using New alert and move it to Projects", uploaded as OP_DEFER_ACTION) with an Alert mail delivered while Outlook isn't running; Outlook logs on, and the server goes down as the Rules Wizard starts on the deferred action message: opening its PR_CLIENT_ACTIONS fails and the message is left on the server. With the server still down, the Rules Wizard window can't find the Projects folder, and OK says "A value in the Rule Description box has not been set..." and stays open |
+| `R6B_Run_FromName_NoMatch` | Outlook started with R4x_FromAndTo's own copy, each address's PR_SEARCH_KEY retagged PR_RECORD_KEY; mail from Zoë to Bob and Kim arrives: "from" compares PR_SENDER_NAME with Bob's display name (FL_SUBSTRING | FL_IGNORECASE | FL_LOOSE), which isn't in it, so the mail gets no category |
+| `R6B_Run_FromName_NoSenderName` | As R6B_Run_FromName_NoMatch, with mail from Bob whose PR_SENDER_NAME is missing: "from" finds no sender name and doesn't match, so the mail gets no category |
+| `R6c_Convert_EmptyOr` | three Inbox Assistant rules another client wrote, the second with a condition of an OrRestriction with no restrictions (RestrictCount 0): Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_AndEmptyOr` | three Inbox Assistant rules another client wrote, the second with an AndRestriction of the subject test and an empty OrRestriction: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_OrEmptyOr` | three Inbox Assistant rules another client wrote, the second with an OrRestriction of the subject test and an empty OrRestriction: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_NotEmptyOr` | three Inbox Assistant rules another client wrote, the second with a NotRestriction of an empty OrRestriction: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_CommentNoRestriction` | three Inbox Assistant rules another client wrote, the second with a CommentRestriction holding the subject as a value and no restriction (RestrictionPresent FALSE, which matches every message): Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_Count` | three Inbox Assistant rules another client wrote, the second with a CountRestriction (RES_COUNT, 0x0B, Count 1) of the subject test: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_DeferNoData` | three Inbox Assistant rules another client wrote, the second with the subject test and an OP_DEFER_ACTION with no data: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_MoveNoFolder` | three Inbox Assistant rules another client wrote, the second with the subject test and an OP_MOVE to a folder outside the mailbox (FolderInThisStore 0) whose FolderEID is empty: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_ServerIdValue` | three Inbox Assistant rules another client wrote, the second with a PropertyRestriction (RELOP_EQ) on PidTagSentMailSvrEid, a PtypServerId property, and a ServerId value: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_ServerIdContent` | three Inbox Assistant rules another client wrote, the second with a ContentRestriction (FL_PREFIX) on PidTagSentMailSvrEid and a ServerId value: Yes converts the first and turns it off, then stops at the second with no message, leaving it and the third on the server, turned on |
+| `R6c_Convert_NoCondition` | three Inbox Assistant rules another client wrote, the second with no condition (a NULL PR_RULE_CONDITION, which EMSMDB32 sends as the byte 0xFF) and "delete it": Yes |
+| `R6c_ReadBack_EmptyOr` | the profile's rule (CreateRule_From's, uploaded) and, on the server, two rules under Outlook 97's provider that another client wrote with a later provider-data timestamp: the first with an empty OrRestriction as its condition, the second with the subject test; Server, which drops the profile's rule and reads the server's rules back in the table's order: the profile's own uploaded rule comes back, and reading stops at "Empty or", whose copy fails, with no message. OK's upload then removes the old rows one at a time (Outlook bugs §14), which takes away the uploaded rule and "Beta" and leaves "Empty or", and adds the read-back rule again |
+| `R6c_DAM_NoRuleIds` | DAM_Waiting (the 0x0133 case's rule, uploaded as a client-only server rule, and mail delivered while Outlook wasn't running) with no PR_RULE_IDS on the deferred action message (a server that doesn't set it, or another client that deleted it): Outlook deletes it without running the rule, so the mail gets no category |
+| `R6c_DAM_NoClientActions` | DAM_Waiting (the 0x0133 case's rule, uploaded as a client-only server rule, and mail delivered while Outlook wasn't running) with the deferred action message's PR_CLIENT_ACTIONS deleted by another client: opening it fails, and Outlook deletes the message without running the rule |
+| `R6c_DAM_DeletedFirst` | Outlook started with the 0x0133 case's rule; mail sent directly to Kim arrives while it runs, and another client deletes the deferred action message before Outlook handles the server's notifications: the row Outlook is told of names a message that is gone, whose PR_CLIENT_ACTIONS can't be opened. The rule has run on the mail as new mail (its category set) |
+| `R6c_DAM_OriginalMoved` | DAM_MoveToPersonal (Move_Personal's rule: sent directly to me, move it to Archive in Personal Folders) with the delivered mail moved from the Inbox to Deleted Items by another client before Outlook starts, its deferred action message left: as for a deleted original (R3a_DAM_OriginalGone), the open with MAPI_DEFERRED_ERRORS succeeds and the copy to Archive fails; Rules in Error lists "Server-Requested Client Action", "  MoveCopy, Unable to create dest msg.", the mail stays in Deleted Items, and the deferred action message is deleted |
+| `R6D_Oof_OutOfOffice_Reply` | the Out of Office Assistant: "I am currently Out of the Office" and the AutoReply text; OK sets PR_OOF_STATE and saves the AutoReply rule (sequence 50, state 0xD, user flags 2, no condition, OP_OOF_REPLY naming an IPM.Note.Rules.OofTemplate.Microsoft template whose PR_BODY is the text: Exchange assistants §7) |
+| `R6D_Oof_Subject` | Subject "hello" and Delete: RES_CONTENT 0x50001 on PR_SUBJECT (§4); Delete is OP_MOVE to Deleted Items with flags 1, and the state ST_ENABLED, ST_ONLY_WHEN_OOF and ST_EXIT_LEVEL (§3, §7) |
+| `R6D_Oof_Subject_Words` | Subject "hello; world": a RES_OR of one RES_CONTENT for each word, as typed |
+| `R6D_Oof_Body` | Message body "text": RES_CONTENT 0x50001 on PR_BODY |
+| `R6D_Oof_ToMe` | Sent directly to me: PR_MESSAGE_TO_ME RELOP_NE false |
+| `R6D_Oof_CcMe` | Copied (Cc) to me: PR_MESSAGE_CC_ME RELOP_NE false |
+| `R6D_Oof_ToAndCcMe` | both: a RES_OR of the Cc test and then the To test |
+| `R6D_Oof_From` | From Bob (Check Names): the person comment (kind 1) around PR_SENDER_SEARCH_KEY RELOP_EQ his search key |
+| `R6D_Oof_From_List` | From the Sales Team, an Exchange distribution list: the comment around a RES_OR of PR_SENDER_ENTRYID RELOP_MEMBER_OF_DL the list and the search key test |
+| `R6D_Oof_From_Two` | From Bob and the Sales Team: a RES_OR of the two people's comments |
+| `R6D_Oof_SentTo` | Sent To Bob: RES_SUB on PR_MESSAGE_RECIPIENTS around his comment and PR_SEARCH_KEY |
+| `R6D_Oof_SentTo_List` | Sent To the Sales Team: the list's search key, with no membership test |
+| `R6D_Oof_SentTo_Or_ToMe` | Sent To Bob or Sent directly to me: a RES_OR of the To test and then the recipient test |
+| `R6D_Oof_Anded` | Subject, From and Sent directly to me: a RES_AND in that order |
+| `R6D_Oof_Move_Projects` | Move to Projects in the mailbox: OP_MOVE with the mailbox's store entry ID and the folder's ServerEid, flags 0; a move doesn't end the rules (no ST_EXIT_LEVEL) |
+| `R6D_Oof_Copy_Projects` | Copy to Projects: OP_COPY, flags 0 |
+| `R6D_Oof_Move_Personal` | Move to Personal Folders' Archive: OP_MOVE outside the store, with MSPST's store and folder entry IDs; the rule needs this computer, so the provider has the profile's GUID |
+| `R6D_Oof_Forward_Standard` | Forward to Bob, Method Standard: OP_FORWARD flavor 0 with Bob's recipient block |
+| `R6D_Oof_Forward_Intact` | Method Leave message intact: OP_FORWARD flavor 3 (FWD_PRESERVE_SENDER | FWD_DO_NOT_MUNGE_MSG) |
+| `R6D_Oof_Forward_Attachment` | Method Insert message as an attachment: OP_FORWARD flavor 4 (FWD_AS_ATTACHMENT) |
+| `R6D_Oof_Forward_Exit` | Forward and "Do not process subsequent rules": ST_EXIT_LEVEL added |
+| `R6D_Oof_Alert_Text` | Alert with, Action..., text "Hello": OP_DEFER_ACTION nT=, a sound of length 0, and the text; the provider has the profile's GUID |
+| `R6D_Oof_Alert_Sound` | Alert with a sound and no notification: nF=, the sound's path, and no text |
+| `R6D_Oof_Custom` | Custom, AdContac's action: OP_DEFER_ACTION p=, the length in 8 characters of its name under the Custom Actions key (AddSenderToContacts), the name and ; |
+| `R6D_Oof_Reply_Template` | Reply with, Template...: an IPM.Note.Rules.ReplyTemplate.Microsoft message in the Inbox, written in Outlook's message window and saved, and OP_REPLY naming it |
+| `R6D_Oof_Two_Rules` | two rules added, alpha then beta: a new rule goes at the top of the list, and OK numbers the list from the top, 100 and then 105 |
+| `R6D_Oof_Move_Down` | Move Down on the top rule (beta): alpha 100, beta 105 |
+| `R6D_Oof_Move_Up` | Move Up on the second rule (alpha): alpha 100, beta 105 |
+| `R6D_Oof_Space_Off` | Space on a rule turns it off: ST_ENABLED cleared |
+| `R6D_Oof_Space_Twice` | Space twice turns it back on |
+| `R6D_Oof_Delete_Key` | the Delete key on the top rule: "Are you sure you wish to delete the rule?" Yes; alpha is left with the sequence it had, 105 (a delete doesn't number the list again) |
+| `R6D_Oof_Delete_Rule` | Delete Rule on the second rule, Yes: beta is left |
+| `R6D_Oof_Delete_Rule_No` | Delete Rule, No: both rules saved |
+| `R6D_Oof_Edit_Rule` | Edit Rule... on a rule just added, its subject changed to gamma |
+| `R6D_Oof_No_Condition` | a rule with Delete and no condition: "This rule will fire for all incoming messages.  Is this what you want?" Yes |
+| `R6D_Oof_Cancel` | a rule added and the Out of Office Assistant's Cancel: "Some rules have been modified, but have not yet been saved, do you really wish to discard your changes?" Yes; the server has no rules |
+| `R6D_Oof_Saved_Then_Edited` | a rule saved with OK; the assistant opened again, the rule edited (subject gamma) and turned off with Space, OK: the row is changed in place, keeping its sequence |
+| `R6D_Oof_Saved_Then_Deleted` | two rules saved; the assistant opened again and the top one deleted: alpha is left with sequence 105 |
+| `R6D_Oof_Advanced_AtLeast` | Advanced, Size At least 5 K: PR_MESSAGE_SIZE RELOP_GE 5 * 1024 - 1023, in the Advanced comment (kind 2) with "Show properties of" Selected forms (1) |
+| `R6D_Oof_Advanced_AtMost` | Size At most 5 K: RELOP_LE 5 * 1024 |
+| `R6D_Oof_Advanced_Attachments` | Only items with attachments: RES_BITMASK BMR_NEZ MSGFLAG_HASATTACH on PR_MESSAGE_FLAGS |
+| `R6D_Oof_Advanced_Range` | both sizes and attachments: a RES_AND in that order |
+| `R6D_Oof_Advanced_Importance_High` | Importance, High (the list's first choice): PR_IMPORTANCE RELOP_EQ 2 |
+| `R6D_Oof_Advanced_Importance_Low` | Importance, Low: RELOP_EQ 0 |
+| `R6D_Oof_Advanced_Importance_Normal` | Importance, Normal: RELOP_EQ 1 |
+| `R6D_Oof_Advanced_Sensitivity` | Sensitivity, Confidential (the fourth choice): PR_SENSITIVITY RELOP_EQ 3 |
+| `R6D_Oof_Advanced_Sensitivity_Personal` | Sensitivity, Personal: RELOP_EQ 1 |
+| `R6D_Oof_Advanced_Not_Match` | Subject hello and, in the Advanced dialog, attachments and "Only items that do not match these conditions": RES_NOT around the RES_AND of the subject and the Advanced comment |
+| `R6D_Oof_Advanced_Document` | "Show properties of" Document: the extension's own forms, Document and Post, in the selected forms' comment, and 3 |
+| `R6D_Oof_Advanced_Form` | Forms..., Application Forms, its first form, Add, Close: the selected forms' comment around a prefix test of its class. The local forms registry also holds Outlook's own forms, and the first by name is Accept Meeting Response (IPM.Schedule.Meeting.Resp.Pos) |
+| `R6D_Oof_Back_In_Office` | Out of the Office with a text, OK; opened again, "I am currently In the Office", OK: PR_OOF_STATE false, and the AutoReply rule and its template left as they were |
+| `R6D_Oof_Text_Changed` | the AutoReply text changed on a second visit: the same template, its PR_BODY the new text, and the rule unchanged |
+| `R6D_Oof_No_Text` | Out of the Office with no AutoReply text: PR_OOF_STATE true, and the AutoReply rule still saved, its template's PR_BODY empty |
+| `R6D_Oof_In_Office_Text` | a text typed but "In the Office" left: PR_OOF_STATE stays false and the AutoReply rule is saved |
+| `R6D_Oof_Rule_And_Reply` | a rule and the AutoReply text: the AutoReply rule (50) before the rule (100) |
+| `R6D_Oof_On_At_Start_Yes` | Outlook started with the mailbox Out of the Office: "Out of Office is currently on.  Would you like to turn it off?" Yes clears PR_OOF_STATE |
+| `R6D_Oof_On_At_Start_No` | the same, No: PR_OOF_STATE stays true |
+| `R6D_Oof_Other_Kept` | another client's rule with PR_RULE_NAME and PR_RULE_PROVIDER_DATA, the assistant opened and OK with nothing changed: the row is left as it was |
+| `R6D_Oof_Other_Edited` | the same rule edited (subject gamma): what is sent for it, and whether its name and provider data stay |
+| `R6D_Oof_Other_Off_On` | another client's rule that is off (state 0x14): Space turns it on |
+| `R6D_Oof_Other_Error` | a rule in error (ST_ERROR): Space doesn't turn it off, and OK leaves it |
+| `R6D_Oof_Other_Op_Delete` | a rule whose action is OP_DELETE, which the assistant doesn't offer: listed, and left as it was when the assistant's OK saves nothing new |
+| `R6D_Oof_Other_Op_Delete_Edit` | the same rule opened with Edit Rule...: "This rule contains invalid actions. Do you wish to clear the actions?" Yes; the dialog has no action ticked, so Delete is ticked and OK: the row's actions are the Delete move |
+| `R6D_Oof_Other_Op_Delete_Edit_No` | the same, No: the Edit Rule dialog isn't opened, and the rule is left |
+| `R6D_Oof_Other_Exist` | a rule whose condition is RES_EXIST on PR_SUBJECT, which the Edit Rule dialog has no box for: opened and OK |
+| `R6D_Oof_Other_Size` | a rule whose condition is RES_SIZE on PR_SUBJECT, which the Edit Rule dialog has no box for: opened and OK |
+| `R6D_Oof_Other_CompareProps` | a rule whose condition is RES_COMPAREPROPS (PR_SENDER_NAME RELOP_EQ PR_DISPLAY_NAME): opened and OK |
+| `R6D_Oof_Other_Exist_Edited` | the RES_EXIST rule opened with Edit Rule... and OK: the dialog has no box for the condition and shows none, so OK asks "This rule will fire for all incoming messages.  Is this what you want?" and, Yes, saves the rule with no restriction (0xFF) |
+| `R6D_Oof_Other_Profile` | an Out of Office rule whose provider has another profile's GUID (it needs that computer): listed, as "Show rules for all profiles" is on when the assistant opens; opened with Edit Rule... and OK: it stays the other profile's |
+| `R6D_Oof_Other_Profile_Hidden` | the same rule, and "Show rules for all profiles" clicked (off): the rule leaves the list, and OK leaves it on the server |
+| `R6D_Oof_Other_Order` | two rules with sequences 7 and 3: listed by sequence (three, seven); Move Down on the first swaps the two rules' sequences: seven 3, three 7 |
+| `R6D_Oof_Other_Inbox_Rule` | an Inbox Assistant rule (MSFT:TDX Rules) is not the Out of Office Assistant's: not listed, and left |
+| `R6D_Oof_Insert_Between` | alpha and beta added (beta 100 at the top, alpha 105), alpha selected and a rule added: it goes above the selected rule, numbered halfway between its neighbours, 105 - (105 - 100) / 2 = 103 |
+| `R6D_Oof_Insert_Renumber` | another client's rules numbered 3 and 4; the second selected and a rule added above it: with no room between 3 and 4, the new rule takes 4 and the rules below it are numbered on from it in fives (four 9) |
+| `R6D_Oof_Add_Unselected` | another client's rule numbered 7, nothing selected, and a rule added |
+| `R6D_Oof_Every_Box_Read_Back` | a rule with every box of the Edit Rule dialog (Subject, Message body, From Bob, Sent To Zoe, to me, cc me) and Delete, saved; the assistant opened again and the rule opened with Edit Rule... and OK: the condition the dialog reads back is saved with the same bytes |
+| `R6D_Oof_Other_ToMe_True` | another client's rule testing PR_MESSAGE_TO_ME RELOP_EQ true (not the dialog's RELOP_NE false): opening the assistant says it can't show the rule; the rule is then selected and Edit Rule... clicked, and the server's rule is left |
+| `R6D_Oof_Other_ToMe_True_Listed` | the same rule, the assistant only opened and OK: the same message as it opens, and the rule left |
+| `R6D_Oof_Other_Sender_Name` | another client's rule with RES_CONTENT on PR_SENDER_NAME (the form the dialog reads into From as text), opened with Edit Rule... and OK |
+| `R6D_Oof_Other_Op_Tag` | another client's rule whose action is OP_TAG (PR_IMPORTANCE 2), opened with Edit Rule...: the same question as for OP_DELETE, Yes; Delete ticked and OK |
+| `R6D_Oof_Several_Actions` | Copy to Projects, Forward to Bob and Alert with a text ticked together: the actions in the order the dialog writes them |
+| `R6D_Oof_Click_Box_Off` | a click on the box at the left of a rule (x 10) turns it off, as Space does |
+| `R6D_Oof_Move_To_Profile` | another profile's rule, listed with "Show rules for all profiles" (on when the assistant opens), right-clicked: a popup menu with "Move Rule to this profile", chosen; the rule's provider then has this profile's GUID |
+| `R6D_Oof_Right_Click_Own` | a right-click on a rule of this profile's: no popup menu |
+| `R6D_Oof_Reply_Reopened` | a Reply with rule saved; the assistant opened again, the rule opened with Edit Rule... and OK: the reply template read back from the server and written again |
+| `R6D_Oof_Alert_No_Action` | Alert with, Action..., "Notify with the text" unticked and no sound: OK says "You must take an alert action or press cancel"; Cancel, then Delete in place of the alert |
+| `R6D_Oof_From_Unresolved` | From "Nobody", a name the address book doesn't have, and OK without Check Names: kept as text, RES_CONTENT 0x50001 on PR_SENDER_NAME, with no person comment |
+| `R6D_Oof_SentTo_Unresolved` | Sent To "Nobody" and OK without Check Names |
+| `R6D_Inbox_Subject_Delete` | the Inbox Assistant: Subject hello and Delete, saved under MSFT:TDX Rules with no ST_ONLY_WHEN_OOF |
+| `R6D_Inbox_Two_Ordered` | two rules and Move Down: the same numbering as the Out of Office Assistant |
+| `R6D_Inbox_Off` | a rule turned off with Space; the Rules Wizard doesn't offer to convert it |
+| `R6D_Inbox_Advanced_Size` | Advanced, At least 5 K, with Delete |
+| `R6D_Inbox_Alert` | Alert with a text: OP_DEFER_ACTION, and the provider has the second computer's profile GUID; the Rules Wizard here still offers to convert it |
+| `R6D_Inbox_Other_Kept` | another client's Inbox Assistant rule with PR_RULE_NAME and PR_RULE_PROVIDER_DATA: read by the Inbox Assistant, OK with nothing changed, and left |
+| `R6D_Inbox_Other_Edited` | the same rule edited in the Inbox Assistant (subject gamma) |
+| `R6D_Inbox_Move_To_Profile` | another profile's Inbox Assistant rule, listed with "Show rules for all profiles" (on when the assistant opens) and right-clicked: "Move Rule to this profile" chosen; the provider then has this profile's GUID |
+| `R6D_Inbox_Leaves_Oof` | an Out of Office rule on the server is not the Inbox Assistant's: a rule added in the Inbox Assistant is numbered 100 beside it, and the Out of Office rule is left |

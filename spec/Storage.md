@@ -117,7 +117,17 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
-**Reading.** Outlook 97 reads the file. Only if it can't open it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section.
+**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open)):
+
+* A file another program has open for writing can't be opened, even when that program lets others write it too.
+* A file part of which another program has locked can be opened but not read.
+* A read-only file loads as usual.
+
+Outlook 97 then goes on as if the profile had no rules, and the Rules Wizard window shows none. When Outlook's rules were uploaded to an Exchange server, the window asks about the conflict when it opens ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)):
+
+* Client, and Yes to "There are no rules in your current selection. Do you wish to proceed?", keeps no rules and takes Outlook's rules off the server. If the other program has closed the file by the time the window next saves, the save replaces the file with the rules made since, and every older rule is gone.
+* Server brings back the rules the server runs, with "delete it" as "move it to the Deleted Items folder" and an empty template name ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The rules for sent messages don't come back, because Outlook 97 doesn't upload them.
+* If the other program still has the file open when the window saves, the save can't delete it (below), and the file keeps the rules it had.
 
 **The profile section first.** Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
 
@@ -125,7 +135,13 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 * It makes the section the first time it saves rules. From then on the file is read.
 * This was run on Windows Messaging's own MAPI.
 
-**Saving.** Outlook 97 deletes the file and writes it again. It never writes the rules to the profile. If the file is read-only, Outlook 97 can neither delete it nor write it again, and says nothing: the file keeps the rules it had.
+**Saving.** Outlook 97 saves the rules file only when the Rules Wizard window's OK saves changed rules and when Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)). It doesn't save when it starts or exits, or after rules run ([Running §5](Running.md#5-errors)).
+
+To save, Outlook 97 deletes the file, creates it again, letting no other program open it while it writes, and writes the whole stream in one write. It uses no temporary file, and it never writes the rules to the profile. When the save fails, Outlook 97 says nothing:
+
+* A read-only file, or one another program has open without letting others delete it, can be neither deleted nor created again. The file keeps the rules it had.
+* On a full disk, deleting the old file frees its space first. A save that needs no more disk clusters than the old file took works.
+* On a full disk, a save that needs more clusters than the old file, or the first save of a profile, leaves a file of 0 bytes. The rules saved before are lost ([Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)), and the next start reports the empty file as a stream that ends early (below).
 
 **A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
 
@@ -137,7 +153,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
    * "your rules contains an incorrect schema." for a version outside the range;
    * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist. The message has no file name, so it reads "There was an error reading your rules:   has a bad format.", with three spaces;
    * "Out of memory." for an object tag that names an object where a class should be;
-   * "An attempt was made to access past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
+   * "An attempt was made to access  past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing, or in a file of 0 bytes. The message has no file name either, so it reads "There was an error reading your rules:  An attempt was made to access  past its end.", with two spaces after the colon and two before "past".
 
 It then goes on with no rules. OK in the Rules Wizard writes no file while nothing has changed. The next save after a change writes a file with those header fields and the rules made since.
 

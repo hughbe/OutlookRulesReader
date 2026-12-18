@@ -197,6 +197,8 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 * An element ID Outlook 97 doesn't define, such as `0x0213`, `0x00E8` or `0x00D4`, is refused with the same message, and the window's rules are kept.
 * A file of only the rule count `00 00` is accepted with no message: nothing is added, and the selected rule stays selected.
+* Import Rules opens the file for reading and lets other programs read and write it while it reads. A file part of which another program has locked can't be read, and is refused with the same message, so Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors)). The window's rules are kept.
+* A file that another program has open in a way that stops Import Rules opening it, as when that program shares nothing, is refused by the Open dialog itself, before Import Rules opens it.
 * Rule names in MFC's other string forms load ([Rules §2.2](Rules.md#22-string)). Every Outlook 97 sample, imported and exported again, comes back byte for byte when its folders resolve (below).
 
 **Folders.** When the dialog shows the rules, on opening and after Import Rules, Outlook 97 checks the folder of every "move it to" and "move a copy to" action against the message stores in the profile ([FolderParameter](Parameters/FolderParameter.md)). It opens the store and then the folder, by their entry IDs:
@@ -214,11 +216,16 @@ A folder deleted through MAPI while Outlook 97 was running was seen the same way
 
 A rule whose folder was emptied has a value that isn't set, so the window's OK shows Finish's message: "A value in the Rule Description box has not been set." ([§5](#5-making-a-rule-in-outlook-97)). Seen in Outlook 97 itself. On Windows Messaging's own MAPI: a renamed folder, the top of the store's folders, a folder entry ID the store doesn't have, and a folder in another Personal Folders file, in the rules file and brought in by Import Rules. On the CD's Exchange client: a public folder whose owner the user had stopped being. **[Inferred]** Which rights leave `MAPI_ACCESS_MODIFY` out was the server model's.
 
+A mailbox folder is treated the same way while the Exchange server can't be reached. With the server down when the window opened, a "move it to" rule whose folder was in the mailbox was listed turned off with its folder emptied and RunError set. OK then showed Finish's message and the window stayed open, and Outlook 97's own copy still had the rule on, with its folder ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
+
 **Export Rules' file dialog.** Export Rules uses the Save As dialog, titled for Rules Wizard rules (\*.rwz), starting with "Untitled.rwz".
 
 * Cancel, or Esc, writes nothing.
 * An existing file asks "*NAME*.RWZ already exists. Do you want to replace it?". No returns to the dialog.
 * A file that can't be written, such as a read-only one, is refused after that question: "Unable to write to *path*; it is read-only or opened by someone else." The file is left as it was.
+* Export Rules opens the file for writing and lets other programs read it, but not write it, while it writes. So a file another program has open without letting others write it, as when that program has it open for reading and shares only reading, passes the Save As dialog and is then refused with the same message. The file is left as it was.
+* Export Rules writes the file directly, with no temporary file. It empties the file first and writes the export in blocks of 4096 bytes as each fills. If a write fails, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by a description of the error, for a full disk "Disk full while accessing C:\FULL.RWZ.". The message says "file open" although the write failed ([Outlook bugs §27](OutlookBugs.md#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors)).
+* The file is then left with only the whole blocks written before the failure. A 108-byte export with no room on the disk left 0 bytes, and a 4450-byte export with room for one block left its first 4096 bytes, which end inside a rule's name. An export cut in this way can't be read as a rules file.
 * A path longer than 255 characters is refused, and the dialog stays open: "The filename you entered is too long. Please enter a shorter one."
 * A network path such as `\\SERVER\SHARE\Rules.rwz` is written like any other.
 

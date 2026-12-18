@@ -43,6 +43,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Reading the rules from the profile when there is no file | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Saving: deleting the file and writing it again | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | The rules' profile section, without which the file isn't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| Files Outlook 97 can't open or read when it starts: open in another program, partly locked, read-only, and empty | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| No save when Outlook 97 starts or exits | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Rules Outlook 97 makes itself | Not in this version | [Storage §2.1](Storage.md#21-by-version) |
 
 ### 1.3 Running rules
@@ -65,6 +68,8 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The conditions Internet Mail can't give, on mail delivered through the CD's Exchange client: flag, Out of Office class, categories, importance, sensitivity, sender and recipient search keys | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | Custom actions, loaded from their DLLs | Ran it | [`0x013F`](Elements/0x013F.md#the-custom-action-interface) |
 | A failing action: RunError, Enabled and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
+| Actions that fail on a full disk or with the Exchange server stopped, and the New Item Alert window's Open with the server stopped | Ran it | [Running §5](Running.md#5-errors) |
+| "From" for an address without a search key, by the sender's name | Ran it | [`0x00CB`](Elements/0x00CB.md#running) |
 
 ### 1.4 The Exchange server
 
@@ -78,6 +83,10 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Reading the server's rules back, also with the CD's Exchange client | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | The client and server conflict check when the window opens, also with the CD's Exchange client | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| The Exchange server unavailable: when Outlook starts (Retry and Work Offline), at OK, during the upload, and for deferred action messages | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| Starting Outlook again after Work Offline, to reach the server | Not checked | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| Deferred action messages another client changed or deleted, and an original another client moved | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
+| Server rules another client wrote that Outlook 97 can't copy, converted and read back | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 
 ### 1.5 The Inbox Assistant
 
@@ -116,6 +125,13 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Outlook 97 opening the server's AutoReply and Reply with replies | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | Every condition, Advanced box, form property type and action of the Inbox Assistant's Edit Rule dialog, its deferred actions (alerts, copies to Personal Folders, custom actions, another profile's old messages) and Rules in Error, with the CD's Exchange client | Ran it | [Exchange assistants §4–§9](ExchangeAssistants.md#4-conditions) |
 | Another user's Inbox's Properties as its Reviewer, Editor and owner | Ran it | [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
+| The Inbox and Out of Office Assistants' windows in Outlook 97: sequence numbers, turning rules on and off, the states, Delete and Cancel | Ran it | [Exchange assistants §3](ExchangeAssistants.md#3-rule-properties) |
+| Other profiles' rules: the list's order and "Move Rule to this profile" | Ran it | [Exchange assistants §2](ExchangeAssistants.md#2-which-rules-belong-to-which-assistant) |
+| Rules another client wrote, opened in Edit Rule: conditions the dialog reads and those it can't show, actions it doesn't offer, and the row kept on save | Ran it | [Exchange assistants §4](ExchangeAssistants.md#reading-a-rule-back), [§6](ExchangeAssistants.md#6-actions) |
+| Names not resolved, the order of combined tests and of several actions | Ran it | [Exchange assistants §4](ExchangeAssistants.md#4-conditions), [§6](ExchangeAssistants.md#6-actions) |
+| The Out of Office text left empty, typed while in the office or changed, and the question at logon | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
+| The reply template's GUID in a "Reply with" rule | Ran it | [Exchange assistants §6](ExchangeAssistants.md#reply-templates) |
+| Two clients editing the same folder's rules at once | Read the code | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
 
 ### 1.6 Making and editing rules
 
@@ -139,6 +155,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | OK and Cancel, and when the rules are saved | Ran it | [Rules Wizard §8](RulesWizard.md#8-the-rest-of-the-window-in-outlook-97) |
 | Options | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Import Rules and Export Rules | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
+| Export Rules on a full disk and over a file another program has open, and Import Rules of a locked file or one another program has open | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Checking the folders of "move" and "copy" rules | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Rules in Error | Ran it | [Running §5](Running.md#5-errors) |
 | Messages in the Office Assistant's balloon | Ran it | [Rules Wizard §8](RulesWizard.md#8-the-rest-of-the-window-in-outlook-97) |
@@ -166,6 +183,13 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish) | Ran it |
 | [§22 Outlook 97 crashes modifying a rule with no event](OutlookBugs.md#22-outlook-97-crashes-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
+| [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
+| [§26 Outlook 97 starts with no rules when another program has its rules file open](OutlookBugs.md#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open) | Ran it |
+| [§27 Outlook 97's Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 turns rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-turns-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
+| [§30 Outlook 97 stops converting and reading back server rules at one it can't copy](OutlookBugs.md#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 
 ## 2. Elements and parameters
 

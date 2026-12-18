@@ -20,8 +20,11 @@ final class SpecTests: XCTestCase {
         }
 
         // Bug_ samples are Outlook samples edited to show a bug in Outlook (spec/OutlookBugs.md); not every one can be read.
+        // Nor can the empty files Outlook 97 leaves when it saves on a full disk (OutlookBugs §25), which
+        // Outlook97CorpusTests checks.
         return enumerator.compactMap { $0 as? URL }
             .filter { $0.pathExtension == "rwz" && !$0.lastPathComponent.hasPrefix("Bug_") }
+            .filter { ((try? $0.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 1) > 0 }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
