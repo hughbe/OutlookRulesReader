@@ -55,6 +55,8 @@ Its window is like the Inbox Assistant's. Its Edit Rule dialog says "Sent direct
 
 This was seen by running Outlook 97 with the CD's Exchange client, as a public folder's owner and as a user with only the folder's Reviewer rights.
 
+Run on a public folder that the user owns, the Folder Assistant wrote its rules with the provider `MSFT:TDX Rules` and no profile GUID ([§2](#2-which-rules-belong-to-which-assistant)). The first rule got the sequence `100`, and later rules were numbered as in the other assistants ([§3](#3-rule-properties)). Its states and actions are in [§3](#3-rule-properties) and [§6](#6-actions), and what the server does with them in [§12](#12-on-the-server).
+
 ### Moderated folders
 
 The Administration tab's Moderated Folder... button, on for an owner, opens a dialog with these controls:
@@ -67,6 +69,7 @@ The Administration tab's Moderated Folder... button, on for an owner, opens a di
 OK checks what was entered:
 
 * It needs at least one moderator. Without one it says "Unable to save the Moderated Folder changes. You must specify moderators for this folder."
+* It needs an address in "Forward new items to". With moderators and no address, it says "Unable to save the Moderated Folder changes. You must specify a location for new items."
 * Each address must be one the server can send to by SMTP. An Exchange address (`EX`) needs an entry starting `SMTP:` in its `PR_EMS_AB_PROXY_ADDRESSES` (`0x800F101E`). An `SMTP` address needs `PR_EMAIL_ADDRESS`. Other addresses are dropped. With none left, it says "Unable to save the Moderated Folder changes. The selected location is not a valid recipient for this feature."
 
 Then it writes two rules to the folder, both with provider `MSFT:MR` and state `ST_ENABLED`. It also writes an associated message in the folder, the reply template, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`:
@@ -76,7 +79,9 @@ Then it writes two rules to the folder, both with provider `MSFT:MR` and state `
 | 1 | `RES_NOT` of "sent by a moderator" (below) | `OP_FORWARD` to the forward address, with flavor `3` (`FWD_PRESERVE_SENDER` and `FWD_DO_NOT_MUNGE_MSG`); `OP_REPLY` naming the template, with flavor `2` (`STOCK_REPLY_TEMPLATE`, the server's own text), seen with "Reply to new items with" ticked and Standard Response; `OP_DELETE` |
 | 2 | "sent by a moderator" | `OP_TAG` setting `PR_INTERNET_APPROVED` (`0x1030001E`) to the forward address's SMTP address |
 
-"Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` for each moderator. It tests `PR_ACTIVE_USER_ENTRYID` (`0x66520102`) against the moderator's `PR_ENTRYID`, with `RELOP_EQ`. Exchange's own headers name this property; Microsoft's protocol documents don't list or describe it. When the moderator is a distribution list (`PR_OBJECT_TYPE` `8`), it uses `RELOP_MEMBER_OF_DL` (`0x64`) instead, which tests whether the sender is in the list. MS-OXCDATA says the property tested with `RELOP_MEMBER_OF_DL` must be the entry ID of a mail-enabled object in the address book. **[Inferred]** That object is the item's sender, so the server forwards, answers and removes an item from anyone else, and an item from a moderator stays, with `PR_INTERNET_APPROVED` set. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post.
+Without "Reply to new items with" ticked, the first rule has no `OP_REPLY`, and no template is written.
+
+"Sent by a moderator" is a `RES_OR` with one `RES_PROPERTY` for each moderator. It tests `PR_ACTIVE_USER_ENTRYID` (`0x66520102`) against the moderator's `PR_ENTRYID`, with `RELOP_EQ`. Exchange's own headers name this property; Microsoft's protocol documents don't list or describe it. When the moderator is a distribution list (`PR_OBJECT_TYPE` `8`), it uses `RELOP_MEMBER_OF_DL` (`0x64`) instead, which tests whether the sender is in the list. MS-OXCDATA says the property tested with `RELOP_MEMBER_OF_DL` must be the entry ID of a mail-enabled object in the address book. `PR_INTERNET_APPROVED` is the MIME Approved header, which a moderated newsgroup uses to mark an approved post. MS-OXPROPS doesn't list `PR_ACTIVE_USER_ENTRYID`, and no Microsoft document says what a server puts in it. Outlook 97 doesn't set it when it posts to the folder (below).
 
 **Check Names.** A name typed in "Forward new items to" and checked with Check Names is looked up in the address book, and the entry found is put in the box. OK then saves the folder as if the entry had been picked with To....
 
@@ -86,7 +91,17 @@ Then it writes two rules to the folder, both with provider `MSFT:MR` and state `
 * The template is marked read (`MSGFLAG_READ` in `PR_MESSAGE_FLAGS`).
 * The first rule's `OP_REPLY` then has flavor `0`, not `2`. It names the template by its folder and message, with a GUID of all zeros.
 
-The Folder Assistant lists both rules as "Moderated Folder Rule", with the actions "Moderate Message" and "Forward to moderator". Editing one says "To edit this rule, select 'Moderated Folder...' on the Administration tab." Unticking "Set folder up as a moderated folder" and OK removes both rules and the template.
+The Folder Assistant lists both rules as "Moderated Folder Rule", with the actions "Moderate Message" and "Forward to moderator". Editing one says "To edit this rule, select 'Moderated Folder...' on the Administration tab." Delete Rule on one says "To remove this rule, select 'Moderated Folder...' on the Administration tab and uncheck the 'Set folder up as a moderated folder' option." In both cases the rule stays. Unticking "Set folder up as a moderated folder" and OK removes both rules and the template.
+
+A rule added in the Folder Assistant while the moderator rules are listed goes to the top of the list. In the run it got the sequence `2`, and the Folder Assistant numbered the two moderator rules again, as `7` and `12` ([§3](#3-rule-properties)). So the new rule runs before the moderator rules.
+
+**Posting in the folder.** Outlook 97 posts in a folder with Compose, New Post in This Folder (Ctrl+Shift+S), and Post (Alt+S). The Exchange client creates the post in the public folder, sets its properties in one call and saves it. It doesn't submit the post and gives it no recipients. The post had these properties:
+
+* `PR_MESSAGE_CLASS` `IPM.Post`, `PR_SUBJECT_PREFIX` empty and `PR_NORMALIZED_SUBJECT`;
+* the conversation topic and index, the flags and times, and some named properties;
+* the actual sender (`PR_SENDER_NAME`, `PR_SENDER_ADDRTYPE`, `PR_SENDER_ENTRYID` and `PR_SENDER_SEARCH_KEY`) and the represented sender (`PR_SENT_REPRESENTING_NAME`, `PR_SENT_REPRESENTING_ADDRTYPE`, `PR_SENT_REPRESENTING_ENTRYID` and `PR_SENT_REPRESENTING_SEARCH_KEY`), both the user who posted.
+
+It had no email address property and no `PR_ACTIVE_USER_ENTRYID`.
 
 This was seen by running Outlook 97 with the CD's Exchange client, as the folder's owner, with addresses picked from the address book or typed and checked with Check Names.
 
@@ -137,6 +152,8 @@ These states were seen:
 | Out of Office Assistant, with Delete | `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF`, `ST_EXIT_LEVEL`) |
 | Out of Office Assistant, with other actions | `0x5` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF`), or `0x15` with "Do not process subsequent rules" ticked |
 | Out of Office Assistant's AutoReply rule | `0xD` ([§7](#7-the-autoreply-rule)) |
+| Folder Assistant, with Delete | `0x11` (`ST_ENABLED`, `ST_EXIT_LEVEL`) |
+| Folder Assistant, with Return to Sender, Forward or Reply with | `0x1` (`ST_ENABLED`) |
 
 **Turning a rule on and off.** Each rule in the window's list has a check box at its left. A click on the box, or Space or the Select key on a selected rule, turns the rule off or on: it clears or sets `ST_ENABLED` and leaves the other bits alone. A rule in error (`ST_ERROR`) can't be turned on or off in this way. Another client's rule that was off (`0x14`) was turned on with Space.
 
@@ -157,6 +174,12 @@ These states were seen:
 * Changing a saved rule's state, as the assistants do when an action fails ([§8](#8-running-actions-on-the-client)), is a `ROW_MODIFY` with only `PR_RULE_ID` and `PR_RULE_STATE`.
 * A saved rule that was edited or numbered again in the window is a `ROW_MODIFY` with the six properties above and `PR_RULE_ID`. An edited rule keeps its sequence. Because the row is changed in place, a rule that another client wrote with `PR_RULE_NAME` and `PR_RULE_PROVIDER_DATA` keeps both when it is edited, in either assistant.
 * A rule that wasn't changed isn't written. Another client's rule opened in the window, with OK and nothing changed, was left as it was.
+
+**Editing in two places at once.** The assistants have a message for a folder whose rules are already open in an assistant: "Rules for this folder are currently being edited elsewhere and cannot be edited here at the same time." It covers only one program, because the record of an open assistant isn't shared between programs, and nothing is sent to the server. MS-OXORULE defines no lock on a folder's rules either (MS-OXORULE 3.2.5.2). No user action was found that shows the message:
+
+* While an assistant or the Rules Wizard window is open in Outlook 97, every Outlook window is disabled, so a second assistant can't be opened from another window. No message is shown.
+* In the Exchange client, while the Inbox Assistant is open, every viewer window is disabled in the same way. Starting the Exchange client again passes its command line to the running copy, which says "A new window could not be opened.  A dialog box is open. Close it and then try again.", and the new copy ends.
+* Two programs, such as Outlook 97's Out of Office Assistant and the Exchange client's Inbox Assistant on the same mailbox, or the Out of Office Assistant on two computers, can be open at once, with no message. Each OK writes only its own changes, so both new rules were kept. Each assistant numbered its rule from its own list: on two computers both Out of Office rules got the sequence `100`, and with the two programs the Inbox Assistant's rule and the Out of Office Assistant's rule each got `100`.
 
 ## 4. Conditions
 
@@ -188,7 +211,14 @@ The Edit Rule dialog's condition boxes make these restrictions:
 * A name typed in From or Sent To that the address book doesn't have, with OK clicked without Check Names, is kept as text in the same way. From gives `RES_CONTENT` (`0x50001`) on `PR_SENDER_NAME`. Sent To gives a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` around `RES_CONTENT` (`0x50001`) on `PR_DISPLAY_NAME`. Neither has a `RES_COMMENT`.
 * Several people give a `RES_OR`.
 
-**Combining.** Sent To, "Sent directly to me" and "Copied (Cc) to me" are one `RES_OR`: a message passes if it meets any of them. With only the last two, the `RES_OR` is `PR_MESSAGE_CC_ME` and then `PR_MESSAGE_TO_ME`. With Sent To and "Sent directly to me", it is the `PR_MESSAGE_TO_ME` test and then the recipient test. Everything else is joined with `RES_AND`: Subject, From and "Sent directly to me" give a `RES_AND` in that order. A box left empty adds nothing, and a single test isn't wrapped in `RES_AND` or `RES_OR`.
+**Picking people.** From... opens the address book as "Choose Sender", and Sent To... and Forward's To... open it as "Choose Recipient". A person picked there gives the same bytes as the name typed and resolved with Check Names. A name already resolved in the box stays, and the pick is added after it. A contact picked from Outlook's Contacts folder is written with the Contacts address book's entry ID, which holds the Exchange store's short-term entry ID for the contact (flags `0xEF`). In the run, the word at byte 22 of that inner entry ID was `0` in the rule and `3` when the Contacts table was read again later.
+
+**Personal distribution lists.** A personal distribution list in From, Sent To or Forward's To is refused when Edit Rule's OK is clicked, not at Check Names. A dialog titled "Add Personal Distribution List" says "Friends is a personal distribution list, which may not be used with this feature.  Would you like to use the individual members of Friends instead?" (two spaces after the full stop), with OK and Cancel.
+
+* OK puts the list's members in its place. From gets a `RES_OR` of one person comment for each member, with the member's entry ID as the list's contents table gives it (flags `0xBF` and the Personal Address Book's provider UID `b53bc2c02c77101aa1bc08002b2a56c2`), the display name, `DT_MAILUSER`, and the `PR_SENDER_SEARCH_KEY` test, such as `SMTP:CAROL@EXAMPLE.COM`. Sent To puts the same comments inside the `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS`, testing `PR_SEARCH_KEY`. Forward gets one recipient for each member, with `PR_RECIPIENT_TYPE` `MAPI_TO`. In the Out of Office Assistant run, the rule's state was `0x5`.
+* Cancel returns to Edit Rule with the list still in the box, and the next OK asks again.
+
+**Combining.** Sent To, "Sent directly to me" and "Copied (Cc) to me" are one `RES_OR`: a message passes if it meets any of them. With only the last two, the `RES_OR` is `PR_MESSAGE_CC_ME` and then `PR_MESSAGE_TO_ME`, in the Folder Assistant too, whose boxes are "Sent directly to" and "Copied (Cc) to". With Sent To and "Sent directly to me", it is the `PR_MESSAGE_TO_ME` test and then the recipient test. Everything else is joined with `RES_AND`: Subject, From and "Sent directly to me" give a `RES_AND` in that order. A box left empty adds nothing, and a single test isn't wrapped in `RES_AND` or `RES_OR`.
 
 **Only items that do not match.** This option, in the Advanced dialog, wraps the whole condition in `RES_NOT`, including the Advanced part.
 
@@ -204,7 +234,9 @@ A rule with every box of the Edit Rule dialog filled in, saved, opened again and
 
 Other restrictions, which another client can write, are handled in two ways:
 
-* Any other `RES_PROPERTY`, such as `PR_MESSAGE_TO_ME` `RELOP_EQ` `1`, makes the window say "The Out Of Office Assistant could not be displayed. The rule is too complex to be implemented." when it opens, and the rule is left on the server as it was. That was run in the Out of Office Assistant.
+* Any other `RES_PROPERTY`, such as `PR_MESSAGE_TO_ME` `RELOP_EQ` `1`, makes the window say "The Out Of Office Assistant could not be displayed. The rule is too complex to be implemented." when it opens, and the rule is left on the server as it was. That was run in the Out of Office Assistant, with `PR_MESSAGE_TO_ME` `RELOP_EQ` `1`, `RES_PROPERTY` on `PR_READ_RECEIPT_REQUESTED`, and `PR_MESSAGE_CC_ME` with `RELOP_EQ` or with the value true. The Folder Assistant says "The Folder Assistant could not be displayed. The rule is too complex to be implemented."
+* The same message comes for a `RES_CONTENT` on `PR_DISPLAY_TO`, and for a `RES_OR` whose first member is a `RES_AND` or a `RES_NOT`. Each rule was left on the server as it was.
+* A `RES_CONTENT` on `PR_DISPLAY_NAME`, a selected-forms comment (kind `3`) at the top of the restriction, and a `RES_OR` of `PR_MESSAGE_CC_ME` then `PR_MESSAGE_TO_ME` were shown with no message.
 * Other restriction types, such as `RES_EXIST`, `RES_SIZE` and `RES_COMPAREPROPS`, are dropped without a message. The rule is listed with no conditions, and its row on the server stays as it was until the rule is edited. Edit Rule then shows no condition, and OK asks "This rule will fire for all incoming messages.  Is this what you want?" (two spaces after the full stop). Yes saves the rule with no restriction, which the Exchange client sends as the byte `0xFF` ([§7](#7-the-autoreply-rule)), so the rule then matches every message.
 
 ### The comments
@@ -238,6 +270,13 @@ The Advanced dialog makes these restrictions:
 In the Inbox Assistant, Only unread items is greyed out, so its rules never have this test. It is greyed out in the Folder Assistant too.
 
 So "At least 5 KB" means "more than 4 KB".
+
+The values' tags have the property ID `0x0001` (`0x00010040`), as in all the assistants' values. A message delivered in the last 30 seconds of the To day doesn't match. The date box's first field is the day. A rule opened again in Edit Rule shows its dates in the boxes.
+
+OK in the Advanced dialog checks the sizes and dates. Each message starts with the text the dialog uses for form properties, although the error is in another box, and the dialog stays open:
+
+* At least more than At most, or At most `0`: "You must enter criteria for the Custom Properties field(s) you selected. The specified message sizes are not valid."
+* A From date later than the To date: "You must enter criteria for the Custom Properties field(s) you selected. The date in the From box cannot be later than the date in the To box."
 
 The dates are local days. Each time is a local time, saved in UTC: with the clock at UTC−5, the start of 31 December is saved as 05:00 UTC, and with it at UTC+10 the start of 1 January is 14:00 UTC on 31 December. Both date boxes start on today's local date. This was seen by running Outlook 97 with the CD's Exchange client.
 
@@ -381,7 +420,7 @@ So the Edit Rule dialog of the Inbox and Out of Office Assistants never writes `
 
 **Order.** With several boxes ticked, Copy to, Forward and Alert with gave `OP_COPY`, `OP_FORWARD` and `OP_DEFER_ACTION`, in that order. The order of the rule's text in the window is in [§10](#10-rule-descriptions).
 
-**Alert Actions.** Alert with needs "Notify with the text" or a sound. OK in the Alert Actions dialog with neither says "You must take an alert action or press cancel".
+**Alert Actions.** Alert with needs "Notify with the text" or a sound. OK in the Alert Actions dialog with neither says "You must take an alert action or press cancel". Sound... opens an Open dialog for Wave Files (`*.WAV`), and Test plays the chosen file, asynchronously. OK with Play ticked and no file says "The alert action could not be set. You have requested a sound alert. You must specify a .WAV file for a sound alert.", and the dialog stays open.
 
 ### Reply templates
 
@@ -660,7 +699,12 @@ The server, not the assistants, runs these rules. MS-OXORULE says what a server 
 * **Suppressing replies.** MS-OXORULE says a server sends no AutoReply when the message's `PidTagAutoResponseSuppress` (`0x3FDF0003`) has `0x10`, and no other reply when it has `0x20`.
 * **Reply with.** `OP_REPLY` names its template in the same form. The reply had the template's subject and text.
 * **Return to Sender.** The item didn't stay in the public folder. The sender got a report whose one recipient row is the folder, with "The message delivery was denied for other reasons". Outlook 97 opened such a report in its report form: "Your message did not reach some or all of the intended recipients", with the original subject and the recipient not reached. A message Outlook 97 sends has `PR_SUBJECT_PREFIX` and `PR_NORMALIZED_SUBJECT` but no `PR_SUBJECT`. MS-OXCMSG makes `PidTagSubject` the two joined, and that is the report's original subject.
-* **Moderated folders.** The server put the sender's directory entry ID in `PR_ACTIVE_USER_ENTRYID` (`0x66520102`), the property that "sent by a moderator" tests, as [§1](#moderated-folders) infers. An item from someone else was forwarded, answered from the template on behalf of the folder, and deleted. A moderator's item stayed, with `PR_INTERNET_APPROVED` set to the forward address's SMTP address. With a distribution list as moderator, an item from a member of the list stayed.
+* **The Folder Assistant's rules.** MS-OXORULE 3.2.5.1 says the server runs a public folder's rules on a message posted to the folder. The Folder Assistant's rules were run on mail sent to a public folder's address:
+  * Delete removed the message, as MS-OXORULE 3.2.5.1 says the server must. The message's `PR_SENDER_SEARCH_KEY` was the sending mailbox owner's, which MS-OXOMSG 3.3.5.1.3.2 says the server sets on submission.
+  * Return to Sender took the message out of the folder and sent its sender the report "Undeliverable: hello" (MS-OXORULE 3.2.5.1; MS-OXOMSG 1.1, 2.2.1.60 and 2.2.2.1; MS-OXCMSG 2.2.1.46). It reached the sender's Inbox because a new mailbox's Receive folder table sends `Report.IPM` there (MS-OXCSTOR 3.2.3).
+  * Forward, with flavor `0`, kept the message in the folder, and one message reached the recipient (MS-OXORULE 3.2.5.1).
+  * Reply with kept the message and sent the sender one reply (MS-OXORULE 3.2.5.1 and 2.2.5.1.1).
+* **Moderated folders.** The moderator rules run on posts in the folder, including Outlook 97's own (MS-OXORULE 3.2.5.1). "Sent by a moderator" tests `PR_ACTIVE_USER_ENTRYID` (`0x66520102`), which Outlook 97 doesn't set when it posts ([§1](#moderated-folders)), and no Microsoft document says what a server puts in it. MS-OXCDATA 2.12.9.1 says a restriction on a property that doesn't exist has an undefined result. So the documents don't say which posts the moderator rules forward, answer and delete, and which they keep with `PR_INTERNET_APPROVED` set.
 * **Opening the replies.** The AutoReply and the Reply with reply opened in Outlook 97's message form, from the mailbox's owner, with the template's text. The AutoReply template has no subject, so its reply showed as "Untitled".
 * **The delegate rule.** MS-OXORULE says `OP_DELEGATE` sends the message again with the user's `PidTagReceivedRepresenting*` properties and `PidTagDelegatedByRule`. A meeting request for Kim reached Lee from Pat, with Kim as received representing. The rule's test of `PidTagDelegatedByRule` stops a delegated copy from being delegated again. A Private meeting request and an ordinary message weren't delegated. With "Send meeting requests and responses only to my delegates, not to me", `OP_DELETE` removed Kim's copy.
 * **Meeting requests from Outlook 97.** Sam's Outlook 97 sent Kim a meeting request through the server. Kim got it, and the delegate rule sent Lee a copy. Kim and Lee each opened theirs in Outlook's meeting form, "Planning - Meeting", with Sam Hill as organizer.

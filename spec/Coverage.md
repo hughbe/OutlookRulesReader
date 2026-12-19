@@ -34,6 +34,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Every parameter layout: every Outlook 97 sample came back byte for byte | Ran it | [Rules §8](Rules.md#8-parameters) |
 | The order Outlook 97 writes the elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
 | Streams it can't read, and streams that end early | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| Strings written on Japanese Windows (code page 932) and on code page 1252 | Ran it | [Rules §2.2](Rules.md#22-string) |
 
 ### 1.2 Where the rules are kept
 
@@ -46,6 +47,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Files Outlook 97 can't open or read when it starts: open in another program, partly locked, read-only, and empty | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | No save when Outlook 97 starts or exits | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| A profile name with double-byte characters, and the names MAPI refuses | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| A profile, or the rules' profile section, that the user can read but not write | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
+| Saves and exports on a full disk on Windows 95 | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | Rules Outlook 97 makes itself | Not in this version | [Storage §2.1](Storage.md#21-by-version) |
 
 ### 1.3 Running rules
@@ -70,6 +74,9 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | A failing action: RunError, Enabled and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 | Actions that fail on a full disk or with the Exchange server stopped, and the New Item Alert window's Open with the server stopped | Ran it | [Running §5](Running.md#5-errors) |
 | "From" for an address without a search key, by the sender's name | Ran it | [`0x00CB`](Elements/0x00CB.md#running) |
+| A category lost when the server can't be reached as the run saves the message | Ran it | [Running §5](Running.md#5-errors) |
+| The New Item Alert window's Open for each kind of message, and for a message deleted from Personal Folders | Ran it | [`0x0130`](Elements/0x0130.md#running) |
+| Rules files and server rules written on Windows 95 | Ran it | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 
 ### 1.4 The Exchange server
 
@@ -84,9 +91,12 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The client and server conflict check when the window opens, also with the CD's Exchange client | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Taking its rules off the server after a file it can't read | Ran it | [Storage §3](Storage.md#3-outlook-97s-rules-file) |
 | The Exchange server unavailable: when Outlook starts (Retry and Work Offline), at OK, during the upload, and for deferred action messages | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
-| Starting Outlook again after Work Offline, to reach the server | Not checked | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| Starting Outlook again after Work Offline, to reach the server | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | Deferred action messages another client changed or deleted, and an original another client moved | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Server rules another client wrote that Outlook 97 can't copy, converted and read back | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Two computers' Rules Wizard windows open at once | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
+| Rule names and words in code page 932, uploaded and read back | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [§5](ServerRules.md#5-reading-server-rules-back) |
+| Profiles with no message store, no default store, or the Exchange service removed | Ran it | [Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard) |
 
 ### 1.5 The Inbox Assistant
 
@@ -131,7 +141,17 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | Names not resolved, the order of combined tests and of several actions | Ran it | [Exchange assistants §4](ExchangeAssistants.md#4-conditions), [§6](ExchangeAssistants.md#6-actions) |
 | The Out of Office text left empty, typed while in the office or changed, and the question at logon | Ran it | [Exchange assistants §7](ExchangeAssistants.md#7-the-autoreply-rule) |
 | The reply template's GUID in a "Reply with" rule | Ran it | [Exchange assistants §6](ExchangeAssistants.md#reply-templates) |
-| Two clients editing the same folder's rules at once | Read the code | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
+| Two clients editing the same folder's rules at once: two windows of one program, two computers, and Outlook 97 next to the CD's Exchange client | Ran it | [Exchange assistants §3](ExchangeAssistants.md#3-rule-properties) |
+| The address book pickers, and a contact from Outlook's Contacts | Ran it | [Exchange assistants §4](ExchangeAssistants.md#4-conditions) |
+| The refusal of a personal distribution list, and using its members | Ran it | [Exchange assistants §4](ExchangeAssistants.md#4-conditions) |
+| The Advanced dialog's checks of sizes and dates, and the Received dates read back | Ran it | [Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions) |
+| The Alert Actions dialog's sound file, Test, and the check for a missing file | Ran it | [Exchange assistants §6](ExchangeAssistants.md#6-actions) |
+| Other clients' rules the Out of Office Assistant and the Folder Assistant call too complex | Ran it | [Exchange assistants §4](ExchangeAssistants.md#reading-a-rule-back) |
+| The Folder Assistant's actions, states and numbering, and the moderator rules in its list | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders), [§3](ExchangeAssistants.md#3-rule-properties) |
+| The Folder Assistant's rules on mail sent to a public folder: Delete, Return to Sender, Forward and Reply with | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| A post made in a moderated folder by Outlook 97 | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| Which posts a moderated folder's rules match | Not checked | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| The assistants on Windows 95 | Ran it | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
 
 ### 1.6 Making and editing rules
 
@@ -190,6 +210,10 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
 | [§30 Outlook 97 stops converting and reading back server rules at one it can't copy](OutlookBugs.md#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
+| [§32 Outlook 97 loses a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
+| [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
+| [§34 Outlook 97 doesn't save its rules file when it can't write its profile section](OutlookBugs.md#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section) | Ran it |
+| [§35 Outlook 97 can split a double-byte character in its rules file's name](OutlookBugs.md#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name) | Ran it |
 
 ## 2. Elements and parameters
 
