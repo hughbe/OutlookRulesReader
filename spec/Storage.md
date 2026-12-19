@@ -117,6 +117,10 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
+On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
+
+MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`, with "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too. So on Japanese Windows a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused). Kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
+
 **Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open)):
 
 * A file another program has open for writing can't be opened, even when that program lets others write it too.
@@ -134,6 +138,8 @@ Outlook 97 then goes on as if the profile had no rules, and the Rules Wizard win
 * In a profile that has never saved rules, the section doesn't exist. Outlook 97 then starts with no rules and doesn't open the file, even when one is there.
 * It makes the section the first time it saves rules. From then on the file is read.
 * This was run on Windows Messaging's own MAPI.
+* MAPI opens a profile's registry key, and each profile section's key, with full access (`KEY_ALL_ACCESS`), whatever Outlook asks for. A profile whose key the user can read but not write can't be used at all: Outlook 97 says "An unexpected error has occurred." and then "Unable to open the Outlook window. You don't have appropriate permission to perform this operation.", and ends.
+* When only the Rules Wizard's section can't be written, Outlook 97 starts but can't open the section. The Rules Wizard window asks about the conflict with the server's rules every time it opens, and its OK doesn't write the rules file ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section)).
 
 **Saving.** Outlook 97 saves the rules file only when the Rules Wizard window's OK saves changed rules and when Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)). It doesn't save when it starts or exits, or after rules run ([Running §5](Running.md#5-errors)).
 
@@ -142,6 +148,7 @@ To save, Outlook 97 deletes the file, creates it again, letting no other program
 * A read-only file, or one another program has open without letting others delete it, can be neither deleted nor created again. The file keeps the rules it had.
 * On a full disk, deleting the old file frees its space first. A save that needs no more disk clusters than the old file took works.
 * On a full disk, a save that needs more clusters than the old file, or the first save of a profile, leaves a file of 0 bytes. The rules saved before are lost ([Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)), and the next start reports the empty file as a stream that ends early (below).
+* On Windows 95, where a write to a full disk writes the part that fits and reports success, such a save leaves the part of the stream that fits instead. A save that grew the file from 621 to 4506 bytes left its first 4096 bytes. The next start reports the cut file as a stream that ends early, and the next save writes a new file. The first save of a profile left 0 bytes, as on Windows NT.
 
 **A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
 

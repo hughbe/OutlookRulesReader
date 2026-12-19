@@ -288,6 +288,8 @@ MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. No version writes t
 * a short rule name with the 4-byte length (`0xFF`, `0xFFFF`, then Length32) loads too;
 * Export Rules writes both names back with a 1-byte length, as ANSI ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
+A String8 is in the ANSI code page of the computer that wrote it, and nothing in the file names that code page, so a reader has to know it from elsewhere. English Outlook 97 on Japanese Windows NT 4.0 (code page 932) writes Japanese text as its 932 bytes, and the length counts bytes, not characters. 予算会議 (four characters) is written as `08 97 5C 8E 5A 89 EF 8B 63`. The trail byte `5C` of 予, which has the value of a backslash, is written unchanged. Lengths and offsets that depend on a string's size, such as those in an address block ([AddressParameter](Parameters/AddressParameter.md)), change with it. A rule with only Latin text was written byte for byte the same on code pages 932 and 1252 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
 In this document, **String** means "String8 in the ANSI generations and StringW in the Unicode generation" ([§3.1](#31-generations)). Outlook 2002–2013 decide this per version: a String is UTF-16 from version 1000000 and ANSI below it. StringW and String8 mean that encoding in every generation.
 
 ### 2.3 Counted entry ID

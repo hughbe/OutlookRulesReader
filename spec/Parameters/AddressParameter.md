@@ -44,7 +44,7 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its prop
 | Field | Size | Description |
 |---|---|---|
 | PropTag | 4 | A property tag: the type in the low 16 bits and the ID in the high 16 bits ([MS-OXCDATA](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxcdata) §2.9). |
-| AlignPad | 4 | `dwAlignPad`. Uninitialised memory. Readers MUST ignore it; writers SHOULD preserve it when rewriting a file. |
+| AlignPad | 4 | `dwAlignPad`. Uninitialised memory. Readers MUST ignore it; writers SHOULD preserve it when rewriting a file. In a forward recipient's `PT_ERROR` and `PT_LONG` properties, Outlook 97 wrote `0` on Windows NT 4.0 and `0x6C119648` on Windows 95, with the same rule. |
 | Value | 8 | `union _PV`. Its encoding depends on the property type (below). |
 
 | Type | Value encoding |

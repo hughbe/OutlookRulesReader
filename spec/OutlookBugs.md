@@ -32,6 +32,10 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
 * [30. Outlook 97 stops converting and reading back server rules at one it can't copy](#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy)
 * [31. The Exchange assistants write an unset reply template GUID](#31-the-exchange-assistants-write-an-unset-reply-template-guid)
+* [32. Outlook 97 loses a category when the server goes down as a rule runs](#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs)
+* [33. Outlook 97 crashes choosing document properties in a profile with no default store](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)
+* [34. Outlook 97 doesn't save its rules file when it can't write its profile section](#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section)
+* [35. Outlook 97 can split a double-byte character in its rules file's name](#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -329,7 +333,13 @@ The check reads the box as a floating-point number, while the save reads only th
 * A save that needed one more cluster than the old file, which was 621 bytes, left a file of 0 bytes.
 * Outlook 97 started on a file of 0 bytes said "There was an error reading your rules:  An attempt was made to access  past its end." and went on with no rules. The next OK, with room on the disk, wrote a normal file.
 
-**For a reader or writer.** A rules file of 0 bytes in the Windows directory can be what is left of Outlook 97's rules after a full disk. It holds no rules to recover.
+On Windows 95 a write to a full disk writes the part that fits and reports success, where Windows NT fails the whole write. So the save that needs more clusters than the old file leaves the file cut short where the disk ran out, again with no message. Outlook 97 was also run on Windows 95:
+
+* The first save left a file of 0 bytes, as on Windows NT.
+* A save that grew the file from 621 bytes (one cluster) to 4506 bytes left its first 4096 bytes, which fill the cluster the deleted old file freed.
+* Outlook 97 started on that file said "There was an error reading your rules:  An attempt was made to access  past its end." and went on with no rules. The next OK wrote a new file of 164 bytes.
+
+**For a reader or writer.** A rules file of 0 bytes in the Windows directory can be what is left of Outlook 97's rules after a full disk. It holds no rules to recover. On Windows 95 the file can instead end after a multiple of 4096 bytes, part of the way through a rule. Readers SHOULD refuse it as a file that ends early.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors".
 
@@ -371,6 +381,7 @@ Either way, the rules that were in the file are lost if the window saves after t
 * Export Rules of 108 bytes to a disk with no free space showed the full-disk message and left a file of 0 bytes.
 * Export Rules of 4450 bytes to a disk with one free cluster showed the same message and left the export's first 4096 bytes, which end inside a rule's name.
 * Import Rules of a file with a locked range showed the improper-format message and added no rules.
+* On Windows 95, Export Rules showed the same message, "Export:file open failed due to: Disk full while accessing C:\FULL.RWZ.". With no free space it left a file of 0 bytes, and with room for one cluster it left the export's first 4096 bytes. On Windows 95 the write itself reports success, and the Rules Wizard finds the short count and reports the full disk.
 
 **For a reader or writer.** A file that ends after a multiple of 4096 bytes, part of the way through a rule, can be an export cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
 
@@ -432,3 +443,55 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 **For a reader or writer.** A reader SHOULD NOT expect an assistant's reply GUID to match its template. **[Inferred]** A server that finds the template by the GUID, as MS-OXORULE describes, doesn't find it for these rules.
 
 **Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97).
+
+## 32. Outlook 97 loses a category when the server goes down as a rule runs
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 collects the changes a rule's actions make to the message, such as "assign it to the *category* category" ([0x0133](Elements/0x0133.md#running)), and writes them once when the run ends ([Running §2](Running.md#2-processing-the-rules)). When the message is in the Exchange mailbox and the server can't be reached, that save fails with `MAPI_E_NETWORK_ERROR` (`0x80040115`), and Outlook 97 ignores the failure. The message keeps no category, no row is added to Rules in Error, no message is shown, and the rule stays on. When the server comes back, nothing runs the rule on the message again.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client. With "sent to Bob Jones, assign it to Business", the server was stopped as Outlook read the message's recipients. The rule still matched, and the save at the end of the run failed. With "with Budget in the subject, assign it to Business", the server was stopped at the save itself. In both runs the mail had no category and Outlook showed nothing. With the server up, the first rule gave the mail the Business category.
+
+**For a reader or writer.** None. The rules file is unchanged.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+
+## 33. Outlook 97 crashes choosing document properties in a profile with no default store
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** The chooser of "with selected properties of documents or forms" ([0x00DF](Elements/0x00DF.md)) opens the profile's default store. When the profile has no default store, the open fails with `MAPI_E_NOT_FOUND` (`0x80040107`), and Outlook 97 uses the store it didn't get. The access violation ends Outlook 97. The chooser of "uses the *form name* form" ([0x00E4](Elements/0x00E4.md)) doesn't open the default store and works.
+
+**Checked.** This was seen by running Outlook 97 with two profiles. In the first, the Exchange service had been removed, and the Personal Folders left weren't the default store. In the second, the only Personal Folders service was removed while Outlook ran, which left the stores table empty. In both, opening the condition's Document or Form Properties dialog ended Outlook 97.
+
+**For a reader or writer.** Nothing in the rules file causes this.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+
+## 34. Outlook 97 doesn't save its rules file when it can't write its profile section
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all. Outlook 97 then behaves in these ways:
+
+* The Rules Wizard window can't tell that this profile wrote the server's rules, so it asks about the conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)) every time it opens, even when the rules are the same.
+* Client says "There are no rules in your current selection. Do you wish to proceed?", and the window starts with no rules. The rules in the rules file aren't shown.
+* OK opens the section before it writes the rules file. When that fails, it doesn't write the file, and shows no message. The rules made or changed in the window are lost on the client. With Server, OK still uploads them to the server.
+
+**Checked.** This was seen by running Outlook 97 with the CD's Exchange client, with the Rules Wizard's profile section key (`f86ed2903a4a11cfb57e524153480001`) made read-only for the user. Every open of the section failed with `MAPI_E_NO_ACCESS` (`0x80070005`). After OK, the rules file was byte for byte the file that was there before. With the profile's own key read-only, Outlook 97 didn't start ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
+
+**For a reader or writer.** None. The rules file is unchanged.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+
+## 35. Outlook 97 can split a double-byte character in its rules file's name
+
+**Versions.** Outlook 97. Later versions weren't checked.
+
+**What happens.** Outlook 97 names its rules file after the profile, and replaces the characters a file name can't hold ([Storage §3](Storage.md#3-outlook-97s-rules-file)). On a double-byte code page such as 932 (Japanese), it means to keep each lead byte with its trail byte. Its test of whether a byte is a lead byte looks at the low byte of the string's address in memory instead of the character. So whether a trail byte is kept or replaced depends on where the name is in memory, not on the name. A trail byte with the value of a character a file name can't hold, such as `|` (`0x7C`), can be replaced with a space, which leaves a lead byte followed by a byte that doesn't make a character.
+
+**Checked.** This was seen by running English Outlook 97 on Japanese Windows NT 4.0 (code page 932), with the profile 漾烟 (`E0 40 E0 7C`). Outlook 97 created the rules file `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`: the trail byte `7C` of 烟 was replaced with a space. The rules in the file were written correctly.
+
+**For a reader or writer.** On a double-byte code page, the name of Outlook 97's rules file can differ from the profile's name in more characters than [Storage §3](Storage.md#3-outlook-97s-rules-file) lists.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
