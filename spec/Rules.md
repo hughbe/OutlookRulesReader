@@ -128,6 +128,7 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
 
 * **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`.
   * Outlook 97 keeps the file in the Windows directory instead, at `<Windows directory>\<ProfileName>.rwz`, and makes the profile name a safe file name first ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
+  * Outlook 98 was run, and kept its file at `%APPDATA%\Microsoft\Outlook\<ProfileName>.RWZ`. Its own copy has the layout of its exports, with a turned-off rule named `#NET FOLDERS#` first ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
   * Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)).
   * When a store has no rules message yet, Outlook 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
 
@@ -395,7 +396,7 @@ Stamps 960706–970811 also cover pre-release builds whose footer or folder fiel
 How each version of Outlook recognises a stream:
 
 * **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-* **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102.
+* **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102. Run, it imported Outlook 97's export of every element with every value, including the document properties' MatchIfMissing, which only streams of version 970102 or later have ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
 * **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
 * **Outlook 2003** does the same with 1100000 in place of 1000000: any stamp above 1100000 is read with the Outlook 2003 layout and kept as 1100000.
@@ -535,7 +536,7 @@ What a new profile starts with:
 
 | Version | VersionStamp | Unknown1–3, ClearCategoriesRuleCreated | ServerRulesOutOfDate, ServerUpdateMode | Inbox Assistant fields |
 |---|---|---|---|---|
-| Outlook 98 | — | `0` | `0`, `2` (Automatically) | `1`, `1` |
+| Outlook 98 | 970812 | `0` | `0`, `2` (Automatically) | `1`, `1` |
 | Outlook 2000 | 970812 | `0` | `0`, `2` (Automatically) | `1`, `1` |
 | Outlook 2002 | 1000000 | `0` (Unknown1 always written as `0`) | always written as `0` | `1`, `1` |
 | Outlook 2003 | 1100000, WriterVersion `0x0010C8E0` | `0` | always written as `0` | `1`, `1` |
@@ -548,11 +549,13 @@ What a new profile starts with:
 | Outlook 2024 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
 | Microsoft 365 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
 
+Outlook 98's row was seen by running it: in a new profile with an Exchange mailbox, every file it wrote, its own copy and its exports, had these values ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+
 ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode in the samples depend on the writer, not the target format:
 
 | Writer | (ClearCategoriesRuleCreated, ServerRulesOutOfDate, ServerUpdateMode) |
 |---|---|
-| Outlook 98 / 2000 | (0, 1, 2) |
+| Outlook 98 / 2000 | (0, 1, 2) in the samples. Outlook 98, run with an Exchange mailbox and automatic updates, wrote (0, 0, 2) in its own copy and in every export, including exports made before its first upload. |
 | Outlook 2002 | (kept, 0, 0) |
 | Outlook 2003 | (kept, 0, 0) |
 | Outlook 2007 | (1 once it has made its Clear categories rule, 0, 0) |
@@ -585,13 +588,16 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * Every Outlook 97 sample has the tab, and samples from later versions sometimes do.
 * Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it.
 * Outlook 97's wizard and its Rename accept names of up to 256 characters, before the template is added, and Rename keeps a tab typed into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
-* Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. (Outlook 98 still keeps the template name in memory.)
+* Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. (Outlook 98 still keeps the template name in memory.) Outlook 98 did this when run: Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
 **Enabled, RunError and ServerRule in Outlook 97.** Outlook 97 keeps any value of these three fields, for example `2` or `0xFFFFFFFF`, and writes it back unchanged.
 
 **RunError.** Outlook 98 stores the failing action's HRESULT here, Outlook 2000–2007 store `1`, and Outlook 2010 and later write `0` or `1` whatever they read. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
 
 **ServerRule.** Outlook sets it to `1` once it has written the rule to the Exchange server's rules table, and back to `0` when that fails or the server rules are rebuilt ([Server rules §2](ServerRules.md#2-uploading-rules)).
+
+* Outlook 98, run with automatic updates, set it at the Rules Wizard window's OK on every rule for received messages, including client-only rules and its turned-off `#NET FOLDERS#` rule. Its rules for sent messages kept `0` ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+* Outlook 98's Export Rules writes the value the rule has: `0` before the first upload and `1` after it ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
 **Flags.**
 
@@ -728,6 +734,7 @@ Observed values:
 
 * Status is null in 231 of 291 samples: those rules were never synchronized with an Exchange server.
 * A valid timestamp of `-109205.0` is 1601-01-01 00:00, the `FILETIME` epoch. It is a zero `FILETIME` converted to an OLE date, and means "never saved".
+* When Outlook 98 was run, its exports made before the first upload had `-109205.0`, and its own copy, written at the upload, had the time of the upload. An export made after an upload had the own copy's Timestamp ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 * Several Outlook 2000 samples hold `-649728.2264`, about the year 120 AD. **[Inferred]** This is garbage: an uninitialised value or a conversion bug.
 
 ---
@@ -787,7 +794,7 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 
 | ID | UI text | Parameter |
 |---|---|---|
-| [`0x00C8`](Elements/0x00C8.md) | where my name is in the To box ("sent directly to me" in Outlook 97) | — |
+| [`0x00C8`](Elements/0x00C8.md) | where my name is in the To box ("sent directly to me" in Outlook 97 and 98) | — |
 | [`0x00C9`](Elements/0x00C9.md) | sent only to me | — |
 | [`0x00CA`](Elements/0x00CA.md) | where my name is not in the To box | — |
 | [`0x00CB`](Elements/0x00CB.md) | from *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |

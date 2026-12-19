@@ -31,6 +31,8 @@ A rule can run on the Exchange server only if all three of these hold (Outlook 9
 
 Otherwise Outlook 97 warns that the rule "is a client-only rule, and will process only when Outlook is running". Such a rule still goes to the server, which hands each message it matches back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 already does this, and so does every later version. Outlook 97 doesn't upload a rule that is turned off, or one that runs "after I send the message" ([§2](#2-uploading-rules)). Outlook 2003 and later use the same three tests to decide which rules the server can run entirely by itself ([Running §2](Running.md#2-processing-the-rules)).
 
+Outlook 98's wizard, when run, gave a shorter warning: "This rule, "*name*,' is a client-only rule, and will process only when Outlook is running." It warned for every rule for sent messages, and for a rule for received messages with an element that its definitions mark client-only ([Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule)). A rule with no action wasn't tried. The text closes the quote around the name with a single quote ([Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)).
+
 ## 2. Uploading rules
 
 Outlook writes each rule to the Inbox's server rules table as a MAPI rule ([MS-OXORULE](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule)) with these properties (Outlook 98):

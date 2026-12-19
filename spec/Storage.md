@@ -13,6 +13,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.2 The "Clear categories on mail" rule](#22-the-clear-categories-on-mail-rule)
   * [2.3 Outlook 98's junk filter](#23-outlook-98s-junk-filter)
 * [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
+* [4. Outlook 98's rules file](#4-outlook-98s-rules-file)
 
 ## 1. The rules message
 
@@ -69,7 +70,7 @@ Outlook creates some rules by itself: junk-mail rules and a Download Options rul
 
 ### 2.1 By version
 
-* **Outlook 98** keeps its junk filter as a hidden rule in memory, not in the file ([§2.3](#23-outlook-98s-junk-filter)). Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)).
+* **Outlook 98** keeps its junk filter as a hidden rule in memory, not in the file ([§2.3](#23-outlook-98s-junk-filter)). Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)). When run, Outlook 98 put this rule, turned off, first in every copy of the rules it saved, and left it out of its exports ([§4](#4-outlook-98s-rules-file)).
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags.
 * **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter.
   * Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
@@ -166,3 +167,32 @@ It then goes on with no rules. OK in the Rules Wizard writes no file while nothi
 
 A stream that simply ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. Some reads past the end get nothing, and Outlook goes on with the values it already holds. A read of a 4-byte value that finds only 2 or 3 of its bytes gets no message either. Outlook builds the value from those bytes and the bytes before them in its read buffer, and every later 4-byte read gives the same value. A file cut after 6 bytes, the stamp and half of the next value, loaded with no rules and no message, and the next save wrote each of the eight header values after the stamp as `0x000E0000`: the 2 bytes `00 00` and the stamp's last 2 bytes, `0E 00`. The result depends only on the stream and where it ends: with other bytes left in memory, every length gave the same result.
 
+
+## 4. Outlook 98's rules file
+
+Outlook 98 keeps its rules in a file in the user's application data folder, named after the profile: `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`. It takes the folder from Windows (`CSIDL_APPDATA`) and the name from the profile's `PR_PROFILE_NAME` (`0x3D12001E`), and adds `.RWZ`. No registry value or profile property names the file. What follows was seen by running Outlook 98 with an Exchange mailbox ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)), apart from where the path comes from, which was read from its code.
+
+**Start-up.** Outlook 98 creates the file when it starts, if it isn't there. Started with a file that an earlier run had written, it read the file's rules and showed them in the Rules Wizard window.
+
+**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). In every file of the runs the header was VersionStamp 970812, Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2` (Automatically), and both Inbox Assistant fields `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). Every rule had Flags `0` and RunError `0`.
+
+**The `#NET FOLDERS#` rule.** Outlook 98's copy always starts with a rule of its own:
+
+| Field | Value |
+|---|---|
+| Name | `#NET FOLDERS#` |
+| Enabled | `0`: turned off |
+| RunError, Flags | `0` |
+| ServerRule | `1` once the rules have been uploaded (below) |
+| Elements | `0x0190` ("apply this rule *after the message arrives*", event `0x1`), `0x0064` ("for each *message*", item type `1`), [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) (Net Folders), the last two with no parameter |
+
+* A copy that already starts with it doesn't get a second one. Outlook 98's code looks only at the name of the first rule, and adds the rule when that name isn't `#NET FOLDERS#`.
+* Export Rules leaves it out, and the Rules Wizard window doesn't show it.
+* Apart from this rule, every copy of the runs was byte for byte the export made in the same run, except for ServerRule and the footer's Timestamp in exports made before the window's OK. The upload at OK sets those two fields (below).
+* An Outlook 2000 sample holds the same rule turned on and with ServerRule `0` ([`0x00E7`](Elements/0x00E7.md#samples)).
+
+**Saving.** The window's OK wrote the file. With "Update Exchange server" set to Automatically, OK also uploaded the rules to the server. In the copy OK wrote:
+
+* each rule for received messages, including client-only rules and the turned-off `#NET FOLDERS#` rule, had ServerRule `1`;
+* each rule for sent messages had ServerRule `0`;
+* the footer's Timestamp was the time of the upload ([Rules §6](Rules.md#6-rulesfooter)).

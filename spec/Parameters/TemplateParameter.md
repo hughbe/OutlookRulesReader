@@ -31,7 +31,7 @@ The layout is the same in every version. Outlook 97 makes it with parameter kind
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x012F`](../Elements/0x012F.md#samples). |
-| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x012F`](../Elements/0x012F.md#samples). |
+| Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x012F`](../Elements/0x012F.md#samples). |
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
@@ -47,7 +47,8 @@ The wizard fills it in from a file dialog.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | The Open dialog "Select a Reply Template", for Outlook templates (\*.oft), starting in the rules' template directory. The path is kept as chosen ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98–Microsoft 365 | Not checked |  |
+| Outlook 98 | Ran it | Office's file dialog gave the template's path, which the wizard stores and shows whole, and the template's folder became the footer's TemplateDirectory, with no final backslash ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
+| Outlook 2000–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
