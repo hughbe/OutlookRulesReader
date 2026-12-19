@@ -33,7 +33,7 @@ Outlook 98 added it, and the layout is the same in every version since. Its stri
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97 | Not in this version | — | — |  |
-| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x00EB`](../Elements/0x00EB.md#samples), [`0x00EC`](../Elements/0x00EC.md#samples). |
+| Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x00EB`](../Elements/0x00EB.md#samples), [`0x00EC`](../Elements/0x00EC.md#samples). |
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | ANSI | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | ANSI | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
@@ -49,7 +49,8 @@ The list names are fixed; the junk-mail lists themselves were edited in their ow
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Not in this version |  |
-| Outlook 98–2000 | Not checked |  |
+| Outlook 98 | Ran it | The wizard stores the list name without the user choosing anything: rules finished without clicking it held "Junk Senders" and "Adult Content Senders" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
+| Outlook 2000 | Not checked |  |
 | Outlook 2002 | Read the code | The "Edit Exception List" dialog (23001) edits the junk-mail lists ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003 | Read the code | The old junk-mail lists remain, next to the new Junk E-mail Filter's options ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2007 | Read the code | The list editors (23000, 23001 and 23002) are gone ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

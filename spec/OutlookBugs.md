@@ -36,6 +36,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [33. Outlook 97 crashes choosing document properties in a profile with no default store](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)
 * [34. Outlook 97 doesn't save its rules file when it can't write its profile section](#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section)
 * [35. Outlook 97 can split a double-byte character in its rules file's name](#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name)
+* [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -495,3 +496,15 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 **For a reader or writer.** On a double-byte code page, the name of Outlook 97's rules file can differ from the profile's name in more characters than [Storage §3](Storage.md#3-outlook-97s-rules-file) lists.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+
+## 36. Outlook 98's client-only warning has mismatched quotes
+
+**Versions.** Outlook 98. Later versions weren't checked.
+
+**What happens.** When the user finishes a client-only rule, the Rules Wizard warns: `This rule, "<name>,' is a client-only rule, and will process only when Outlook is running.` The rule's name opens with a double quote and closes with a single one. Outlook 97's warning closes it with a double quote ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)).
+
+**Checked.** This was seen by running Outlook 98, for every rule that got the warning ([Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule)). `OUTLLIB.DLL` holds the text with the same quotes.
+
+**For a reader or writer.** The warning isn't stored in the rules file, so it changes nothing there.
+
+**Evidence.** [Decompilation §4.5](Decompilation.md#45-checked-by-running-it).

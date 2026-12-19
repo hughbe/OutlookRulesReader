@@ -35,6 +35,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [4.2 Exchange server rules](#42-exchange-server-rules)
   * [4.3 Client and server rules conflict](#43-client-and-server-rules-conflict)
   * [4.4 Running client rules](#44-running-client-rules)
+  * [4.5 Checked by running it](#45-checked-by-running-it)
 * [5. Outlook 2000](#5-outlook-2000)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
@@ -638,7 +639,7 @@ The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2
 | Element | Names in the earlier analysis |
 |---|---|
 | [`0x0064` for each *message*](Elements/0x0064.md) | `RuleElementUnknown0x64` |
-| [`0x00C8` where my name is in the To box ("sent directly to me" in Outlook 97)](Elements/0x00C8.md) | `RuleElementNameInToBoxCondition`, `RuleElementNameInToBoxException` |
+| [`0x00C8` where my name is in the To box ("sent directly to me" in Outlook 97 and 98)](Elements/0x00C8.md) | `RuleElementNameInToBoxCondition`, `RuleElementNameInToBoxException` |
 | [`0x00C9` sent only to me](Elements/0x00C9.md) | `RuleElementSentOnlyToMeCondition`, `RuleElementSentOnlyToMeException` |
 | [`0x00CA` where my name is not in the To box](Elements/0x00CA.md) | `RuleElementNameNotInToBoxCondition`, `RuleElementNameNotInToBoxException` |
 | [`0x00CB` from *people or public group*](Elements/0x00CB.md) | `RuleElementFromCondition`, `RuleElementFromException` |
@@ -2318,6 +2319,43 @@ The message "Your client rules have been modified more recently than your Exchan
   * Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * **Actions** (`0x6E408F3B`, switch `0x6E408FE2` for `0x012C`–`0x0142`). Each action is a method of the message being processed; copy (`0x0139`) uses the same method as move, "play a sound" (`0x0136`) has its own handler, and "stop processing more rules" (`0x0142`) is handled by the loop. `0x0134`, `0x0135`, `0x013D` and `0x0140` (hidden, no text) have no handler, as in Outlook 2003 ([§7.4](#74-running-client-rules)). After each action Outlook stores its result in RunError and sets Enabled ([Rules §5.1](Rules.md#51-ruleheader)).
 * **Reading foreign server rules back.** The restriction reader (around `0x6E781000`) recognises the same properties as Outlook 2003's ([§7.3](#73-exchange-server-rules)), except `PR_NEWSGROUP_NAME`.
+### 4.5 Checked by running it
+
+`OUTLLIB.DLL` 8.5 was run in the same x86 emulator as Outlook 97 (§3.6), as part of Outlook 98, on the MAPI that Outlook 98's setup installs: `MAPI32.DLL`, Personal Folders, the Outlook Address Book and the Exchange 5.5 client (`EMSMDB32.DLL`, `EMSABP32.DLL`, `EMSUI32.DLL`), against a model of an Exchange server built from the Exchange protocol documents. The custom action was Microsoft's `AdContac.dll`. The machine's clock started at 1 January 1996, 00:00.
+
+**The corpus.** Its first round has 102 cases, each with Export Rules' file and Outlook 98's own copy, 204 files in all (`Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)). Every element the wizard offers was put in a rule alone, for received messages and, where offered, for sent messages: 61 cases for received messages and 35 for sent ones. The other six cases are a rule with no condition for each kind of message, "stop processing more rules" after a move (`Rules_StopProcessing`), and the three Options cases below. The messages Outlook 98 showed and its description of each rule are kept with each case. This library reads, and writes back byte for byte, all 204 files (`Outlook98CorpusTests`).
+
+**The rules file** ([Storage §4](Storage.md#4-outlook-98s-rules-file)). `0x6E4546C7` builds the path from the folder `SHGetSpecialFolderLocation` gives for `CSIDL_APPDATA`, the profile's `PR_PROFILE_NAME` (`0x3D12001E`, at `0x6E4546DB`) and `.RWZ` (`0x6E455F08`). Its caller is `0x6E41AEA7`. No registry value or profile property names the file. In the runs the file was `Microsoft\Outlook\<profile name>.RWZ` under that folder, and it existed after start-up in every case.
+
+**The `#NET FOLDERS#` rule.** The name is at `0x6E406AD0`, used at `0x6E409418`, `0x6E454FA6`, `0x6E76D38A`, `0x6E77719B`, `0x6E7775B1` and `0x6E78006E`.
+
+* `0x6E454E86` asks `0x6E454F76` whether the first rule is named `#NET FOLDERS#`. If it isn't, `0x6E76D30E` builds the rule (`0x0190` event `0x1`, `0x0064` item type `1`, `0x00E7`, `0x0141`, turned off) and inserts it at index 0. `0x6E77BF82` also calls the builder.
+* Every own copy of the corpus starts with the rule, and no export has it. `Options_Own_Read_At_Start` started Outlook 98 with the own copy of `Options_Export_Import`, which already had the rule, and the copy it wrote has it once.
+* With the rule taken out, each own copy is its case's export, except ServerRule and the footer's Timestamp in exports made before the window's OK. `Outlook98CorpusTests.testOwnCopyIsTheExportAfterTheNetFoldersRule` checks this for every case.
+* Whether the upload put the turned-off rule on the server wasn't checked. Its ServerRule is `1` in every own copy.
+
+**Header, rules and footer.** In all 204 files: Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2`, both Inbox Assistant fields `1`, and every rule's Flags and RunError `0`. The template directory is `C:\TEMPLATES` in the reply template case (`Actions_0x012F`) and empty everywhere else.
+
+* Exports made before the window's OK have ServerRule `0` and a Timestamp with Status `0` and Date `-109205.0`.
+* Own copies have ServerRule `1` on rules for received messages and on `#NET FOLDERS#`, `0` on rules for sent messages, and Timestamp `35065.0`, the machine's clock at the upload.
+* The export of `Options_Own_Read_At_Start`, made after start-up with rules already uploaded, has ServerRule `1` and the own copy's Timestamp.
+* The samples written by Outlook 98 have ServerRulesOutOfDate `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). No case of the corpus wrote `1`.
+
+**What the wizard offers** ([Rules Wizard §12.1](RulesWizard.md#121-making-a-rule)). The elements on each page were read from the check list's rows, matched with the definitions' texts in table order. Received rules offered exactly the definitions whose event mask has `0x1`, apart from `0x00E9`; sent rules offered exactly those whose event mask has `0x4`. `0x00E9`'s definition (conditions table `0x6E4553C8`) has event mask `0x1`, item-type mask `0x1` and client-only `1`, like `0x00EB` and `0x00EC`, which were offered. What leaves it out wasn't found. `0x00E7`, `0x0140`, `0x0141` and `0x0143` have masks `0`.
+
+**The client-only warning** ([Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule), [Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)). The text is in `OUTLLIB.DLL` with the mismatched quotes, next to the description's "at least", "at most", "after" and "before". For rules for received messages it appeared exactly when an element's definition has client-only `1`: `0x00D7`, `0x00DF`, `0x00E5`, `0x00EB`, `0x00EC`, `0x012F`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0137`, `0x013F`, `0x0203`, `0x020B` and `0x0211`. It appeared for all 35 cases of rules for sent messages, and for `Rules_NoConditions_Sent`.
+
+**Dates** ([TimeParameter](Parameters/TimeParameter.md)). `Conditions_0x00E1` and `Exceptions_0x020D` ticked After at 15 March 1997. Both store After as `35504.9993` (35504 + 1439/1440, 23:59) and Before, not ticked, as `35504.0`.
+
+**Options and files** ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
+
+* The Options button opened dialog 2329. Dialogs 2322 and 2329 are both in `OUTLLIB.DLL`, titled "Options", with the same ten controls: 3200 "Update Exchange server", 3201–3203 Manually, Automatically and Update Now, 3204 "Import and Export", 3205 "Export Rules...", 3206 "Import Rules...", 3207 "Prompt to convert Inbox Assistant rules", OK and Cancel. Which code chooses 2329 over 2322 wasn't looked for.
+* Export Rules, Import Rules, the reply template and the sound use Office's file dialog (`MSO97.DLL`). `OUTLLIB.DLL` holds its titles "Save Exported Rules as", "Import Rules from", "Select a Reply Template" and "Select a Sound to Play", and the filter "Rules Wizard rules (\*.rwz)". Choose Form is Outlook 98's own dialog.
+* `Options_Export_Import`: two rules exported, both deleted, and the file imported; the second export was byte for byte the first.
+* `Options_Import_Outlook97`: Outlook 97's corpus file `Options/Outlook97_Options_Import_Everything.rwz`, a G0 file of five rules with every element, imported with no message, then exported. The export is 970812, and its rules, elements and values are those of Outlook 97's manifest, including ten DocumentProperty records with their MatchIfMissing. The rule names lost their template names.
+
+**Coverage.** Over the first round, `OUTLLIB.DLL`'s code ran 17,665 blocks, and 9,909 of the 12,586 branch sides on branches it reached were taken. Two ranges were counted around the code found, not by function: the Rules Wizard's windows, `0x6E76C000`–`0x6E790000`, 2,234 of 2,768 sides, and the rule objects and their storage, `0x6E404000`–`0x6E456000`, 2,764 of 3,546.
+
 ## 5. Outlook 2000
 
 The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `PFILES/MSOFFICE/OFFICE/OUTLLIB.DLL` holds the code. From Outlook 2000 on, the UI strings and dialogs are in a separate resource DLL (`1055/OUTLLIBR.DLL` for Turkish), with the same string IDs as before.

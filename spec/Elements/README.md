@@ -38,7 +38,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 
 | ID | UI text | Exception | Parameter |
 |---|---|---|---|
-| [`0x00C8`](0x00C8.md) | where my name is in the To box ("sent directly to me" in Outlook 97) | `0x01F4` | — |
+| [`0x00C8`](0x00C8.md) | where my name is in the To box ("sent directly to me" in Outlook 97 and 98) | `0x01F4` | — |
 | [`0x00C9`](0x00C9.md) | sent only to me | `0x01F5` | — |
 | [`0x00CA`](0x00CA.md) | where my name is not in the To box | `0x01F6` | — |
 | [`0x00CB`](0x00CB.md) | from *people or public group* | `0x01F7` | [AddressParameter](../Parameters/AddressParameter.md) |

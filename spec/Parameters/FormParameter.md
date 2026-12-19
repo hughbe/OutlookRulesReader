@@ -64,6 +64,7 @@ Outlook 97–2024 test the properties in order and need all of them to match. Ma
 So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0`. Pairs under two names are made only by Outlook 2003 and later, since Outlook 97's pairs repeat one name (below).
 
 * **Outlook 97**'s dialog has no control for it. For an Office document property picked from the menu, Outlook 97 writes two records: the first with MatchIfMissing `1`, then a copy with `0` with the same Field and values. Only the first property of the list gets a copy with its own PropTag; a later one's copy has another property's tag ([Outlook bugs §19](../OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)). A pair with the same PropTag behaves like one record with `0`: when the property is missing, the second record fails the condition. A form's own field gets one record, with `0` ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)).
+* **Outlook 98**, when run, wrote one record with MatchIfMissing `0` for Author chosen under Document fields in the Document or Form Properties dialog, with no copy ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). Importing Outlook 97's pairs kept both records of each ([Rules Wizard §12.3](../RulesWizard.md#123-export-import-and-options)).
 * **Outlook 2000–2013** write pairs: when the list is saved, a property whose MatchIfMissing is set is followed by a copy under the property's other name ([Office document properties](#office-document-properties)) with MatchIfMissing `0`. Outlook 2000 never sets the field itself. Outlook 2003 and later set it when the user picks an Office document property from the dialog's menu ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)).
 
 ## Office document properties
@@ -145,7 +146,7 @@ The layout is the same in every version. Its Strings are ANSI in the formats up 
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00DF`](../Elements/0x00DF.md#samples). |
-| Outlook 98 | Sample | G1, 970812 | ANSI | Outlook 98's samples have this layout: [`0x00DF`](../Elements/0x00DF.md#samples). |
+| Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x00DF`](../Elements/0x00DF.md#samples). |
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16, and ANSI for the String8 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16, and ANSI for the String8 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
@@ -161,7 +162,7 @@ The wizard fills it in from the Document or Form Properties dialog.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | The Document or Form Properties dialog (2311) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Its fields and tests are in [Office document properties](#office-document-properties) and [Forms' fields](#forms-fields). |
-| Outlook 98 | Not checked |  |
+| Outlook 98 | Ran it | Author under Document fields, with "contains" and Kim, gave one DocumentProperty record, with MatchIfMissing `0`, where Outlook 97 writes two. The rule's description shows the placeholder "selected properties" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Read the code | Never sets MatchIfMissing. Saving the list adds a copy of a property that has it set, under the property's other name, with MatchIfMissing `0` ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
 | Outlook 2002 | Read the code | The Document or Form Properties dialog (2311): field, condition and value ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003 | Read the code | An Office document property picked from the menu gets MatchIfMissing `1`, and a form's field gets `0`. Saving the list adds a copy under the property's other name with MatchIfMissing `0` ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |

@@ -31,7 +31,7 @@ The layout is the same in every version. It has no strings, so its bytes are the
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte, and every rule has it ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
-| Outlook 98 | Sample | G1, 970812 | — | Every Outlook 98 sample has it, since every rule does. |
+| Outlook 98 | Ran it | G1, 970812 | — | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Every Outlook 98 sample has it, since every rule does. |
 | Outlook 2000 | Read the code | G1, 970812 or 980413 | — | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
@@ -47,7 +47,8 @@ The wizard always sets it to `1`, "message".
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | Loading and saving keep any value, but Modify saves `1`, whatever was read ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). Its value, "message", is read only by Finish's check that every value is set. |
-| Outlook 98–2002 | Read the code | The elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
+| Outlook 98 | Ran it | Every rule the wizard made had ItemTypes `1`, and no rule description shows it ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). The elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
+| Outlook 2000–2002 | Read the code | The elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
 | Outlook 2003–2024 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left. |
 | Microsoft 365 | Not checked |  |
 

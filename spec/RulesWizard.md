@@ -21,6 +21,11 @@ As in the format specification, a statement about an Outlook version was read fr
 * [9. Create Rule in Outlook 97](#9-create-rule-in-outlook-97)
 * [10. How Outlook 97 loads the Rules Wizard](#10-how-outlook-97-loads-the-rules-wizard)
 * [11. How Outlook 97 describes a rule](#11-how-outlook-97-describes-a-rule)
+* [12. The Rules Wizard in Outlook 98](#12-the-rules-wizard-in-outlook-98)
+  * [12.1 Making a rule](#121-making-a-rule)
+  * [12.2 Finishing a rule](#122-finishing-a-rule)
+  * [12.3 Export, Import and Options](#123-export-import-and-options)
+  * [12.4 How Outlook 98 describes a rule](#124-how-outlook-98-describes-a-rule)
 
 ## 1. Element definitions
 
@@ -41,7 +46,7 @@ The wizard offers an element, and a rule is consistent, only if both of the elem
 * its `0x0064` ("for each *message*") item types ([ItemTypeParameter](Parameters/ItemTypeParameter.md)), and
 * its `0x0190` ("apply this rule *after the message arrives*") events ([EventParameter](Parameters/EventParameter.md)): `0x1` = arrives, `0x4` = sent.
 
-For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages. Outlook 97's wizard, when run, offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)).
+For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages. Outlook 97's wizard, when run, offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)). Outlook 98's wizard offered the elements these masks allow too, except "from senders on my *Exception List*" (`0x00E9`), which it didn't offer for received messages although its event mask has `0x1` ([§12.1](#121-making-a-rule)).
 
 Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it would be an item type Outlook 97 never defines. In the event mask, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`, and the third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for that third event. Outlook 2010 clears event bit `0x2` in every definition, and Outlook 98–2002 reserve item-type bits `0x2` and `0x4` that no item type uses ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
@@ -106,7 +111,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * Its wizard for a new rule has pages 2301 and 2303–2306, as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)).
 * Rename is dialog 2324 ([§6](#6-renaming-a-rule-in-outlook-97)), and "Rules in Error" is 2326. Its resources also hold a "Run Rules Now" dialog (2327), but no code in it opens that dialog.
 
-**Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+**Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". Its resources also hold a dialog 2329 with the same title and the same controls, and in a profile with an Exchange mailbox the Options button opened 2329 ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
 **Outlook 2000.** The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. The Options dialog (2322) no longer has the Inbox Assistant option, but the prompt (2323) is unchanged. The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)).
 
@@ -563,3 +568,85 @@ What follows was seen in Outlook 97's Rules Wizard window, for every rule of the
 * **Notification messages:** the text as typed, a line break included.
 * **Custom actions:** the action's name, such as "perform AddSenderToContacts". **Deferring:** the number of minutes. **Forms:** the form's name.
 * **Document or form properties:** always the placeholder "selected properties", whatever the criteria.
+
+## 12. The Rules Wizard in Outlook 98
+
+What follows was seen by running Outlook 98's Rules Wizard, which is in `OUTLLIB.DLL`, with MAPI as Outlook 98's setup installs it and an Exchange mailbox ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). Each case made one rule, or used Export Rules or Import Rules, and then closed the window with OK. The cases are in the Outlook 98 corpus ([list](../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)).
+
+### 12.1 Making a rule
+
+**The first page** is a list of types of rule. Its first two entries are "Check messages when they arrive" and "Check messages after sending", which start a rule with no elements, for messages the user receives or sends. The page has no separate choice of event: the type of rule sets it.
+
+**What the lists offer.** Each list offered the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, except "from senders on my *Exception List*" (`0x00E9`), which wasn't offered although its event mask has `0x1`. The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("do not search message for commercial or adult content") have empty masks and weren't offered.
+
+| Page | For received messages | For sent messages |
+|---|---|---|
+| Conditions | 25: `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00CB`, `0x00CC`, `0x00E5`, `0x00E6`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00E8`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DC`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E1`, `0x00E4`, `0x00EB`, `0x00EC` | 12: `0x00CC`, `0x00E5`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E4` |
+| Actions | 13: `0x012C`, `0x0139`, `0x012D`, `0x012E`, `0x012F`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0137`, `0x013F`, `0x0142` | 11: `0x0139`, `0x0131`, `0x0133`, `0x0137`, `0x0138`, `0x013A`, `0x013B`, `0x013C`, `0x013E`, `0x013F`, `0x0142` |
+| Exceptions | 23: `0x01F4`, `0x01F5`, `0x020E`, `0x020F`, `0x01F6`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x0213`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210` | 12: `0x01F8`, `0x0211`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FE`, `0x01FF`, `0x0203`, `0x020A`, `0x020B`, `0x020C`, `0x0210` |
+
+Compared with Outlook 97 ([§5](#5-making-a-rule-in-outlook-97)), the lists for received messages add the message header (`0x00E8`, `0x0213`), the two junk-mail conditions (`0x00EB`, `0x00EC`) and "stop processing more rules" (`0x0142`), and the lists for sent messages add `0x0142`.
+
+**Values.** Each element offered was put in a rule of its own. An element with a value got one, chosen in the dialog its underlined value opens:
+
+* People: the address book, with a name from the Outlook Address Book. The wizard kept the display name "Alice Example (E-mail)".
+* Folders: Outlook 98's own folder chooser, with a folder under the mailbox's top folder.
+* Forms (`0x00E4`, `0x0210`): Outlook 98's own Choose Form dialog, with a form from the Standard Forms Library. The wizard kept its display name and message class ([FormTypeParameter](Parameters/FormTypeParameter.md)).
+* Reply templates (`0x012F`) and sounds (`0x0136`): Office's own file dialog rather than Windows' Open dialog. As in Outlook 97, choosing a template stored its folder, with no final backslash, as the footer's TemplateDirectory ([Rules §6](Rules.md#6-rulesfooter)).
+* Custom actions (`0x013F`): Microsoft's AdContac action.
+* Words, flags, importance, sensitivity, categories, sizes, dates, minutes and notification messages: one value each, typed or chosen in the element's dialog.
+* The junk-mail conditions (`0x00EB`, `0x00EC`) were left with their list names, "Junk Senders" and "Adult Content Senders", which the wizard stores without the user choosing anything ([SendersListParameter](Parameters/SendersListParameter.md)).
+* "received *in a specific date span*" (`0x00E1`) and its exception, with After ticked at 15 March 1997, stored After at 23:59 of that day and Before, not ticked, at midnight ([TimeParameter](Parameters/TimeParameter.md)).
+
+Each export held the rule with the elements and values chosen. This library's tests check every case against the corpus's list of what was chosen.
+
+### 12.2 Finishing a rule
+
+**No conditions.** A rule with no condition asked "This rule will be applied to every message you receive. Is this correct?", or "This rule will be applied to every message you send. Is this correct?" for a rule for sent messages. Yes kept the rule, which has no condition in the file. Outlook 97 asks the same questions ([§5](#5-making-a-rule-in-outlook-97)).
+
+**The client-only warning.** Finish on some rules showed:
+
+```
+This rule, "<name>,' is a client-only rule, and will process only when Outlook is running.
+```
+
+The closing quote after the name is a single one, where the opening quote is double ([Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)). Outlook 97's warning had a second sentence, "There may be rules on the server that will run before it.", which Outlook 98's doesn't have.
+
+* Every rule for sent messages got the warning, whatever its elements.
+* A rule for received messages got it when it had one of the elements that Outlook 98's definitions mark client-only: conditions `0x00D7`, `0x00DF`, `0x00E5`, `0x00EB` and `0x00EC`; actions `0x012F`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0137` and `0x013F`; exceptions `0x0203`, `0x020B` and `0x0211`.
+* A rule for received messages with only other elements, for example "sent directly to me" and "delete it", "forward it to" or "stop processing more rules", got no warning.
+
+Which rules run on the server is in [Server rules §1](ServerRules.md#1-which-rules-run-on-the-server).
+
+### 12.3 Export, Import and Options
+
+**Options.** In a profile with an Exchange mailbox, the Options button opened dialog 2329, which has the same controls as dialog 2322 ([§3](#3-dialogs-by-version)): "Update Exchange server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules".
+
+**Export Rules and Import Rules** use Office's own file dialog, titled "Save Exported Rules as" and "Import Rules from", for Rules Wizard rules (\*.rwz).
+
+* Export Rules wrote a G1 file at version 970812 with the rules of the window, in the window's order. It doesn't write Outlook's own `#NET FOLDERS#` rule ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+* Two rules were exported, both deleted with Delete (each asked 'Delete rule "*name*"?', and Yes deleted it), and the file imported. A second export was byte for byte the same as the first.
+* Outlook 97's export of every element, a G0 file, imported with no message. Every rule, element and value came back, including the document properties' MatchIfMissing pairs, and the export written afterwards was a 970812 file. The template names after the tab in Outlook 97's rule names were dropped ([Rules §5.1](Rules.md#51-ruleheader)). A G0 file has no footer, so the template directory stayed empty.
+* An export made before the window's OK had ServerRule `0` in every rule and a footer Timestamp of `-109205.0`, the value for "never saved" ([Rules §6](Rules.md#6-rulesfooter)). An export made after Outlook 98 had started with rules it had already uploaded had ServerRule `1` in its rules for received messages, and the Timestamp of Outlook's own copy. So Export Rules writes these fields as Outlook holds them.
+
+**Rules read at start-up.** Outlook 98 started with the own copy of an earlier run as its rules file, and showed both of its rules. The own copy it then wrote still started with a single `#NET FOLDERS#` rule ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+
+### 12.4 How Outlook 98 describes a rule
+
+Outlook 98's Rules Wizard window describes a rule as Outlook 97's does ([§11](#11-how-outlook-97-describes-a-rule)): the same lines, indents and joining words. For every rule of the corpus, each line was in Outlook 97's wording, with one difference and the new elements below.
+
+**The difference.** A sound is shown with its whole path, as it is stored: "play C:\WINDOWS\MEDIA\DING.WAV". Outlook 97 shows only the file's name.
+
+**New elements.**
+
+| Element | Outlook 98 |
+|---|---|
+| `0x00E8` | with *specific words* in the message header |
+| `0x0213` | except if the message header contains *specific words* |
+| `0x00EB` | suspected to be junk e-mail or from *Junk Senders* |
+| `0x00EC` | containing adult content or from *Adult Content Senders* |
+| `0x0142` | stop processing more rules |
+
+"stop processing more rules" is an action line, so after another action it reads "and stop processing more rules".
+
+The values seen were shown as in Outlook 97: "sent to Alice Example (E-mail)", "with report in the subject", "flagged for Any", "flag message for Follow up within 3 days", "marked as high importance", "marked as confidential", "assigned to Business", "with a size at least 10 and at most 100 kilobytes", "received after 3/15/97", "move it to the Projects folder", "reply using C:\TEMPLATES\REPLY.OFT", "notify me using New mail from the boss", "perform AddSenderToContacts", "defer delivery by 30 minutes", "uses the Vacation Request form", and the placeholder "selected properties" for document properties.
