@@ -170,13 +170,13 @@ A stream that simply ends early doesn't always get a message. Depending on where
 
 ## 4. Outlook 98's rules file
 
-Outlook 98 keeps its rules in a file in the user's application data folder, named after the profile: `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`. It takes the folder from Windows (`CSIDL_APPDATA`) and the name from the profile's `PR_PROFILE_NAME` (`0x3D12001E`), and adds `.RWZ`. No registry value or profile property names the file. What follows was seen by running Outlook 98 with an Exchange mailbox ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)), apart from where the path comes from, which was read from its code.
+Outlook 98 keeps its rules in a file in the user's application data folder, named after the profile: `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`. It takes the folder from Windows (`CSIDL_APPDATA`) and the name from the profile's `PR_PROFILE_NAME` (`0x3D12001E`), and adds `.RWZ`. No registry value or profile property names the file. What follows was seen by running Outlook 98 with an Exchange mailbox ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)), and with Personal Folders as the profile's default store ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)), apart from where the path comes from, which was read from its code.
 
 **Start-up.** Outlook 98 creates the file when it starts, if it isn't there. Started with a file that an earlier run had written, it read the file's rules and showed them in the Rules Wizard window.
 
-**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). In every file of the runs the header was VersionStamp 970812, Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2` (Automatically), and both Inbox Assistant fields `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). Every rule had Flags `0` and RunError `0`.
+**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). With "Update Exchange server" set to Automatically, the header of every file of the runs was VersionStamp 970812, Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2` (Automatically), and both Inbox Assistant fields `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). With Manually, the files had ServerRulesOutOfDate `1` and ServerUpdateMode `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)). Every rule had Flags `0`, and RunError `0` except in exports made after an action had failed ([Running §5](Running.md#5-errors)).
 
-**The `#NET FOLDERS#` rule.** Outlook 98's copy always starts with a rule of its own:
+**The `#NET FOLDERS#` rule.** Outlook 98's copy starts with a rule of its own, except when it was saved with "Update Exchange server" set to Manually (below):
 
 | Field | Value |
 |---|---|
@@ -186,9 +186,12 @@ Outlook 98 keeps its rules in a file in the user's application data folder, name
 | ServerRule | `1` once the rules have been uploaded (below) |
 | Elements | `0x0190` ("apply this rule *after the message arrives*", event `0x1`), `0x0064` ("for each *message*", item type `1`), [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) (Net Folders), the last two with no parameter |
 
+* In the runs, the copies without it were exactly those the window's OK wrote with "Update Exchange server" set to Manually, which uploaded none of the user's rules. That was so with Personal Folders as the default store and with the mailbox, so the update mode decided it, not the store. Every other copy had it: those OK wrote with Automatically, those written after Update Now or a return to Automatically, and those of a second session that started from a copy with it ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+* The server's rules table had a row for the rule in every run, including those with Manually: turned off, testing for `#NET FOLDERS#` at the start of the subject, with one deferred action ([Server rules §2](ServerRules.md#2-uploading-rules)).
 * A copy that already starts with it doesn't get a second one. Outlook 98's code looks only at the name of the first rule, and adds the rule when that name isn't `#NET FOLDERS#`.
 * Export Rules leaves it out, and the Rules Wizard window doesn't show it.
-* Apart from this rule, every copy of the runs was byte for byte the export made in the same run, except for ServerRule and the footer's Timestamp in exports made before the window's OK. The upload at OK sets those two fields (below).
+* Apart from this rule, every copy of the corpus's first round was byte for byte the export made in the same run, except for ServerRule and the footer's Timestamp in exports made before the window's OK. The upload at OK sets those two fields (below).
+* In the second round the exports were made after mail had arrived. Apart from this rule, each copy was byte for byte its export, except when the export showed what had happened since: a failed action ([Running §5](Running.md#5-errors)), a recipient that a forward or a Cc had changed ([AddressParameter](Parameters/AddressParameter.md)), Update Now ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)) or the start-up conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 * An Outlook 2000 sample holds the same rule turned on and with ServerRule `0` ([`0x00E7`](Elements/0x00E7.md#samples)).
 
 **Saving.** The window's OK wrote the file. With "Update Exchange server" set to Automatically, OK also uploaded the rules to the server. In the copy OK wrote:
@@ -196,3 +199,5 @@ Outlook 98 keeps its rules in a file in the user's application data folder, name
 * each rule for received messages, including client-only rules and the turned-off `#NET FOLDERS#` rule, had ServerRule `1`;
 * each rule for sent messages had ServerRule `0`;
 * the footer's Timestamp was the time of the upload ([Rules §6](Rules.md#6-rulesfooter)).
+
+With Manually, OK wrote the file without the `#NET FOLDERS#` rule and uploaded none of the user's rules. Every rule had ServerRule `0`, and the footer's Timestamp was the time of that session ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).

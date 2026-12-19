@@ -37,6 +37,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [34. Outlook 97 doesn't save its rules file when it can't write its profile section](#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section)
 * [35. Outlook 97 can split a double-byte character in its rules file's name](#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name)
 * [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
+* [37. A custom action that raises an exception ends Outlook 97 and 98](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -508,3 +509,18 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 **For a reader or writer.** The warning isn't stored in the rules file, so it changes nothing there.
 
 **Evidence.** [Decompilation §4.5](Decompilation.md#45-checked-by-running-it).
+
+## 37. A custom action that raises an exception ends Outlook 97 and 98
+
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
+
+**What happens.** Outlook runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) by calling the custom action's DLL, and doesn't catch a C++ exception that comes out of it. Microsoft's Exchange 5.5 sample AdContac ("Add Sender to Contacts") makes a contact through Outlook's object model and then moves it to the folder picked. With the default Contacts folder picked, the contact is already there, Move fails with "Can't move the items." (`DISP_E_EXCEPTION`), and the sample's MFC wrapper throws `COleDispatchException`, which nothing catches. Outlook then ends, and the mail the rule was running on stays where it was.
+
+* In Outlook 97 the error's source is "OutlLib.dll". Outlook ended with the C++ run-time's "Runtime Error! … abnormal program termination" and exit code 3.
+* In Outlook 98 the source is "Microsoft Outlook". How it ends depends on the process's top-level exception filter. While the filter the sample's C run-time sets as it loads is in place, it ends as Outlook 97 does, with "abnormal program termination" and exit code 3. Once Office's `MSO97.DLL` has replaced that filter and then removed its own, Windows shows its application error box and Outlook ends with exit code `0xE06D7363`, the code of a Visual C++ exception. Outlook 98 ended the second way in every corpus run, for a rule on mail that arrived in Personal Folders or in the mailbox, and for a rule on mail being sent.
+
+**Checked.** Seen by running Outlook 97 and Outlook 98 with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
+
+**For a reader or writer.** The rule is stored as any custom action is; the failure comes only when the rule runs on a message.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98).

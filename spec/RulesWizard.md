@@ -46,7 +46,7 @@ The wizard offers an element, and a rule is consistent, only if both of the elem
 * its `0x0064` ("for each *message*") item types ([ItemTypeParameter](Parameters/ItemTypeParameter.md)), and
 * its `0x0190` ("apply this rule *after the message arrives*") events ([EventParameter](Parameters/EventParameter.md)): `0x1` = arrives, `0x4` = sent.
 
-For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages. Outlook 97's wizard, when run, offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)). Outlook 98's wizard offered the elements these masks allow too, except "from senders on my *Exception List*" (`0x00E9`), which it didn't offer for received messages although its event mask has `0x1` ([§12.1](#121-making-a-rule)).
+For example, "notify me when it is read" and "Cc the message to" have events `4`, so they're only offered for rules on sent messages. Outlook 97's wizard, when run, offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)). Outlook 98's wizard offered the elements these masks allow too, except "from senders on my *Exception List*" (`0x00E9`), which it didn't offer for received messages although its event mask has `0x1`. The code that fills the pages leaves out elements by the kind of their parameter, and `0x00E9` is the only element of its kind ([§12.1](#121-making-a-rule)).
 
 Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it would be an item type Outlook 97 never defines. In the event mask, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`, and the third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for that third event. Outlook 2010 clears event bit `0x2` in every definition, and Outlook 98–2002 reserve item-type bits `0x2` and `0x4` that no item type uses ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
 
@@ -111,7 +111,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * Its wizard for a new rule has pages 2301 and 2303–2306, as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)).
 * Rename is dialog 2324 ([§6](#6-renaming-a-rule-in-outlook-97)), and "Rules in Error" is 2326. Its resources also hold a "Run Rules Now" dialog (2327), but no code in it opens that dialog.
 
-**Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". Its resources also hold a dialog 2329 with the same title and the same controls, and in a profile with an Exchange mailbox the Options button opened 2329 ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+**Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". Its resources also hold a dialog 2329 with the same title and the same controls, and the Options button opened 2329 in every run, with the mailbox and with Personal Folders as the default store ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
 **Outlook 2000.** The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. The Options dialog (2322) no longer has the Inbox Assistant option, but the prompt (2323) is unchanged. The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)).
 
@@ -577,7 +577,7 @@ What follows was seen by running Outlook 98's Rules Wizard, which is in `OUTLLIB
 
 **The first page** is a list of types of rule. Its first two entries are "Check messages when they arrive" and "Check messages after sending", which start a rule with no elements, for messages the user receives or sends. The page has no separate choice of event: the type of rule sets it.
 
-**What the lists offer.** Each list offered the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, except "from senders on my *Exception List*" (`0x00E9`), which wasn't offered although its event mask has `0x1`. The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("do not search message for commercial or adult content") have empty masks and weren't offered.
+**What the lists offer.** Each list offered the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, except "from senders on my *Exception List*" (`0x00E9`), which wasn't offered although its event mask has `0x1`. The code that fills the conditions and exceptions pages leaves out every element whose parameter is of `0x00E9`'s kind, and `0x00E9` is the only such element. It also leaves out the kinds of the junk-mail conditions `0x00EB` and `0x00EC` when a flag is set, which wasn't so in the runs ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("do not search message for commercial or adult content") have empty masks and weren't offered.
 
 | Page | For received messages | For sent messages |
 |---|---|---|
@@ -615,12 +615,16 @@ The closing quote after the name is a single one, where the opening quote is dou
 * Every rule for sent messages got the warning, whatever its elements.
 * A rule for received messages got it when it had one of the elements that Outlook 98's definitions mark client-only: conditions `0x00D7`, `0x00DF`, `0x00E5`, `0x00EB` and `0x00EC`; actions `0x012F`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0137` and `0x013F`; exceptions `0x0203`, `0x020B` and `0x0211`.
 * A rule for received messages with only other elements, for example "sent directly to me" and "delete it", "forward it to" or "stop processing more rules", got no warning.
+* With Personal Folders as the profile's default store, a rule for received messages that moves or copies to a folder in Personal Folders also got the warning, whatever its other elements. A rule whose only actions were "delete it", "forward it to" or "stop processing more rules" still got none ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 
 Which rules run on the server is in [Server rules §1](ServerRules.md#1-which-rules-run-on-the-server).
 
 ### 12.3 Export, Import and Options
 
-**Options.** In a profile with an Exchange mailbox, the Options button opened dialog 2329, which has the same controls as dialog 2322 ([§3](#3-dialogs-by-version)): "Update Exchange server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules".
+**Options.** In every run, with an Exchange mailbox as the default store and with Personal Folders, the Options button opened dialog 2329, which has the same controls as dialog 2322 ([§3](#3-dialogs-by-version)): "Update Exchange server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules".
+
+* Read from the code: Outlook 98 picks 2329 when an undocumented boolean (`0x6632000B`), which it reads from an object it opens by entry ID, is FALSE or missing, and 2322 when it is TRUE. In the runs it was never TRUE. Which object that is, what sets the property, and what the choice between two dialogs with the same controls stands for weren't found ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)).
+* What "Update Exchange server" does is in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date).
 
 **Export Rules and Import Rules** use Office's own file dialog, titled "Save Exported Rules as" and "Import Rules from", for Rules Wizard rules (\*.rwz).
 
