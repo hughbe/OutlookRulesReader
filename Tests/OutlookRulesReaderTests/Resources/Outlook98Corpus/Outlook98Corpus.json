@@ -717,6 +717,1124 @@
   ],
   "section": "Actions"
  },
+ "Outlook98_Actions_Run_0x012C": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, move it to Archive\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012C,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012C",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012C_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, move it to Projects\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012C",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012D": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, delete it\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012D",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012D_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, delete it\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " delete it"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012D",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012E": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, forward it to Alice Example (an SMTP contact)\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " forward it to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012E",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012E_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, forward it to Alice Example (an SMTP contact)\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " forward it to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012E",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT, an Outlook template saved by Outlook's object model before the mail; the mail from lee@example.com, an Internet sender\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F_FromExchange": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT; the mail from Bob Jones's mailbox (an Exchange address)\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F_FromExchange_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT; the mail from Bob Jones's mailbox (an Exchange address)\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F_FromPostmaster": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT; the mail from Postmaster@example.com\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F_FromPostmaster_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT; the mail from Postmaster@example.com\"; \"Budget review\" and \"Lunch plans\" arrive; in Outlook's second session, after Run_Category's",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x012F_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT, an Outlook template saved by Outlook's object model before the mail; the mail from lee@example.com, an Internet sender\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running.",
+   "The operation failed."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0130": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, notify me using \"New mail from the boss\"\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " notify me using New mail from the boss"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0130,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0130",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0130": {
+      "message": "New mail from the boss"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0130_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, notify me using \"New mail from the boss\"\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " notify me using New mail from the boss"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0130,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0130",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0130": {
+      "message": "New mail from the boss"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0131": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, flag it for Follow up in 3 days\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " flag message for Follow up within 3 days"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0131,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0131",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0131_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, flag it for Follow up in 3 days\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " flag message for Follow up within 3 days"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0131,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0131",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0132": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, clear the Message flag, on Budget mail that arrives flagged (PR_FLAG_STATUS 2, PidLidFlagRequest \"Follow up\")\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " clear the Message Flag"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0132,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0132"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0132",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0132_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, clear the Message flag, on Budget mail that arrives flagged (PR_FLAG_STATUS 2, PidLidFlagRequest \"Follow up\")\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " clear the Message Flag"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0132,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0132"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0132",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0133": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, assign it to the Business category\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0133,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0133",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0133_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, assign it to the Business category\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0133,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0133",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0136": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, play C:\\WINDOWS\\MEDIA\\DING.WAV\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " play C:\\WINDOWS\\MEDIA\\DING.WAV"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0136,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0136"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0136",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\DING.WAV"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0136_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, play C:\\WINDOWS\\MEDIA\\DING.WAV\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " play C:\\WINDOWS\\MEDIA\\DING.WAV"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0136,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0136"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0136",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\DING.WAV"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0137": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, mark it as High importance\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0137,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0137",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0137_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, mark it as High importance\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0137,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0137",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0139": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, move a copy to Archive\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move a copy to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0139,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0139",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0139": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0139_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, move a copy to Projects\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0139",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x013F": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, perform the custom action Add Sender to Contacts (Microsoft's AdContac)\"; \"Budget review\" and \"Lunch plans\" arrive; the sample ends Outlook: Windows reports the unhandled exception, and Outlook exits with code 0xE06D7363",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " perform AddSenderToContacts"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x013F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x013F_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, perform the custom action Add Sender to Contacts (Microsoft's AdContac)\"; \"Budget review\" and \"Lunch plans\" arrive; the sample ends Outlook: Windows reports the unhandled exception, and Outlook exits with code 0xE06D7363",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " perform AddSenderToContacts"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x013F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0142": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, stop processing more rules, alone\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " stop processing more rules"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0142",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_0x0142_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, stop processing more rules, alone\"; \"Budget review\" and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " stop processing more rules"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0142",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_Stop_TwoRules": {
+  "covers": "two rules for Budget mail, the first in the list \"assign it to the Business category\" and \"stop processing more rules\", the second \"mark it as High importance\"; Budget mail arrives: the second doesn't run (Personal Folders)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category",
+    "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Second,' is a client-only rule, and will process only when Outlook is running.",
+   "This rule, \"First,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook98_Actions_Run_Stop_TwoRules_Server": {
+  "covers": "two rules for Budget mail, the first in the list \"assign it to the Business category\" and \"stop processing more rules\", the second \"mark it as High importance\"; Budget mail arrives: the second doesn't run (the mailbox)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category",
+    "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Second,' is a client-only rule, and will process only when Outlook is running.",
+   "This rule, \"First,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
  "Outlook98_Conditions_0x00C8": {
   "covers": "`0x00C8` alone on its page, in a rule for received messages",
   "descriptions": [
@@ -1784,6 +2902,1624 @@
     "event": "received",
     "name": "Element 0x00EC",
     "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00C8": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00C8` in a rule that moves messages to Archive; \"To me\" (which the condition matches) and \"Cc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00C8,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C8",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00C8_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00C8` in a rule that moves messages to Projects; \"To me\" (which the condition matches) and \"Cc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent directly to me",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C8",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00C9": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00C9` in a rule that moves messages to Archive; \"Only me\" (which the condition matches) and \"Me and Bob\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent only to me",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00C9,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C9",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C9",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00C9_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00C9` in a rule that moves messages to Projects; \"Only me\" (which the condition matches) and \"Me and Bob\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent only to me",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C9",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C9",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CA": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CA` in a rule that moves messages to Archive; \"Cc me\" (which the condition matches) and \"To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is not in the To box",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CA,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CA",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CA",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CA_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CA` in a rule that moves messages to Projects; \"Cc me\" (which the condition matches) and \"To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is not in the To box",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CA",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CA",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CB": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CB` in a rule that moves messages to Archive; \"From Bob\" (which the condition matches) and \"From Zoe\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CB,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CB",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CB_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CB` in a rule that moves messages to Projects; \"From Bob\" (which the condition matches) and \"From Zoe\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CB",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CC": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CC` in a rule that moves messages to Archive; \"To Bob\" (which the condition matches) and \"To Kim\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CC_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CC` in a rule that moves messages to Projects; \"To Bob\" (which the condition matches) and \"To Kim\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Bob Jones",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CD": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CD` in a rule that moves messages to Archive; \"Monthly report\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CD,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CD_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CD` in a rule that moves messages to Projects; \"Monthly report\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CE": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CE` in a rule that moves messages to Archive; \"Numbers\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the body",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CE,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CE_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CE` in a rule that moves messages to Projects; \"Numbers\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the body",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CF": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00CF` in a rule that moves messages to Archive; \"Numbers\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject or body",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CF,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00CF_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00CF` in a rule that moves messages to Projects; \"Numbers\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject or body",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D0": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00D0` in a rule that moves messages to Archive; \"Flagged\" (which the condition matches) and \"Not flagged\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Any",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00D0,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D0",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D0_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00D0` in a rule that moves messages to Projects; \"Flagged\" (which the condition matches) and \"Not flagged\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Any",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D0",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D2": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00D2` in a rule that moves messages to Archive; \"High\" (which the condition matches) and \"Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as high importance",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00D2,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D2_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00D2` in a rule that moves messages to Projects; \"High\" (which the condition matches) and \"Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as high importance",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D3": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00D3` in a rule that moves messages to Archive; \"Confidential\" (which the condition matches) and \"Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as confidential",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00D3,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D3_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00D3` in a rule that moves messages to Projects; \"Confidential\" (which the condition matches) and \"Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as confidential",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D7": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00D7` in a rule that moves messages to Archive; \"Business\" (which the condition matches) and \"Personal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " assigned to Business",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00D7,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00D7_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00D7` in a rule that moves messages to Projects; \"Business\" (which the condition matches) and \"Personal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " assigned to Business",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00D7,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DC": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00DC` in a rule that moves messages to Archive; \"Out of office\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which is an Out of Office message",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00DC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DC",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DC_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00DC` in a rule that moves messages to Projects; \"Out of office\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which is an Out of Office message",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DC",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DE": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00DE` in a rule that moves messages to Archive; \"Attached\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which has an attachment",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00DE,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DE",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DE_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00DE` in a rule that moves messages to Projects; \"Attached\" (which the condition matches) and \"Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which has an attachment",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DE",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DF": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00DF` in a rule that moves messages to Archive; \"By Kim\" (which the condition matches) and \"By Bob\" arrive; Author (PS_PUBLIC_STRINGS) is Kim Ellis and Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00DF,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DF",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00DF_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00DF` in a rule that moves messages to Projects; \"By Kim\" (which the condition matches) and \"By Bob\" arrive; Author (PS_PUBLIC_STRINGS) is Kim Ellis and Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00DF,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DF",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E0": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E0` in a rule that moves messages to Archive; \"Long\" (which the condition matches) and \"Short\" arrive; the long body is about 20 KB",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with a size at least 10 and at most 100 kilobytes",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E0,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E0_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E0` in a rule that moves messages to Projects; \"Long\" (which the condition matches) and \"Short\" arrive; the long body is about 20 KB; its server form tests PR_MESSAGE_SIZE, which the server model doesn't keep (MS-OXCMSG 2.2.1.7 doesn't say how the server counts it), so only what Outlook uploads is recorded",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with a size at least 10 and at most 100 kilobytes",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E1": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E1` in a rule that moves messages to Archive; \"New\" (which the condition matches) and \"Old\" arrive; PR_MESSAGE_DELIVERY_TIME is 1 June 1998 and 2 January 1997 (the machine's clock is in 1996)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " received after 3/15/97",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E1,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E1",
+    "values": {
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E1_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E1` in a rule that moves messages to Projects; \"New\" (which the condition matches) and \"Old\" arrive; PR_MESSAGE_DELIVERY_TIME is 1 June 1998 and 2 January 1997 (the machine's clock is in 1996)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " received after 3/15/97",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E1",
+    "values": {
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E2": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E2` in a rule that moves messages to Archive; \"Cc me\" (which the condition matches) and \"To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the Cc box",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E2,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E2",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E2",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E2_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E2` in a rule that moves messages to Projects; \"Cc me\" (which the condition matches) and \"To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the Cc box",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E2",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E2",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E3": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E3` in a rule that moves messages to Archive; \"To me\" (which the condition matches) and \"Bcc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To or Cc box",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E3,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E3",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E3",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E3_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E3` in a rule that moves messages to Projects; \"To me\" (which the condition matches) and \"Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true for a Bcc recipient too, so both messages match on the server",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To or Cc box",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E3",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E3",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E4": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E4` in a rule that moves messages to Archive; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " uses the Vacation Request form",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E4,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E4_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E4` in a rule that moves messages to Projects; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " uses the Vacation Request form",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "The operation failed."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E5": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E5` in a rule that moves messages to Archive; \"To Lee\" (which the condition matches) and \"To Bob\" arrive; the value is example; Lee is an SMTP recipient, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with example in the recipient's address",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E5,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "example"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E5_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E5` in a rule that moves messages to Projects; \"To Lee\" (which the condition matches) and \"To Bob\" arrive; the value is example; Lee is an SMTP recipient, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with example in the recipient's address",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E5,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "example"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E6": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E6` in a rule that moves messages to Archive; \"From Lee\" (which the condition matches) and \"From Bob\" arrive; the value is example; Lee is an SMTP sender, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with example in the sender's address",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E6,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E6",
+    "values": {
+     "0x00E6": {
+      "value": "example"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E6_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E6` in a rule that moves messages to Projects; \"From Lee\" (which the condition matches) and \"From Bob\" arrive; the value is example; Lee is an SMTP sender, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with example in the sender's address",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E6",
+    "values": {
+     "0x00E6": {
+      "value": "example"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E8": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E8` in a rule that moves messages to Archive; \"With header\" (which the condition matches) and \"Other header\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the message header",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E8,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E8",
+    "values": {
+     "0x00E8": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00E8_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E8` in a rule that moves messages to Projects; \"With header\" (which the condition matches) and \"Other header\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the message header",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E8",
+    "values": {
+     "0x00E8": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00EB": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00EB` in a rule that moves messages to Archive; \"Junk\" (which the condition matches) and \"Lunch plans\" arrive; the junk-mail property 0x1083 is 1 on the first",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " suspected to be junk e-mail or from Junk Senders",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00EB,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EB",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EB",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00EB_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00EB` in a rule that moves messages to Projects; \"Junk\" (which the condition matches) and \"Lunch plans\" arrive; the junk-mail property 0x1083 is 1 on the first",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " suspected to be junk e-mail or from Junk Senders",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00EB,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EB",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EB",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00EC": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x00EC` in a rule that moves messages to Archive; \"Adult\" (which the condition matches) and \"Lunch plans\" arrive; the junk-mail property 0x1083 is 2 on the first",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " containing adult content or from Adult Content Senders",
+    " move it to the Archive folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00EC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EC",
+    "values": {
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook98_Conditions_Run_0x00EC_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x00EC` in a rule that moves messages to Projects; \"Adult\" (which the condition matches) and \"Lunch plans\" arrive; the junk-mail property 0x1083 is 2 on the first",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " containing adult content or from Adult Content Senders",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00EC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EC",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EC",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
    }
   ],
   "section": "Conditions"
@@ -2875,6 +5611,1733 @@
   ],
   "section": "Exceptions"
  },
+ "Outlook98_Exceptions_Run_0x01F4": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F4` in a rule that moves messages to Archive; \"Budget To me\" (which the exception matches) and \"Budget Cc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if sent directly to me"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F4,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F4"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F4",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F4_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F4` in a rule that moves messages to Projects; \"Budget To me\" (which the exception matches) and \"Budget Cc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if sent directly to me"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F4"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F4",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F5": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F5` in a rule that moves messages to Archive; \"Budget Only me\" (which the exception matches) and \"Budget Me and Bob\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if sent only to me"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F5,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F5"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F5",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F5_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F5` in a rule that moves messages to Projects; \"Budget Only me\" (which the exception matches) and \"Budget Me and Bob\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if sent only to me"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F5"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F5",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F6": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F6` in a rule that moves messages to Archive; \"Budget Cc me\" (which the exception matches) and \"Budget To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except where my name is not in the To box"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F6,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F6",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F6_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F6` in a rule that moves messages to Projects; \"Budget Cc me\" (which the exception matches) and \"Budget To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except where my name is not in the To box"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F6",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F7": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F7` in a rule that moves messages to Archive; \"Budget From Bob\" (which the exception matches) and \"Budget From Zoe\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if from Bob Jones"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F7,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F7"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F7",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01F7": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F7_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F7` in a rule that moves messages to Projects; \"Budget From Bob\" (which the exception matches) and \"Budget From Zoe\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if from Bob Jones"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F7"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F7",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01F7": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F8": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F8` in a rule that moves messages to Archive; \"Budget To Bob\" (which the exception matches) and \"Budget To Kim\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if sent to Bob Jones"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F8,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F8_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F8` in a rule that moves messages to Projects; \"Budget To Bob\" (which the exception matches) and \"Budget To Kim\" arrive; the value is Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if sent to Bob Jones"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F9": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01F9` in a rule that moves messages to Archive; \"Budget Monthly report\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if the subject contains report"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01F9,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01F9_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01F9` in a rule that moves messages to Projects; \"Budget Monthly report\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if the subject contains report"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FA": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01FA` in a rule that moves messages to Archive; \"Budget Numbers\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if the body contains report"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01FA,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FA_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01FA` in a rule that moves messages to Projects; \"Budget Numbers\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if the body contains report"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FB": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01FB` in a rule that moves messages to Archive; \"Budget Numbers\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if the subject or body contains report"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01FB,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FB_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01FB` in a rule that moves messages to Projects; \"Budget Numbers\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if the subject or body contains report"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FC": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01FC` in a rule that moves messages to Archive; \"Budget Flagged\" (which the exception matches) and \"Budget Not flagged\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it is flagged for Any"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01FC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FC",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FC_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01FC` in a rule that moves messages to Projects; \"Budget Flagged\" (which the exception matches) and \"Budget Not flagged\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it is flagged for Any"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FC",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FE": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01FE` in a rule that moves messages to Archive; \"Budget High\" (which the exception matches) and \"Budget Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it is marked as high importance"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01FE,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FE_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01FE` in a rule that moves messages to Projects; \"Budget High\" (which the exception matches) and \"Budget Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it is marked as high importance"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FF": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x01FF` in a rule that moves messages to Archive; \"Budget Confidential\" (which the exception matches) and \"Budget Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it is marked as confidential"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x01FF,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x01FF_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x01FF` in a rule that moves messages to Projects; \"Budget Confidential\" (which the exception matches) and \"Budget Normal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it is marked as confidential"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0203": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0203` in a rule that moves messages to Archive; \"Budget Business\" (which the exception matches) and \"Budget Personal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if assigned to Business"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0203,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0203",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0203_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0203` in a rule that moves messages to Projects; \"Budget Business\" (which the exception matches) and \"Budget Personal\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if assigned to Business"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0203,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0203",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0208": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0208` in a rule that moves messages to Archive; \"Budget Out of office\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it is an Out of Office message"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0208,' is a client-only rule, and will process only when Outlook is running.",
+   "The custom form could not be opened. Outlook will use an Outlook form instead. The object could not be found."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0208"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0208",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0208_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0208` in a rule that moves messages to Projects; \"Budget Out of office\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it is an Out of Office message"
+   ]
+  ],
+  "messages": [
+   "The custom form could not be opened. Outlook will use an Outlook form instead. The object could not be found."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0208"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0208",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020A": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020A` in a rule that moves messages to Archive; \"Budget Attached\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it has an attachment"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020A,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020A",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020A_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020A` in a rule that moves messages to Projects; \"Budget Attached\" (which the exception matches) and \"Budget Lunch plans\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it has an attachment"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020A",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020B": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020B` in a rule that moves messages to Archive; \"Budget By Kim\" (which the exception matches) and \"Budget By Bob\" arrive; Author (PS_PUBLIC_STRINGS) is Kim Ellis and Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except with selected properties of documents or forms"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020B,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020B",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020B_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020B` in a rule that moves messages to Projects; \"Budget By Kim\" (which the exception matches) and \"Budget By Bob\" arrive; Author (PS_PUBLIC_STRINGS) is Kim Ellis and Bob Jones",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except with selected properties of documents or forms"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020B,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020B",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020C": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020C` in a rule that moves messages to Archive; \"Budget Long\" (which the exception matches) and \"Budget Short\" arrive; the long body is about 20 KB",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except with a size at least 10 and at most 100 kilobytes"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020C,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020C",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020C_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020C` in a rule that moves messages to Projects; \"Budget Long\" (which the exception matches) and \"Budget Short\" arrive; the long body is about 20 KB; its server form tests PR_MESSAGE_SIZE, which the server model doesn't keep (MS-OXCMSG 2.2.1.7 doesn't say how the server counts it), so only what Outlook uploads is recorded",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except with a size at least 10 and at most 100 kilobytes"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020C",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020D": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020D` in a rule that moves messages to Archive; \"Budget New\" (which the exception matches) and \"Budget Old\" arrive; PR_MESSAGE_DELIVERY_TIME is 1 June 1998 and 2 January 1997 (the machine's clock is in 1996)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if received after 3/15/97"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020D,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020D",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020D_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020D` in a rule that moves messages to Projects; \"Budget New\" (which the exception matches) and \"Budget Old\" arrive; PR_MESSAGE_DELIVERY_TIME is 1 June 1998 and 2 January 1997 (the machine's clock is in 1996)",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if received after 3/15/97"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020D",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020E": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020E` in a rule that moves messages to Archive; \"Budget Cc me\" (which the exception matches) and \"Budget To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except where my name is in the Cc box"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020E,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020E",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020E_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020E` in a rule that moves messages to Projects; \"Budget Cc me\" (which the exception matches) and \"Budget To me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except where my name is in the Cc box"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020E",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020F": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x020F` in a rule that moves messages to Archive; \"Budget To me\" (which the exception matches) and \"Budget Bcc me\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if my name is in the To or Cc box"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x020F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x020F_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x020F` in a rule that moves messages to Projects; \"Budget To me\" (which the exception matches) and \"Budget Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true for a Bcc recipient too, so both messages match on the server",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if my name is in the To or Cc box"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0210": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0210` in a rule that moves messages to Archive; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if it uses the Vacation Request form"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0210,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0210",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0210_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0210` in a rule that moves messages to Projects; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if it uses the Vacation Request form"
+   ]
+  ],
+  "messages": [
+   "The operation failed."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0210",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0211": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0211` in a rule that moves messages to Archive; \"Budget To Lee\" (which the exception matches) and \"Budget To Bob\" arrive; the value is example; Lee is an SMTP recipient, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except with example in the recipient's address"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0211,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0211",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x0211": {
+      "value": "example"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0211_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0211` in a rule that moves messages to Projects; \"Budget To Lee\" (which the exception matches) and \"Budget To Bob\" arrive; the value is example; Lee is an SMTP recipient, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except with example in the recipient's address"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0211,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0211",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0211": {
+      "value": "example"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0212": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0212` in a rule that moves messages to Archive; \"Budget From Lee\" (which the exception matches) and \"Budget From Bob\" arrive; the value is example; Lee is an SMTP sender, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except with example in the sender's address"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0212,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0212"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0212",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x0212": {
+      "value": "example"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0212_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0212` in a rule that moves messages to Projects; \"Budget From Lee\" (which the exception matches) and \"Budget From Bob\" arrive; the value is example; Lee is an SMTP sender, and Bob's EX search key also holds EXAMPLE",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except with example in the sender's address"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0212"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0212",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0212": {
+      "value": "example"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0213": {
+  "covers": "Personal Folders the default store, Update server Manually: `0x0213` in a rule that moves messages to Archive; \"Budget With header\" (which the exception matches) and \"Budget Other header\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Archive folder",
+    " except if the message header contains report"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0213,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0213"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0213",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     },
+     "0x0213": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook98_Exceptions_Run_0x0213_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: `0x0213` in a rule that moves messages to Projects; \"Budget With header\" (which the exception matches) and \"Budget Other header\" arrive",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder",
+    " except if the message header contains report"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0213"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0213",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x0213": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
  "Outlook98_Options_Export_Import": {
   "covers": "two rules exported, both deleted, and the export imported: the second export is the first, byte for byte",
   "descriptions": [
@@ -3468,6 +7931,143 @@
   ],
   "section": "Options"
  },
+ "Outlook98_RulesInError_Error_MissingFolder": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, move it to Archive\", OK; Archive deleted, then Budget mail arrives",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the specified folder"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
+   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Archive"
+     }
+    }
+   }
+  ],
+  "section": "RulesInError"
+ },
+ "Outlook98_RulesInError_Error_MissingFolder_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, move it to Projects\", OK; Projects deleted, then Budget mail arrives",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the specified folder"
+   ]
+  ],
+  "messages": [
+   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "RulesInError"
+ },
+ "Outlook98_RulesInError_Error_MissingTemplate": {
+  "covers": "Personal Folders the default store, Update server Manually: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT\", OK; the template saved and then deleted, then Budget mail arrives",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "RulesInError"
+ },
+ "Outlook98_RulesInError_Error_MissingTemplate_Server": {
+  "covers": "the mailbox the default store, the rules uploaded: \"with Budget in the subject, reply using C:\\TEMPLATES\\REPLY.OFT\", OK; the template saved and then deleted, then Budget mail arrives",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " reply using C:\\TEMPLATES\\REPLY.OFT"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.OFT"
+     }
+    }
+   }
+  ],
+  "section": "RulesInError"
+ },
  "Outlook98_Rules_NoConditions": {
   "covers": "a rule for received messages with no conditions: \"This rule will be applied to every message you receive. Is this correct?\" answered Yes",
   "descriptions": [
@@ -3560,5 +8160,949 @@
    }
   ],
   "section": "Rules"
+ },
+ "Outlook98_Running_Run_Category": {
+  "covers": "\"with Budget in the subject, assign it to the Business category\" (client-only), OK; mail with another subject arrives while Outlook runs, then mail with Budget in it",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Budget",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Running"
+ },
+ "Outlook98_SentRules_0x00CC_Sent": {
+  "covers": "a rule for sent messages, `0x00CC` (condition) and \"mark it as High importance\"; \"To Bob\" sent to bob (which it matches) and \"To Lee\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " sent to Bob Jones",
+    " mark it as high importance"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CC,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x00CD_Sent": {
+  "covers": "a rule for sent messages, `0x00CD` (condition) and \"mark it as High importance\"; \"Monthly report\" sent to lee@example.com (which it matches) and \"Lunch plans\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the subject",
+    " mark it as high importance"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CD,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x00CF_Sent": {
+  "covers": "a rule for sent messages, `0x00CF` (condition) and \"mark it as High importance\"; \"Monthly report\" sent to lee@example.com (which it matches) and \"Lunch plans\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the subject or body",
+    " mark it as high importance"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00CF,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x00E5_Sent": {
+  "covers": "a rule for sent messages, `0x00E5` (condition) and \"mark it as High importance\"; \"To Lee org\" sent to lee@example.org (which it matches) and \"To Lee com\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with example.org in the recipient's address",
+    " mark it as high importance"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x00E5,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "example.org"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0131_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, flag it for Follow up in 3 days\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " flag message for Follow up within 3 days"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0131,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0131",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0133_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, assign it to the Business category\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0133,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0133",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0137_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, mark it as High importance\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " mark it as high importance"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0137,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0137",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0138_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, mark it as Confidential\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " mark it as confidential"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0138,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0138",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0138": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0139_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, move a copy to Projects\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " move a copy to the Projects folder"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0139,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0139",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x013A_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, notify me when it is read\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " notify me when it is read"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013A,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013A",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x013B_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, notify me when it is delivered\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " notify me when it is delivered"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013B,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013B"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013B",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x013C_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, Cc the message to Bob Jones\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " Cc the message to Bob Jones"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013C,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013C",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x013C": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x013E_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, defer delivery by 30 minutes\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " defer delivery by 30 minutes"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013E,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013E"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013E",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x013E": {
+      "minutes": 30
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x013F_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, perform the custom action Add Sender to Contacts\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent; the sample ends Outlook: Windows reports the unhandled exception, and Outlook exits with code 0xE06D7363",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " perform AddSenderToContacts"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x013F,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013F",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0142_Sent": {
+  "covers": "a rule for sent messages, \"with Budget in the subject, stop processing more rules, alone\"; \"Budget numbers\" and \"Lunch plans\" written in Outlook's form to lee@example.com and sent",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with Budget in the subject",
+    " stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule, \"Element 0x0142,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0142",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x01F8_Sent": {
+  "covers": "a rule for sent messages, `0x01F8` (exception) and \"mark it as High importance\"; \"To Bob\" sent to bob (which it matches) and \"To Lee\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " mark it as high importance",
+    " except if sent to Bob Jones"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule, \"Element 0x01F8,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0137",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x01F9_Sent": {
+  "covers": "a rule for sent messages, `0x01F9` (exception) and \"mark it as High importance\"; \"Monthly report\" sent to lee@example.com (which it matches) and \"Lunch plans\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " mark it as high importance",
+    " except if the subject contains report"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule, \"Element 0x01F9,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0137",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x01FB_Sent": {
+  "covers": "a rule for sent messages, `0x01FB` (exception) and \"mark it as High importance\"; \"Monthly report\" sent to lee@example.com (which it matches) and \"Lunch plans\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " mark it as high importance",
+    " except if the subject or body contains report"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule, \"Element 0x01FB,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0137",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_SentRules_0x0211_Sent": {
+  "covers": "a rule for sent messages, `0x0211` (exception) and \"mark it as High importance\"; \"To Lee org\" sent to lee@example.org (which it matches) and \"To Lee com\" to lee@example.com",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " mark it as high importance",
+    " except with example.org in the recipient's address"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule, \"Element 0x0211,' is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0137",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0211",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x0211": {
+      "value": "example.org"
+     }
+    }
+   }
+  ],
+  "section": "SentRules"
+ },
+ "Outlook98_Server_Deferred_MoveWhileClosed": {
+  "covers": "Outlook started again after Actions_Run_0x0139_Server (\"move a copy to Projects\", which the server runs); Budget mail was delivered while Outlook wasn't running",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [],
+  "section": "Server"
+ },
+ "Outlook98_Server_Deferred_WhileClosed": {
+  "covers": "Outlook started again after Actions_Run_0x0133_Server (\"assign it to the Business category\", client-only, so the server leaves a deferred action message); Budget mail was delivered while Outlook wasn't running",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [],
+  "section": "Server"
+ },
+ "Outlook98_Server_Start_Conflict_Client": {
+  "covers": "Outlook started again after Actions_Run_0x012C_Server, with no rules on the server (a new server): the client's and the server's rules differ when the Rules Wizard opens; Client",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [],
+  "section": "Server"
+ },
+ "Outlook98_Server_Start_Conflict_Server": {
+  "covers": "Outlook started again with Actions_Run_0x012C_Server's rules (a move to Projects, uploaded) and Actions_Run_0x0139_Server's server (a copy to Projects, uploaded from another session): the client's and the server's rules differ when the Rules Wizard opens; Server, which reads the server's rules back",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [],
+  "section": "Server"
+ },
+ "Outlook98_Server_Start_ReadBack": {
+  "covers": "Outlook started again after Actions_Run_0x012C_Server (a move to Projects, uploaded): it reads the server's rules as it starts; then Budget mail arrives",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [],
+  "section": "Server"
+ },
+ "Outlook98_Server_Update_BackToAutomatically": {
+  "covers": "the mailbox the default store: \"with Budget in the subject, move it to Projects\"; Options, Update server Manually, OK; Options, Automatically, OK; OK: what reaches the server",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Server"
+ },
+ "Outlook98_Server_Update_Manually": {
+  "covers": "the mailbox the default store: \"with Budget in the subject, move it to Projects\"; Options, Update server Manually, OK; OK: what reaches the server",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Server"
+ },
+ "Outlook98_Server_Update_Now": {
+  "covers": "the mailbox the default store: \"with Budget in the subject, move it to Projects\"; Options, Update server Manually, Update Now, OK; OK: what reaches the server",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with Budget in the subject",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "To Projects",
+    "values": {
+     "0x00CD": {
+      "value": "Budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Server"
  }
 }
