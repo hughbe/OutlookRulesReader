@@ -4102,7 +4102,7 @@
   "section": "Conditions"
  },
  "Outlook98_Conditions_Run_0x00E3_Server": {
-  "covers": "the mailbox the default store, the rules uploaded: `0x00E3` in a rule that moves messages to Projects; \"To me\" (which the condition matches) and \"Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true for a Bcc recipient too, so both messages match on the server",
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E3` in a rule that moves messages to Projects; \"To me\" (which the condition matches) and \"Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true only for a To or Cc recipient, so on the server only the first matches",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -4131,7 +4131,7 @@
   "section": "Conditions"
  },
  "Outlook98_Conditions_Run_0x00E4": {
-  "covers": "Personal Folders the default store, Update server Manually: `0x00E4` in a rule that moves messages to Archive; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "covers": "Personal Folders the default store, Update server Manually: `0x00E4` in a rule that moves messages to Archive; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: Outlook registers for Personal Folders' new-mail notifications in a task its idle scheduler runs about 6 seconds after Outlook starts, and runs no rule on mail delivered before then; here the first message came that early",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -4166,7 +4166,7 @@
   "section": "Conditions"
  },
  "Outlook98_Conditions_Run_0x00E4_Server": {
-  "covers": "the mailbox the default store, the rules uploaded: `0x00E4` in a rule that moves messages to Projects; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "covers": "the mailbox the default store, the rules uploaded: `0x00E4` in a rule that moves messages to Projects; \"Vacation\" (which the condition matches) and \"Lunch plans\" arrive; \"Hello\" arrives first: Outlook registers for Personal Folders' new-mail notifications in a task its idle scheduler runs about 6 seconds after Outlook starts, and runs no rule on mail delivered before then; here the first message came that early",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -6995,7 +6995,7 @@
   "section": "Exceptions"
  },
  "Outlook98_Exceptions_Run_0x020F_Server": {
-  "covers": "the mailbox the default store, the rules uploaded: `0x020F` in a rule that moves messages to Projects; \"Budget To me\" (which the exception matches) and \"Budget Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true for a Bcc recipient too, so both messages match on the server",
+  "covers": "the mailbox the default store, the rules uploaded: `0x020F` in a rule that moves messages to Projects; \"Budget To me\" (which the exception matches) and \"Budget Bcc me\" arrive; its server form tests PR_MESSAGE_RECIP_ME, which MS-OXOMSG 2.2.1.19 makes true only for a To or Cc recipient, so on the server only the first matches",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -7029,7 +7029,7 @@
   "section": "Exceptions"
  },
  "Outlook98_Exceptions_Run_0x0210": {
-  "covers": "Personal Folders the default store, Update server Manually: `0x0210` in a rule that moves messages to Archive; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "covers": "Personal Folders the default store, Update server Manually: `0x0210` in a rule that moves messages to Archive; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: Outlook registers for Personal Folders' new-mail notifications in a task its idle scheduler runs about 6 seconds after Outlook starts, and runs no rule on mail delivered before then; here the first message came that early",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -7069,7 +7069,7 @@
   "section": "Exceptions"
  },
  "Outlook98_Exceptions_Run_0x0210_Server": {
-  "covers": "the mailbox the default store, the rules uploaded: `0x0210` in a rule that moves messages to Projects; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: in Personal Folders, no rule ran on the first message that arrived after OK saved a rule with this condition, whatever its class",
+  "covers": "the mailbox the default store, the rules uploaded: `0x0210` in a rule that moves messages to Projects; \"Budget Vacation\" (which the exception matches) and \"Budget Lunch plans\" arrive; \"Hello\" arrives first: Outlook registers for Personal Folders' new-mail notifications in a task its idle scheduler runs about 6 seconds after Outlook starts, and runs no rule on mail delivered before then; here the first message came that early",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
