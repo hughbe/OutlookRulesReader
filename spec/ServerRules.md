@@ -66,6 +66,7 @@ Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rul
 * **Which rules.** Rules for sent messages weren't uploaded.
 * **Properties.** `PR_RULE_PROVIDER` was `RuleOrganizer`. `PR_RULE_STATE` was `ST_ENABLED`, with `ST_EXIT_LEVEL` added for "delete it" and for "stop processing more rules".
 * **Provider data.** Version `1` with no rule after it, for a rule the server runs by itself, and `970812` followed by the rule, for a rule handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). The timestamp at offset 8 was the time of the upload, the same as the own copy's footer Timestamp.
+* **Old rules.** Outlook 98 removes them by position, as Outlook 97 does. Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice.
 * **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). It was there also when nothing else had been uploaded, with Manually. Its `PR_RULE_STATE` was `ST_EXIT_LEVEL` without `ST_ENABLED`, its restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, and its one action `OP_DEFER_ACTION` with the byte `"1"`. Its provider data was version `970812` with the rule after it. Which step writes it wasn't found.
 
 ### 2.1 Provider data
