@@ -14,16 +14,16 @@ public struct ImportanceParameter: RuleParameter {
     /// The value of `rawImportance`, or nil if it isn't a known value. Setting nil leaves `rawImportance` unchanged.
     public var importance: MessageImportance? {
         get {
-            return MessageImportance(rawValue: rawImportance)
+            return MessageImportance(rawValue: Int32(bitPattern: rawImportance))
         } set {
             if let newValue = newValue {
-                rawImportance = newValue.rawValue
+                rawImportance = UInt32(bitPattern: newValue.rawValue)
             }
         }
     }
     
     public init(importance: MessageImportance) {
-        self.rawImportance = importance.rawValue
+        self.rawImportance = UInt32(bitPattern: importance.rawValue)
     }
     
     public init(dataStream: inout DataStream, version: OutlookRulesVersion) throws {

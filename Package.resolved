@@ -2,12 +2,39 @@
   "object": {
     "pins": [
       {
+        "package": "CodePages",
+        "repositoryURL": "https://github.com/hughbe/CodePages",
+        "state": {
+          "branch": null,
+          "revision": "6bc86994123ad0b91affd327463ab83c9674a9d8",
+          "version": "1.0.2"
+        }
+      },
+      {
+        "package": "CompressedRtf",
+        "repositoryURL": "https://github.com/hughbe/CompressedRtf",
+        "state": {
+          "branch": null,
+          "revision": "698e4ad1f6c6654a4efdda5e019b9f16126d1c59",
+          "version": "1.3.4"
+        }
+      },
+      {
         "package": "DataStream",
         "repositoryURL": "https://github.com/hughbe/DataStream",
         "state": {
           "branch": null,
-          "revision": "755814222d05056db30936aeb45c3b4bf46ac2c0",
-          "version": "2.0.4"
+          "revision": "768c49dbb0afb9b5aaa8fb0257999c5bab58eacd",
+          "version": "2.1.7"
+        }
+      },
+      {
+        "package": "MimeReader",
+        "repositoryURL": "https://github.com/hughbe/MimeReader",
+        "state": {
+          "branch": null,
+          "revision": "832a898942cd1e480bfd10cfbb7d4a9630cbc779",
+          "version": "1.2.7"
         }
       },
       {
@@ -15,8 +42,8 @@
         "repositoryURL": "https://github.com/hughbe/SwiftBitField",
         "state": {
           "branch": null,
-          "revision": "993f2e4ec4d4edfc598abd3e87cc813e937cffc1",
-          "version": "1.0.0"
+          "revision": "720902c12584401b9b66504f03529ea9dcd9d019",
+          "version": "1.0.2"
         }
       },
       {
@@ -24,8 +51,8 @@
         "repositoryURL": "https://github.com/hughbe/SwiftMAPI",
         "state": {
           "branch": null,
-          "revision": "c690267b5d2891443a88226b92cd8937e2af98bb",
-          "version": "1.2.7"
+          "revision": "0c8b6672e93c37056780a35d34ce74b61e4d2588",
+          "version": "2.6.4"
         }
       },
       {
@@ -33,8 +60,8 @@
         "repositoryURL": "https://github.com/hughbe/WindowsDataTypes",
         "state": {
           "branch": null,
-          "revision": "ca9fa5609840dca9846ee2f959f214f6dc24fe33",
-          "version": "1.0.11"
+          "revision": "aa227c0ccf1c64bd3e0347f9bc3844abdbf0f1a0",
+          "version": "1.2.3"
         }
       }
     ]
