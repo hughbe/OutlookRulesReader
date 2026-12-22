@@ -69,9 +69,9 @@ Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it w
 
 Later versions add tests that hide or refuse elements:
 
-* **Hidden elements.** In Outlook 2010–2024 and Microsoft 365, the wizard leaves out an element it may not offer, unless the rule already contains it.
+* **Hidden elements.** In Outlook 2007–2024 and Microsoft 365, the wizard leaves out an element it may not offer, unless the rule already contains it.
   * That is the case when a flag in its definition is clear, which is true only for Alert E-mail (`0x00F3`): only alerts create that condition.
-  * Outlook 2010 and 2013 also hide the InfoPath elements (`0x00F4`, `0x0218`) when InfoPath isn't available; Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath.
+  * Outlook 2007–2013 also hide the InfoPath elements (`0x00F4`, `0x0218`) when InfoPath isn't available; Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath.
   * Outlook 2013–2024 and Microsoft 365 also hide "perform a custom action" (`0x013F`).
 * **Refused elements.**
   * Outlook 2010 RTM won't let the wizard use the relevance elements (`0x00ED`, `0x0145`). Its later updates also refuse the custom action, "start application" and "run a script" unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)).
@@ -80,7 +80,8 @@ Later versions add tests that hide or refuse elements:
   * Outlook 2019–2024 do the same.
 * **Server-only actions.** Outlook 2000 already offers redirect (`0x0144`) and server reply (`0x0146`) only when the store has Exchange server rules, with a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`).
   * Outlook 2002's wizard leaves these two actions out when the store has no Exchange server rules, unless the rule already has them. When Outlook 2002 itself runs a rule with one of them, the action fails with "This action is not available in the current mode."
-  * Outlook 2003's wizard does the same. It uses the test in more places: Run Rules Now doesn't list a rule with one of them when the store has no Exchange server rules, and the wizard's first page would leave out a template with one, but no template has one. When Outlook 2003 itself runs a redirect, it fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`).
+  * Outlook 2003's wizard leaves them out even when the rule already has them. It uses the test in more places: Run Rules Now doesn't list a rule with one of them when the store has no Exchange server rules, and the wizard's first page would leave out a template with one, but no template has one. When Outlook 2003 itself runs a redirect, it fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`).
+  * Outlook 2007 does as Outlook 2003 does. It also refuses to change the value of one of them with "This action is not available in the current mode.", and to turn on a rule that has one with "This rule is not available in the current mode."
   * Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST.
   * Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions.
   * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
@@ -183,6 +184,40 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * A new "Flag Message" dialog (2337, "Flag to:" and "For:") edits the follow-up action `0x0151` ("flag message for *follow up at this time*").
 * "Document or Form Properties" (2311) gains an "Add to List" button.
 * The junk-mail list editors are gone ("Edit Junk Senders" 23000, "Edit Exception List" 23001, and the sender dialog 23002), matching the removal of the old junk-mail conditions.
+* Its wizard has ten templates, all for received messages, and two blank rules:
+
+  | Group | Template | Elements |
+  |---|---|---|
+  | Stay Organized | Move messages from someone to a folder | `0x00CB`, `0x012C` |
+  | | Move messages with specific words in the subject to a folder | `0x00CD`, `0x012C` |
+  | | Move messages sent to a distribution list to a folder | `0x00CC`, `0x012C` |
+  | | Delete a conversation | `0x00CD`, `0x012D` |
+  | | Flag messages from someone for follow-up | `0x00CB`, `0x0151` |
+  | | Move Microsoft Office InfoPath forms of a specific type to a folder | `0x00F4`, `0x012C` |
+  | | Move RSS items from a specific RSS Feed to a folder | `0x00F5`, `0x012C` |
+  | Stay Up to Date | Display mail from someone in the New Item Alert Window | `0x00CB`, `0x0130` |
+  | | Play a sound when I get messages from someone | `0x00CB`, `0x0136` |
+  | | Send an alert to my mobile device when I get messages from someone | `0x00CB`, `0x012E` |
+  | Start from a blank rule | Check messages when they arrive | event `0x1` |
+  | | Check messages after sending | event `0x4` |
+
+  * The follow-up template replaces "Flag messages from someone with a colored flag", and the InfoPath and RSS templates are new. The InfoPath one is there only when InfoPath is available.
+  * The resources still have templates for messages the user sends, for notifications and for assigning categories, but nothing uses them.
+* Using an RSS condition asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all RSS Feeds" is already on.
+  * It comes when the user ticks "from any RSS Feed" (`0x00F7` or `0x021B`), sets the words of `0x00F5` or `0x0219`, or uses Create Rule on an RSS item.
+  * Yes turns the setting on. Any other answer leaves the condition unticked, or doesn't open its dialog.
+* It refuses two kinds of folder that Outlook 2003 has no message for: "Cannot copy or move messages to a read-only folder." and ""*name*" is a special folder. You cannot move or copy items into this folder."
+* The question about older versions of Outlook also comes for the elements that need 1200000: `0x00F4`–`0x00F7`, `0x0151`, `0x0152` and `0x0218`–`0x021B`.
+* The question about "stop processing more rules" goes by each definition's client-only field, so it also covers `0x00E5`, `0x00EF`, `0x00F4` and their exceptions. Outlook 2003 has a fixed list without `0x00E5`.
+* Some messages are new or have new words:
+  * A rule that can't be uploaded gives "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules."
+  * A rule with no name gives "This rule must have a name. Specify a name for this rule." in the wizard, and "The rule must have a name. Type one in the New name of rule box, or click Cancel." in Rename.
+  * A file from a later version gives "Cannot import rules. The rules were created with a later version."
+  * Rules of its own that it can't use give "Outlook detected existing rules created by an unsupported version. If you want to use rules in this version of Outlook, the existing rules must be deleted. Delete rules now?"
+  * "Please" is gone from several messages, such as "Enter a whole number between *n* and *m*." and "Enter a valid date."
+* The object model saves rules through the same code, with messages of its own: "One or more rules is in conflict. You must resolve the conflict before rules can be saved.", "One or more rules cannot be saved because of invalid actions or conditions." and, when the save runs out of memory or space, "You cannot add another rule because you have exceeded the maximum number of rules for this store." The code that saves has no fixed limit on the number of rules.
+* **Run Rules Now** leaves out rules for another computer, rules with missing values, rules newer than 1200000 and, when the store has no Exchange server rules, rules with redirect (`0x0144`) or server reply (`0x0146`).
+* The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element).
 
 **Outlook 2010.** Compared with Outlook 2007:
 

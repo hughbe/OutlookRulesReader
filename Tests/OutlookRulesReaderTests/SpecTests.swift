@@ -550,6 +550,35 @@ final class SpecTests: XCTestCase {
         XCTAssertEqual(data, file.getData())
     }
 
+    /// A junk-mail list's name is a String like any other: ANSI below version 1000000 and UTF-16 from it. Outlook 2007's
+    /// own load and save functions made the two newer files from the Outlook 98 one (spec Decompilation §8.9).
+    func testSendersListNameIsUTF16FromOutlook2002() throws {
+        let original = try OutlookRules(data: try getData(name: "Outlook98_Junk", fileExtension: "rwz"))
+        for (name, version) in [("Outlook2007_Junk_2002", OutlookRulesVersion.outlook2002),
+                                ("Outlook2007_Junk_Default", .outlook2007)] {
+            let data = try getData(name: name, fileExtension: "rwz")
+            let file = try OutlookRules(data: data)
+            XCTAssertEqual("Junk Senders", (file.rules[0].conditions[0].parameter as? SendersListParameter)?.name)
+            XCTAssertEqual(data, file.getData())
+
+            let converted = try OutlookRules(data: original.getData(version: version))
+            XCTAssertEqual("Junk Senders", (converted.rules[0].conditions[0].parameter as? SendersListParameter)?.name)
+            XCTAssertNotNil(original.getData(version: version).range(of: Data([0x0C]) + "Junk Senders".utf16.reduce(into: Data()) {
+                $0 += [UInt8($1 & 0xFF), UInt8($1 >> 8)]
+            }))
+        }
+    }
+
+    /// Outlook 2002 exports an imported Outlook 98 rule at 1000000 without raising the rule's own version, so the rule's
+    /// strings, and its junk-mail list's name with them, stay ANSI in a file stamped 1000000 (spec Rules §9.2).
+    func testSendersListNameFollowsTheRulesOwnVersion() throws {
+        let data = try getData(name: "Outlook2002_Junk_2002", fileExtension: "rwz")
+        let file = try OutlookRules(data: data)
+        XCTAssertEqual("Junk Senders", file.rules[0].name)
+        XCTAssertEqual("Junk Senders", (file.rules[0].conditions[0].parameter as? SendersListParameter)?.name)
+        XCTAssertEqual(data, file.getData())
+    }
+
     /// Outlook 2000 saves with stamp 970812 unless a rule needs 980413, and leaves out rules that use Outlook
     /// 2000-only elements when saving for Outlook 98 (spec §9.5).
     func testOutlook2000SaveVersion() throws {

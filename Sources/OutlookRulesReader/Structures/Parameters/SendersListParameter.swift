@@ -7,6 +7,7 @@
 
 import DataStream
 
+/// The name of a junk-mail list: ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's.
 public struct SendersListParameter: RuleParameter {
     public var reserved: UInt32 = 0
     public var name: String
@@ -20,7 +21,11 @@ public struct SendersListParameter: RuleParameter {
         self.reserved = try dataStream.read(endianess: .littleEndian)
         
         /// Name (variable)
-        self.name = try ASCIIString(dataStream: &dataStream).value
+        if version >= .outlook2002 {
+            self.name = try UTF16String(dataStream: &dataStream).value
+        } else {
+            self.name = try ASCIIString(dataStream: &dataStream).value
+        }
     }
     
     public func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
@@ -28,6 +33,10 @@ public struct SendersListParameter: RuleParameter {
         dataStream.write(reserved, endianess: .littleEndian)
         
         /// Name (variable)
-        ASCIIString(value: name).write(to: &dataStream)
+        if version >= .outlook2002 {
+            UTF16String(value: name).write(to: &dataStream)
+        } else {
+            ASCIIString(value: name).write(to: &dataStream)
+        }
     }
 }

@@ -32,7 +32,7 @@ Outlook 2003 added it, and the layout is the same in every version since. It has
 |---|---|---|---|---|
 | Outlook 97–2002 | Not in this version | — | — |  |
 | Outlook 2003 | Read the code | G2, 1100000 | — | Reads and writes this layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Not checked | G2, 1200000 | — |  |
+| Outlook 2007 | Read the code | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007 reads and writes it as Reserved and one number of 4 bytes ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2003, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
 | Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |

@@ -43,7 +43,8 @@ The wizard never offers `0x014D`.
 |---|---|---|
 | Outlook 97–2002 | Not in this version |  |
 | Outlook 2003 | Read the code | Never offers `0x014D`: its rule-set mask is `1`, so loading discards it ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
-| Outlook 2007–Microsoft 365 | Not checked |  |
+| Outlook 2007 | Read the code | Never offers `0x014D`: its rule-set mask is `1`. For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

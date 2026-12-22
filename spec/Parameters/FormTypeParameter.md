@@ -52,7 +52,8 @@ The wizard fills it in from Outlook's form chooser.
 | Outlook 2000 | Ran it | MAPI's Choose Forms dialog, which can take several forms, gave one from the Standard Forms Library. The wizard kept its display name, "Vacation Request", and message class, `IPM.Note.Vacation` ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
 | Outlook 2002 | Read the code | MAPI's "Choose Forms" dialog, which can take several forms, gives each form's display name and message class, one parameter for each form ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003 | Read the code | MAPI's "Choose Forms" dialog, which can take several forms, gives each form's display name and message class, one parameter for each form. Choosing more than one form in a rule below version 980413 asks whether to make a rule that versions before Outlook 2000 can't use ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007–Microsoft 365 | Not checked |  |
+| Outlook 2007 | Read the code | For `0x00E4` and its exception, MAPI's "Choose Forms" dialog, which can take several forms, gives each form's display name and message class, one parameter for each form. Choosing more than one form in a rule below version 980413 asks whether to make a rule that versions before Outlook 2000 can't use. `0x00F4` and its exception have their own dialog for an InfoPath form ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

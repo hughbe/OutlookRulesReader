@@ -101,7 +101,8 @@ final class BuildingTests: XCTestCase {
     /// A string parameter is ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (spec Rules §2.2),
     /// whether or not the element that has it is older: the parameter alone is written in each.
     func testStringParametersAreAnsiUpToOutlook2000() throws {
-        for parameter in [StringParameter(value: "news") as RuleParameter, ApplicationParameter(path: "news")] {
+        for parameter in [StringParameter(value: "news") as RuleParameter, ApplicationParameter(path: "news"),
+                          SendersListParameter(name: "news")] {
             for version in Self.versions {
                 var output = OutputDataStream()
                 parameter.write(to: &output, version: version)

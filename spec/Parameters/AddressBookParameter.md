@@ -48,7 +48,8 @@ How the wizard fills it in wasn't checked.
 | Outlook 97–2000 | Not in this version |  |
 | Outlook 2002 | Read the code | The "Add Address List" dialog lists every address list of the address book, indented by its level. Choosing one stores its `PR_ENTRYID` (`0x0FFF0102`) and `PR_DISPLAY_NAME` (`0x3001001F`) ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003 | Read the code | The Add Address List dialog lists every address list in the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007–Microsoft 365 | Not checked |  |
+| Outlook 2007 | Read the code | The Add Address List dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

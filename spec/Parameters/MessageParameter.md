@@ -49,7 +49,8 @@ The wizard fills it in from a dialog for the alert's text.
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Notification Message dialog (2313) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003 | Read the code | The Notification Message dialog (2313) is renamed "Alert Message" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2007–Microsoft 365 | Not checked |  |
+| Outlook 2007 | Read the code | The "Alert Message" dialog (2313) takes the text, under "Specify an alert message" ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

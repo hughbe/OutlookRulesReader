@@ -364,7 +364,10 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * `PR_SENDER_NAME`, `PR_DISPLAY_NAME` and `PR_RECIPIENT_TYPE` restrictions are skipped.
   * Other `PR_MESSAGE_FLAGS` tests ask for `0x00DD`, which isn't in the definition tables.
   * Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`).
-  * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back, and nothing produces `0x00E5` ("with *specific words* in the recipient's address") or `0x00CF` ("with *specific words* in the subject or body") here.
+  * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back, and nothing produces `0x00CF` ("with *specific words* in the subject or body") here.
+  * A content test of `PR_SEARCH_KEY` (`0x300B0102`) in a recipient subrestriction becomes `0x00E5` ("with *specific words* in the recipient's address").
+* **Outlook 2007** makes `0x00E5` from the same test. Each element's page says what gives it.
+* **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole, and put "(changed): " before its name when the condition was too complex, or "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
 * **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"), raising the rule to 1200000.
   * An `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`.
   * In one case they also take Flags from offset `0x18` of the provider data ([Rules §5.2](Rules.md#52-rule-flags)).

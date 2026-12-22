@@ -74,6 +74,8 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [8.6 Import](#86-import)
   * [8.7 Rules and Alerts dialogs](#87-rules-and-alerts-dialogs)
   * [8.8 Unchanged from Outlook 2003](#88-unchanged-from-outlook-2003)
+  * [8.9 Running its load and save functions](#89-running-its-load-and-save-functions)
+  * [8.10 Evidence for each element](#810-evidence-for-each-element)
 * [9. Outlook 2010](#9-outlook-2010)
   * [9.1 Format](#91-format)
   * [9.2 Definitions and parameters](#92-definitions-and-parameters)
@@ -2749,7 +2751,7 @@ The corpus's second round ran the rules Outlook 2000 made: on mail that arrived,
 
 * **A forward to a contact that isn't there** ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)). `OldBugs_Run_Forward_NoContact` ended with `0xC0000005` in `CONTAB32.DLL` (`0x3A02FA5B`–`0x3A02FA68`). That code takes the length of `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` and checks only for `PT_ERROR`; both values were `PT_NULL`. The contact was missing because Outlook had been ended before `MSPST32.DLL` wrote it to the file.
 * **AdContac** ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)). In the mailbox, Outlook ended with "Runtime Error! … abnormal program termination" and exit code 3, after the contact Bob Jones had been made. On sent mail the sample ended with an access violation at `ADCONTAC.DLL+0x1C29`, where it compares a string through a pointer it never set, because the message has no sender yet. In Personal Folders its call to `Save` (`+0x2780`) didn't return in 30 seconds, and no contact was seen. The cause wasn't found, and it may be the emulator.
-* **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
+* **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-98-2003-and-2007-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
 
 ## 6. Outlook 2002
 
@@ -2820,7 +2822,7 @@ The server form of each element is in [Server rules §3](ServerRules.md#3-server
 * **Server-only actions.** Before running an action, `0x34AA08F6` calls the element's method `+0x18` with argument 1. That method calls the definition's `0x34ACC1AD`, which refuses a server-only definition (field `+0x20`, read by `0x34ACD593`) when the argument is not 0. The action then fails with `0x1701D4`, "This action is not available in the current mode.". Only `0x0144` and `0x0146` have the field set.
 * **Where the client and the server differ.** The server forms are built by `0x34AC6B1C`, after a counting pass at `0x34AC6993`; the condition jump tables are `0x34AC731A` and `0x34AC739E`.
   * `0x00E0` (size): the bounds are inclusive on the client. On the server they are strict, `RELOP_GT` against the lower bound times 1,024 and `RELOP_LT` against the upper one.
-  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-2003-and-2016-compare-the-date-span-in-utc)).
+  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-2003-2007-and-2016-compare-the-date-span-in-utc)).
   * `0x00E8` (message header): the client compares with case and the server without.
 * **The computer's ID** (`0x346405E2` → `0x34640607`) is read once into the global `0x34B85EF8`, from a property of the user's profile. When the property isn't there, `0x34AA3DB7` opens another profile section, reads property `0x60020048` there, makes the ID with `CoCreateGuid` when that is missing too (`0x34AA3E02`), and saves it (`0x34AA3E38`). It then stores a copy as binary (`0x34AA3E54`–`0x34AA3E71`).
 
@@ -2886,7 +2888,7 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-and-2003-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-2003-and-2007-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 
 **Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x7777` made loading fail right after the identifier. `0x00E7`, `0x00E9` and `0x0140` loaded.
 
@@ -3188,8 +3190,8 @@ The property each restriction tests, and the element it becomes, are in [Server 
   * That block belongs to the run entry `0x30342202`, which has four callers, each of which first builds a context with its mode (`0x3065469F`, mode as the second argument):
     * `0` or `4` for deferred action messages (`0x302C67A3`, context at `0x302C6794`; its trace tags match Outlook 2010's `0x309E888F`);
     * `4` for the folder run (`0x303B265C`, `push 4` at `0x303B2644`; its trace tags match Outlook 2010's `0x30A1C24F`);
-    * `2` (`0x30654673`, `push 2` at `0x30654664`), which **[Inferred]** is the sent-message trigger;
-    * a fourth (`0x30568D0A`) whose mode comes from a register that wasn't resolved, **[Inferred]** the `0` of new mail.
+    * `2` (`0x30654673`, `push 2` at `0x30654664`), for sent messages;
+    * `0` for new mail (`0x30568D0A`, mode set at `0x30568CFB`; also `0x303E6C1B`).
   * So Outlook 2007 has the same four triggers as Outlook 2010.
 * **[O2010]** Outlook 2010's run is reached through `0x3016063F`.
   * Four triggers call it after building a context with their mode (`0x301605AC`):
@@ -3385,7 +3387,7 @@ The files were 4,192 of this library's samples. Files stamped 0, or 1000000 and 
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`), as in Outlook 2002.
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-and-2003-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-2003-and-2007-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0 ([Rules §3.5](Rules.md#35-version-0-streams-g0s)), when it was loaded as Outlook's own copy. As an import it loaded.
 
 **Damaged files.** Seven of the eight samples in `Bugs/`, all of files that Outlook 97 or 2002 wrote wrongly, failed with `0x800300FD` or `0x80070057`, as did two Outlook 97 files cut short by a full disk. Of 34 damaged Outlook 98 files, 4 loaded: two stamped 970813, and two with extra bytes after the end, which were left unread. The files that were cut short, had a wrong rule count, were empty or held other text returned `0x800300FD`. Those stamped 960705 or 970102 returned a failure code ending in `4005`. One of the two stamped 1000000 asked for a very large block of memory.
@@ -3643,9 +3645,11 @@ The client condition switch is at `0x302C459F` (IDs `0x0064`–`0x00F4`, later I
 `HrImportRules` (`0x304DDDF6`) maps the import codes to the same elements as Outlook 2002 and 2003 ([§6.6](#66-outlook-express-rule-import)).
 
 * The Import and Export Wizard now offers "Outlook Express 4.x, 5.x, 6.x or Windows Mail".
-* `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key, and the "Outlook Express rule #*n*" naming string is gone from the resources; instead it creates the same Outlook Express rules-manager COM object as Outlook 2003's `IMPMAIL.DLL` (CLSID `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`, at `0x38630799` through the wrapper `0x386384BB`) and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`).
+* `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key, and creates the same Outlook Express rules-manager COM object as Outlook 2003's `IMPMAIL.DLL` (CLSID `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`, at `0x38630799` through the wrapper `0x386384BB`) and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`).
+* The naming string is "Outlook Express or Windows Mail rule #" (string `0xC52` of `OUTLLIBR.DLL`). No use of it was found in `OUTLOOK.EXE`, and `IMPMAIL.DLL` wasn't searched for one.
 * **[Inferred]** Outlook Express 6 and Windows Mail provide that object, which is how their rules are read.
-* `IMPMAIL.DLL` exports `ImportRules` and names `outlook.exe` and `HrImportRules`; **[Inferred]** it calls `HrImportRules` back to build the Outlook rules. `OUTLOOK.EXE` itself has no `ImportRules` string.
+* `HrImportRules` opens the user's rules, loads `IMPMAIL.DLL` (`0x304DDE89`), looks up its export `ImportRules` (`0x304DDECE`, string `0x304DDF00`) and calls it (`0x304DDF2B`) with a table of 16 of Outlook's own functions (`0x304DDF31`–`0x304DDFA7`), which build the rules.
+* Nothing in `OUTLOOK.EXE` calls `HrImportRules`. `IMPMAIL.DLL` names `outlook.exe` and `HrImportRules`; **[Inferred]** it makes the call.
 
 ### 8.7 Rules and Alerts dialogs
 
@@ -3665,6 +3669,357 @@ These were checked and are the same as in Outlook 2003:
 * **Junk-mail rules:** they are still deleted on save (`0x309CD433`, called from the save loop at `0x309AD4D5`).
 * **Old rules files:** the `.RWZ` migration path is kept (`0x309BB4E3`, in `0x309BB463`; called from `0x309EBC50` through `0x309BB332`, [§7.7](#77-the-rules-message-and-cached-exchange-mode)).
 * **Rule Flags `0x1`/`0x2`:** no code sets them; the writes found at those offsets are on message objects, not rules.
+### 8.9 Running its load and save functions
+
+Outlook 2007's own functions that load and save rules were called without starting Outlook, as Outlook 2003's were ([§7.10](#710-running-its-load-and-save-functions)). `OUTLOOK.EXE` was loaded with the libraries it uses, and the run-time library's set-up and the program's static constructors were run (`0x3000220D`, `0x300023F8`). A collection of rules was then created (`0x309BAFBB`), loaded (`0x3078BA67`) and saved (`0x309AD4F1`) on streams in memory. The element mask was `2`, as Outlook's own callers pass it. This shows what the two functions do with a file, and not what Outlook asks or shows around them.
+
+The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, were loaded as Outlook's own copy (mode 0) and the others as an import (mode 2). Each was saved at its own version and exported (mode 4) at 1200000, 1000000, 980413 and 970812. All 17,586 saves reported success.
+
+**Loading.** Every undamaged file loaded, apart from these, which Outlook 2003 can't load either:
+
+* An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-2003-and-2007-cant-load-some-outlook-97-files)). The same lengths failed as in Outlook 2003.
+* `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0, when it was loaded as Outlook's own copy. As an import it loaded.
+
+**Damaged files.** The results were the same as Outlook 2003's: 7 of the 8 samples in `Bugs/` failed, as did two Outlook 97 files cut short by a full disk and 30 of the 34 damaged Outlook 98 files.
+
+**Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x00F2` made loading fail right after the identifier. The others from `0x00C8` to `0x00F7` were accepted.
+
+**Saving at the same version.** Of Outlook 2007's own 228 samples (57 at each of 1200000, 1000000, 980413 and 970812), 224 came back byte for byte. The other four hold document properties, and differ only in the named property IDs, which are mapped again through the store that is open. Across the other files, the differences include these:
+
+* ServerRulesOutOfDate and ServerUpdateMode are written as `0`.
+* The part of a rule's name after a tab, where Outlook 97 keeps the name of the template it was made from, is dropped.
+* The footer's Timestamp can change in the last places of the double.
+* WriterVersion's index is replaced only when the table's stamp at that index is lower than WriterVersion's own: `0x03140000` in `New732.rwz` became `0x06140000`.
+
+**Exporting to older formats.**
+
+* Outlook 2007 read back every export at 970812, 980413, 1000000 and 1200000 to its last byte.
+* Exporting its 57 samples of version 1200000 at 1000000, 980413 and 970812 gave, byte for byte, the files Outlook 2007 itself had exported from the same rules in 56 of 57 cases each. The 57th is the rule with document properties, where only the property IDs differ. So the functions run on their own do what the whole program did.
+* Every twelfth sample was also exported by Outlook 2003 at 1000000, 980413 and 970812. The files were the same in both versions, except for the property IDs, the last place of the footer's Timestamp, WriterVersion for files that have none, and rules newer than Outlook 2003.
+
+**Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-cant-import-a-version-0-file-with-document-properties)).
+
+**Junk-mail list names.** The name in a [SendersListParameter](Parameters/SendersListParameter.md) is a String. Outlook 98's samples of `0x00E9`, `0x00EB` and `0x00EC`, exported at 1000000 and 1200000 (Outlook 2003: 1000000 and 1100000), had the name in UTF-16, and at 970812 in ANSI. Outlook 2002's functions kept the rule's own version of 970812 in a file stamped 1000000, with both strings in ANSI. They read the UTF-16 files too, and saved them again with the same bytes.
+
+### 8.10 Evidence for each element
+
+Where the code for the Outlook 2007 rows is, for the pages whose rows link here. Texts and other strings are given by their number in `OUTLLIBR.DLL`, and addresses are in `OUTLOOK.EXE` unless another file is named.
+
+* **[`0x0064`](Elements/0x0064.md).**
+  * Running: Condition function `0x302C4558`, case for `0x64`: message method +`0x28`, `0x30009462`, which is `xor eax, eax; inc eax; ret`.
+  * Server: The condition switch handles ids from `0xC8` (`0x3099D6BC`), so `0x64` writes nothing; the exist restriction is made at `0x30666294`–`0x3066629C` by `0x30665206` with argument 1.
+* **[`0x00C8`](Elements/0x00C8.md).**
+  * Running: Method +`0x40`, `0x30284B9D`. Recipient method `0x303ADAE4`: table read `0x303ADB5C`, own addresses `0x3065963B`; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row.
+  * Server: Case `0x30665F1D`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x30657EFC` (true `0x30658055`, false `0x306580BE`).
+  * Wizard: Record `0x309AA680`, masks `0x30001`, client-only 0, text 3200; exception record `0x309AB400`, text 3500; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00C9`](Elements/0x00C9.md).**
+  * Running: Method +`0x44`, `0x304E5A28`. Recipient method `0x303ADAE4`: table read `0x303ADB5C`, own addresses `0x3065963B`; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row.
+  * Server: Case `0x30288D6E`, `0x304EFC00` (";" `0x301ACE30` at `0x304EFB24`, `RES_NOT` at `0x304EFB71`, empty string `0x301ACE44`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back `0x30329BF3`–`0x30329C19`, `0x30283D3A`.
+  * Wizard: Record `0x309AA650`, masks `0x30001`, client-only 0, text 3201; exception record `0x309AB3D0`, text 3501; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CA`](Elements/0x00CA.md).**
+  * Running: Method +`0x48`, `0x30284BB8`; an unread table gives no match here too. Recipient method `0x303ADAE4`: table read `0x303ADB5C`, own addresses `0x3065963B`; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row.
+  * Server: Case `0x30288DD4`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x306580BE`.
+  * Wizard: Record `0x309AA7A0`, masks `0x30001`, client-only 0, text 3202; exception record `0x309AB520`, text 3502; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CB`](Elements/0x00CB.md).**
+  * Running: Method +`0x54`, `0x302846CC`, then `0x30329D73`: key `0x30329CB0`, type and address `0x30329CF1`, name `0x30329EDC`. An entry that has only an entry ID gets its key from the address book at `0x30391272`.
+  * Server: Case `0x30665F71` → `0x30665F91` → `0x30665C78` (`RES_OR` at `0x30665C42`), each address `0x302C6861`: `OpenEntry` `0x302C69BD`, provider test `0x302C6A94`, relation 100 at `0x302C6AB1`, comment `0x304EF839`, name test `0x30665320` (flags `0x50001`). Exception `0x1F7` uses the same case, as do `0xD6` and `0xD8`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x306581CD` and `0x306583D2`.
+  * Wizard: Record `0x309AA590`, masks `0x30001`, client-only 0, text 3203; exception record `0x309AB340`, text 3503; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CC`](Elements/0x00CC.md).**
+  * Running: Method +`0x58`, `0x30659F24`, then `0x303AD0AC` and `0x303AD221`; names `0x30659CD5`.
+  * Server: Case `0x30665E7C` → `0x30665E9F`, then as `0x00CB`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x302F1B58`; the content test `0x302F1F1A`–`0x302F1F78`.
+  * Wizard: Record `0x309AA7D0`, masks `0x70001`, client-only 0, text 3204; exception record `0x309AB550`, text 3504; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CD`](Elements/0x00CD.md).**
+  * Server: Case `0x30288DFC` → `0x304F014F`, flags `0x10001`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x302F1DE9`.
+  * Wizard: Record `0x309AA5C0`, masks `0x70001`, client-only 0, text 3205; exception record `0x309AB370`, text 3505; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CE`](Elements/0x00CE.md).**
+  * Running: Method +`0x60`, `0x304E4C8F`, with argument 1 (body); the search is `MSO.DLL` ordinal 1353 with argument 1 (ignore case).
+  * Server: Case `0x30288E45` → `0x304F014F`, flags `0x10001`; `0xD9` uses the same case. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x3065843C`.
+  * Wizard: Record `0x309AA800`, masks `0x70001`, client-only 0, text 3206; exception record `0x309AB580`, text 3506; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00CF`](Elements/0x00CF.md).**
+  * Running: Method +`0x60`, `0x304E4C8F`, called twice: argument `0x19` (`PR_SUBJECT`), then 1 (body).
+  * Server: Case `0x30288E6F` → `0x304EF989`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). No reference to `0xCF` in the read-back routines `0x304E31D9`, `0x304E30BF` and `0x302F1BC3`.
+  * Wizard: Record `0x309AA830`, masks `0x70001`, client-only 0, text 3207; exception record `0x309AB5B0`, text 3507; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00D0`](Elements/0x00D0.md).**
+  * Running: Method +`0xE4`, `0x3065A7A0`; "Any" is string `0x28A0`; comparison `0x304AB6B0`, which calls `_wcsicmp`. List index 33 is `0x8530` in PSETID_Common (`0x30568F87`).
+  * Server: Case `0x30288F31` → `0x304F0262` ("Any" `0x28A0` at `0x304F0217`; the pair at `0x3066594A`–`0x306659C6`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x302F1CA5` and `0x304E35FB`–`0x304E3627`.
+  * Wizard: Record `0x309AA710`, masks `0x30001`, client-only 0, text 3208; exception record `0x309AB490`, text 3508; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00D2`](Elements/0x00D2.md).**
+  * Running: Method +`0x64`, `0x30284705`; default at `0x30342469`–`0x3034247F`.
+  * Server: Case `0x30288E8F`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x30657E39`.
+  * Wizard: Record `0x309AA6B0`, masks `0x70001`, client-only 0, text 3209; exception record `0x309AB430`, text 3509; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00D3`](Elements/0x00D3.md).**
+  * Running: Method +`0x68`, `0x3028472B`; default at `0x30342469`–`0x3034247F`.
+  * Server: Case `0x30288EC0`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x30657DD9`.
+  * Wizard: Record `0x309AA6E0`, masks `0x70001`, client-only 0, text 3210; exception record `0x309AB460`, text 3510; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00D4`](Elements/0x00D4.md).**
+  * Running: Byte table `0x302C4632` sends the id to entry 34 of the jump table `0x302C45A6`, the default (no match). Definition tables `0x309AA560`–`0x309AB8E0`; load failure `0x307E5C54`.
+  * Server: Byte table `0x3099D76F` gives the default (25) for `0xD4` and `0xD5`. Load failure `0x307E5C54`.
+* **[`0x00D5`](Elements/0x00D5.md).**
+  * Running: Byte table `0x302C4632` sends the id to entry 34 of the jump table `0x302C45A6`, the default (no match). Definition tables `0x309AA560`–`0x309AB8E0`; load failure `0x307E5C54`.
+  * Server: Byte table `0x3099D76F` gives the default (25) for `0xD4` and `0xD5`. Load failure `0x307E5C54`.
+* **[`0x00D7`](Elements/0x00D7.md).**
+  * Running: Method +`0xE8`, `0x30329FE8`, with argument 0; split at `0x3032A09C`, comparison `0x300DB566` (`_wcsicmp`).
+  * Wizard: Record `0x309AA8F0`, masks `0x70001`, client-only 1, text 3214; exception record `0x309AB670`, text 3514; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00DA`](Elements/0x00DA.md).**
+  * Running: Case in the jump table `0x302C45A6`, method +`0x5C`, `0x30659F55`. Unknown ids fail the load at `0x307E5C54` (string `0x380069`).
+  * Server: Byte table `0x3099D76F` gives the default (25) for `0xDA` and `0xDB`. Load failure `0x307E5C54`.
+* **[`0x00DB`](Elements/0x00DB.md).**
+  * Running: Case in the jump table `0x302C45A6`, method +`0x58`, `0x30659F24`. Unknown ids fail the load at `0x307E5C54` (string `0x380069`).
+  * Server: Byte table `0x3099D76F` gives the default (25) for `0xDA` and `0xDB`. Load failure `0x307E5C54`.
+* **[`0x00DC`](Elements/0x00DC.md).**
+  * Wizard: Record `0x309AA950`, masks `0x30001`, client-only 0, text 3217; exception record `0x309AB6D0`, text 3517; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00DE`](Elements/0x00DE.md).**
+  * Running: Method +`0x6C`, `0x30659829`; header-only test `0x300D7FF1`; the property is list index 48, resolved at `0x3056904F` (property set `0x3018C148`).
+  * Server: Case `0x30666028` → `0x30666038` (`BMR_NEZ`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back `0x303AC73A` (`0xDE` at `0x303AC79D`, `0x20A` at `0x30657326`; any other flag asks for `0xDD`, `0x303AC80C`).
+  * Wizard: Record `0x309AA980`, masks `0x70001`, client-only 0, text 3219; exception record `0x309AB700`, text 3519; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E0`](Elements/0x00E0.md).**
+  * Running: Method +`0x74`, `0x304E4DC3`; list index 47, resolved at `0x3056903F`.
+  * Server: Case `0x30288EF1` → `0x303B3347` (relations 2, `RELOP_GT`, and 0, `RELOP_LT`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x304E384D`.
+  * Wizard: Record `0x309AA9B0`, masks `0x70001`, client-only 0, text 3221; exception record `0x309AB730`, text 3521; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E1`](Elements/0x00E1.md).**
+  * Running: Method +`0x78`, `0x3065A23D`; conversion `0x3000AFAF` (adds 30 seconds, divides by a minute, calls no time-zone function). The server form does convert the same value from local time (`0x30665511`), so the parameter is local time.
+  * Server: Case `0x30288F11` → `0x303B341A`; `0x30665511` converts with `LocalFileTimeToFileTime`; relations 2 and 0. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x304E399A`.
+  * Wizard: Record `0x309AA9E0`, masks `0x30001`, client-only 0, text 3222; exception record `0x309AB760`, text 3522; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E2`](Elements/0x00E2.md).**
+  * Running: Method +`0x4C`, `0x304E5A46`. Recipient method `0x303ADAE4`: table read `0x303ADB5C`, own addresses `0x3065963B`; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row.
+  * Server: Case `0x30288D8D` → `0x304EF1A4`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x3065816D`; `0x30329C65` → `0x30329C8D`.
+  * Wizard: Record `0x309AA740`, masks `0x30001`, client-only 0, text 3223; exception record `0x309AB4C0`, text 3523; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E3`](Elements/0x00E3.md).**
+  * Running: Method +`0x50`, `0x304E5A64`. Recipient method `0x303ADAE4`: table read `0x303ADB5C`, own addresses `0x3065963B`; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row.
+  * Server: Case `0x30288DAC`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x30658111`; the `RES_OR` `0x3065735E`–`0x304E3093`.
+  * Wizard: Record `0x309AA770`, masks `0x30001`, client-only 0, text 3224; exception record `0x309AB4F0`, text 3524; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E4`](Elements/0x00E4.md).**
+  * Running: Method +`0x7C`, `0x3065A32B`; comparison `0x300331C6`.
+  * Server: Case `0x30665F42` → `0x30665DA2`, flags `0x50002`; the `RES_OR` is written for one form too. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x303ACAE1`; the empty string `0x303ACAF5`–`0x303ACB14` → `0x306570CE` (`0xF7` or `0x21B`, stamp `0x124F80` at `0x3065716C`).
+  * Wizard: Record `0x309AAA10`, masks `0x70001`, client-only 0, text 3225; exception record `0x309AB790`, text 3525; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E5`](Elements/0x00E5.md).**
+  * Running: Method +`0x80`, `0x3065A3CA` (`CharUpperA`).
+  * Wizard: Record `0x309AA890`, masks `0x70001`, client-only 1, text 3226; exception record `0x309AB610`, text 3526; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E6`](Elements/0x00E6.md).**
+  * Running: Method +`0x84`, `0x30659881`.
+  * Server: Case `0x30288F54` → `0x304EF49F` (`CharUpperA`), flags 1 (`FL_SUBSTRING`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x306581CD`.
+  * Wizard: Record `0x309AA8C0`, masks `0x10001`, client-only 0, text 3227; exception record `0x309AB640`, text 3527; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00E7`](Elements/0x00E7.md).**
+  * Running: Method +`0x11C`, `0x30659603`.
+  * Server: Case `0x30665FD7`, flags 2 (`FL_PREFIX`); the stop is the output set at `0x3066601D`, which adds `0x10` (`ST_EXIT_LEVEL`) at `0x30289114`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`).
+  * Wizard: Record `0x309AAB30`, masks `0x0`, client-only 0, text 31102; the rule's mask test, rule method +`0x4C`, called on each page.
+* **[`0x00E8`](Elements/0x00E8.md).**
+  * Running: Method +`0x120`, `0x304E59E2` (`wcsstr`).
+  * Server: Case `0x30288F7B` → `0x304F014F`, flags `0x10001`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). Read back at `0x302F1BC3`, `0x30657F9F`.
+  * Wizard: Record `0x309AA860`, masks `0x10001`, client-only 0, text 3228; exception record `0x309AB5E0`, text 3528; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00ED`](Elements/0x00ED.md).**
+  * Wizard: Record `0x309AAA70`, masks `0x10001`, client-only 1, text 3233; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; registry key `0x3028A162`, from the availability method `0x304F55E7`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00EF`](Elements/0x00EF.md).**
+  * Server: Element method +`0x28` fails at `0x3099D29D`, so the element is skipped (`0x3028902F`) and the rule marked as needing the client. Deferred run `0x304DCDC6`–`0x304DCDD5`.
+* **[`0x00F1`](Elements/0x00F1.md).**
+  * Running: Method +`0x20`, `0x304E4B8C`; comparison `0x300331C6`.
+  * Server: Case `0x30288E26` → `0x304EFCEB`, flags `0x10002`. Condition switch `0x3099D6CF` (byte table `0x3099D76F`). No reference to `0xF1` in the read-back routines.
+  * Wizard: Record `0x309AAB90`, masks `0x70001`, client-only 0, text 60114; exception record `0x309AB820`, text 60115; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00F3`](Elements/0x00F3.md).**
+  * Server: Case `0x30665B66` → `0x30665B86`, flags `0x10001`; the text comes from the parameter's method +`0x10`. (`0x304F5B28`, `wcsrchr`-like search for character 1 at `0x304F5B3F`). Condition switch `0x3099D6CF` (byte table `0x3099D76F`). No reference to `0xF3` in the read-back routines.
+  * Wizard: Record `0x309AA620`, masks `0x30001`, client-only 0, text 60116; hidden test `0x304F5613` (record flag 0), used by the conditions page `0x303AA490`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00F4`](Elements/0x00F4.md).**
+  * Wizard: Record `0x309AAC20`, masks `0x70001`, client-only 1, text 60117; exception record `0x309AB8B0`, text 60118; templates `0x304F3291`; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); hidden test `0x304F5613`, InfoPath test `0x3007F218`, used at `0x303AA490` and `0x304E0227`; the template is dropped at `0x304F3786`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x00F6`](Elements/0x00F6.md).**
+  * Wizard: Record `0x309AA920`, masks `0x70001`, client-only 0, text 3215; exception record `0x309AB6A0`, text 3515; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x012C`](Elements/0x012C.md).**
+  * Wizard: Record `0x309AAC80`, masks `0x30001`, client-only 0, text 3300; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x012D`](Elements/0x012D.md).**
+  * Running: Switch `0x302F167D` entry 1, `0x30282111`: argument 1 only while the run's "moved" field (+`0x14`, set at `0x302820C2` after a successful move) is 0. Method +`0xB8`, `0x304E5D0A`, passes it to the move helper `0x304E5A92`, which gives it to `IMAPIFolder::CopyMessages` (`0x304E52D1`), where bit 1 is `MESSAGE_MOVE`. Stop and gone fields set at `0x3028211B` and `0x3028212D`. Outlook 2003's method (`0x3061419D`) always passes 1.
+  * Wizard: Record `0x309AACE0`, masks `0x30001`, client-only 0, text 3301; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x012E`](Elements/0x012E.md).**
+  * Running: Method +`0xAC`, `0x304E54E3`: meeting test (method +`0x20`) then method +`0xB0`; `Mobile` test `0x30329F48`–`0x30329F7E`; shared filter `0x30329F1D` and `0x30659F86` (report classes `0x302845D5`; the key is the last 20 characters of the subject and the last 20 of the address, `0x3065A035` and `0x3065A091`). A filtered message gives `0x80040113`, which is treated as success (`0x304E5496`). The `Mobile` list skips the filter altogether, so the report test is skipped with it.
+  * Wizard: Record `0x309AAD70`, masks `0x30001`, client-only 0, text 3302; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x012F`](Elements/0x012F.md).**
+  * Running: Method +`0xBC`, `0x304E5D9A`, shared by `0x12F`, `0x146` and `0x14D` (switch entries 3, 26 and 33). Names `0x304E5F34` (Postmaster, Postman, Postoffice, Mailer, daemon, mmdf, root, uucp, services, owner, request, bounce); once per address `0x30659F86` with argument 1 (last 40 characters of the address); marking `0x304E6148`–`0x304E619C`, list indices `0x32`, `0x33` and `0x34`; `RFNoTrack` `0x309F0E20`; string `0x1A01B6` at `0x304E5E10`.
+  * Wizard: Record `0x309AAE30`, masks `0x30001`, client-only 1, text 3303; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0130`](Elements/0x0130.md).**
+  * Running: Method +`0xC0`, `0x304E4E6A`, then `0x304DEDF5` and `0x304DEE5F`, which creates the window once and adds the message (`0x304DEF34`).
+  * Wizard: Record `0x309AB0D0`, masks `0x30001`, client-only 1, text 3304; templates `0x304F3291`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0131`](Elements/0x0131.md).**
+  * Running: Method +`0xDC`, `0x3032A201`: flag text list index `0x21`, `0x85C0` index `0x47`, meeting test at `0x3032A29A`, indices `0x26`, `0x25`, `0x1F`, `0x20` at `0x3032A2A1`–`0x3032A2C2`; days times 1440 at `0x3032A2D3`; `LocalFileTimeToFileTime`; indices `0x1E`, `0x23` (`0x8560`) and `0x24` (`0x8502`) at `0x3032A309`–`0x3032A325`. Names of the ids: [MS-OXPROPS].
+* **[`0x0132`](Elements/0x0132.md).**
+  * Running: Method +`0xD4`, `0x3028484E`: the state 2 ("remove") is stored for list indices `0x26`, `0x1F`, `0x20`, `0x23`, `0x24`, `0x21` and `0x47` only when the meeting test (method +`0x20`) fails, and for `0x35`, `0x3C`–`0x46` and `0x1E` always; `0x0E2B0003` is index `0x3A`. State array at message +8; ids from `0x30568F4B`–`0x305690BB`.
+  * Wizard: Record `0x309AAEF0`, masks `0x30001`, client-only 1, text 3306; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0133`](Elements/0x0133.md).**
+  * Running: Method +`0xC8`, `0x30284639`, calls method +`0xE8` (`0x30329FE8`) with argument 1: each piece that isn't found is appended at `0x3032A12E`.
+  * Wizard: Record `0x309AACB0`, masks `0x70001`, client-only 1, text 3307; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0136`](Elements/0x0136.md).**
+  * Running: `0x304DCA21`: `MSO.DLL` ordinal 6314 first, length check `0x304DCA44`, `_wfopen_s`, 10,000 ms at `0x304DCA8E`, play `0x3094F7C4` with flags `0x30001`; error string `0x1E0233` at `0x304DC9FA`.
+* **[`0x0137`](Elements/0x0137.md).**
+  * Running: Method +`0xFC`, `0x30284919` (list index 10).
+  * Wizard: Record `0x309AAF50`, masks `0x70001`, client-only 1, text 3311; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0138`](Elements/0x0138.md).**
+  * Running: Method +`0xF8`, `0x30284944` (list index `0x17`).
+  * Wizard: Record `0x309AB130`, masks `0x40001`, client-only 1, text 3312; the server test `0x3099D01B` refuses event bit 4 (`0x3099D066`); warning `0x3032B1B0`.
+* **[`0x013A`](Elements/0x013A.md).**
+  * Running: Method +`0x100`, `0x3028464D` (list index `0x12`).
+  * Wizard: Record `0x309AB160`, masks `0x40001`, client-only 1, text 3314; the server test `0x3099D01B` refuses event bit 4 (`0x3099D066`); warning `0x3032B1B0`.
+* **[`0x013B`](Elements/0x013B.md).**
+  * Running: Method +`0x104`, `0x30284659` (list index `0x11`).
+  * Wizard: Record `0x309AB190`, masks `0x40001`, client-only 1, text 3315; the server test `0x3099D01B` refuses event bit 4 (`0x3099D066`); warning `0x3032B1B0`.
+* **[`0x013C`](Elements/0x013C.md).**
+  * Running: Method +`0x108`, `0x302847F4`: value 2 written into the parameter's own rows at `0x3028482A`, then `ModifyRecipients` through `0x30A1461D` with flag 2 (`MODRECIP_ADD`).
+  * Wizard: Record `0x309AB1C0`, masks `0x40001`, client-only 0, text 3316; the server test `0x3099D01B` refuses event bit 4 (`0x3099D066`); warning `0x3032B1B0`.
+* **[`0x013E`](Elements/0x013E.md).**
+  * Running: Method +`0x110`, `0x30659A3A` (list indices 2, 3 and 4).
+  * Wizard: Record `0x309AB1F0`, masks `0x40001`, client-only 1, text 3318; the server test `0x3099D01B` refuses event bit 4 (`0x3099D066`); warning `0x3032B1B0`.
+* **[`0x013F`](Elements/0x013F.md).**
+  * Running: Method +`0x10C`, `0x30284665`, calls the parameter's own method +`0x24`. That method is `0x303AA543` (vtable `0x301977EC`): load `0x302C345D`, whose failure returns 0 (`0x303AA574`), conversion `0x3000C9B7`, call through the extension's slot +`0x1C` at `0x303AA5EB`.
+  * Wizard: Record `0x309AB0A0`, masks `0x70001`, client-only 1, text 3319; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0140`](Elements/0x0140.md).**
+  * Running: Switch `0x302F167D` entry 20, `0x302F1719`: element method +`0x18` with argument 1 (`0x30286074`, definition method `0x304F55E7`); record `0x309AB220` has 0 in the server-only field.
+  * Wizard: Record `0x309AB220`, masks `0x0`, client-only 0, text 3320; the rule's mask test, rule method +`0x4C`, called on each page.
+* **[`0x0141`](Elements/0x0141.md).**
+  * Wizard: Record `0x309AB250`, masks `0x0`, client-only 1, text 31102; the rule's mask test, rule method +`0x4C`, called on each page.
+* **[`0x0142`](Elements/0x0142.md).**
+  * Wizard: Record `0x309AB070`, masks `0x70001`, client-only 0, text 3321; question string `0x38003D` asked at `0x302D9AB9`–`0x302D9B1F` in the save `0x302D9B3C`; the test `0x304E7650` reads the definition's client-only field (`0x3099DF6D`). It also needs `0x30287E8C` to accept the store, which wasn't followed to the end, so the row says "can ask"; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0143`](Elements/0x0143.md).**
+  * Wizard: Record `0x309AB280`, masks `0x0`, client-only 1, text 3322; the rule's mask test, rule method +`0x4C`, called on each page.
+* **[`0x0144`](Elements/0x0144.md).**
+  * Running: Switch entry 24, `0x30650F10`; string `0x38001A`. Failure handling `0x30569238`–`0x3056926B`.
+  * Wizard: Record `0x309AADD0`, masks `0x30001`, client-only 0, server-only 1, text 60100; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; refusal string `0x380054` at `0x303A8FEA`, `0x304E00CA` and `0x303AE791`; availability method `0x304F55E7`.
+* **[`0x0145`](Elements/0x0145.md).**
+  * Wizard: Record `0x309AB100`, masks `0x70001`, client-only 1, text 60103; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; registry key `0x3028A162`, from the availability method `0x304F55E7`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0146`](Elements/0x0146.md).**
+  * Wizard: Record `0x309AAE00`, masks `0x30001`, client-only 0, server-only 1, text 60101; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; refusal string `0x380054` at `0x303A8FEA`, `0x304E00CA` and `0x303AE791`; availability method `0x304F55E7`.
+* **[`0x0147`](Elements/0x0147.md).**
+  * Running: Method +`0xB0`, `0x3065A8F3`: filter `0x30329F1D`; prefix string `0xE73E`; attachment added at `0x3065AA96`.
+  * Wizard: Record `0x309AADA0`, masks `0x30001`, client-only 0, text 60102; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0148`](Elements/0x0148.md).**
+  * Running: Method +`0xA4`, `0x304E5329`, opens the item and prints it (`0x30449C3D`). It first asks the item for property `0xF083` and does nothing if the answer matches (`0x304E5409`–`0x304E541C`); which items those are wasn't followed.
+  * Wizard: Record `0x309AAF80`, masks `0x30001`, client-only 1, text 60104; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0149`](Elements/0x0149.md).**
+  * Running: `0x30650EC3` calls `0x3042453B` with the path and five zeros. `0x3042458F` fills a `SHELLEXECUTEINFO`, `0x30437842` passes it to `MSO.DLL` ordinal 927; error `0x483` (`ERROR_NO_ASSOCIATION`) repeats the call with the verb `openas` and the class "Unknown" (`0x304377CA`–`0x304377E0`).
+* **[`0x014A`](Elements/0x014A.md).**
+  * Running: Switch entry 30, `0x30650E77`: setting `0xF2` (record `0x30A9F220`, name "Receipt Response" `0x301B11F4`, default 2) read by `0x3000BE8D`, then method +`0xF4` (`0x302848EE`, as `0x014C`), then method +`0xA8`, `0x303AD7EF` (`DeleteMessages` at `0x303AD8A5`). A partial completion (`0x40680`) counts as access denied. Outlook 2003 has no such step.
+  * Wizard: Record `0x309AAD10`, masks `0x30001`, client-only 1, text 60106; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x380050`; second question string `0x380052` at `0x304F55B7`; the added action comes from the table `0x304DA658` (`0x304DA5ED`, `0x3065D028`); warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x014C`](Elements/0x014C.md).**
+  * Running: Method +`0xF4`, `0x302848EE`: flags `0x9` (`SUPPRESS_RECEIPT`, `MAPI_DEFERRED_ERRORS`), then `0x68` (`CLEAR_RN_PENDING`, `CLEAR_NRN_PENDING`, `MAPI_DEFERRED_ERRORS`). Flag names: Microsoft's `IMessage::SetReadFlag` page.
+  * Wizard: Record `0x309AB010`, masks `0x10001`, client-only 1, text 60113; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x38004F`; warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x014F`](Elements/0x014F.md).**
+  * Running: Method +`0xC4`, `0x304E4EB9`, then `0x309D8820`. The caller for new mail, `0x30A0AF80`, first reads setting `0x1AC` (`0x30A0B064`–`0x30A0B075`) and passes 1 at `0x30A0B088`; the rule passes 0 (`0x304E4F5B`).
+  * Wizard: Record `0x309AB310`, masks `0x30001`, client-only 1, text 3325; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0150`](Elements/0x0150.md).**
+  * Running: Method +`0xD8`, `0x303AD9BA`: colour 0 at `0x303AD8D8`, icon index `0x35`, status index `0x26`, text index `0x21` and `0x47` (`0x303AD933`–`0x303AD97B`).
+* **[`0x0152`](Elements/0x0152.md).**
+  * Wizard: Record `0x309AAF20`, masks `0x70001`, client-only 0, text 3308; version question `0x303B1B78`, version needed `0x3032BED9`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0x3032B1B0`, shown when the server test `0x3099D01B` fails and `0x300B59A2` finds the service "MSEMS".
+* **[`0x0190`](Elements/0x0190.md).**
+  * Wizard: Blank rules `0x303ACEC0`; choice to event `0x30658E9A`–`0x30658ECF`; templates `0x304F3291`; question string `0x380038` at `0x30658EDC`.
+* **[AccountParameter](Parameters/AccountParameter.md).**
+  * Wizard: Class `0x3065B70C`, edit `0x3065B79B`, dialog 2333; accounts of `CLSID_OlkMail` (`0x30183310`), leaving out `CLSID_OlkHotmailAccount` (`0x309A6158`) at `0x3065B923`–`0x3065B932`; properties `0x0002001F` and `0x00030003`.
+* **[AddressBookParameter](Parameters/AddressBookParameter.md).**
+  * Wizard: Class `0x3019766C`, edit `0x303A9E94`, dialog 2998; list filled at `0x304DC920`, stored at `0x304DC849`.
+* **[AddressParameter](Parameters/AddressParameter.md).**
+  * Wizard: Class `0x30197630`, edit `0x30329187`; box `0x303292BD`–`0x3032931E` (strings `0xE75D`, `0xE75C`); question string `0x370081` in dialog 2320, answers `0x302D8CBC`–`0x302D8CC5` and `0x30281B47`, asked-once flag `0x302D8CCE`; description `0x30650B35`.
+* **[AlertParameter](Parameters/AlertParameter.md).**
+  * Wizard: Class `0x3019B964`; dialogs 2302, 2334 and 2335 in OUTLLIBR.DLL; `0x00F3` is hidden by `0x304F5613`.
+* **[ApplicationParameter](Parameters/ApplicationParameter.md).**
+  * Wizard: Class `0x3019791C`, edit `0x302833AC`, filter string `0x1A005E`, description `0x304DCE80`.
+* **[CategoryParameter](Parameters/CategoryParameter.md).**
+  * Wizard: Class `0x30197770`, edit `0x306518D0`, prompt string `0x3702C9`; joined by `0x304EA54A` with the separator `0x301ACE30`, only when the result is 1 (`0x30651983`); description `0x304DCFAD`, string `0xE716`.
+* **[CustomActionParameter](Parameters/CustomActionParameter.md).**
+  * Wizard: Class `0x301977EC`, edit `0x30652904`, dialog 2309; Change `0x30575750`, clearing `0x3057579D`, Cancel `0x3028289F`.
+* **[DeferParameter](Parameters/DeferParameter.md).**
+  * Wizard: Class `0x30653DC4`, edit `0x30653E34`, dialog 2310; limits `0x30653AE4` and `0x304ED793`, string `0x380068`.
+  * Wizard: One function reads, writes and counts the size: `0x304DFDFA`, which calls `0x309ACD11` (Reserved) and `0x300161F4` (the number).
+* **[FlagColorParameter](Parameters/FlagColorParameter.md).**
+  * Wizard: `0x304DD506`, with `0x309ACD11` and `0x300161F4`, for reading and writing.
+* **[FlagParameter](Parameters/FlagParameter.md).**
+  * Wizard: Class `0x3019B6D8`, edit `0x304F30D4`, dialogs 2316 and 2307; days `0x304F2EE2` (string `0x38004B`); texts `0xE866`–`0xE86F` (`0x3028256E`, `0x306675EA`), start `0xE714`, empty text `0x30667675` (string `0x38004A`), "Any" `0x28A0`.
+* **[FolderParameter](Parameters/FolderParameter.md).**
+  * Wizard: Class `0x3095E5A0`, edit `0x304E09A7` → `0x304E0569`; `PR_ACCESS` (`0x0FF40003`) bit `0x10` at `0x303AB7C5`–`0x303AB819` (string `0x380033`); read-only `0x306550FF`–`0x30655108` (`0x39007F`); special `0x30655140`–`0x3065516E` (`0x1F0036`); Unicode `0x304E082B`–`0x304E089C` (`0x39003C`), which also needs OLMAPI32's `FMultilingualScenario`. The read-only and special refusals aren't in Outlook 2003.
+* **[FormTypeParameter](Parameters/FormTypeParameter.md).**
+  * Wizard: Editor `0x303AFA73`, title string 60000; question string `0x380050` at `0x303AF90D`, `0x304E3323`. InfoPath class `0x3019B83C`, edit `0x30668268`.
+* **[ImportanceParameter](Parameters/ImportanceParameter.md).**
+  * Wizard: Class `0x30656D98`, edit `0x30656E13`, dialog 2312, label `0x30283C92` (string `0x2E0147`).
+* **[MessageParameter](Parameters/MessageParameter.md).**
+  * Wizard: Class `0x30198088`, edit `0x304E62EE`, dialog 2313.
+* **[RelevanceParameter](Parameters/RelevanceParameter.md).**
+  * Wizard: Class `0x30664B70`, edit `0x30664BE0`, dialog 2332; start `0x30664B5E`, arrows `0x303B3094`, length `0x302884EF`; empty box string `0x7618` (`0x30653B26`, `0x302B06F4`).
+* **[RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md).**
+  * Wizard: Class `0x306649E8`, edit `0x30664A58`, dialog 2315; limits `0x304EE464` (string `0x380068`); empty box string `0x7618`; the kilobytes field is set by the constructor `0x306649C0` and cleared for `0x00ED` at `0x308B2E0F`, and read by the description `0x303B31C0`.
+* **[ScriptParameter](Parameters/ScriptParameter.md).**
+  * Wizard: Class `0x30197E2C`, edit `0x304E4B19`, dialog 3001; list `0x302F200E`, copy `0x304E4A63`, clearing `0x3065957A`.
+* **[SendersListParameter](Parameters/SendersListParameter.md).**
+  * Wizard: Parameter kinds `0x18`, `0x1A` and `0x1B` have classes of their own (`0x304DCE4C`, `0x30651620`, `0x3065174C`), whose reading and writing slot is the plain String class's `0x307E6031`. It passes the version on to `0x309ABE7C`, which compares it with 1000000 at `0x309ABE8E`: UTF-16 through `0x30050328` from there up, ANSI through `0x308B2FD2` below. Outlook 2003: classes `0x30149D34`, `0x30149D94` and `0x30149DF8`, all with `0x30616294`, then `0x306240F5`, which makes the same comparison at `0x30624106`.
+* **[SensitivityParameter](Parameters/SensitivityParameter.md).**
+  * Wizard: Class `0x3066437C`, edit `0x306643F5`, dialog 2314.
+* **[ServerReplyParameter](Parameters/ServerReplyParameter.md).**
+  * Wizard: Class `0x301984D4`, edit `0x303AE38B` → `0x304E7358`; class name `0x304E6F05`, new message `0x304E7060`, existing one `0x304E745F`; unsaved new `0x304E73E8`–`0x304E7426`, unsaved existing `0x304E73D1`–`0x304E73E6`; string `0x1A01B8`.
+  * Wizard: `0x304E6E3F`: `0x309ACD11` (Reserved), `0x309EEE1C` (counted binary), `0x309ABE7C` (String), for reading and writing.
+* **[SizeParameter](Parameters/SizeParameter.md).**
+  * Wizard: Class `0x306649E8`, edit `0x30664A58`, dialog 2315; length `0x3028840C`, limits `0x304EE464` (string `0x380068`), empty box string `0x7618` (`0x302B06F4`).
+* **[SoundParameter](Parameters/SoundParameter.md).**
+  * Wizard: Class `0x30654918`, edit `0x306549A0`, filter string `0x1A005D`, description `0x304DCE80`.
+* **[StringParameter](Parameters/StringParameter.md).**
+  * Wizard: Record `0x309AB2E0`, mask 1; `0x00F5` editor `0x303AF596`, question string `0x160043` at `0x304DA68D`, called at `0x303AF603`–`0x303AF616`. The question can also be skipped by a policy or because it was dismissed for good.
+* **[TemplateParameter](Parameters/TemplateParameter.md).**
+  * Wizard: Class `0x30198484`, edit `0x304F3DA4`, title string `0x180081`; folder global `0x30AA96DC` (`0x304F3D83`, `0x30289D59`).
+* **[TimeParameter](Parameters/TimeParameter.md).**
+  * Wizard: Class `0x30667DF8`, edit `0x304F4266`, dialog 2318; times `0x304F42FF`–`0x304F432F`; refusal string `0x38004C` at `0x303B42D0`–`0x303B4317`; a date that isn't valid gives "Enter a valid date." (`0x380034`).
+* **[WordParameter](Parameters/WordParameter.md).**
+  * Wizard: Class `0x3019B918`, editor `0x303AF596`, dialog 2331; question string `0x38004E` at `0x303AF687`; comparison and raise `0x304E3339`.
+
+**The Rules Wizard** ([Rules Wizard §1.3](RulesWizard.md#13-hidden-and-refused-elements), [§3](RulesWizard.md#3-dialogs-by-version)).
+
+* Hidden elements: `0x304F5613`, used by the conditions page (`0x303AA490`) and the exceptions page (`0x304E0227`). `0x00F3` has flag 0 in its record (`0x309AA620`).
+* Server-only actions: test method `+0x18`, `0x304F55E7`. The records with the field set are those of `0x0144` and `0x0146`; it is 0 for `0x0140` (`0x309AB220`) and `0x014E` (`0x309AB2B0`).
+  * Actions page: `0x303A9114`–`0x303A9119` skips a refused action before looking at whether the rule has it. Outlook 2003 does the same at `0x305F7238`–`0x305F723D`.
+  * Templates `0x304E4632`–`0x304E465C`, changing a value `0x303AFCFE`, turning a rule on `0x303AE71B`–`0x303AE726`, Run Rules Now `0x302F2993`–`0x302F2A03`.
+  * A server-only action with a client-only element is refused at `0x303A8FEA`, `0x304E00CA` and `0x303AE791` (string `0x380054`).
+* Templates: `0x304F3291`, called at `0x304E461D`; InfoPath test `0x304F3786`; strings `0x4E2D`–`0x4E40`, of which `0x4E2E`, `0x4E33`, `0x4E35` and `0x4E36` are unused.
+* The RSS question: string `0x160043` at `0x304DA68D`, asked from `0x302F2FEB`–`0x302F2FFF`, `0x303AF603`–`0x303AF616` and `0x304DC4AF`.
+* Refused folders: string `0x39007F` at `0x306550FF`, and `0x1F0036` at `0x30655140`–`0x3065516E`.
+* Questions: older versions `0x303B1BF6`, "stop processing more rules" `0x304E7650`.
+* Messages: `0x380041` at `0x306662D1`, `0x380032`, `0x38003C`, and `0x380045` and `0x380046` at `0x304ED048`.
+* The object model's save: `0x303B1413`–`0x303B15CA`.
+
+**Actions without a handler** ([Running §5](Running.md#5-errors)). The handler's default is `0x302F1719` (strings `0x380042`–`0x380044`).
+
+**Converted Inbox Assistant rules** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The result is kept at `0x304EFF7B` and `0x304EFFA1`, the name is changed at `0x304F0053`–`0x304F00BB` (strings `0x340005` and `0x340006`, chosen by `MAPI_E_TOO_COMPLEX`), and the loop is `0x304F04D4`–`0x304F04EB`. The message is string `0x380049` at `0x304E86D6`. `0x00E5` is read back at `0x302F1F1A`–`0x302F1F78` (Outlook 2003: `0x3060DA04`–`0x3060DA73`).
+
+**A run can leave out rules at version 1000000 or later.** A field of the run's context does it (`0x303E6E1D`–`0x303E6E3B`). What sets the field wasn't found.
+
+**Outlook bugs** ([Outlook bugs](OutlookBugs.md)). What Outlook 2007's code shows for each bug whose section mentions it, apart from those in [§8.9](#89-running-its-load-and-save-functions).
+
+* **§4.** [§8.1](#81-format), `0x3070D3A8`.
+* **§5.** The row of [`0x00E1`](Elements/0x00E1.md#running). The server form converts the times: `0x30288F11` → `0x303B341A`.
+* **§6.** `0x306660C4`–`0x306660ED` writes restriction type 2 (`RES_NOT`) with the condition inside, for definition group `0x58` (`0x3099D2AE`).
+* **§9.** `0x302C351A`–`0x302C353F`: `wcschr` for ";", `_wtoi`, then a zero word at the ";" of the string passed in, which is the parameter's (`0x303AA567`, field `+8`) or the dialog's copy (`0x304DE434`). With no ";" the number is 1 (`0x302829CD`). Outlook 2003: `0x306003C0`–`0x306003DE`.
+* **§10.** `0x303AD32C`–`0x303AD338`, type test `0x3002B75A`.
+* **§12.** The choice is page field `+0x21C`, set only for event `1` (`0x304E4603`) or `4` (`0x304E4579`). The page constructor `0x30659133` sets `+0x218`, `+0x220` and `+0x228` but not it. It is read at `0x304E3C5D` and `0x30658EA5`.
+* **§13.** `0x304EFD96`–`0x304EFDAB` and `0x304EFDE1`–`0x304EFDE8`.
+* **§16 and §17.** `0x307680E9`–`0x30768107`; `ScRelocProps` in `OLMAPI32.DLL` `0x38F35E1E`, which adds the new base to each pointer and tests only the property types (`0x38F35E86`–`0x38F35E91`).
+* **§18.** `0x30016036`–`0x3001603D` and `0x306DA4C0` (`0x800300FD`).
+* **§24.** `0x30665FA0` and `0x30665CB0`.
+* **§25, §26, §34 and §35.** `0x309EBC50`, `0x309BB332`.
+* **§27.** Export `0x3065DA20`–`0x3065DA3B` (string `0x380067`), `0x3065DA85` and `0x304E8940`; import `0x304E8E6F`–`0x304E8E9D` (string `0x380040`).
+* **§28.** `0x3099D9E6` → `0x3032B760`; the rule is turned off at `0x3032B7E9`–`0x3032B7F2`, and the message is made at `0x306662B9`–`0x306662D6`.
+* **§30.** The converted Inbox Assistant rules above. Other errors end the loop at `0x304F04F0`.
+* **§36.** String `0x380066`.
+* **§37.** The call is `0x303AA5EB` in `0x303AA543`, which has no exception handler.
+* **§38.** Every use of the rule's name: `0x304F0448`, `0x304F03AE`, `0x30659616`, `0x308B32EE`, `0x308B32CA`, `0x3099DF5D` and `0x30665FD7`.
+* **§39.** `0x303B09E8`–`0x303B0A1A`.
+* **§40.** The rows of [`0x00E6`](Elements/0x00E6.md).
+* **§41.** `CONTAB32.DLL` `0x3835BAA3`–`0x3835BAF2`.
+
+**Outlook 2003.** These were read while comparing the two versions.
+
+* The question about several words: `0x30623438`, called at `0x3061F425`.
+* The number boxes: the arrows' default is set at `0x30626EBA`–`0x30626ECE`, and OK's checks are `0x306DBFBB`, `0x306DBEE1` and `0x306DBDBF`.
+* A Before date that isn't after the After date: string `0x320058`.
+
+**Not settled.**
+
+* Which account stores `0x30287E8C` accepts. The question about "stop processing more rules" depends on it.
+* What sets the states behind "(OOF)" and "(External)", and rule method `+0x2C`, which makes Run Rules Now leave a rule out.
+* What happens to an address value that lies outside its block, after loading.
+* What the server does with an action of type 0 (`0x0140`).
+* Which program calls `HrImportRules`, and which registers the COM object that `IMPMAIL.DLL` creates.
+* Whether Outlook 2007 has the bugs §8, §20, §21, §22, §24, §29, §32, §33, §37 and §41.
+
 ## 9. Outlook 2010
 
 The ISO (`Microsoft Office 2010 Pro Plus SP2.ISO`) holds 32-bit and 64-bit Office.
