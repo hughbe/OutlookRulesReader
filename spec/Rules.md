@@ -575,7 +575,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 |---|---|---|---|
 | VersionStamp | 4 | G2 | The rule's own version word, laid out like RulesHeader.WriterVersion ([§9.1](#91-version-words)). The rest of the rule is laid out for this version ([§9.2](#92-a-rules-own-version)). Always equal to RulesHeader.VersionStamp in the samples. Readers SHOULD honour it; writers SHOULD write the stream's stamp. |
 | Name | variable | all | String (String8 in G0, G0s and G1; StringW in G2). Outlook limits rule names to 255 characters. May hold a template name after a tab (below). |
-| Enabled | 4 | all | `1` = enabled, `0` = disabled. Readers SHOULD treat any non-zero value as enabled. New rules default to enabled. |
+| Enabled | 4 | all | `1` = enabled, `0` = disabled. Readers SHOULD treat any non-zero value as enabled. New rules default to enabled. Outlook 98 can write `3` in the last rule of a file it saves after a failed save ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)). |
 | RunError | 4 | all | Non-zero after the rule failed while Outlook was running it on the client (below). Readers SHOULD treat any non-zero value as an error. |
 | ServerRule | 4 | all | `1` once the rule has been saved to the Exchange server's rules table (below). Usually `0`; `1` in 3 rules written by Outlook 2010 or later. |
 | Flags | 4 | G1 (970812+), G2 | `0` for rules the user creates. Outlook sets bits on rules it creates itself ([§5.2](#52-rule-flags)). |
@@ -588,6 +588,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * Every Outlook 97 sample has the tab, and samples from later versions sometimes do.
 * Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it.
 * Outlook 97's wizard and its Rename accept names of up to 256 characters, before the template is added, and Rename keeps a tab typed into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
+* Outlook 98's wizard keeps the first 256 characters of a name ([Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule)).
 * Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. (Outlook 98 still keeps the template name in memory.) Outlook 98 did this when run: Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
 **Enabled, RunError and ServerRule in Outlook 97.** Outlook 97 keeps any value of these three fields, for example `2` or `0xFFFFFFFF`, and writes it back unchanged.
@@ -670,7 +671,7 @@ Files that store several words as several parameters, as Outlook 2007 does even 
 **Elements Outlook doesn't know.**
 
 * Outlook 97 refuses the whole stream when an identifier isn't in its tables ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-* In Outlook 2000–2024, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)).
+* In Outlook 98–2024, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)).
 * Outlook 2010–2024 no longer define `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), so a stream containing either fails to load in them.
 
 A reader can't skip an unknown element on its own, because its parameter layout is unknown. In G2 it can skip the whole rule using DataSize ([§5.5](#55-rules-from-newer-versions)).
@@ -690,7 +691,7 @@ These are followed by conditions, then actions, then exceptions. Outlook 97 keep
 * **Actions:** the client-only actions first, then the ones the server can run, ending with the folder and delete actions: `0x0136`, `0x0130`, `0x012F`, `0x0131`, `0x0132`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x0140`.
 * **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
 
-Every sample rule, from every version, has Outlook 97's elements in this order. Whether later versions sort the elements wasn't checked. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
+Every sample rule, from every version, has Outlook 97's elements in this order. Outlook 98 also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions, and whether later versions sort any elements, wasn't checked. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
 
 Outlook 97 doesn't need them when it reads: it loads a rule without `0x0190`, or with no elements at all, with no message, and saves it back unchanged ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers SHOULD accept such a rule.
 
@@ -935,11 +936,11 @@ Some identifiers are handled by Outlook but aren't in any version's definition t
 
 **What Outlook 97's evaluator tests.** Outlook 97's rule evaluator has tests for four conditions, and their exceptions, that the wizard can't create: [`0x00D4`](Elements/0x00D4.md) (exception `0x0200`), [`0x00D5`](Elements/0x00D5.md) (exception `0x0201`), [`0x00DA`](Elements/0x00DA.md) (exception `0x0206`), [`0x00DB`](Elements/0x00DB.md) (exception `0x0207`). Their pages give the tests. A rule with one of them can't be loaded, so the tests never run.
 
-None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them: it refuses the rules file with "has a bad format." ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and refuses to import such a file. Readers SHOULD still accept them.
+None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them: it refuses the rules file with "has a bad format." ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and refuses to import such a file. Outlook 98 doesn't define them either. Run on files with `0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`, `0x00DD`, `0x0200`, `0x0201`, `0x0206`, `0x0207`, `0x0209` and `0x013D`, its Import Rules said "The file you are trying to import has an improper format. No rules were added." for each. It refused its own rules file with `0x00D4` too ([Storage §4](Storage.md#4-outlook-98s-rules-file)). Readers SHOULD still accept them.
 
 **Server rules and running.** When it builds server rules and runs rules, Outlook also handles a few identifiers that no definition table has, such as `0x0134` and `0x0135`. None of them can appear in a file Outlook loads ([Server rules §3](ServerRules.md#3-server-forms-of-elements)).
 
-**`0x00EA` (older form of junk senders)** is read as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") by Outlook 2000–2024 ([§7.3](#73-conditions)). Any other unknown identifier makes the load fail ([§5.3](#53-element)).
+**`0x00EA` (older form of junk senders)** is read as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") by Outlook 98–2024 ([§7.3](#73-conditions)). Any other unknown identifier makes the load fail ([§5.3](#53-element)).
 
 ### 7.7 Element definitions
 

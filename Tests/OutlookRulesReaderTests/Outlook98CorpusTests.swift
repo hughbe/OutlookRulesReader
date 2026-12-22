@@ -12,21 +12,28 @@ import XCTest
 /// The Outlook 98 corpus: rules files made by Outlook 98's own Rules Wizard, run in the emulator harness
 /// (`Resources/Outlook98Corpus/Outlook98Corpus.md` lists the cases). Each case has Outlook 98's export (`.rwz`) and
 /// its own copy (`_Own.rwz`). `Outlook98Corpus.json` says what was typed into the wizard for each; its rules are the
-/// export's. The first round made rules and saved them with OK; the second (the `Run_` cases and the Running,
-/// SentRules, RulesInError and Server sections) ran them on mail and on the Exchange server, and made each export
-/// after OK. When OK uploaded the rules, Outlook 98's own copy holds the same rules after a rule of its own,
-/// `#NET FOLDERS#`; with "Update Exchange server" set to Manually it has no such rule (Storage §4).
+/// export's, and its `ownRules` the own copy's when they differ. The first round made rules and saved them with OK. The
+/// second (the `Run_` cases, `Running_Run_Category`, and the SentRules, RulesInError and Server sections) ran them on
+/// mail and on the Exchange server, and made each export after OK. The third made and edited rules, exported, imported
+/// and damaged rules files, converted Inbox Assistant rules and made Outlook 97's bugs happen; a case that left no
+/// rules has only an own copy, because Outlook 98 refuses to export none. When OK uploaded the rules, Outlook 98's own
+/// copy holds the same rules after a rule of its own, `#NET FOLDERS#`; with "Update Exchange server" set to Manually it
+/// has no such rule (Storage §4).
 final class Outlook98CorpusTests: XCTestCase {
     private struct Case {
         let stem: String
         let section: String
         let covers: String
         let rules: [[String: Any]]
+        /// The rules Outlook's own copy holds, when they differ from the export's.
+        let ownRules: [[String: Any]]?
+        /// Whether Outlook made an export: it refuses to when it has no rules.
+        let exported: Bool
         /// Outlook's own description of each rule, line by line, as its Rules Wizard window drew it.
         let descriptions: [[String]]
 
         var files: [String] {
-            [stem, stem + "_Own"]
+            (exported ? [stem] : []) + [stem + "_Own"]
         }
 
         /// The rules come from Outlook 97's export, imported, rather than from Outlook 98's dialogs.
@@ -34,15 +41,49 @@ final class Outlook98CorpusTests: XCTestCase {
             stem == "Outlook98_Options_Import_Outlook97"
         }
 
+        /// A third-round case. Its sections are its own, but for Rules and Running, which hold cases of an earlier
+        /// round too.
+        var thirdRound: Bool {
+            switch section {
+            case "Window", "Files", "Unavailable", "OtherClients", "Conversion", "Loaded", "OldBugs":
+                return true
+            case "Rules":
+                return !["Outlook98_Rules_NoConditions", "Outlook98_Rules_NoConditions_Sent",
+                         "Outlook98_Rules_StopProcessing"].contains(stem)
+            case "Running":
+                return stem != "Outlook98_Running_Run_Category"
+            default:
+                return false
+            }
+        }
+
         /// A second-round case: its export was made after OK, with the rules Outlook then held.
         var secondRound: Bool {
-            ["Running", "SentRules", "RulesInError", "Server"].contains(section) || stem.contains("_Run_")
+            !thirdRound
+                && (["Running", "SentRules", "RulesInError", "Server"].contains(section) || stem.contains("_Run_"))
         }
 
         /// The rules were saved with "Update Exchange server" set to Manually, so OK uploaded nothing.
         var savedManually: Bool {
             covers.hasPrefix("Personal Folders the default store, Update server Manually")
-                || ["Outlook98_Actions_Run_Stop_TwoRules", "Outlook98_Server_Update_Manually"].contains(stem)
+                || ["Outlook98_Actions_Run_Stop_TwoRules", "Outlook98_Server_Update_Manually",
+                    "Outlook98_OldBugs_Custom_Number", "Outlook98_OldBugs_Custom_Export2",
+                    "Outlook98_OldBugs_Custom_Export2_Lost", "Outlook98_OldBugs_Recipient_Control",
+                    "Outlook98_OldBugs_Recipient_NoAddressType"].contains(stem)
+        }
+
+        /// Outlook was started with a copy an earlier case had saved with Manually, and didn't save it again.
+        var startedFromAManualCopy: Bool {
+            ["Outlook98_Running_ActionOrder", "Outlook98_Running_Fails_Forward_Mailbox",
+             "Outlook98_Running_Fails_MissingCustomAction", "Outlook98_OldBugs_Custom_Export2",
+             "Outlook98_OldBugs_Custom_Export2_Lost"].contains(stem)
+        }
+
+        /// A rule whose action failed as it ran, or whose folder was gone when the Rules Wizard opened after it.
+        var failed: Bool {
+            stem.hasPrefix("Outlook98_RulesInError_Error_MissingFolder")
+                || stem.hasPrefix("Outlook98_Running_Fails_Copy")
+                || stem.hasPrefix("Outlook98_Running_Fails_MissingFolder")
         }
 
         /// The case whose rules Outlook held when this case started it again, for the Server cases that start
@@ -65,6 +106,9 @@ final class Outlook98CorpusTests: XCTestCase {
             let entry = manifest[stem]!
             return Case(stem: stem, section: entry["section"] as? String ?? "", covers: entry["covers"] as? String ?? "",
                         rules: entry["rules"] as? [[String: Any]] ?? [],
+                        ownRules: entry["ownRules"] as? [[String: Any]],
+                        exported: !(entry["messages"] as? [String] ?? [])
+                            .contains("There are no rules defined for export."),
                         descriptions: entry["descriptions"] as? [[String]] ?? [])
         }
     }
@@ -91,9 +135,13 @@ final class Outlook98CorpusTests: XCTestCase {
     /// Every file is read as Outlook 98's format, version 970812, and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(262, all.count)
-        XCTAssertEqual(102, all.filter { !$0.secondRound }.count)
-        XCTAssertEqual(524, all.flatMap(\.files).count)
+        XCTAssertEqual(588, all.count)
+        XCTAssertEqual(160, all.filter(\.secondRound).count)
+        XCTAssertEqual(326, all.filter(\.thirdRound).count)
+        XCTAssertEqual(1171, all.flatMap(\.files).count)
+        XCTAssertEqual(["Outlook98_Conversion_BareKeys", "Outlook98_Conversion_Yes_Cancel_Yes",
+                        "Outlook98_OldBugs_Convert_NoProviderData", "Outlook98_Window_Cancel_New",
+                        "Outlook98_Window_DeleteAll"], all.filter { !$0.exported }.map(\.stem))
         for c in all {
             for name in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
@@ -112,7 +160,7 @@ final class Outlook98CorpusTests: XCTestCase {
     func testFilesHoldWhatWasTyped() throws {
         let all = try cases()
         for c in all {
-            let stored: (UInt32, String, Any) -> Any = { id, field, value in
+            let storedTime: (UInt32, String, Any) -> Any = { id, field, value in
                 guard (id == 0x00E1 || id == 0x020D) && field == "after" && !c.importedFromOutlook97,
                       let day = (value as? NSNumber)?.doubleValue else {
                     return value
@@ -124,12 +172,29 @@ final class Outlook98CorpusTests: XCTestCase {
                 if c.stem.hasPrefix("Outlook98_RulesInError_Error_MissingFolder") && !name.hasSuffix("_Own") {
                     continue
                 }
+                let own = name.hasSuffix("_Own")
+                let expected = own ? c.ownRules ?? expected : expected
+                let stored: (UInt32, String, Any) -> Any = { id, field, value in
+                    if field == "folderName" && c.failed && !own {
+                        return ""
+                    }
+                    // The words dialog keeps the first 256 characters of what is typed.
+                    if id == 0x00CD && field == "value", let words = value as? String {
+                        return String(words.prefix(256))
+                    }
+                    return storedTime(id, field, value)
+                }
                 var file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
-                if name.hasSuffix("_Own") && hasNetFolders(c) {
+                if own && hasNetFolders(c) {
                     XCTAssertEqual("#NET FOLDERS#", file.rules.first?.name, name)
-                    file.rules.removeFirst()
+                    if expected.first?["name"] as? String != "#NET FOLDERS#" {
+                        file.rules.removeFirst()
+                    }
                 }
                 XCTAssertEqual(expected.count, file.rules.count, name)
+                if c.stem == "Outlook98_Files_Import_CountOver" {
+                    file.rules.removeLast()  // read from the footer (`testImportWithACountOneTooMany`)
+                }
                 for (rule, expected) in zip(file.rules, expected) {
                     CorpusManifest.check(rule, expected, in: name, stored: stored)
                 }
@@ -144,7 +209,7 @@ final class Outlook98CorpusTests: XCTestCase {
     /// `#NET FOLDERS#`, the own copy is the export byte for byte, except for ServerRule and the footer's Timestamp in
     /// exports made before OK, and the cases `testSecondRoundExceptions` lists.
     func testOwnCopyIsTheExportAfterTheNetFoldersRule() throws {
-        for c in try cases() {
+        for c in try cases() where !c.thirdRound {
             let exportData = try getData(name: c.stem, fileExtension: "rwz")
             let export = try OutlookRules(data: exportData)
             var own = try OutlookRules(data: try getData(name: c.stem + "_Own", fileExtension: "rwz"))
@@ -315,7 +380,7 @@ final class Outlook98CorpusTests: XCTestCase {
     /// copy at start-up keeps their ServerRule and the copy's Timestamp. The second round's exports were made after
     /// OK, and are checked against the own copy instead.
     func testExportBeforeTheUpload() throws {
-        for c in try cases() where !c.secondRound {
+        for c in try cases() where !c.secondRound && !c.thirdRound {
             let data = try getData(name: c.stem, fileExtension: "rwz")
             let file = try OutlookRules(data: data)
             let ownData = try getData(name: c.stem + "_Own", fileExtension: "rwz")
@@ -336,6 +401,13 @@ final class Outlook98CorpusTests: XCTestCase {
     /// "Update Exchange server" set to Automatically, ServerRulesOutOfDate is `0` and ServerUpdateMode `2`. OK in
     /// the Options dialog with Manually sets `1` and `1`. After Update Now the own copy on disk keeps `0` and `2`
     /// (`testSecondRoundExceptions`).
+    ///
+    /// In the third round:
+    /// * An own copy saved while the Exchange server was down, or in a profile with no Exchange mailbox, has
+    ///   ServerRulesOutOfDate `1` and ServerUpdateMode `2`.
+    /// * An export made in a session that read a copy with ServerRulesOutOfDate `1` has `0`, unless Outlook was offline.
+    /// * No in the question about the Inbox Assistant's rules clears ConvertInboxAssistantRules, and "Do not prompt me
+    ///   again" PromptToConvertInboxAssistantRules too.
     func testHeaderValues() throws {
         let all = try cases()
         for c in all {
@@ -350,14 +422,28 @@ final class Outlook98CorpusTests: XCTestCase {
                 XCTAssertEqual(0, file.header.unknown2, name)
                 XCTAssertEqual(0, file.header.unknown3, name)
                 XCTAssertEqual(0, file.header.clearCategoriesRuleCreated, name)
-                let manually = c.savedManually || (c.stem == "Outlook98_Server_Update_Now" && !name.hasSuffix("_Own"))
-                XCTAssertEqual(manually, file.serverRulesOutOfDate, name)
+                let own = name.hasSuffix("_Own")
+                let manually = c.savedManually || (c.stem == "Outlook98_Server_Update_Now" && !own)
+                let outOfDate: Bool
+                switch c.stem {
+                case "Outlook98_Unavailable_Start_Offline", "Outlook98_Unavailable_Start_ServerBack":
+                    outOfDate = true
+                case "Outlook98_Unavailable_OK", "Outlook98_Unavailable_Open_Window", "Outlook98_OldBugs_Profile_Japanese":
+                    outOfDate = own
+                default:
+                    outOfDate = manually && !(c.startedFromAManualCopy && !own)
+                }
+                XCTAssertEqual(outOfDate, file.serverRulesOutOfDate, name)
                 XCTAssertEqual(manually ? .manually : .automatically, file.serverUpdateMode, name)
-                XCTAssertTrue(file.promptToConvertInboxAssistantRules, name)
-                XCTAssertTrue(file.convertInboxAssistantRules, name)
-                for rule in file.rules {
+                let dontPrompt = ["Outlook98_Conversion_DontPrompt", "Outlook98_Conversion_No_Prompt"].contains(c.stem)
+                let answeredNo = ["Outlook98_Conversion_No", "Outlook98_Conversion_UseAssistant",
+                                  "Outlook98_Conversion_MarkAsRead_Ends", "Outlook98_Conversion_UnreadOnly_Ends"]
+                    .contains(c.stem)
+                XCTAssertEqual(!dontPrompt, file.promptToConvertInboxAssistantRules, name)
+                XCTAssertEqual(!dontPrompt && !answeredNo, file.convertInboxAssistantRules, name)
+                for rule in file.rules where !(c.stem == "Outlook98_Files_Import_CountOver" && rule.name.isEmpty) {
                     XCTAssertEqual([], rule.flags, "\(name): rule \"\(rule.name)\"")
-                    if !(c.stem.hasPrefix("Outlook98_RulesInError_Error_MissingFolder") && !name.hasSuffix("_Own")) {
+                    if own || !c.failed {
                         XCTAssertFalse(rule.hasRunError, "\(name): rule \"\(rule.name)\"")
                     }
                 }
@@ -365,10 +451,401 @@ final class Outlook98CorpusTests: XCTestCase {
                 if let template, !c.importedFromOutlook97 {
                     let folder = String(template[..<template.lastIndex(of: "\\")!])
                     XCTAssertEqual(folder, file.templateDirectory, name)
+                } else if c.stem == "Outlook98_Files_Startup_CountUnder" {
+                    // Read from the middle of the last rule of the damaged file Outlook started with, and kept.
+                    XCTAssertEqual("st\u{1}", file.templateDirectory, name)
                 } else {
                     XCTAssertEqual("", file.templateDirectory, name)
                 }
             }
         }
+    }
+
+    // MARK: - The third round
+
+    /// The third-round cases whose export was made after the save that wrote the own copy. In the other cases that
+    /// save came after the export.
+    private static let exportedAfterTheSave: Set<String> = [
+        "Outlook98_Conversion_No_Prompt",
+        "Outlook98_Conversion_ServerFull",
+        "Outlook98_Conversion_Yes_OK",
+        "Outlook98_Files_Import_OwnCopy",
+        "Outlook98_Files_Save_DiskFull_Rewrite",
+        "Outlook98_Files_Save_HeldOpen_Shared",
+        "Outlook98_OldBugs_Client_Again",
+        "Outlook98_OldBugs_Forward_Once",
+        "Outlook98_OldBugs_Forward_ServerRule0",
+        "Outlook98_OldBugs_Profile_NoDefaultStore",
+        "Outlook98_Rules_Stop_ClientCondition_No",
+        "Outlook98_Rules_Stop_ClientCondition_Yes",
+        "Outlook98_Running_Custom_Made_Server",
+        "Outlook98_Running_Dates_After_Server",
+        "Outlook98_Running_Dates_Before_Server",
+        "Outlook98_Running_Fails_MissingCustomAction_Server",
+        "Outlook98_Running_Fails_MissingSound_Server",
+        "Outlook98_Running_Dates_Both_Server",
+        "Outlook98_Unavailable_ClientRule",
+        "Outlook98_Unavailable_DeferredAction",
+        "Outlook98_Unavailable_Start_Offline",
+        "Outlook98_Unavailable_Start_ServerBack",
+        "Outlook98_Unavailable_Upload",
+        "Outlook98_Window_Cancel_Edits",
+    ]
+
+    /// The third-round cases Outlook was started in with an earlier copy, whose Timestamp the export has. The rules it
+    /// read have ServerRule set in the export and the rule made since has it clear. `CutLast4`'s copy was refused at its
+    /// last field, after its Timestamp had been read.
+    private static let exportedWithAnEarlierTimestamp: Set<String> = [
+        "Outlook98_Conversion_Yes_Beside",
+        "Outlook98_Files_Startup_CutLast4",
+        "Outlook98_Files_Startup_Outlook97File",
+        "Outlook98_Files_Startup_Outlook97File_BesideOwn",
+        "Outlook98_Files_Startup_Trailing",
+        "Outlook98_OldBugs_Address_FarBlock",
+        "Outlook98_OldBugs_Address_PastBlock",
+        "Outlook98_OldBugs_Startup_970101",
+        "Outlook98_OtherClients_OtherProvider",
+        "Outlook98_OtherClients_ReadBack_AndEmptyOr",
+        "Outlook98_OtherClients_ReadBack_Count",
+        "Outlook98_OtherClients_ReadBack_EmptyAnd",
+        "Outlook98_OtherClients_ReadBack_EmptyOr",
+        "Outlook98_OtherClients_ReadBack_Exist",
+        "Outlook98_OtherClients_ReadBack_LowerCase",
+        "Outlook98_OtherClients_ReadBack_OtherProperty",
+    ]
+
+    /// The third-round cases whose upload didn't happen: the server was down or full, or the profile had no Exchange
+    /// mailbox. `#NET FOLDERS#` and the rules made in the case have ServerRule clear in the own copy.
+    private static let notUploaded: Set<String> = [
+        "Outlook98_Conversion_ServerFull",
+        "Outlook98_OldBugs_Profile_Japanese",
+        "Outlook98_Unavailable_OK",
+        "Outlook98_Unavailable_Open_Window",
+        "Outlook98_Unavailable_Start_Offline",
+        "Outlook98_Unavailable_Start_ServerBack",
+        "Outlook98_Unavailable_Upload",
+    ]
+
+    /// The third-round cases whose own copy doesn't hold the export's rules, or holds them with another Enabled, folder,
+    /// Location or order, each with the test that checks it.
+    private static let thirdRoundExceptions: [String: String] = [
+        "Outlook98_Files_Save_HeldOpen": "testSavesThatFailed",
+        "Outlook98_Files_Save_HeldOpen_Alone": "testSavesThatFailed",
+        "Outlook98_Files_Save_ReadOnly": "testSavesThatFailed",
+        "Outlook98_Files_Startup_HeldOpen": "testSavesThatFailed",
+        "Outlook98_Files_Startup_HeldOpen_Alone": "testSavesThatFailed",
+        "Outlook98_Files_Startup_ReadOnly": "testSavesThatFailed",
+        "Outlook98_OldBugs_Profile_SectionReadOnly_Client": "testSavesThatFailed",
+        "Outlook98_OldBugs_Profile_SectionReadOnly_Server": "testSavesThatFailed",
+        "Outlook98_Files_Save_DiskFull_Grows": "testEnabledAfterAFailedSave",
+        "Outlook98_Files_Save_ReadOnly_Again": "testEnabledAfterAFailedSave",
+        "Outlook98_Rules_Name_Reserved": "testRuleNamedNetFolders",
+        "Outlook98_Files_Import_CountOver": "testImportWithACountOneTooMany",
+        "Outlook98_Loaded_Import_Hidden": "testRulesThatWerentUploaded",
+        "Outlook98_Unavailable_OK": "testRulesThatWerentUploaded",
+        "Outlook98_Unavailable_Open_Window": "testRulesThatWerentUploaded",
+        "Outlook98_OldBugs_Profile_Japanese": "testRulesThatWerentUploaded",
+        "Outlook98_Running_Fails_CopyMissingFolder": "testFailedCopiesAndMoves",
+        "Outlook98_Running_Fails_CopyMissingFolder_Server": "testFailedCopiesAndMoves",
+        "Outlook98_Running_Fails_Copy_ThenDelete": "testFailedCopiesAndMoves",
+        "Outlook98_Running_Fails_Copy_Twice": "testFailedCopiesAndMoves",
+        "Outlook98_Running_Fails_MissingFolder_AndCategory": "testFailedCopiesAndMoves",
+        "Outlook98_Running_Fails_MissingFolder_AndCategory_Server": "testFailedCopiesAndMoves",
+        "Outlook98_Running_ActionOrder": "testCopiesOutlookReadAndExported",
+        "Outlook98_Running_Fails_Forward_Mailbox": "testCopiesOutlookReadAndExported",
+        "Outlook98_Running_Fails_MissingCustomAction": "testCopiesOutlookReadAndExported",
+        "Outlook98_Running_Forward_DeletedContact": "testCopiesOutlookReadAndExported",
+        "Outlook98_OldBugs_Custom_Export2": "testCopiesOutlookReadAndExported",
+        "Outlook98_OldBugs_Custom_Export2_Lost": "testCopiesOutlookReadAndExported",
+    ]
+
+    /// A case's export, and its own copy without `#NET FOLDERS#`.
+    private func pair(_ stem: String) throws -> (export: OutlookRules, own: OutlookRules) {
+        var own = try OutlookRules(data: try getData(name: stem + "_Own", fileExtension: "rwz"))
+        if own.rules.first?.name == "#NET FOLDERS#" {
+            own.rules.removeFirst()
+        }
+        return (try OutlookRules(data: try getData(name: stem, fileExtension: "rwz")), own)
+    }
+
+    /// Checks that two files are the same but for the footer's Timestamp.
+    private func assertSameButForTheTimestamp(_ a: OutlookRules, _ b: OutlookRules, _ stem: String) {
+        let a = a.getData(), b = b.getData()
+        XCTAssertEqual(a.dropLast(16), b.dropLast(16), stem)
+        XCTAssertEqual(a.suffix(4), b.suffix(4), stem)
+    }
+
+    private func timestamp(_ file: OutlookRules) -> Double {
+        file.getData().dropLast(4).suffix(8).withUnsafeBytes { $0.loadUnaligned(as: Double.self) }
+    }
+
+    private func elementIds(_ rule: Rule) -> [UInt32] {
+        rule.elements.map { $0.identifier.rawValue }
+    }
+
+    /// In the third round too, the own copy is the export after `#NET FOLDERS#`, but for ServerRule and the Timestamp in
+    /// exports made before the save, and the cases in `thirdRoundExceptions`.
+    func testThirdRoundOwnCopies() throws {
+        let all = try cases().filter(\.thirdRound)
+        XCTAssertEqual([], Set(Self.thirdRoundExceptions.keys).subtracting(all.map(\.stem)))
+        XCTAssertEqual([], Self.exportedAfterTheSave.subtracting(all.map(\.stem)))
+        XCTAssertEqual([], Self.exportedWithAnEarlierTimestamp.subtracting(all.map(\.stem)))
+        for c in all {
+            let ownFile = try OutlookRules(data: try getData(name: c.stem + "_Own", fileExtension: "rwz"))
+            if hasNetFolders(c) && c.stem != "Outlook98_Rules_Name_Reserved" {
+                let netFolders = try XCTUnwrap(ownFile.rules.first, c.stem)
+                XCTAssertEqual("#NET FOLDERS#", netFolders.name, c.stem)
+                XCTAssertFalse(netFolders.enabled, c.stem)
+                XCTAssertEqual(!Self.notUploaded.contains(c.stem), netFolders.isServerRule, c.stem)
+                XCTAssertEqual([0x0190, 0x0064, 0x00E7, 0x0141], elementIds(netFolders), c.stem)
+            }
+            guard c.exported else {
+                XCTAssertEqual(1, ownFile.rules.count, c.stem)
+                continue
+            }
+            if Self.thirdRoundExceptions[c.stem] != nil {
+                continue
+            }
+            var (export, own) = try pair(c.stem)
+            XCTAssertEqual(export.rules.count, own.rules.count, c.stem)
+            for rule in own.rules {
+                // OK uploads a rule that is on, unless the server can't take it. `Forward_ServerRule0` started with a copy
+                // whose forward rule had ServerRule cleared, and saved nothing. `Unavailable_Start_` cases started with
+                // "First", uploaded before.
+                let uploaded = hasNetFolders(c) && rule.enabled && rule.eventFlags.contains(.afterReceived)
+                    && (!Self.notUploaded.contains(c.stem)
+                        || c.stem.hasPrefix("Outlook98_Unavailable_Start_") && rule.name == "First")
+                    && !(c.stem == "Outlook98_OldBugs_Forward_ServerRule0" && rule.name == "Forward")
+                XCTAssertEqual(uploaded, rule.isServerRule, "\(c.stem): \(rule.name)")
+            }
+            if c.savedManually || Self.exportedAfterTheSave.contains(c.stem) || c.stem.contains("_CreateRule_")
+                && c.stem != "Outlook98_Rules_CreateRule_Cancel" {
+                XCTAssertEqual(export.getData(), own.getData(), c.stem)
+                continue
+            }
+            if Self.exportedWithAnEarlierTimestamp.contains(c.stem) {
+                XCTAssertLessThanOrEqual(timestamp(export), timestamp(own), c.stem)
+                XCTAssertNotEqual(-109205.0, timestamp(export), c.stem)
+            } else {
+                XCTAssertEqual(-109205.0, timestamp(export), c.stem)
+                // Import keeps the ServerRule of the file it reads, which Outlook 97's own copy has set.
+                XCTAssertEqual(c.stem == "Outlook98_Files_Import_Outlook97Own",
+                               export.rules.contains(where: \.isServerRule), c.stem)
+            }
+            for index in own.rules.indices {
+                own.rules[index].isServerRule = export.rules[index].isServerRule
+            }
+            assertSameButForTheTimestamp(export, own, c.stem)
+        }
+    }
+
+    /// OK couldn't write the own copy (a read-only file, one another program has open, or a profile section the user
+    /// can't write), so it still holds the rules saved before. The export has the rules the window showed.
+    func testSavesThatFailed() throws {
+        for (stem, exported, kept) in [
+            ("Files_Save_HeldOpen", ["Renamed"], ["First"]),
+            ("Files_Save_HeldOpen_Alone", ["Renamed"], ["First"]),
+            ("Files_Save_ReadOnly", ["Renamed"], ["First"]),
+            ("Files_Startup_HeldOpen", ["Third"], ["Second", "First"]),
+            ("Files_Startup_HeldOpen_Alone", ["Third"], ["Second", "First"]),
+            ("Files_Startup_ReadOnly", ["Third", "Second", "First"], ["Second", "First"]),
+            ("OldBugs_Profile_SectionReadOnly_Client", ["Third"], ["Second", "First"]),
+            ("OldBugs_Profile_SectionReadOnly_Server", ["Third", "Second", "First"], ["Second", "First"]),
+        ] {
+            let (export, own) = try pair("Outlook98_" + stem)
+            XCTAssertEqual(exported, export.rules.map(\.name), stem)
+            XCTAssertEqual(kept, own.rules.map(\.name), stem)
+            XCTAssertTrue(own.rules.allSatisfy { $0.enabled && $0.isServerRule }, stem)
+        }
+    }
+
+    /// After a save that failed, `#NET FOLDERS#` stays at the head of Outlook 98's list, and the next Export or OK gives
+    /// each rule the on/off state of the rule below it. The last rule gets Enabled `3`, which the library keeps
+    /// (OutlookBugs §38).
+    func testEnabledAfterAFailedSave() throws {
+        func file(_ name: String) throws -> OutlookRules {
+            try OutlookRules(data: try getData(name: "Outlook98_Files_Save_" + name, fileExtension: "rwz"))
+        }
+        // "Second", turned off, and "Renamed", turned on.
+        for name in ["ReadOnly_Again", "ReadOnly_Again_Own"] {
+            let rules = try file(name).rules
+            XCTAssertEqual(["#NET FOLDERS#", "Second", "Renamed"], rules.map(\.name), name)
+            XCTAssertEqual([0, 1, 3], rules.map(\.rawEnabled), name)
+            XCTAssertTrue(rules[2].enabled, name)
+        }
+        // A rule turned on and seven copies of it, turned off. The own copy's `#NET FOLDERS#` is turned off as usual.
+        for (name, netFolders) in [("DiskFull_Grows", 1), ("DiskFull_Grows_Own", 0)] as [(String, UInt32)] {
+            let rules = try file(name).rules
+            XCTAssertEqual("#NET FOLDERS#", rules[0].name, name)
+            XCTAssertEqual([netFolders, 0, 0, 0, 0, 0, 0, 0, 3], rules.map(\.rawEnabled), name)
+        }
+    }
+
+    /// Outlook 98 takes a user's rule named `#NET FOLDERS#` for its own: the own copy has it first, turned off, and no
+    /// other rule of that name. The export has it as it was made.
+    func testRuleNamedNetFolders() throws {
+        let stem = "Outlook98_Rules_Name_Reserved"
+        let export = try OutlookRules(data: try getData(name: stem, fileExtension: "rwz"))
+        let own = try OutlookRules(data: try getData(name: stem + "_Own", fileExtension: "rwz"))
+        for (file, enabled) in [(export, true), (own, false)] {
+            XCTAssertEqual(["#NET FOLDERS#"], file.rules.map(\.name))
+            XCTAssertEqual([0x0190, 0x0064, 0x00C8, 0x012D], elementIds(file.rules[0]))
+            XCTAssertEqual(enabled, file.rules[0].enabled)
+        }
+    }
+
+    /// Outlook 98 keeps the first 256 characters of a rule's name, and a string that long has the long length prefix.
+    func testLongName() throws {
+        let (export, own) = try pair("Outlook98_Rules_Name_300")
+        XCTAssertEqual([String(repeating: "N", count: 256)], export.rules.map(\.name))
+        XCTAssertEqual([String(repeating: "N", count: 256)], own.rules.map(\.name))
+        XCTAssertNotNil(export.getData().range(of: Data([0xFF, 0x00, 0x01, 0x4E])))
+    }
+
+    /// Import Rules reads as many rules as the file counts, so with a count one too many it reads the last from the
+    /// footer: a rule with no name, event or elements, turned off.
+    func testImportWithACountOneTooMany() throws {
+        var (export, own) = try pair("Outlook98_Files_Import_CountOver")
+        for file in [export, own] {
+            XCTAssertEqual(["Second", "First", "Second", "First", ""], file.rules.map(\.name))
+            XCTAssertFalse(file.rules[4].enabled)
+            XCTAssertEqual([], file.rules[4].eventFlags)
+            XCTAssertEqual([], file.rules[4].conditions + file.rules[4].actions + file.rules[4].exceptions)
+        }
+        // OK uploads the four others. The fifth has no event, so its ServerRule is cleared.
+        XCTAssertEqual([false, false, false, false, true], export.rules.map(\.isServerRule))
+        XCTAssertEqual([true, true, true, true, false], own.rules.map(\.isServerRule))
+        for index in own.rules.indices {
+            own.rules[index].isServerRule = false
+            export.rules[index].isServerRule = false
+        }
+        assertSameButForTheTimestamp(export, own, "Outlook98_Files_Import_CountOver")
+    }
+
+    /// Rules OK couldn't upload:
+    /// * One with only the hidden action `0x0140` is turned off in the own copy, and ServerRule stays clear.
+    /// * With the server down, or no Exchange mailbox in the profile, OK leaves ServerRule clear and sets
+    ///   ServerRulesOutOfDate (`testHeaderValues`). The export of the two `Unavailable` cases was made once the window
+    ///   had opened again with the server back, which uploaded the rules.
+    func testRulesThatWerentUploaded() throws {
+        var (export, own) = try pair("Outlook98_Loaded_Import_Hidden")
+        XCTAssertEqual([[0xC8, 0x012D], [0xE7, 0x012D], [0xE9, 0x012D], [0xC8, 0x0140], [0xC8, 0x0141], [0xC8, 0x0143]],
+                       own.rules.map { Array(elementIds($0).dropFirst(2)) })
+        XCTAssertTrue(export.rules.allSatisfy(\.enabled))
+        XCTAssertEqual([true, true, true, false, true, true], own.rules.map(\.enabled))
+        XCTAssertEqual([true, true, true, false, true, true], own.rules.map(\.isServerRule))
+        for index in own.rules.indices {
+            own.rules[index].isServerRule = false
+        }
+        own.rules[3].enabled = true
+        assertSameButForTheTimestamp(export, own, "Outlook98_Loaded_Import_Hidden")
+
+        for (stem, uploadedLater) in [("Outlook98_Unavailable_OK", true), ("Outlook98_Unavailable_Open_Window", true),
+                                      ("Outlook98_OldBugs_Profile_Japanese", false)] {
+            (export, own) = try pair(stem)
+            XCTAssertEqual([uploadedLater], export.rules.map(\.isServerRule), stem)
+            XCTAssertEqual([false], own.rules.map(\.isServerRule), stem)
+            own.rules[0].isServerRule = uploadedLater
+            own.serverRulesOutOfDate = false
+            assertSameButForTheTimestamp(export, own, stem)
+        }
+    }
+
+    /// A rule whose folder had been deleted, run on Budget mail. The own copy, written before, has the rule as it was
+    /// made. The export has it turned off, with RunError `1` and the folder unset, whichever action failed, whether
+    /// Outlook or the server ran it, and also when a later action of the rule succeeded.
+    func testFailedCopiesAndMoves() throws {
+        for (stem, action) in [
+            ("CopyMissingFolder", 0x0139), ("CopyMissingFolder_Server", 0x0139), ("Copy_ThenDelete", 0x0139),
+            ("Copy_Twice", 0x0139), ("MissingFolder_AndCategory", 0x012C), ("MissingFolder_AndCategory_Server", 0x012C),
+        ] as [(String, UInt32)] {
+            var (export, own) = try pair("Outlook98_Running_Fails_" + stem)
+            XCTAssertEqual([true], own.rules.map(\.enabled), stem)
+            XCTAssertEqual([0], own.rules.map(\.runError), stem)
+            XCTAssertEqual([false], export.rules.map(\.enabled), stem)
+            XCTAssertEqual([1], export.rules.map(\.runError), stem)
+            let index = try XCTUnwrap(export.rules[0].elements.firstIndex { $0.identifier.rawValue == action }, stem)
+            let folder = try XCTUnwrap(export.rules[0].elements[index].parameter as? FolderParameter, stem)
+            XCTAssertEqual("", folder.folderName, stem)
+            XCTAssertEqual([], folder.folderEntryIdBytes, stem)
+            XCTAssertEqual([], folder.storeEntryIdBytes, stem)
+            export.rules[0].enabled = true
+            export.rules[0].runError = 0
+            export.rules[0].elements[index] = own.rules[0].elements[index]
+            XCTAssertEqual(own.getData(), export.getData(), stem)
+        }
+        // A missing sound or custom action DLL, and a forward to an address that is gone, aren't failures.
+        for stem in ["MissingSound", "MissingSound_Server", "MissingCustomAction", "MissingCustomAction_Server",
+                     "Forward_Mailbox"] {
+            let export = try pair("Outlook98_Running_Fails_" + stem).export
+            XCTAssertEqual([true], export.rules.map(\.enabled), stem)
+            XCTAssertEqual([0], export.rules.map(\.runError), stem)
+        }
+    }
+
+    /// What Outlook 98 changes in rules it read, or ran, and didn't save again:
+    /// * `ActionOrder`'s copy has the copy action before the category, and the export the other way round, the order of
+    ///   Outlook 98's own rules.
+    /// * A custom action's Location loses what follows the DLL's path (OutlookBugs §9).
+    /// * A forward changes the recipient, as in `testSecondRoundExceptions`.
+    /// * The export of a session started from a copy saved with Manually has ServerRulesOutOfDate `0`.
+    func testCopiesOutlookReadAndExported() throws {
+        var (export, own) = try pair("Outlook98_Running_ActionOrder")
+        XCTAssertEqual([0x0190, 0x0064, 0x00CD, 0x0139, 0x0133], elementIds(own.rules[0]))
+        XCTAssertEqual([0x0190, 0x0064, 0x00CD, 0x0133, 0x0139], elementIds(export.rules[0]))
+        own.rules[0].elements.swapAt(3, 4)
+        own.serverRulesOutOfDate = false
+        XCTAssertEqual(export, own)
+
+        for (stem, location) in [("Custom_Export2", ";2"), ("Custom_Export2_Lost", "\u{0}2")] {
+            (export, own) = try pair("Outlook98_OldBugs_" + stem)
+            let dll = "4.0;C:\\WINDOWS\\SYSTEM32\\AdContac.DLL"
+            let read = try XCTUnwrap(own.rules[0].elements.last?.parameter as? CustomActionParameter)
+            let written = try XCTUnwrap(export.rules[0].elements.last?.parameter as? CustomActionParameter)
+            XCTAssertEqual(dll + location, read.location, stem)
+            XCTAssertEqual(dll, written.location, stem)
+        }
+
+        for stem in ["Outlook98_Running_Fails_Forward_Mailbox", "Outlook98_Running_Forward_DeletedContact",
+                     "Outlook98_Running_Fails_MissingCustomAction"] {
+            (export, own) = try pair(stem)
+            own.serverRulesOutOfDate = stem == "Outlook98_Running_Forward_DeletedContact"
+            if !stem.hasSuffix("CustomAction") {
+                let read = try XCTUnwrap(own.rules[0].elements.last?.parameter as? AddressParameter)
+                let written = try XCTUnwrap(export.rules[0].elements.last?.parameter as? AddressParameter)
+                XCTAssertEqual(read.recipients.map(\.displayName), written.recipients.map(\.displayName), stem)
+                XCTAssertEqual(0x300B, written.lists[0].propertyValues.first?.id, stem)
+                export.rules[0].elements[3] = own.rules[0].elements[3]
+            }
+            XCTAssertEqual(export.getData(), own.getData(), stem)
+        }
+    }
+
+    /// The files the third round damaged, or that a failed save left (`Damaged`). `Files_Import_` files were given to
+    /// Import Rules, and `Files_Startup_` files to Outlook 98 as its own copy. Outlook 98 also imports a file whose
+    /// footer is missing or cut, or whose count of rules is wrong (Storage §4), which the library refuses, because the
+    /// rules it would give aren't the ones the file was written with. The library reads version 970813, which Outlook
+    /// 98 refuses, as the 970812 layout.
+    func testDamagedFiles() throws {
+        let damage = ["CountOver", "CountUnder", "CutFooter", "CutHeader", "CutLast4", "CutName", "CutNoRules", "CutRule",
+                      "Empty", "Stamp0", "Stamp1000000", "Stamp960705", "Stamp970102", "Text"]
+        var refused = damage.flatMap { ["Outlook98_Files_Import_\($0)", "Outlook98_Files_Startup_\($0)"] }
+        // Cut short on a full disk, and in the rule whose address MAPI refuses.
+        refused += ["Outlook98_Files_Save_DiskFull_Grows", "Outlook98_OldBugs_Import_RefusedType_Save"]
+        XCTAssertEqual(30, refused.count)
+        for stem in refused {
+            let data = try getData(name: stem + "_Damaged", fileExtension: "rwz")
+            XCTAssertThrowsError(try OutlookRules(data: data), stem)
+        }
+        for stem in ["Stamp970813", "Trailing"].flatMap({ ["Import_\($0)", "Startup_\($0)"] }) {
+            let data = try getData(name: "Outlook98_Files_\(stem)_Damaged", fileExtension: "rwz")
+            let file = try OutlookRules(data: data)
+            XCTAssertEqual(stem.hasSuffix("970813") ? 970813 : 970812, file.header.versionStamp, stem)
+            XCTAssertEqual((stem.hasPrefix("Startup") ? ["#NET FOLDERS#"] : []) + ["Second", "First"],
+                           file.rules.map(\.name), stem)
+            XCTAssertEqual(data, file.getData(), stem)
+        }
+        XCTAssertEqual(3950, try getData(name: "Outlook98_Files_Save_DiskFull_Grows_Damaged", fileExtension: "rwz").count)
+        XCTAssertEqual(395, try getData(name: "Outlook98_OldBugs_Import_RefusedType_Save_Damaged", fileExtension: "rwz").count)
     }
 }
