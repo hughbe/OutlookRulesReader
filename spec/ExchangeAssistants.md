@@ -2,7 +2,7 @@
 
 Before Outlook had rules of its own, Exchange users made server rules with the Exchange client's *Inbox Assistant* and *Out of Office Assistant*. This document describes those rules: what the assistants write to the server, and what they do on the client when a rule needs it. Outlook meets these rules on the server and offers to convert them ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97 can't convert them ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules)).
 
-The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version described here is 5.0.1457.3, from the Outlook 97 CD. The CD has two builds of this version, one for Windows 95 and one for Windows NT, and Outlook's setup installs the Windows NT build on Windows NT. Everything below was seen by running its code. Where something is a conclusion rather than an observation, it is marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version described here is 5.0.1457.3, from the Outlook 97 CD. The Outlook 98 CD has version 8.1.2174.0. Opened from Outlook 98's Tools menu, its Inbox Assistant wrote the rows this document describes in all 15 cases run. For the Out of Office Assistant, 19 of the cases run in Outlook 97 were repeated, and they gave the same results ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). The CD has two builds of this version, one for Windows 95 and one for Windows NT, and Outlook's setup installs the Windows NT build on Windows NT. Everything below was seen by running its code. Where something is a conclusion rather than an observation, it is marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
 
 ## Contents
 
@@ -23,7 +23,7 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`. The version des
 
 `EMSUIX32.DLL` adds the commands "Inbox Assistant..." and "Out of Office Assistant...". Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog, below.
 
-In Outlook 97 they are on the Tools menu, after Synchronize. Outlook's setup registers the extension in every install ("Exchange Extensions", under Core Files). Installing the Rules Wizard removes "Inbox Assistant...", and "Rules Wizard..." takes its place ([Rules Wizard](RulesWizard.md)). Running Outlook 97 showed both menus.
+In Outlook 97 they are on the Tools menu, after Synchronize. Outlook's setup registers the extension in every install ("Exchange Extensions", under Core Files). Installing the Rules Wizard removes "Inbox Assistant...", and "Rules Wizard..." takes its place ([Rules Wizard](RulesWizard.md)). Running Outlook 97 showed both menus. Outlook 98's Tools menu has "Out of Office Assistant..." always, and either "Rules Wizard..." or "Inbox Assistant...", as the user chooses in the Add-In Manager or when asked to convert the Inbox Assistant's rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
 The dialogs:
 

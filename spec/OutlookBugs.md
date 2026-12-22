@@ -186,11 +186,11 @@ The access violation needs the error value not to be a readable address, as on W
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged. Opened again after Cancel, the Rules Wizard asked again, and again converted nothing.
 * The server's answer for the missing property, an error or an empty value, came from a server model.
 
-**In Outlook 98.** With a server that gave an error for the missing `PR_RULE_PROVIDER_DATA`, Yes converted nothing, Outlook showed no message, and the rule stayed on the server, turned on. The window had no rules to export. An empty value wasn't tried.
+**In Outlook 98.** With a server that gave an error for the missing `PR_RULE_PROVIDER_DATA`, Yes converted nothing, Outlook showed no message, and the rule stayed on the server, turned on. The window had no rules to export. The same happened with a rule made in Outlook 98's own Inbox Assistant, which doesn't write the property either. An empty value wasn't tried. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) describes Outlook 98 converting the Inbox Assistant's rules, which it can't do on a server that gives an error. What Exchange 5.5 gave for the missing property isn't known.
 
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with provider data.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures), [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds) (Outlook 98).
 
 ## 15. Outlook 97 asks about the conflict again after Client
 

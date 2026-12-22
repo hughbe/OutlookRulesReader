@@ -617,9 +617,9 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 
 ### 5.2 Rule flags
 
-Outlook 2000 and 2002 create some rules themselves and set their Flags: three junk-mail rules from a built-in table, and the Download Options rule. They then look for them by flag, not by name, which is why a renamed rule is still recognised. Copying a rule in the Rules Wizard clears all flags on the copy.
+Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: three junk-mail rules, and in Outlook 2000 and 2002 the Download Options rule. They then look for them by flag, not by name, which is why a renamed rule is still recognised. Copying a rule in the Rules Wizard clears all flags on the copy.
 
-| Bit | Rule | Elements Outlook 2000 creates |
+| Bit | Rule | Elements |
 |---|---|---|
 | `0x01`, `0x02` | **[Unknown]** | None. No version from Outlook 98 to 2024, nor Microsoft 365, sets these bits (below). |
 | `0x08` | Junk e-mail rule | Condition `0x00EB` (junk senders), action `0x012C` (move to folder). |
@@ -627,7 +627,7 @@ Outlook 2000 and 2002 create some rules themselves and set their Flags: three ju
 | `0x20` | "Exception List" rule | Condition `0x00E9` (senders on my Exception List), action `0x0143` (don't search for commercial or adult content). |
 | `0x40` | The "big item rule" of the "Download Options" dialog ("Don't download messages larger than *n* KB", with exceptions for chosen senders, high importance and a flag, and a "Restore Default Rule" button) | Condition `0x00E0` (size), actions `0x0130` ("display *a specific message* in the New Item Alert window") and `0x012C` ("move it to the *specified* folder"), exceptions `0x01F7` ("except if from *people or public group*"), `0x01FE` ("except if it is marked as *importance*") and `0x01FC` ("except if it is flagged for *action*"). |
 
-The sample `ExceptionList/Outlook2000_ExceptionList_*.rwz` holds the `0x20` rule as Outlook 2000 creates it.
+The elements are those Outlook 2000 creates, from a built-in table. When run, Outlook 98 made the first three rules with the same elements ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). Its corpus has them in `Outlook98Corpus/JunkFilter/`. The sample `ExceptionList/Outlook2000_ExceptionList_*.rwz` holds the `0x20` rule as Outlook 2000 creates it.
 
 **Bits `0x01` and `0x02`.**
 

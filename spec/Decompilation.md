@@ -38,6 +38,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [4.5 Checked by running it](#45-checked-by-running-it)
   * [4.6 Running rules and the Exchange server](#46-running-rules-and-the-exchange-server)
   * [4.7 Making rules, files, conversion and failures](#47-making-rules-files-conversion-and-failures)
+  * [4.8 The junk filter, the assistants and size bounds](#48-the-junk-filter-the-assistants-and-size-bounds)
 * [5. Outlook 2000](#5-outlook-2000)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
@@ -461,7 +462,7 @@ Supports [Rules §5.2](Rules.md#52-rule-flags).
 * **[O2024]** Outlook 2024's rebuild routine (`0x140989794`) has the same code, and none of its constant stores to `+0xA8` that set bit `0x1` or `0x2` is to a rule ([§14.8](#148-unchanged-from-outlook-2021)).
 * **[O365]** Nor is any of Microsoft 365's ([§15.1](#151-format)).
 
-**[O2000]** **[O2002]** Outlook 2000 and 2002 create some rules themselves and set their flags (Outlook 2003 and 2007 keep only the last, see below): three junk-mail rules from a built-in table, and the Download Options rule. They then look for them by flag, not by name, which is why a renamed rule is still recognised. Copying a rule in the Rules Wizard clears all flags on the copy:
+**[O98]** **[O2000]** **[O2002]** Outlook 98, 2000 and 2002 create some rules themselves and set their flags (Outlook 2003 and 2007 keep only the last, see below): three junk-mail rules, which Outlook 2000 and 2002 make from a built-in table, and in Outlook 2000 and 2002 the Download Options rule. Outlook 98's three were seen by running it ([§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)). They then look for them by flag, not by name, which is why a renamed rule is still recognised. Copying a rule in the Rules Wizard clears all flags on the copy:
 
 When Outlook reads a rule back from the Exchange server, the rule's MAPI state maps onto elements: `ST_ENABLED` becomes Enabled, and `ST_EXIT_LEVEL` adds the action `0x0142` (stop processing more rules) **[O98–2002]**. Outlook 2000 copies Flags from offset `0x18` of `PR_RULE_PROVIDER_DATA` ([§4](#4-outlook-98)). From Outlook 2002 the rule, Flags included, comes back from the copy embedded in the provider data **[O2002–2003]** ([§6.3](#63-exchange-server-rules), [§7.3](#73-exchange-server-rules)).
 
@@ -568,7 +569,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2010–2024]** Outlook 2010–2024 no longer do anything for it: the case only raises a debug assertion (Outlook 2010: `0x309E2D1D`, shared with `0x0143`; Outlook 2013: `0xEDF161`, shared with `0x0143` and `0x0145`; Outlook 2016: `0x14100032F`, shared with the same two; Outlook 2019: `0x14155C91B`, likewise).
     * Outlook 2010–2024 also delete every rule whose name starts with `#NET`, including the `#NET FOLDERS#` rule, whenever they save ([Rules §5.2](Rules.md#52-rule-flags)), and remove any server rule whose name starts with `#NET` when they read the server's rules ([§9.3](#93-exchange-server-rules), [§10.3](#103-exchange-server-rules)).
 * **`0x0142` ("stop processing more rules").** Added in Outlook 98 **[O98]**. When Outlook 98 imports an Exchange server rule that has `ST_EXIT_LEVEL` set, it adds this action. **[O2000]** **[O2002]** Outlook 2000 and 2002 do the same ([Rules §5.2](Rules.md#52-rule-flags)), and send this action to the server as `ST_EXIT_LEVEL` (Outlook 2000: `0x3A52534B`; [§6.3](#63-exchange-server-rules)).
-* **`0x0143` ("do not search message for commercial or adult content").** Added in Outlook 98 with empty masks, so only the junk-mail feature creates it **[O98]**. Removed in 2003.
+* **`0x0143` ("do not search message for commercial or adult content").** Added in Outlook 98 with empty masks, so only the junk-mail feature creates it **[O98]** (run: [§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)). Removed in 2003.
   * **[O2000–2002]** Outlook 2000 and 2002 send it to the default case of their action switches, with `0x0134`, `0x0135`, `0x013D` and `0x0140` (Outlook 2000: switch `0x3A873EF9`, table `0x3A8741E2`, default `0x3A873F5A`; Outlook 2002: default `0x34AA0A8B`). The default case does nothing, and because the error value stays `0` (set at `0x3A873E7C` and `0x34AA0909`), it reports no error.
   * **[O2003–2007]** Outlook 2003 and 2007 still define it but do nothing for it ([§7.4](#74-running-client-rules); Outlook 2007: `0x304DCC68`).
   * **[O2010–2024]** Outlook 2010–2024 still define it, without its UI text, and do nothing for it (Outlook 2016: `0x14100032F`; Outlook 2019: `0x14155C91B`).
@@ -1008,7 +1009,7 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 * For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") it checks that the message's junk-mail property (`0x1083`, `PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2` (Outlook 98: `0x6E76FD4E`; Outlook 2002: `0x34AB3521`, tag array `0x34BA2988`).
 * `0x00E9` ("from senders on my *Exception List*") matches every message in Outlook 98 and 2000, and never matches in Outlook 2002 ([§2.7](#27-elements)).
 * Outlook reads the junk-mail property (`0x1083`) from the message with `GetProps`, using the same static list as the other properties (Outlook 98: `0x6E4083F2`, list `0x6E84CE10`), so it is a property stored on the message.
-* No code in `OUTLLIB.DLL` or `OUTLAS.DLL` writes it: its tag appears only in that list. What sets it was not found in these binaries.
+* **[O98]** The junk filter writes it, with the tag taken from that list. `OUTLAS.DLL` calls a method of an object that Outlook gives it (`OUTLLIB.DLL` `0x6E77C5A9`), which sets item `0x30` of the property list at `0x6E84CE14`, whose tag is `0x10830003`. The call was seen in a run ([§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)).
 
 **[O2003–2024]** All four never match ([§7.8](#78-evaluating-conditions-on-the-client); Outlook 2010: the shared case `0x30254FDC`, which only raises a debug assertion; Outlook 2013: the same case, `0xEDE865`, which `0x00ED` now shares; Outlook 2016: `0x140FFF877`; Outlook 2019: `0x14155BF0C`).
 
@@ -2546,13 +2547,73 @@ The corpus's third round made and changed rules in every way the Rules Wizard of
 
 The third round ran 4,565 blocks, 51,684 bytes, that the first two didn't.
 
+**What isn't known.** Export Rules to a file that another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no name before the semicolon. Whether Outlook 98 leaves the name out on every computer isn't known. Exchange 5.5's own rules table is in §4.8.
+
+### 4.8 The junk filter, the assistants and size bounds
+
+The corpus's fourth round ran what the first three had left: the junk filter, server rules with an out-of-office reply or a bounce, the Exchange assistants opened from Outlook 98's Tools menu, mail exactly at the bounds of a size range, and an Exchange server whose rules table keeps its rows. It ran in the same emulator, on the same MAPI and against the same model of an Exchange server as §4.5 to §4.7. It has 128 cases ([list](../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)). Case names below leave out `Outlook98_`.
+
+| Section | Cases | What they do |
+|---|---|---|
+| JunkFilter | 64 | The rules the filter makes, what it marks, its lists, and the conditions `0x00EB` and `0x00EC` |
+| ServerActions | 8 | `OP_OOF_REPLY` and `OP_BOUNCE`, converted and read back |
+| Assistants | 41 | The Inbox Assistant, the Out of Office Assistant and the Add-In Manager |
+| SizeBounds | 6 | Messages just under, at and just over the bounds of a size range |
+| KeptRows | 9 | A rules table that keeps its rows, beside the one that drops them at once |
+
+**The files.** 102 cases have both Export Rules' file and Outlook 98's own copy. The other 26 have only the own copy, which holds `#NET FOLDERS#` alone, because Outlook had no rules of its own to export. That makes 230 files, and this library reads them and writes them back byte for byte. `Outlook98CorpusTests.testFourthRoundOwnCopies` compares each own copy with its export, `testJunkFilterRules` checks the rules the filter makes, and `testHeaderValues` their Flags.
+
+**The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)).
+
+* The Organize pane shows `ORG.HTM` with Internet Explorer 4, which the emulator doesn't have. The cases call Outlook's own handler for the page's links, with the commands the page's script sends.
+* `On_Color` and `Adult_On_Color` made only Exception List. `On_Move`, `Adult_On_Move` and `Both_On_Move` made the others above it. `Off`, `On_Again`, `One_Off`, `Change_ToColor`, `Change_ToMove`, `Change_Folder` and `Delete` changed the feature afterwards. `Folder_Cancel` cancelled Create New Folder.
+* In `Folder_Named` the new folder was named "Spam". The own copy has the folder's entry ID with the name "Junk E-mail", and the export has "Spam" (`testFolderNamedByTheUser`).
+* `Words` sent messages with no word of the lists, with one of each list, with both and in capitals, and `Words_AdultOnly` did so with only Adult Content messages turned on. `Subject_Pairs` and `Digits` tested the pairs of words in the subject and the addresses that start with digits. `Set_Before` sent messages with `0x10830003` already set. Each case read the property back from the message.
+* `List_` cases wrote the three text files, and `Dialog_` and `Menu_` cases had Outlook write them.
+* `No_Rules` deleted Exception List, and the filter no longer ran. `No_Exception_Rule` then added a client-only rule without a junk-mail condition, and it ran again. `List_Exception_Off` turned Exception List off, and it still ran.
+* `Condition_Junk_NotOn` and `Condition_Adult_NotOn` had the feature never turned on, and the filter ran for the rule's condition. In the two `_RuleOff` cases the rule was turned off, and it didn't run. Nor did it in `Other_Rule`, whose client-only rule has neither condition.
+* `Words_Disabled`, `Offered_Disabled`, `Menu_Disabled` and the `Condition_*_Disabled` cases set `Disable` under `HKCU\Software\Microsoft\Office\8.0\Outlook\JunkEmail`.
+* `Mailbox_Color`, `Mailbox_Both` and `Mailbox_Moved` had the mailbox as the default store. The three rules were `RuleOrganizer` rows with `PR_RULE_USER_FLAGS` `0`, `RES_EXIST` on `PR_MESSAGE_CLASS` and `OP_DEFER_ACTION` with the byte `"1"`. The provider data holds the rule, with its Flags.
+* That Modify and Copy are disabled was seen in a session that isn't one of the cases.
+
+**`OP_OOF_REPLY` and `OP_BOUNCE`** ([Server rules §5](ServerRules.md#5-reading-server-rules-back), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The `Convert_` cases answered Yes to converting them, and the `ReadBack_` cases Server in the conflict dialog. In all eight, Outlook 98 ended with exit code `0xC0000005` at `0x6E40685A`, where it ended for `OP_MARK_AS_READ` (§4.7). The rules file was as the last OK had left it.
+
+**The assistants** ([Exchange assistants](ExchangeAssistants.md), [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+
+* `EMSUIX32.DLL` is version 8.1.2174.0.
+* The 15 `Inbox_` cases made, edited, moved, turned off and deleted rules, with each of the dialog's conditions and actions. The 19 `Oof_` cases repeat Outlook 97 cases and were checked against the bytes Outlook 97 gave.
+* `Instead` and `Own_Rules` read `Settings` after each choice. Bit `0x4000` of the DWORD at offset 12 was clear after "I want to use the Inbox Assistant instead" and after "Rules Wizard" was cleared in the Add-In Manager, and set after it was ticked.
+* `Wizard_Yes` converted nothing, because the model server gives an error for the missing `PR_RULE_PROVIDER_DATA` ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules)). `Instead_Edit` had a rule with provider data, edited in the Inbox Assistant, and converted it.
+
+**Size bounds** ([`0x00E0`](Elements/0x00E0.md#running)). Each case had 11 messages of 10239, 10240, 10241, 11263, 11264, 12287, 12288, 12289, 13311, 13312 and 13313 bytes, by the `PR_MESSAGE_SIZE` the store gives, and rules for 10 to 12 KB. `Size` moved those from 10240 to 13311, and `Size_Except` the other three. In `Size_Server` and `Size_Except_Server`, whose action is a category, the server's restriction was `RELOP_GT` 10240 and `RELOP_LT` 12288, or `RES_NOT` of that, and Outlook tested what the server handed back. 10240, 12288, 12289 and 13311 got no category in either.
+
+**A rules table that keeps its rows** ([Server rules §2](ServerRules.md#2-uploading-rules), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The model server was run with a rules table that gives the rows it had when it was opened until it is closed.
+
+| Case | Table keeps its rows | Table drops a row at once |
+|---|---|---|
+| Ten Inbox Assistant rules converted | All ten, and none left on the server | 5 of 10 (`Conversion_Ten`, §4.7) |
+| Two rules uploaded, one renamed, and uploaded again | Each rule once | The old "Second" stays |
+| Read back with Server, a rule added, and uploaded | "Third", "First" and "Beta" once each | "First" twice |
+| The junk filter turned on and off, then the Rules Wizard opened | No conflict dialog | The conflict dialog, because of a row that stayed |
+
+**Coverage.** Measured as in §4.5.
+
+| | Round 4 | Rounds 1 to 4 | Rounds 1 to 3 |
+|---|---|---|---|
+| `.text`: blocks run, share of its bytes | 41,439, 10.8% | 56,181, 14.5% | 48,036, 12.3% |
+| `.text`: branch sides taken, of those on branches reached | 25,736 of 32,476 | 34,131 of 42,462 | 29,154 of 36,398 |
+| Rules Wizard's windows, `0x6E76C000`–`0x6E790000`: share of bytes | 39.2% | 76.2% | 73.8% |
+| Rules Wizard's windows: branch sides | 2,392 of 2,886 | 4,583 of 5,242 | 4,345 of 4,998 |
+| Rule objects and storage, `0x6E404000`–`0x6E456000`: share of bytes | 34.8% | 36.1% | 31.4% |
+| Rule objects and storage: branch sides | 6,475 of 8,068 | 6,833 of 8,354 | 6,066 of 7,424 |
+
+The fourth round ran 8,145 blocks, 98,136 bytes, that the first three didn't.
+
 **What isn't known.**
 
-* `OP_OOF_REPLY` and `OP_BOUNCE` weren't converted in a run.
-* The Inbox Assistant window wasn't opened from Outlook 98's menu.
-* Exchange 5.5's own rules table wasn't checked, so it isn't known whether it drops a deleted row at once.
-* Export Rules to a file that another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no name before the semicolon. Whether Outlook 98 leaves the name out on every computer isn't known.
-* Outlook 98's junk filter wasn't run.
+* The Organize pane's page and the colors it gives messages weren't seen.
+* Exchange 5.5's own rules table wasn't checked, so it isn't known whether it drops a deleted row at once, or what it gives for a missing `PR_RULE_PROVIDER_DATA`. [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) has what Microsoft's documents say.
+* `Inbox_Move_Personal` showed "The operation failed." after the Inbox Assistant's OK, though the rule was saved. The error came from Outlook's own work on its "Reminders" folder: when Personal Folders opens, it deletes that folder on the server and then tries to open it. Whether that happens with a real server isn't known.
 
 ## 5. Outlook 2000
 

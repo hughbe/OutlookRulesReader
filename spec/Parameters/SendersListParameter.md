@@ -22,7 +22,7 @@ SendersListParameter holds the name of a senders list.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Name | variable | String8. Observed values: `Exception List`, `Junk Senders` and `Adult Content Senders`. |
 
-Outlook 98's junk filter isn't stored in the file ([Storage §2.3](../Storage.md#23-outlook-98s-junk-filter)), and Outlook 98–2002 test the junk-mail conditions with a property of the message rather than this name ([`0x00EB`](../Elements/0x00EB.md#junk-mail)).
+The parameter holds only a list's name. The senders are in text files beside Outlook 98's rules file, which its junk filter reads ([Storage §2.3](../Storage.md#23-outlook-98s-junk-filter)). Outlook 98–2002 test the junk-mail conditions with a property of the message rather than this name ([`0x00EB`](../Elements/0x00EB.md#junk-mail)).
 
 Outlook 2010–2024 no longer have a layout of their own for these parameters: they read and write them as Reserved and one String, which gives the same bytes. Their UI texts and the list names (`Exception List`, `Junk Senders`, `Adult Content Senders`) are gone from the resources.
 

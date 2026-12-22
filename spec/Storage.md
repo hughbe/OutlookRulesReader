@@ -66,11 +66,11 @@ With both flags on:
 
 ## 2. Rules Outlook creates itself
 
-Outlook creates some rules by itself: junk-mail rules and a Download Options rule (Outlook 2000 and 2002), a Net Folders rule (Outlook 98 and 2000) and a "Clear categories on mail" rule (Outlook 2007 and 2010). It marks most of them with bits of the rule's Flags field; [Rules §5.2](Rules.md#52-rule-flags) lists the flags and the elements each rule has.
+Outlook creates some rules by itself: junk-mail rules (Outlook 98, 2000 and 2002), a Download Options rule (Outlook 2000 and 2002), a Net Folders rule (Outlook 98 and 2000) and a "Clear categories on mail" rule (Outlook 2007 and 2010). It marks most of them with bits of the rule's Flags field; [Rules §5.2](Rules.md#52-rule-flags) lists the flags and the elements each rule has.
 
 ### 2.1 By version
 
-* **Outlook 98** keeps its junk filter as a hidden rule in memory, not in the file ([§2.3](#23-outlook-98s-junk-filter)). Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)). When run, Outlook 98 put this rule, turned off, first in every copy of the rules it saved, and left it out of its exports ([§4](#4-outlook-98s-rules-file)).
+* **Outlook 98** makes up to three junk-mail rules when the user turns on its junk filter, and finds them again by their flags. They are in the file. The filter itself is a hidden rule in memory, which isn't ([§2.3](#23-outlook-98s-junk-filter)). Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with condition `0x00E7` and action `0x0141`, which Outlook finds again by its name ([Rules §7.3](Rules.md#73-conditions)). When run, Outlook 98 put this rule, turned off, first in every copy of the rules it saved, and left it out of its exports ([§4](#4-outlook-98s-rules-file)).
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags.
 * **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter.
   * Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
@@ -100,14 +100,60 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 ### 2.3 Outlook 98's junk filter
 
-Outlook 98 keeps its junk filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform a custom action" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
+Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move". What follows was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says it was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown in the runs: Outlook was given the commands that the page's links send. The colors that "color" gives the messages weren't seen either.
+
+**The rules it makes.** Turning the feature on adds these rules to Outlook's own, turned on, with the Flags of [Rules §5.2](Rules.md#52-rule-flags):
+
+| Rule | Flags | Elements | Made when |
+|---|---|---|---|
+| Exception List | `0x20` | [`0x00E9`](Elements/0x00E9.md), [`0x0143`](Elements/0x0143.md) | Either kind is turned on, with "color" or "move" |
+| Junk E-mail Rule | `0x08` | [`0x00EB`](Elements/0x00EB.md), [`0x012C`](Elements/0x012C.md) | Junk messages are turned on with "move" |
+| Adult Content Rule | `0x10` | [`0x00EC`](Elements/0x00EC.md), [`0x012C`](Elements/0x012C.md) | Adult Content messages are turned on with "move" |
+
+* The newest "move" rule is first and Exception List is last.
+* Exports hold the three rules with the same Flags, and importing such a file keeps them.
+* "move" offers Deleted Items, a "Junk E-mail" folder or another folder. When there is no "Junk E-mail" folder, Outlook opens Create New Folder, then asks "Would you like a shortcut to this folder added to your Outlook Bar?". Cancelling Create New Folder leaves the feature off, and Exception List in the list, turned off.
+* When the user gave the new folder another name ("Spam"), Outlook's file still called it "Junk E-mail", with the right entry ID. An export made later had the name "Spam".
+* Turning a kind off keeps its rule with Enabled `0`. When both are off, Exception List is off too. Turning a kind on again turns the same rule on, and asks for no folder. Changing from "move" to "color" turns the kind's rule off.
+* Outlook finds the rules by their Flags: a renamed rule was still turned off with the feature. A deleted rule is made again.
+* With an Exchange mailbox, they are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` is `0`, and the Flags are in the copy of the rule in the provider data.
+
+What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules).
+
+**What it marks.** The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
+
+* It looks for both kinds, whichever of the two is turned on. With only Junk messages turned on, a message marked `2` stays where it is.
+* A message that has both kinds of word is marked `1`.
+* Words are compared without regard to case. A word that the list has for the body isn't found in the subject. Some tests of the subject need two words, and a subject with one of them isn't marked.
+* A sender's address that starts with eight digits is marked `1`, and one that starts with seven isn't.
+* A message that arrives with the property already set keeps its value, unless the filter finds something in it.
+
+**The lists of senders** are text files in the folder that holds Outlook's rules file ([§4](#4-outlook-98s-rules-file)): `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`.
+
+* They have one entry on each line, in 8-bit characters, and Outlook ends each line with CRLF. It also reads a file whose lines end with LF, that has empty lines, or whose last line has no end.
+* An entry matches every sender's address that contains it, in capitals or small letters. So an entry can be an address, a domain, or any part of one.
+* The filter tests Exception List first, and marks nothing from a sender it matches. Next come Junk Senders and the words for junk e-mail, which give `1`, and then Adult Content Senders and the words for adult content, which give `2`.
+* It reads `Exception List.txt` even when the rule Exception List is turned off.
+* The user edits them in the dialogs "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List", which the Organize page opens. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one too. OK writes the file and Cancel doesn't. The rules hold only the list's name.
+* Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list", which add the selected message's sender. Before the feature has been turned on, both say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
+
+**When it runs.** Outlook runs the filter on new mail in these two cases:
+
+* The feature is on, and Outlook has at least one rule. That rule can be any rule, or one that is turned off. When Exception List was the only rule and was deleted, the filter stopped, though the feature was still on.
+* The feature has never been turned on, but a rule that is turned on has the condition `0x00EB` or `0x00EC`. The code does the same for `0x00E9`. A rule that is turned off, or a client-only rule without these conditions, doesn't start it.
+
+The feature's switch is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Once the feature has been turned on, the value `FiddledWithJunkEmail` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` is `1`.
+
+**Disabling it.** With the DWORD value `Disable` set to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\JunkEmail`, the filter never runs, and the Rules Wizard doesn't offer `0x00EB` and `0x00EC`. A rule that has one of them still matches a message that arrives with the property set. The commands on the Actions menu stay.
+
+**The filter itself.** What follows was read from the code. Outlook 98 keeps the filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform a custom action" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
 
 `OUTLAS.DLL` is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns its built-in keyword lists, one for junk and one for adult content, into MAPI restrictions:
 
 * `SUBJECT` tests `PR_NORMALIZED_SUBJECT`, `BODY` tests `PR_BODY`, `HEADER` tests `PR_TRANSPORT_MESSAGE_HEADERS` and `FROM` tests `PR_SENDER_EMAIL_ADDRESS`.
 * `BEGIN_AND` and `BEGIN_OR` tokens group the tests.
 
-The file `filters.txt` on the CD describes the same lists in prose. The sender lists are the files `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`, which the user edits through `OUTLAS.DLL`'s dialogs.
+The file `filters.txt` on the CD describes the same lists in prose.
 
 ## 3. Outlook 97's rules file
 
@@ -183,7 +229,7 @@ Outlook 98 keeps its rules in a file in the user's application data folder, name
 
 **Outlook 97's file.** When Outlook 98 has no file of its own and Outlook 97's file for the profile is in the Windows folder ([§3](#3-outlook-97s-rules-file)), Outlook 98 copies it to its own folder and reads its rules. Outlook 97's file stays where it was. When Outlook 98 has a file of its own, it doesn't use Outlook 97's.
 
-**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). With "Update Exchange server" set to Automatically, the header of every file of the runs was VersionStamp 970812, Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2` (Automatically), and both Inbox Assistant fields `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). With Manually, the files had ServerRulesOutOfDate `1` and ServerUpdateMode `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)). Every rule had Flags `0`, and RunError `0` except in exports made after an action had failed ([Running §5](Running.md#5-errors)).
+**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). With "Update Exchange server" set to Automatically, the header of every file of the runs was VersionStamp 970812, Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2` (Automatically), and both Inbox Assistant fields `1` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). With Manually, the files had ServerRulesOutOfDate `1` and ServerUpdateMode `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)). Every rule had Flags `0` except the ones the junk filter makes ([§2.3](#23-outlook-98s-junk-filter)), and RunError `0` except in exports made after an action had failed ([Running §5](Running.md#5-errors)).
 
 **The `#NET FOLDERS#` rule.** Outlook 98's copy starts with a rule of its own, except when it was saved with "Update Exchange server" set to Manually (below):
 

@@ -15,8 +15,9 @@ import XCTest
 /// export's, and its `ownRules` the own copy's when they differ. The first round made rules and saved them with OK. The
 /// second (the `Run_` cases, `Running_Run_Category`, and the SentRules, RulesInError and Server sections) ran them on
 /// mail and on the Exchange server, and made each export after OK. The third made and edited rules, exported, imported
-/// and damaged rules files, converted Inbox Assistant rules and made Outlook 97's bugs happen; a case that left no
-/// rules has only an own copy, because Outlook 98 refuses to export none. When OK uploaded the rules, Outlook 98's own
+/// and damaged rules files, converted Inbox Assistant rules and made Outlook 97's bugs happen. The fourth turned the
+/// junk filter on, used the Exchange assistants from Outlook 98's menu, and ran mail at the bounds of a size range. A
+/// case that left no rules has only an own copy, because Outlook 98 refuses to export none. When OK uploaded the rules, Outlook 98's own
 /// copy holds the same rules after a rule of its own, `#NET FOLDERS#`; with "Update Exchange server" set to Manually it
 /// has no such rule (Storage §4).
 final class Outlook98CorpusTests: XCTestCase {
@@ -55,6 +56,11 @@ final class Outlook98CorpusTests: XCTestCase {
             default:
                 return false
             }
+        }
+
+        /// A fourth-round case: its sections hold no others.
+        var fourthRound: Bool {
+            ["JunkFilter", "ServerActions", "Assistants", "SizeBounds", "KeptRows"].contains(section)
         }
 
         /// A second-round case: its export was made after OK, with the rules Outlook then held.
@@ -135,13 +141,15 @@ final class Outlook98CorpusTests: XCTestCase {
     /// Every file is read as Outlook 98's format, version 970812, and written back byte for byte.
     func testEveryFileRoundTrips() throws {
         let all = try cases()
-        XCTAssertEqual(588, all.count)
+        XCTAssertEqual(716, all.count)
         XCTAssertEqual(160, all.filter(\.secondRound).count)
         XCTAssertEqual(326, all.filter(\.thirdRound).count)
-        XCTAssertEqual(1171, all.flatMap(\.files).count)
+        XCTAssertEqual(128, all.filter(\.fourthRound).count)
+        XCTAssertEqual(1401, all.flatMap(\.files).count)
         XCTAssertEqual(["Outlook98_Conversion_BareKeys", "Outlook98_Conversion_Yes_Cancel_Yes",
                         "Outlook98_OldBugs_Convert_NoProviderData", "Outlook98_Window_Cancel_New",
-                        "Outlook98_Window_DeleteAll"], all.filter { !$0.exported }.map(\.stem))
+                        "Outlook98_Window_DeleteAll"], all.filter { !$0.exported && !$0.fourthRound }.map(\.stem))
+        XCTAssertEqual(26, all.filter { !$0.exported && $0.fourthRound }.count)
         for c in all {
             for name in c.files {
                 let data = try getData(name: name, fileExtension: "rwz")
@@ -209,7 +217,7 @@ final class Outlook98CorpusTests: XCTestCase {
     /// `#NET FOLDERS#`, the own copy is the export byte for byte, except for ServerRule and the footer's Timestamp in
     /// exports made before OK, and the cases `testSecondRoundExceptions` lists.
     func testOwnCopyIsTheExportAfterTheNetFoldersRule() throws {
-        for c in try cases() where !c.thirdRound {
+        for c in try cases() where !c.thirdRound && !c.fourthRound {
             let exportData = try getData(name: c.stem, fileExtension: "rwz")
             let export = try OutlookRules(data: exportData)
             var own = try OutlookRules(data: try getData(name: c.stem + "_Own", fileExtension: "rwz"))
@@ -380,7 +388,7 @@ final class Outlook98CorpusTests: XCTestCase {
     /// copy at start-up keeps their ServerRule and the copy's Timestamp. The second round's exports were made after
     /// OK, and are checked against the own copy instead.
     func testExportBeforeTheUpload() throws {
-        for c in try cases() where !c.secondRound && !c.thirdRound {
+        for c in try cases() where !c.secondRound && !c.thirdRound && !c.fourthRound {
             let data = try getData(name: c.stem, fileExtension: "rwz")
             let file = try OutlookRules(data: data)
             let ownData = try getData(name: c.stem + "_Own", fileExtension: "rwz")
@@ -408,6 +416,8 @@ final class Outlook98CorpusTests: XCTestCase {
     /// * An export made in a session that read a copy with ServerRulesOutOfDate `1` has `0`, unless Outlook was offline.
     /// * No in the question about the Inbox Assistant's rules clears ConvertInboxAssistantRules, and "Do not prompt me
     ///   again" PromptToConvertInboxAssistantRules too.
+    ///
+    /// Flags is `0` in every rule but the three the junk filter's switch makes (`junkFilterFlags`).
     func testHeaderValues() throws {
         let all = try cases()
         for c in all {
@@ -438,11 +448,11 @@ final class Outlook98CorpusTests: XCTestCase {
                 let dontPrompt = ["Outlook98_Conversion_DontPrompt", "Outlook98_Conversion_No_Prompt"].contains(c.stem)
                 let answeredNo = ["Outlook98_Conversion_No", "Outlook98_Conversion_UseAssistant",
                                   "Outlook98_Conversion_MarkAsRead_Ends", "Outlook98_Conversion_UnreadOnly_Ends"]
-                    .contains(c.stem)
+                    .contains(c.stem) || c.stem.hasPrefix("Outlook98_ServerActions_Convert_")
                 XCTAssertEqual(!dontPrompt, file.promptToConvertInboxAssistantRules, name)
                 XCTAssertEqual(!dontPrompt && !answeredNo, file.convertInboxAssistantRules, name)
                 for rule in file.rules where !(c.stem == "Outlook98_Files_Import_CountOver" && rule.name.isEmpty) {
-                    XCTAssertEqual([], rule.flags, "\(name): rule \"\(rule.name)\"")
+                    XCTAssertEqual(junkFilterFlags(rule, in: c), rule.flags, "\(name): rule \"\(rule.name)\"")
                     if own || !c.failed {
                         XCTAssertFalse(rule.hasRunError, "\(name): rule \"\(rule.name)\"")
                     }
@@ -458,6 +468,26 @@ final class Outlook98CorpusTests: XCTestCase {
                     XCTAssertEqual("", file.templateDirectory, name)
                 }
             }
+        }
+    }
+
+    /// The Flags of a rule Outlook 98 makes when its junk filter is turned on, which it keeps when renamed ("Mine", in
+    /// `JunkFilter_Rename`). A copy of one has none.
+    private func junkFilterFlags(_ rule: Rule, in c: Case) -> RuleFlags {
+        guard c.fourthRound else {
+            return []
+        }
+        switch rule.name {
+        case "Junk E-mail Rule":
+            return .junkEmailRule
+        case "Mine" where c.stem == "Outlook98_JunkFilter_Rename":
+            return .junkEmailRule
+        case "Adult Content Rule":
+            return .adultContentRule
+        case "Exception List":
+            return .exceptionListRule
+        default:
+            return []
         }
     }
 
@@ -847,5 +877,95 @@ final class Outlook98CorpusTests: XCTestCase {
         }
         XCTAssertEqual(3950, try getData(name: "Outlook98_Files_Save_DiskFull_Grows_Damaged", fileExtension: "rwz").count)
         XCTAssertEqual(395, try getData(name: "Outlook98_OldBugs_Import_RefusedType_Save_Damaged", fileExtension: "rwz").count)
+    }
+
+    // MARK: - The fourth round
+
+    /// The fourth-round cases Outlook read the server's rules back in, whose Timestamp the export has, with ServerRule
+    /// clear in every rule. The save after that gave the own copy a later one.
+    private static let exportedAfterReadingBack: Set<String> = [
+        "Outlook98_KeptRows_DropsRows_ReadBack_Upload",
+        "Outlook98_KeptRows_KeepsRows_ReadBack_Upload",
+    ]
+
+    /// In the fourth round too, the own copy is the export after `#NET FOLDERS#`. An export made before the save has
+    /// ServerRule clear and no Timestamp. In JunkFilter and SizeBounds every export came after it, and the two are the
+    /// same byte for byte, but for `JunkFilter_Copy` and `JunkFilter_Toggle`, whose rules turned off since the upload
+    /// have ServerRule still set in the export, and `JunkFilter_Folder_Named` (`testFolderNamedByTheUser`).
+    func testFourthRoundOwnCopies() throws {
+        for c in try cases() where c.fourthRound {
+            let ownFile = try OutlookRules(data: try getData(name: c.stem + "_Own", fileExtension: "rwz"))
+            XCTAssertEqual(hasNetFolders(c), ownFile.rules.first?.name == "#NET FOLDERS#", c.stem)
+            guard c.exported else {
+                XCTAssertEqual(["#NET FOLDERS#"], ownFile.rules.map(\.name), c.stem)
+                XCTAssertTrue(ownFile.rules[0].isServerRule, c.stem)
+                continue
+            }
+            var (export, own) = try pair(c.stem)
+            XCTAssertEqual(export.rules.map(\.name), own.rules.map(\.name), c.stem)
+            for rule in own.rules {
+                XCTAssertEqual(hasNetFolders(c) && rule.enabled, rule.isServerRule, "\(c.stem): \(rule.name)")
+            }
+            switch c.stem {
+            case "Outlook98_JunkFilter_Folder_Named":
+                continue
+            case "Outlook98_JunkFilter_Copy", "Outlook98_JunkFilter_Toggle":
+                XCTAssertTrue(export.rules.allSatisfy(\.isServerRule), c.stem)
+                XCTAssertEqual(timestamp(export), timestamp(own), c.stem)
+            case _ where Self.exportedAfterReadingBack.contains(c.stem):
+                XCTAssertFalse(export.rules.contains(where: \.isServerRule), c.stem)
+                XCTAssertNotEqual(-109205.0, timestamp(export), c.stem)
+                XCTAssertLessThan(timestamp(export), timestamp(own), c.stem)
+            case _ where timestamp(export) == -109205.0:
+                XCTAssertFalse(["JunkFilter", "SizeBounds"].contains(c.section), c.stem)
+                XCTAssertFalse(export.rules.contains(where: \.isServerRule), c.stem)
+            default:
+                XCTAssertEqual(export.getData(), own.getData(), c.stem)
+                continue
+            }
+            for index in own.rules.indices {
+                own.rules[index].isServerRule = export.rules[index].isServerRule
+            }
+            assertSameButForTheTimestamp(export, own, c.stem)
+        }
+    }
+
+    /// Turning the junk filter on makes "Exception List", and with "move" a rule for each kind of mail above it, the
+    /// newest first. Turning it off keeps the rules, turned off (Storage §2.3).
+    func testJunkFilterRules() throws {
+        let exception: [UInt32] = [0x00E9, 0x0143], junk: [UInt32] = [0x00EB, 0x012C], adult: [UInt32] = [0x00EC, 0x012C]
+        for (stem, enabled, elements) in [
+            ("On_Color", [true], [exception]),
+            ("Adult_On_Color", [true], [exception]),
+            ("On_Move", [true, true], [junk, exception]),
+            ("Adult_On_Move", [true, true], [adult, exception]),
+            ("Both_On_Move", [true, true, true], [adult, junk, exception]),
+            ("Off", [false, false], [junk, exception]),
+            ("On_Again", [true, true], [junk, exception]),
+            ("One_Off", [true, false, true], [adult, junk, exception]),
+            ("Folder_Cancel", [false], [exception]),
+        ] as [(String, [Bool], [[UInt32]])] {
+            let (export, own) = try pair("Outlook98_JunkFilter_" + stem)
+            for file in [export, own] {
+                XCTAssertEqual(enabled, file.rules.map(\.enabled), stem)
+                XCTAssertEqual(elements, file.rules.map { elementIds($0).filter { $0 != 0x0064 && $0 != 0x0190 } }, stem)
+            }
+        }
+    }
+
+    /// "move" with a new folder the user named "Spam": the own copy, saved when the feature was turned on, calls the
+    /// folder "Junk E-mail", and the export made later has its real name. Both have the same entry IDs.
+    func testFolderNamedByTheUser() throws {
+        var (export, own) = try pair("Outlook98_JunkFilter_Folder_Named")
+        func folder(_ file: OutlookRules, _ rule: Int) throws -> FolderParameter {
+            try XCTUnwrap(file.rules[rule].elements.last?.parameter as? FolderParameter)
+        }
+        XCTAssertEqual(["Junk E-mail", "Spam"], try [0, 1].map { try folder(export, $0).folderName })
+        XCTAssertEqual(["Junk E-mail", "Junk E-mail"], try [0, 1].map { try folder(own, $0).folderName })
+        XCTAssertEqual(try folder(export, 1).folderEntryIdBytes, try folder(own, 1).folderEntryIdBytes)
+        XCTAssertNotEqual(try folder(own, 0).folderEntryIdBytes, try folder(own, 1).folderEntryIdBytes)
+        let last = own.rules[1].elements.count - 1
+        own.rules[1].elements[last] = export.rules[1].elements[last]
+        XCTAssertEqual(export.getData(), own.getData())
     }
 }
