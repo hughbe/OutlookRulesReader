@@ -31,6 +31,7 @@ The event test matches a rule whose `0x0190` ("apply this rule *after the messag
   * Their event test matches "arrives" only in mode `0` and "sent" only in mode `2`. Running Outlook 97 showed that no other bit matches, and that it runs no rule in any other mode.
   * Running Outlook 98 showed the same triggers. Its rules for received messages ran on mail the Exchange client downloaded to Personal Folders as the default store, and on deferred action messages, both those that arrived while it was running and those waiting when it started. Its rules for sent messages ran on mail sent from its own message form through the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
   * Outlook 98 asks its default store for new-mail notifications only when an idle task first runs, which was about 6 seconds after it started. No rule runs in Personal Folders on mail that arrives before that ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+  * Running Outlook 2000 showed the same triggers: mail downloaded to Personal Folders, deferred action messages, including one that was waiting when it started, and mail sent through its object model ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Mail sent from its own message form wasn't run.
   * Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones.
   * A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.
   * In Outlook 97, new mail comes from the default store's new-mail notifications ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). Running Outlook 97 on Windows Messaging's Personal Folders and Internet Mail showed the same for mail collected by POP3, which arrives with the class `IPM.Note.RFC822`, and for a message sent by SMTP. So a rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match that mail. With the CD's Exchange client, mail a server rule had moved out of the Inbox was reported in its new folder, and the rules ran on it there. With only rules for sent messages, Outlook didn't open new mail at all.
@@ -83,6 +84,8 @@ When the run finishes, Outlook saves the rules if any action failed and reported
 
 **Outlook 98** was run on mail in Personal Folders and in the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). A rule with "assign it to the *category*" and "stop processing more rules" kept the rule below it from running, and "delete it" moved the message to Deleted Items.
 
+**Outlook 2000** did the same with "assign it to the *category*" and "stop processing more rules", in Personal Folders and in the mailbox ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
+
 Outlook 2010 and 2013 run the same steps. Outlook 2016 makes the same checks in the same order as Outlook 2013, so all six steps are the same. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same, and the rest of the run matches Outlook 2016's; so does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)).
 
 ## 3. Condition tests
@@ -100,7 +103,9 @@ Each condition is a test on the message being processed. Exceptions are tested a
   * Run in Personal Folders, each of the 25 conditions the wizard offers for received messages matched the message it was given to match and not the other, and each of the 23 exceptions did the opposite ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Some of them were also run on sent mail.
   * The hidden conditions that only a file can bring in were run in Personal Folders too ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). `0x00E7` matched a message whose subject starts with `#NET FOLDERS#`, and `0x00E9` matched every message ([`0x00E7`](Elements/0x00E7.md#running), [`0x00E9`](Elements/0x00E9.md#running)).
   * The date span (`0x00E1`) matches a few seconds more on the client than on the server at each end ([`0x00E1`](Elements/0x00E1.md#running)).
-* **Outlook 2000** has the same design and tests.
+* **Outlook 2000** has the same design, and the same tests except for "with *specific words* in the sender's address" (`0x00E6`, `0x0212`), which also looks at Exchange senders ([Outlook bugs §40](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address)).
+  * Each condition and exception its wizard offers was run with a message it matches and one it doesn't, in Personal Folders and in the mailbox, and on mail being sent for those offered there. The size conditions weren't tested on the server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
+  * A condition with several words matches when any one of them is there.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match.
 * **Outlook 2007** adds tests for its new conditions, each described on its page.
 * **Outlook 2010** has the same tests as Outlook 2007.
@@ -114,10 +119,12 @@ The actions collect their changes to the message and save them together. Each ac
 
 * **Outlook 97** has a handler for each action in its table. What each action does is on its page ([Elements](Elements/README.md)).
 * **Outlook 98** has a handler for each action from `0x012C` ("move it to the *specified* folder") to `0x0142`. `0x0134`, `0x0135` and `0x013D` have no handler, as in Outlook 2003.
-  * Each action the wizard offers for received messages was run in Personal Folders and from deferred action messages, and each action for sent messages on mail being sent ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). What each did is on its page. Microsoft's AdContac custom action ended Outlook 98 ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)).
+  * Each action the wizard offers for received messages was run in Personal Folders and from deferred action messages, and each action for sent messages on mail being sent ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). What each did is on its page. Microsoft's AdContac custom action ended Outlook 98 ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)).
   * The hidden actions `0x0140`, `0x0141` and `0x0143`, loaded from a file, left the messages as they were and showed nothing ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
   * Outlook 98 puts a rule's actions in an order of its own. Started with a rules file whose rule had "move a copy to" before "assign it to the *category* category", it exported the category first.
-* **Outlook 2000**: a failing action sets RunError and turns the rule off ([Rules §5.1](Rules.md#51-ruleheader)). `0x0134`, `0x0135` and `0x013D` do nothing and report no error.
+* **Outlook 2000** has a handler for each action from `0x012C` to `0x014A`, except that `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error, and "redirect it to" (`0x0144`) fails with a message.
+  * Each action the wizard offers was run on mail that arrived or mail being sent ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). What each did is on its page. The server ran move, copy, delete, forward, redirect, forward as attachment and server reply, and Outlook ran the others from the deferred action message.
+  * A failing action turns the rule off ([§5](#5-errors)).
 * **Outlook 2002**: the actions without a handler (`0x0134`, `0x0135` and `0x013D`) do nothing and, unlike Outlook 2003's, report no error.
 * **Outlook 2007** adds `0x0151` and `0x0152`.
 * **Outlook 2010** adds `0x0153`. `0x0134`, `0x0135` and `0x013D` still have no handler.
@@ -126,7 +133,7 @@ The actions collect their changes to the message and save them together. Each ac
 
 ## 5. Errors
 
-When an action fails, Outlook 97 and 98, and Outlook 2002 and later, turn the rule off, set its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and add it to the "Rules in Error" window, which lists the client rules that failed while running.
+When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running.
 
 * Outlook 2010 posts the update to its main thread when needed.
 * An action that has no handler reports an error for its rule in Outlook 2003, 2010 and 2013. Outlook 97 skips it without an error ([`0x0140`](Elements/0x0140.md#running)).
@@ -162,7 +169,12 @@ How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over tim
   * "Play *a sound*" with its file deleted, and "perform *a custom action*" with its DLL deleted, did nothing and showed nothing. The rule stayed on, with RunError `0`. The custom action's DLL was deleted before Outlook started.
   * "Forward it to" a contact that had been deleted since still sent the forward, to the address kept in the rule.
   * "Forward it to" with an X.500 address the Exchange server doesn't have put the forward in the Outbox and then in Sent Items, and Outlook showed nothing. The rule stayed on.
-* **Outlook 2000**: when an action of a client rule fails, Outlook sets RunError to `1`, turns the rule off (Enabled = `0`) and shows an error message naming the rule. A rule that runs without error gets `0`.
+* **Outlook 2000** was run with actions that fail, in Personal Folders and in the mailbox ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)):
+  * A move or copy to a folder that had been deleted left the message in the Inbox, and the Rules in Error window listed the rule with `Cannot move to the "Archive" folder.` or `Cannot copy to the "Archive" folder.` When the server ran the rule, the window said "Folder to move/copy to doesn't exist". These are Outlook 98's messages.
+  * After each action, Outlook sets the rule's RunError and Enabled in memory from whether that action succeeded: `1` and `0` after a failure, `0` and `1` after a success. The remaining actions still run, so a later success turns the rule on again. With "move a copy to", "print it" and "notify me using", the first two failed and the third succeeded. The rule was then on, with RunError `0`, and the window had a row for each failure.
+  * With "move it to" and "assign it to the Business category", the category was set first and the move then failed, so the rule was left off.
+  * "Reply using" a template that doesn't exist sent nothing and showed nothing. Outlook counts it as a success, so the rule stays on. "Play *a sound*" with no such file also did nothing and showed nothing.
+  * What a file saved after a failure holds wasn't seen.
 * **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed.
   * When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message.
   * Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.

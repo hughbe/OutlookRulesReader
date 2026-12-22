@@ -229,7 +229,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
 | [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97 and 98](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
 
 ## 2. Outlook 98
 
@@ -363,12 +363,12 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§36 Outlook 98's client-only warning has mismatched quotes](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97 and 98](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
 | [§38 After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 
 ## 3. Outlook 2000
 
-Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English build was run inside Outlook 2000, with Corporate or Workgroup mail support and an Exchange mailbox, to make the first round of the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The rules haven't been run on mail yet.
+Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English build was run inside Outlook 2000, with Corporate or Workgroup mail support and an Exchange mailbox, to make the first round of the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The second round ran its rules on mail that arrived, on mail it sent and on the Exchange server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
 
 ### 3.1 Reading and writing
 
@@ -389,7 +389,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 |---|---|---|
 | The rules file in the application data folder, written by OK and read at the next start | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | The `#NET FOLDERS#` rule it puts first in its own copy | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
-| Its own file stamped 980412 or 980414 when Outlook starts again | Not checked | |
+| Its own file stamped 980412 or 980414 when Outlook starts again | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | Its file missing or damaged, and saves that fail | Not checked | |
 | The junk filter | Not checked | |
 
@@ -399,8 +399,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 |---|---|---|
 | The elements each page offers, for received and for sent messages | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | The 11 types of rule on the first page | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
-| A value for every element offered, except `0x0146` | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
-| Finishing a rule with "have server reply using *a specific message*" (`0x0146`) | Not checked | |
+| A value for every element offered | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | Offering "through the *specified* account" (`0x00EE`, `0x0214`) with Internet Only mail support | Read the code | [Decompilation §5.1](Decompilation.md#51-the-english-build) |
 | Importing a rule with it, when no such account is found | Ran it | [AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard) |
 | The relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
@@ -414,24 +413,37 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | How the window describes a rule | Ran it | [Rules Wizard §13.3](RulesWizard.md#133-how-outlook-2000-describes-a-rule) |
 | Export Rules, Import Rules and Delete | Ran it | [Rules Wizard §13.4](RulesWizard.md#134-export-and-import) |
 | Export and import errors, other than a stamp that is too new | Not checked | |
-| Copy, Move Up and Move Down, the check boxes, and the update settings in Options | Not checked | |
+| Copy, Move Up and Move Down, and the check boxes | Not checked | |
 
 ### 3.5 Running rules and the Exchange server
 
 | What | Checked | Where |
 |---|---|---|
-| How client rules run | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
-| Which elements have a server form | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
-| The client and server conflict | Read the code | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
-| Rules run on mail, in Outlook or on the server | Not checked | |
+| Each condition and exception offered, on a message that matches and one that doesn't | Ran it | [Running §3](Running.md#3-condition-tests) |
+| Each action offered, for received and for sent messages | Ran it | [Running §4](Running.md#4-actions) |
+| "stop processing more rules" | Ran it | [Running §2](Running.md#2-processing-the-rules) |
+| Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
+| A file saved after an action failed | Not checked | |
+| Rules on mail sent from Outlook's own message form | Not checked | |
+| Rules run on the messages already in a folder | Read the code | [Running §1](Running.md#1-when-rules-run) |
+| "Update Exchange server": Manually, Update Now and Automatically | Ran it | [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date) |
+| The server form of each condition and action the wizard offers for received messages | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The size conditions, tested by the server | Not checked | |
+| Client-only parts and deferred action messages, also for mail that arrived while Outlook wasn't running | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
+| Starting with the same rules on the server, with none, and with others: the client and server conflict | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
+| Building local rules from another client's server rules | Read the code | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
+| The Exchange server unavailable | Not checked | |
 
 ### 3.6 Bugs
 
-Outlook 97's and 98's bugs haven't been tried in Outlook 2000, apart from §36.
+Of Outlook 97's and 98's bugs, §7, §9, §10, §15, §36 and §37 were tried in Outlook 2000, and their sections say what it did. The others haven't been tried. These are the ones Outlook 2000 has.
 
 | Bug | Checked |
 |---|---|
+| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
 | [§39 Outlook 2000 repeats the junk list's name in a junk-mail condition](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) | Ran it |
+| [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
+| [§41 Outlook 2000 ends when it forwards to a contact that isn't there](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there) | Ran it |
 
 ## 4. Elements and parameters
 
@@ -439,35 +451,35 @@ Each element and parameter page has a table for each version in each of its main
 
 | Page | Running | On the Exchange server | In the Rules Wizard | Importing from Outlook Express |
 |---|---|---|---|---|
-| [`0x0064`](Elements/0x0064.md) for each *message* | 2000–2002, 2007–2016, 2021–Microsoft 365 | 2000–Microsoft 365 | Microsoft 365 |  |
-| [`0x00C8`](Elements/0x00C8.md) where my name is in the To box ("sent directly to me" in Outlook 97 and 98) | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00C9`](Elements/0x00C9.md) sent only to me | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00CA`](Elements/0x00CA.md) where my name is not in the To box | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00CB`](Elements/0x00CB.md) from *people or public group* | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
-| [`0x00CC`](Elements/0x00CC.md) sent to *people or public group* | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x0064`](Elements/0x0064.md) for each *message* | 2002, 2007–2016, 2021–Microsoft 365 | 2002–Microsoft 365 | Microsoft 365 |  |
+| [`0x00C8`](Elements/0x00C8.md) where my name is in the To box ("sent directly to me" in Outlook 97 and 98) | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00C9`](Elements/0x00C9.md) sent only to me | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00CA`](Elements/0x00CA.md) where my name is not in the To box | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00CB`](Elements/0x00CB.md) from *people or public group* | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x00CC`](Elements/0x00CC.md) sent to *people or public group* | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
 | [`0x00CD`](Elements/0x00CD.md) with *specific words* in the subject | — | 2007–Microsoft 365 | 2003–2007, 2013–Microsoft 365 | — |
-| [`0x00CE`](Elements/0x00CE.md) with *specific words* in the body | 2000, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
-| [`0x00CF`](Elements/0x00CF.md) with *specific words* in the subject or body | 2000, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
-| [`0x00D0`](Elements/0x00D0.md) flagged for *action* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
-| [`0x00D2`](Elements/0x00D2.md) marked as *importance* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
-| [`0x00D3`](Elements/0x00D3.md) marked as *sensitivity* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
+| [`0x00CE`](Elements/0x00CE.md) with *specific words* in the body | 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x00CF`](Elements/0x00CF.md) with *specific words* in the subject or body | 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
+| [`0x00D0`](Elements/0x00D0.md) flagged for *action* | 2002–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
+| [`0x00D2`](Elements/0x00D2.md) marked as *importance* | 2002–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x00D3`](Elements/0x00D3.md) marked as *sensitivity* | 2002–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
 | [`0x00D4`](Elements/0x00D4.md) where my name is in the To box and it is a meeting | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
 | [`0x00D5`](Elements/0x00D5.md) where my name is not in the To box and it is a meeting | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
-| [`0x00D7`](Elements/0x00D7.md) assigned to *category* category | 2000–2002, 2007–Microsoft 365 | — | 2002–Microsoft 365 |  |
+| [`0x00D7`](Elements/0x00D7.md) assigned to *category* category | 2002, 2007–Microsoft 365 | — | 2002–Microsoft 365 |  |
 | [`0x00DA`](Elements/0x00DA.md) sent to *people or public group* as Cc | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
 | [`0x00DB`](Elements/0x00DB.md) sent to *people or public group* | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
-| [`0x00DC`](Elements/0x00DC.md) which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | 2000–2002, Microsoft 365 | — | 2002–2007, 2013–Microsoft 365 |  |
-| [`0x00DE`](Elements/0x00DE.md) which has an attachment | 2000–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 | — |
+| [`0x00DC`](Elements/0x00DC.md) which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | 2002, Microsoft 365 | — | 2002–2007, 2013–Microsoft 365 |  |
+| [`0x00DE`](Elements/0x00DE.md) which has an attachment | 2002–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 | — |
 | [`0x00DF`](Elements/0x00DF.md) with *selected properties* of documents or forms | Microsoft 365 | — | — |  |
-| [`0x00E0`](Elements/0x00E0.md) with a size *in a specific range* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
-| [`0x00E1`](Elements/0x00E1.md) received *in a specific date span* | 2000–2013 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
-| [`0x00E2`](Elements/0x00E2.md) where my name is in the Cc box | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00E3`](Elements/0x00E3.md) where my name is in the To or Cc box | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00E4`](Elements/0x00E4.md) uses the *form name* form | 2000–2013 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00E5`](Elements/0x00E5.md) with *specific words* in the recipient's address | 2000–2002, 2007–Microsoft 365 | — | 2003–Microsoft 365 | — |
-| [`0x00E6`](Elements/0x00E6.md) with *specific words* in the sender's address | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x00E0`](Elements/0x00E0.md) with a size *in a specific range* | 2002–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x00E1`](Elements/0x00E1.md) received *in a specific date span* | 2002–2013 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
+| [`0x00E2`](Elements/0x00E2.md) where my name is in the Cc box | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00E3`](Elements/0x00E3.md) where my name is in the To or Cc box | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00E4`](Elements/0x00E4.md) uses the *form name* form | 2002–2013 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x00E5`](Elements/0x00E5.md) with *specific words* in the recipient's address | 2002, 2007–Microsoft 365 | — | 2003–Microsoft 365 | — |
+| [`0x00E6`](Elements/0x00E6.md) with *specific words* in the sender's address | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 | — |
 | [`0x00E7`](Elements/0x00E7.md) *none* (Net Folders) | 2000–2007 | 2007–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x00E8`](Elements/0x00E8.md) with *specific words* in the message header | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
+| [`0x00E8`](Elements/0x00E8.md) with *specific words* in the message header | 2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2003–Microsoft 365 |  |
 | [`0x00E9`](Elements/0x00E9.md) from senders on my *Exception List* | — | — | 2003, Microsoft 365 |  |
 | [`0x00EA`](Elements/0x00EA.md) *older form of `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*")* | — | — | Microsoft 365 |  |
 | [`0x00EB`](Elements/0x00EB.md) suspected to be junk e-mail or from *Junk Senders* | — | — | 2003, 2013–Microsoft 365 |  |
@@ -482,34 +494,34 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x00F5`](Elements/0x00F5.md) from RSS feeds with *specified text* in the title | — | Microsoft 365 | 2013–Microsoft 365 |  |
 | [`0x00F6`](Elements/0x00F6.md) assigned to any category | — | 2010–Microsoft 365 | 2007–Microsoft 365 |  |
 | [`0x00F7`](Elements/0x00F7.md) from any RSS feed | — | Microsoft 365 | 2013–Microsoft 365 |  |
-| [`0x012C`](Elements/0x012C.md) move it to the *specified* folder | 2000 | Microsoft 365 | 2002–Microsoft 365 | — |
-| [`0x012D`](Elements/0x012D.md) delete it | 2000–2002, 2007 | 2010, Microsoft 365 | 2002–2007, 2013–Microsoft 365 | — |
-| [`0x012E`](Elements/0x012E.md) forward it to *people or public group* | 2000–2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2003–Microsoft 365 | — |
-| [`0x012F`](Elements/0x012F.md) reply using *a specific template* | 2000–2002, 2007–2013 | 2010–Microsoft 365 | 2002–Microsoft 365 | — |
-| [`0x0130`](Elements/0x0130.md) display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | 2000–2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2007, 2013–Microsoft 365 |  |
-| [`0x0131`](Elements/0x0131.md) flag message for *action in a number of days* | 2000–2002, 2007–Microsoft 365 | Microsoft 365 | 2003, Microsoft 365 | — |
-| [`0x0132`](Elements/0x0132.md) clear the Message flag | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x0133`](Elements/0x0133.md) assign it to the *category* category | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x0136`](Elements/0x0136.md) play *a sound* | 2000–2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2002, 2010–Microsoft 365 |  |
-| [`0x0137`](Elements/0x0137.md) mark it as *importance* | 2000–2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2003–2010, Microsoft 365 |  |
-| [`0x0138`](Elements/0x0138.md) mark it as *sensitivity* | 2000–2002, 2007–Microsoft 365 | Microsoft 365 | 2000–Microsoft 365 |  |
-| [`0x0139`](Elements/0x0139.md) move a copy to the *specified* folder | 2000 | 2010, Microsoft 365 | 2002, 2010–Microsoft 365 | — |
-| [`0x013A`](Elements/0x013A.md) notify me when it is read | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000–Microsoft 365 |  |
-| [`0x013B`](Elements/0x013B.md) notify me when it is delivered | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000–Microsoft 365 |  |
-| [`0x013C`](Elements/0x013C.md) Cc the message to *people or public group* | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
-| [`0x013E`](Elements/0x013E.md) defer delivery by *a number of* minutes | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
-| [`0x013F`](Elements/0x013F.md) perform *a custom action* | 2000–2002, 2007, 2021–Microsoft 365 | 2010–Microsoft 365 | 2002–2007 |  |
+| [`0x012C`](Elements/0x012C.md) move it to the *specified* folder | — | Microsoft 365 | 2002–Microsoft 365 | — |
+| [`0x012D`](Elements/0x012D.md) delete it | 2002, 2007 | 2010, Microsoft 365 | 2002–2007, 2013–Microsoft 365 | — |
+| [`0x012E`](Elements/0x012E.md) forward it to *people or public group* | 2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2003–Microsoft 365 | — |
+| [`0x012F`](Elements/0x012F.md) reply using *a specific template* | 2002, 2007–2013 | 2010–Microsoft 365 | 2002–Microsoft 365 | — |
+| [`0x0130`](Elements/0x0130.md) display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | 2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2007, 2013–Microsoft 365 |  |
+| [`0x0131`](Elements/0x0131.md) flag message for *action in a number of days* | 2002, 2007–Microsoft 365 | Microsoft 365 | 2003, Microsoft 365 | — |
+| [`0x0132`](Elements/0x0132.md) clear the Message flag | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x0133`](Elements/0x0133.md) assign it to the *category* category | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x0136`](Elements/0x0136.md) play *a sound* | 2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2002, 2010–Microsoft 365 |  |
+| [`0x0137`](Elements/0x0137.md) mark it as *importance* | 2002, 2007–Microsoft 365 | 2010, Microsoft 365 | 2003–2010, Microsoft 365 |  |
+| [`0x0138`](Elements/0x0138.md) mark it as *sensitivity* | 2002, 2007–Microsoft 365 | Microsoft 365 | 2000–Microsoft 365 |  |
+| [`0x0139`](Elements/0x0139.md) move a copy to the *specified* folder | — | 2010, Microsoft 365 | 2002, 2010–Microsoft 365 | — |
+| [`0x013A`](Elements/0x013A.md) notify me when it is read | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000–Microsoft 365 |  |
+| [`0x013B`](Elements/0x013B.md) notify me when it is delivered | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000–Microsoft 365 |  |
+| [`0x013C`](Elements/0x013C.md) Cc the message to *people or public group* | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
+| [`0x013E`](Elements/0x013E.md) defer delivery by *a number of* minutes | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
+| [`0x013F`](Elements/0x013F.md) perform *a custom action* | 2002, 2007, 2021–Microsoft 365 | 2010–Microsoft 365 | 2002–2007 |  |
 | [`0x0140`](Elements/0x0140.md) *none* | 2007, 2021–Microsoft 365 | 2003, 2010–Microsoft 365 | 2002–Microsoft 365 |  |
 | [`0x0141`](Elements/0x0141.md) *none* (Net Folders) | 2021–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x0142`](Elements/0x0142.md) stop processing more rules | 2000–2002, 2013–Microsoft 365 | 2021–Microsoft 365 | 2002–Microsoft 365 | — |
+| [`0x0142`](Elements/0x0142.md) stop processing more rules | 2002, 2013–Microsoft 365 | 2021–Microsoft 365 | 2002–Microsoft 365 | — |
 | [`0x0143`](Elements/0x0143.md) do not search message for commercial or adult content | 2021–Microsoft 365 | 2010–Microsoft 365 | 2002–2007, Microsoft 365 |  |
-| [`0x0144`](Elements/0x0144.md) redirect it to *people or public group* | 2000–2002, 2007–Microsoft 365 | — | 2007 |  |
+| [`0x0144`](Elements/0x0144.md) redirect it to *people or public group* | 2002, 2007–Microsoft 365 | — | 2007 |  |
 | [`0x0145`](Elements/0x0145.md) add *number* to relevance | 2021–Microsoft 365 | 2010–Microsoft 365 | 2002–2007, Microsoft 365 |  |
 | [`0x0146`](Elements/0x0146.md) have server reply using *a specific message* | 2021–Microsoft 365 | Microsoft 365 | 2007 |  |
-| [`0x0147`](Elements/0x0147.md) forward it to *people or public group* as an attachment | 2000–2002, 2007–Microsoft 365 | — | 2003–Microsoft 365 |  |
-| [`0x0148`](Elements/0x0148.md) print it | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
-| [`0x0149`](Elements/0x0149.md) start *application* | 2000–2002, 2007 | 2010–Microsoft 365 | 2002 |  |
-| [`0x014A`](Elements/0x014A.md) permanently delete it | 2000–2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x0147`](Elements/0x0147.md) forward it to *people or public group* as an attachment | 2002, 2007–Microsoft 365 | — | 2003–Microsoft 365 |  |
+| [`0x0148`](Elements/0x0148.md) print it | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x0149`](Elements/0x0149.md) start *application* | 2002, 2007 | 2010–Microsoft 365 | 2002 |  |
+| [`0x014A`](Elements/0x014A.md) permanently delete it | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
 | [`0x014B`](Elements/0x014B.md) run *a script* | — | Microsoft 365 | 2002, 2013–2016 |  |
 | [`0x014C`](Elements/0x014C.md) mark it as read | 2002, 2007–Microsoft 365 | 2010–Microsoft 365 | 2002–Microsoft 365 |  |
 | [`0x014D`](Elements/0x014D.md) have server reply using *a specific message* | — | — | — |  |
@@ -519,7 +531,7 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x0151`](Elements/0x0151.md) flag message for *follow up at this time* | Microsoft 365 | 2010–Microsoft 365 | 2010–Microsoft 365 |  |
 | [`0x0152`](Elements/0x0152.md) clear message's categories | 2010–Microsoft 365 | Microsoft 365 | 2007–Microsoft 365 |  |
 | [`0x0153`](Elements/0x0153.md) apply retention policy: *retention policy* | Microsoft 365 | Microsoft 365 | — |  |
-| [`0x0190`](Elements/0x0190.md) apply this rule *after the message arrives* | 2019–Microsoft 365 | 2000–2002, 2021–Microsoft 365 | 2002–Microsoft 365 |  |
+| [`0x0190`](Elements/0x0190.md) apply this rule *after the message arrives* | 2019–Microsoft 365 | 2002, 2021–Microsoft 365 | 2002–Microsoft 365 |  |
 
 | Page | Versions | In the Rules Wizard |
 |---|---|---|

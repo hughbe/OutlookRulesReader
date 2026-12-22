@@ -37,9 +37,11 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [34. Outlook 97 and 98 don't save their rules file when they can't write their profile section](#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)
 * [35. Outlook 97 and 98 can split a double-byte character in their rules file's name](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)
 * [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
-* [37. A custom action that raises an exception ends Outlook 97 and 98](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)
+* [37. A custom action that raises an exception ends Outlook 97, 98 and 2000](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)
 * [38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)
 * [39. Outlook 2000 repeats the junk list's name in a junk-mail condition](#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition)
+* [40. Outlook 2000 and the server disagree on words in an Exchange sender's address](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address)
+* [41. Outlook 2000 ends when it forwards to a contact that isn't there](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -71,7 +73,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## 7. Outlook 97 forwards a message twice
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2000 forwarded such a message once, with ServerRule `1` on the rule; `0`, which the bug needs, wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
 
 **What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
@@ -108,7 +110,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## 9. Outlook 97 and 98 lose a custom action's export number
 
-**Versions.** Outlook 97 and 98. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2000's files also name the custom action with no export number, but an action with a number other than 1 wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Later versions weren't checked.
 
 **What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
 
@@ -137,7 +139,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 ## 10. Outlook 97 crashes on a recipient with no address type
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. Later versions weren't checked.
 
 **What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97. This happened even when an earlier recipient had already matched.
 
@@ -195,7 +197,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 15. Outlook 97 asks about the conflict again after Client
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2000 didn't ask again at the next start; opening the window again in the same session wasn't run.
 
 **What happens.** When the user picks Client in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads the local rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the file stays as it was, so the next time the window opens Outlook makes the same comparison and asks again. Each Client answer uploads the rules again.
 
@@ -580,20 +582,21 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **Evidence.** [Decompilation §4.5](Decompilation.md#45-checked-by-running-it).
 
-## 37. A custom action that raises an exception ends Outlook 97 and 98
+## 37. A custom action that raises an exception ends Outlook 97, 98 and 2000
 
-**Versions.** Outlook 97 and 98. Later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000. Later versions weren't checked.
 
 **What happens.** Outlook runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) by calling the custom action's DLL, and doesn't catch a C++ exception that comes out of it. Microsoft's Exchange 5.5 sample AdContac ("Add Sender to Contacts") makes a contact through Outlook's object model and then moves it to the folder picked. With the default Contacts folder picked, the contact is already there, Move fails with "Can't move the items." (`DISP_E_EXCEPTION`), and the sample's MFC wrapper throws `COleDispatchException`, which nothing catches. Outlook then ends, and the mail the rule was running on stays where it was.
 
 * In Outlook 97 the error's source is "OutlLib.dll". Outlook ended with the C++ run-time's "Runtime Error! … abnormal program termination" and exit code 3.
 * In Outlook 98 the source is "Microsoft Outlook". How it ends depends on the process's top-level exception filter. While the filter the sample's C run-time sets as it loads is in place, it ends as Outlook 97 does, with "abnormal program termination" and exit code 3. Once Office's `MSO97.DLL` has replaced that filter and then removed its own, Windows shows its application error box and Outlook ends with exit code `0xE06D7363`, the code of a Visual C++ exception. Outlook 98 ended the second way in every corpus run, for a rule on mail that arrived in Personal Folders or in the mailbox, and for a rule on mail being sent.
+* Outlook 2000 ended with "Runtime Error! … abnormal program termination" and exit code 3, for a rule on mail that arrived in the mailbox, after the sample had made the contact.
 
-**Checked.** Seen by running Outlook 97 and Outlook 98 with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
+**Checked.** Seen by running Outlook 97, 98 and 2000 with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
 
 **For a reader or writer.** The rule is stored as any custom action is; the failure comes only when the rule runs on a message.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000).
 
 ## 38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it
 
@@ -631,3 +634,31 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 **For a reader or writer.** A reader MUST read NumberOfParameters as a count for these two elements too, and can use the first name. A writer SHOULD write one.
 
 **Evidence.** [Decompilation §5.2](Decompilation.md#52-checked-by-running-it).
+
+## 40. Outlook 2000 and the server disagree on words in an Exchange sender's address
+
+**Versions.** Outlook 2000. Outlook 98 doesn't do this. Later versions weren't checked.
+
+**What happens.** "with *specific words* in the sender's address" ([`0x00E6`](Elements/0x00E6.md)) and its exception `0x0212` can give one result when Outlook runs the rule and another when the Exchange server does.
+
+* Outlook looks for the words in `PR_SENDER_SEARCH_KEY` whatever the sender's address type. An Exchange sender's search key holds the distinguished name, such as `EX:/O=EXAMPLE/OU=SITE/CN=RECIPIENTS/CN=BOB`, so "example" matches every sender in the organisation "Example".
+* The condition Outlook uploads also needs `PR_SENDER_ADDRTYPE` to be `SMTP`, as Outlook 98's does, so the server never matches an Exchange sender.
+* Outlook 98 tests the address type in both places.
+
+**Checked.** Seen by running Outlook 2000 with the word "example" and a message from Bob Jones, an Exchange user. In Personal Folders Outlook moved the message, and in the mailbox the server left it in the Inbox (`Conditions/Outlook2000_Conditions_Run_0x00E6.rwz` and `Conditions/Outlook2000_Conditions_Run_0x00E6_Server.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). The missing test was read from the code.
+
+**For a reader or writer.** The file doesn't show the difference. A program that runs these rules has to choose one behaviour, and the server's is the one Outlook 98 has in both places.
+
+**Evidence.** [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server).
+
+## 41. Outlook 2000 ends when it forwards to a contact that isn't there
+
+**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. Later versions weren't checked.
+
+**What happens.** When Outlook runs "forward it to *people or public group*" ([`0x012E`](Elements/0x012E.md)) for a contact that is no longer in Personal Folders, it ends with an access violation (`0xC0000005`) in `CONTAB32.DLL`, the Outlook Address Book provider. The provider takes the length of the contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS`. It checks for a property that came back as an error (`PT_ERROR`), but these came back as `PT_NULL`.
+
+**Checked.** Seen by running Outlook 2000 (`OldBugs/Outlook2000_OldBugs_Run_Forward_NoContact.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). The contact was missing because Outlook had ended before the contact was written to the Personal Folders file. A contact that the user deletes wasn't run. The cause was read from the code.
+
+**For a reader or writer.** The rule is stored as any forward is, with the contact's address in it. The failure comes only when the rule runs on a message.
+
+**Evidence.** [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server).

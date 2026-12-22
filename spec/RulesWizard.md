@@ -859,7 +859,7 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 
 ## 13. The Rules Wizard in Outlook 2000
 
-This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. Rules acting on mail, the update settings in Options, Rename, Modify, Copy and Create Rule weren't run.
+This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Rename, Modify, Copy and Create Rule weren't run.
 
 ### 13.1 Making a rule
 
@@ -879,20 +879,21 @@ These elements of Outlook 2000's weren't offered:
 * The relevance elements (`0x00ED`, `0x0145`). Read from the code: they need the registry key `Relevance` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook`.
 * "from senders on my *Exception List*" (`0x00E9`), and the elements with empty masks, `0x00E7`, `0x0140`, `0x0141` and `0x0143`, as in Outlook 98.
 
-**Values.** Every element offered was put in a rule of its own, except "have server reply using *a specific message*" (`0x0146`), which was offered but has no finished rule. Most values are chosen as in Outlook 98. These are different:
+**Values.** Every element offered was put in a rule. Most values are chosen as in Outlook 98. These are different:
 
 * **Words.** The dialog for words in the subject, the body, or either (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words. The dialogs for words in addresses (`0x00E5`, `0x00E6`) and in the message header (`0x00E8`) take one.
 * **Forms** (`0x00E4`, `0x0210`). MAPI's Choose Forms dialog, which can take several forms.
 * **Reply templates** (`0x012F`). A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog.
 * **Applications** (`0x0149`), which Outlook 98 doesn't have. Office's file dialog gave the program's path.
 * **People** for "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) come from the address book, as for "forward it to".
+* **The message for "have server reply using *a specific message*"** (`0x0146`). Clicking the underlined words opens a message window. Closing it asks "Do you want to save changes?", and Yes keeps the message as the reply ([`0x0146`](Elements/0x0146.md), [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
 
 ### 13.2 Questions and warnings
 
 * **Rules earlier versions can't use.** Ticking `0x0144`, `0x0146`, `0x0147`, `0x0148`, `0x0149` or `0x014A`, or giving a condition several words, asks first ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
 * **"permanently delete it"** (`0x014A`) also asks "All messages deleted by this rule will be gone from your mailbox with no way to retrieve them. Are you sure you want the permanent delete action?".
 * **No conditions.** Outlook 98's questions, "This rule will be applied to every message you receive. Is this correct?" and "This rule will be applied to every message you send. Is this correct?" ([§12.2](#122-finishing-a-rule)).
-* **The client-only warning** no longer names the rule: "This rule is a client-only rule, and will process only when Outlook is running." Every rule for sent messages got it. A rule for received messages got it for the same elements as in Outlook 98 ([§12.2](#122-finishing-a-rule)), and for "print it" (`0x0148`), "start *application*" (`0x0149`) and "permanently delete it" (`0x014A`). "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) got no warning.
+* **The client-only warning** no longer names the rule: "This rule is a client-only rule, and will process only when Outlook is running." Every rule for sent messages got it. A rule for received messages got it for the same elements as in Outlook 98 ([§12.2](#122-finishing-a-rule)), and for "print it" (`0x0148`), "start *application*" (`0x0149`) and "permanently delete it" (`0x014A`). "redirect it to" (`0x0144`), "have server reply using *a specific message*" (`0x0146`) and "forward it to … as an attachment" (`0x0147`) got no warning.
 * **A value that isn't set.** OK in the Rules Wizard window refused an imported rule whose account wasn't set: "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
 
 ### 13.3 How Outlook 2000 describes a rule

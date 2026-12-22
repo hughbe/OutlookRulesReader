@@ -42,6 +42,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 * [5. Outlook 2000](#5-outlook-2000)
   * [5.1 The English build](#51-the-english-build)
   * [5.2 Checked by running it](#52-checked-by-running-it)
+  * [5.3 Running rules and the Exchange server](#53-running-rules-and-the-exchange-server)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
   * [6.2 Definitions and parameters](#62-definitions-and-parameters)
@@ -2459,7 +2460,7 @@ The corpus's second round ran the rules Outlook 98 made: on mail that arrived, o
 
 **Recipients after a forward or Cc** ([AddressParameter](Parameters/AddressParameter.md)). `Actions_Run_0x012E` forwarded Budget review in Personal Folders. Its own copy, written by OK before the mail came, keeps Alice's eight properties in the address book's order; the export made afterwards has the same eight with `PR_SEARCH_KEY` moved to the front. `SentRules_0x013C_Sent` added Bob Jones as a Cc. Its own copy has his seven properties from the address book with `PR_RECIPIENT_TYPE` `MAPI_TO`; the export has fourteen, in another order, with `PR_RECIPIENT_TYPE` `MAPI_CC`, `PR_TRANSMITABLE_DISPLAY_NAME`, `PR_SMTP_ADDRESS`, `PR_SEND_INTERNET_ENCODING`, and `PR_SEND_RICH_INFO`, `PR_7BIT_DISPLAY_NAME` and `PR_USER_CERTIFICATE` as `PT_ERROR` `MAPI_E_NOT_FOUND`. So running the action changed the recipient list the rule holds in memory, and the next save wrote it. The rest of each file is the same (`Outlook98CorpusTests.testSecondRoundExceptions`).
 
-**AdContac** ([`0x013F`](Elements/0x013F.md#microsofts-adcontac-sample), [Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)). In `Actions_Run_0x013F`, its `_Server` case and `SentRules_0x013F_Sent`, the sample made the contact and saved it, and its move to the folder picked, the default Contacts folder, failed with "Can't move the items.", source "Microsoft Outlook". MFC's `COleDispatchException` wasn't caught, and Outlook 98 ended in all three.
+**AdContac** ([`0x013F`](Elements/0x013F.md#microsofts-adcontac-sample), [Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)). In `Actions_Run_0x013F`, its `_Server` case and `SentRules_0x013F_Sent`, the sample made the contact and saved it, and its move to the folder picked, the default Contacts folder, failed with "Can't move the items.", source "Microsoft Outlook". MFC's `COleDispatchException` wasn't caught, and Outlook 98 ended in all three.
 
 * What follows depends on the process's top-level exception filter. The sample's C run-time sets one when the DLL loads (`SetUnhandledExceptionFilter` at `ADCONTAC.DLL+0xE4AC`); it calls `abort`, which shows "Runtime Error! … abnormal program termination" and ends the process with exit code 3. That was seen in a trial run.
 * `MSO97.DLL` sets its own filter around one of its routines and then sets none (the calls at `MSO97.DLL+0x1250EC` and `+0x125171`). Once that routine has run after the sample loaded, there is no filter: `RaiseException` (`0xE06D7363`, Visual C++'s exception code) reaches `UnhandledExceptionFilter`, Windows shows its application error box, and the process ends with exit code `0xE06D7363`. All three corpus runs ended that way.
@@ -2634,12 +2635,12 @@ The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-by
 * **Server forms** (condition switch `0x3A525315`). The conditions with no server form are the same as in Outlook 98 and 2002: `0x00D1`, `0x00D7` ("assigned to *category* category"), `0x00DA` ("sent to *people or public group* as Cc"), `0x00DB` ("sent to *people or public group*"), `0x00DD`, `0x00DF` ("with *selected properties* of documents or forms"), `0x00E5` ("with *specific words* in the recipient's address") and everything from `0x00E9` ("from senders on my *Exception List*") on ([§4.1](#41-server-forms-of-elements)).
   * `0x00D6` and `0x00D8` share the handler of "from" (`0x00CB`); `0x00D9` now has its own.
   * The actions with a server form are those of Outlook 2002's table ([§6.3](#63-exchange-server-rules)): move (`0x012C`, and `0x0134`), copy, delete, forward (`0x012E`, and `0x0135`), redirect (`0x0144`), forward as attachment (`0x0147`), have server reply (`0x0146`) and stop processing (`0x0142`).
-* **Client conditions** (`0x3A873784`). The same design and tests as Outlook 98's ([§4.4](#44-running-client-rules)), including `0x00E9` ("from senders on my *Exception List*"), which matches every message (`0x3A8739AF`), plus relevance (`0x00ED`).
+* **Client conditions** (`0x3A873784`). The same design as Outlook 98's ([§4.4](#44-running-client-rules)), and the same tests except for `0x00E6` ([§5.3](#53-running-rules-and-the-exchange-server)), including `0x00E9` ("from senders on my *Exception List*"), which matches every message (`0x3A8739AF`), plus relevance (`0x00ED`).
 * **Client and server rules conflict** (`0x3A884321`). The same check as Outlook 98's ([§4.3](#43-client-and-server-rules-conflict)): the newest server timestamp (`0x3A87EF19`) against the footer Timestamp, then dialog 234 (`0x3A88F2D7`).
 
 ### 5.1 The English build
 
-An English Outlook 2000 CD (part number X04-85647) has a different build, `OUTLLIB.DLL` 9.0.0.2711 of 12 March 1999 (base `0x3A420000`, SHA-256 `5a17c187c1101615add704531931870f6e2de615eae8d88a9d31d162f13cda3e`), with `OUTLOOK.EXE` 9.0.0.2416. The addresses above are the Turkish CD's, and those below and in §5.2 are this build's.
+An English Outlook 2000 CD (part number X04-85647) has a different build, `OUTLLIB.DLL` 9.0.0.2711 of 12 March 1999 (base `0x3A420000`, SHA-256 `5a17c187c1101615add704531931870f6e2de615eae8d88a9d31d162f13cda3e`), with `OUTLOOK.EXE` 9.0.0.2416. The addresses above are the Turkish CD's, and those below and in §5.2 and §5.3 are this build's.
 
 * **Definition tables.** Conditions `0x3A497648` (29, starting with `0x00EE`), actions `0x3A497AD0` (28), exceptions `0x3A497F30` (24). They define the same elements as the Turkish build's.
 * **Account elements.** `0x3A874E62` and `0x3A441CE0`: `0x00EE` and `0x0214` are offered only when the mail support isn't Corporate or Workgroup.
@@ -2653,9 +2654,9 @@ An English Outlook 2000 CD (part number X04-85647) has a different build, `OUTLL
 
 The English build was run in the same x86 emulator as Outlook 97 and 98 (§3.6, §4.5), inside Outlook 2000 as its Windows Installer package installs it for Corporate or Workgroup mail support on Windows NT 4.0. It used the MAPI and Exchange client from the CD (`MSMAPI32.DLL`, `MSPST32.DLL`, `CONTAB32.DLL`, `EMSMDB32.DLL`, `EMSABP32.DLL`, `EMSUI32.DLL`), against the same model of an Exchange server. The custom action was Microsoft's `AdContac.dll`. The machine's clock started at 1 January 1996, 00:00.
 
-No product key was used. Office's licence verification therefore said "Required registry information is missing and this application cannot run." at every start, and `MSO9.DLL` ended Outlook some time later. That ended the one case with "have server reply using *a specific message*" (`0x0146`) before its export, so the corpus has no file with it.
+No product key was used. Office's licence verification therefore said "Required registry information is missing and this application cannot run." at every start, and `MSO9.DLL` ended Outlook some time later. That ended this round's one case with "have server reply using *a specific message*" (`0x0146`) before its export. The second round's case has a file ([§5.3](#53-running-rules-and-the-exchange-server)).
 
-**The corpus.** 138 cases with 274 files (`Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)): each element the wizard offers alone in a rule, the types of rule on the first page, rules with no conditions, export and import, and the version stamps. 134 cases have Export Rules' file, all have Outlook 2000's own copy, and two also have a file exported as "Outlook 98 Compatible Rules Wizard rules". The four without an export ended with no rules in the window. This library reads every file and writes it back byte for byte.
+**The corpus.** The first round has 138 cases with 274 files (`Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)): each element the wizard offers alone in a rule, the types of rule on the first page, rules with no conditions, export and import, and the version stamps. 134 cases have Export Rules' file, all have Outlook 2000's own copy, and two also have a file exported as "Outlook 98 Compatible Rules Wizard rules". The four without an export ended with no rules in the window. This library reads every file and writes it back byte for byte.
 
 **Compared with Outlook 98.** 111 cases are also in Outlook 98's corpus, with 222 files. All have the same length, and 194 are the same byte for byte except for the footer's Timestamp. The other 28 differ in entry IDs, in the ID the mailbox gave a named property (`0x8043` where Outlook 98's had `0x800E`), or in the letters' case of the template's path.
 
@@ -2678,6 +2679,72 @@ No product key was used. Office's licence verification therefore said "Required 
 **The account elements.** `Versions_Import_0x00EE` and `Versions_Import_0x0214` imported a file with both strings filled in. The rule came in with no account, and OK refused it, because the Internet Account Manager isn't installed for this kind of mail support and the lookup at `0x3A883D65` found nothing. A lookup that finds an account wasn't run.
 
 **The junk list's name** ([Outlook bugs §39](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition)). `0x3A88E3EF`, called from `0x3A88DA8C`, `0x3A896CBD` and `0x3A896D81`, adds an element's row to a list box (`LB_ADDSTRING`, `0x180`). For `0x00EB` and `0x00EC` only (`0x3A88E400`–`0x3A88E413`), it first makes a new parameter with `0x3A496EED` (at `0x3A88E41B`) and adds it to the element, without checking whether the element has one. How often the lists are filled, and so the number of copies, was only counted in the runs.
+
+### 5.3 Running rules and the Exchange server
+
+The corpus's second round ran the rules Outlook 2000 made: on mail that arrived, on mail it sent, and on the Exchange server. It ran the same build in the same emulator, against the same model of an Exchange server as §5.2, with Internet Explorer 5's `MLANG.DLL` (5.00.2314.1000) from the same CD added. It has 204 cases, each with Export Rules' file and Outlook 2000's own copy, 408 files in all ([list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). Its cases in Conditions, Actions, Exceptions and SentRules have names with `Run_`; RulesInError, Server and OldBugs hold only second-round cases. Case names below leave out `Outlook2000_`. This library reads, and writes back byte for byte, all 408 files, and `Outlook2000CorpusTests` checks each case's rules against what was typed.
+
+**The licence verification.** As in §5.2, no product key was used and the check was left as it is. It ended Outlook in 335 sessions: an idle task (`0x30946E2D` in `MSO9.DLL`, through `0x30AD7BA7` and `0x30CD0E95`) calls `TerminateProcess`, which returns to `0x30CD0EDA`. This shaped the cases and limits what they show:
+
+* The rules were made and saved in one session, and the mail arrived in later ones, each started with the rules file, profile, server and Personal Folders file the one before left.
+* With Personal Folders as the default store, each of these sessions had one message and no export afterwards. The files are from the session that made the rules, so no file shows what a failed action does to a rule. RunError and Enabled after an action were read from Outlook's memory.
+* Mail was sent through Outlook's object model (`CreateItem` and `Send`), not from its message form.
+
+**Two kinds of profile.** They are Outlook 98's ([§4.6](#46-running-rules-and-the-exchange-server)): Personal Folders as the default store with updates Manually and the folder Archive in the plain `Run_` cases, and the mailbox with updates Automatically and the folder Projects in the `_Server` cases. The messages are also the same.
+
+**Conditions and exceptions** ([Running §3](Running.md#3-condition-tests)). The 25 conditions the wizard offers for received messages (`0x00C8`–`0x00D3`, `0x00D7`, `0x00DC`, `0x00DE`–`0x00E6`, `0x00E8`, `0x00EB`, `0x00EC`) and their 23 exceptions gave the right result for both messages in both stores.
+
+* The size conditions (`0x00E0`, `0x020C`) are the exception: only their uploaded rows were checked in the mailbox, because the model server doesn't keep `PR_MESSAGE_SIZE`.
+* `0x00E6` and `0x0212` (`0x3A878300`): the routine puts the words in capitals and looks for them in the sender's search key, without testing `PR_SENDER_ADDRTYPE`. With "example", `Conditions_Run_0x00E6` moved a message from Bob Jones, whose search key is `EX:/O=EXAMPLE/…`, and in `Conditions_Run_0x00E6_Server` the server left it in the Inbox ([Outlook bugs §40](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address)).
+* `0x00E9` (`0x3A8739AF`), in a rule from a file, matched an ordinary message, one from someone else with the user in Cc, and one with the junk-mail property (`0x1083`) `3`.
+* `0x00CD`, `0x00CF` and `0x01F9` with the words "alpha" and "beta" (the `Run_Words_…` cases) treated a message with either word as a match, and not one with neither.
+
+**Server forms** ([Server rules §3](ServerRules.md#3-server-forms-of-elements)). 59 of the uploaded cases that Outlook 98's second round also has gave the same condition, actions, state, level and user flags as there. These differ or are new:
+
+* `0x00E4` and `0x0210`: an `RES_OR` with one test, `RES_CONTENT` on `PR_MESSAGE_CLASS` with `FL_PREFIX | FL_IGNORECASE | FL_LOOSE`. A message with a longer class wasn't run.
+* `0x012E`: the same but for the bytes of the contact's entry ID.
+* Several words: `RES_OR` of a `RES_CONTENT` test for each word, inside `RES_NOT` for the exception.
+* `0x0144`: `OP_FORWARD` with flavor `3` (`FWD_PRESERVE_SENDER | FWD_DO_NOT_MUNGE_MSG`). `0x0147`: `OP_FORWARD` with flavor `4` (`FWD_AS_ATTACHMENT`).
+* `0x0146`: `OP_REPLY` with flavor `0`, the folder and message IDs of the reply, and a template GUID of zeros.
+* `0x0148`, `0x0149` and `0x014A`: one `OP_DEFER_ACTION` with the byte `"1"`, as for the other client-only actions.
+
+**Actions on received mail** ([Running §4](Running.md#4-actions)). One action runs at `0x3A873D3D`, through the jump table at `0x3A8740CA` (`0x012C`–`0x014A`). `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing there, `0x0144` goes to `0x3A873F11`, which gives an error message, and `0x0146` shares the handler of `0x012F`.
+
+* `0x012C`, `0x012D`, `0x0130`–`0x0133`, `0x0136`, `0x0137`, `0x0139` and `0x0142` did what they do in Outlook 98 (§4.6), in both stores. The sound handler (`0x3A873F8D`) looks for the file first, and doesn't play the same sound again within 10 seconds.
+* `0x012E`: in Personal Folders Outlook sent "FW: Budget review" and kept a copy in Sent Items. `0x012F`: the reply from `C:\TEMPLATES\REPLY.OFT` went to lee@example.com, from both stores.
+* `0x0144`: in Personal Folders the rule came from a file. The mail wasn't redirected, and Rules in Error said "The redirect action is not currently supported with Run Rules Now." From the mailbox, the server redirected "Budget review" to Bob Jones.
+* `0x0146`, in the mailbox only: the server sent the reply "Away" to lee@example.com. The reply is an associated message in the Inbox, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`.
+* `0x0147`: in Personal Folders "FW: Budget review" went to Bob Jones with an attachment, and a copy was in Sent Items. From the mailbox, the model server sent a new `IPM.Note` with the message in it and no subject. MS-OXORULE (2.2.5.1.1) doesn't say what subject a server gives it.
+* `0x0148`: Rules in Error said "There are no printers set up for your computer. Double-click the Printers icon in Windows Control Panel to install a printer.", in both stores.
+* `0x0149` `C:\WINDOWS\NOTEPAD.EXE`: `ShellExecute("open", "C:\WINDOWS\NOTEPAD.EXE", "", "", 1)`, in both stores. The emulator recorded the call and started nothing.
+* `0x014A`: the message was in neither the Inbox nor Deleted Items, in both stores.
+* `Actions_Run_Stop_TwoRules` and its `_Server` case: "stop processing more rules" in the first rule kept the second from being tested.
+
+**Rules for sent messages** (SentRules). The 12 conditions, 12 exceptions and 11 actions offered for sent messages were run on "Budget numbers" and "Lunch plans". `0x0131`, `0x0133` and `0x0137`–`0x013E`, except `0x013D`, which isn't offered, changed only the first. `0x013E` set `PR_DEFERRED_DELIVERY_TIME` 30 minutes after the message was sent, and `0x0142` changed nothing. The size cases ran with Personal Folders as the default store. No rule for sent messages was uploaded. The export of `SentRules_Run_0x013C_Sent`, made after the rule ran, has the recipient as `MAPI_CC`, and its own copy, written before, has `MAPI_TO`.
+
+**Actions that fail** ([Running §5](Running.md#5-errors)). The loop over a rule's actions (`0x3A873C7C`) sets the rule's RunError (`+0x68`) and Enabled (`+0x64`) after each action, by the calls at `0x3A873CFD` and `0x3A873D0C`: `1` and `0` when it failed, `0` and `1` when it worked.
+
+* With the folder deleted, the message stayed in the Inbox and Rules in Error had the row `Cannot move to the "Archive" folder.` or `Cannot copy to the "Archive" folder.` When the server ran the rule, the row said "Folder to move/copy to doesn't exist", and the server's row for the rule had `PR_RULE_STATE` `3`.
+* `RulesInError_Error_Several`: "print it" and "move a copy to" failed and "notify me using" worked. The rule was on at the end, with RunError `0`, and Rules in Error had two rows.
+* "Move it to" and "assign it to the Business category" with the folder deleted: the category was set first, the move failed, and the rule was left off, in both stores.
+* "Reply using" a missing template sent and showed nothing, and the rule stayed on.
+
+**"Update Exchange server"** ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)). `Server_Update_Automatically` uploaded the rule on OK. `Server_Update_Manually` uploaded only `#NET FOLDERS#`, and new mail stayed in the Inbox. `Server_Update_Now` and `Server_Update_BackToAutomatically` uploaded the rule. The exports of those two, made before the window's OK, have ServerRulesOutOfDate `1`, with ServerUpdateMode `1` and `2`; their own copies have `0` and `2`. The 82 own copies saved with Manually have ServerRulesOutOfDate `1`, ServerUpdateMode `1`, no `#NET FOLDERS#` rule and ServerRule `0` on every rule.
+
+**Starting again** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+
+* `Server_Start_ReadBack`: with the rules it had uploaded still on the server, Outlook asked nothing and changed no timestamp.
+* `Server_Start_Conflict_Client`: with none of its rules on the server, dialog 234 opened with the Rules Wizard window. Client uploaded the local rule. The provider data and the own copy's footer have the Timestamp `-109205.0`.
+* `Server_Start_Conflict_Server`: with another rule on the server, the same dialog. Server replaced the local rule, and the server's table then had "Copy to Projects" twice. The export has ServerRule `1`, and the own copy's Timestamp is the second session's.
+* `Server_Start_After_Client` and `Server_Start_After_Server`: the next start asked nothing.
+* A message that arrived while Outlook was closed, for an uploaded rule with "assign it to the category", got its category at the next start.
+* `Versions_Own_Stamp980412` and `Versions_Own_Stamp980414`: Outlook's own file with these stamps was read with no question, and the export and the own copy keep the stamp ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
+
+**Bugs.**
+
+* **A forward to a contact that isn't there** ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)). `OldBugs_Run_Forward_NoContact` ended with `0xC0000005` in `CONTAB32.DLL` (`0x3A02FA5B`–`0x3A02FA68`). That code takes the length of `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` and checks only for `PT_ERROR`; both values were `PT_NULL`. The contact was missing because Outlook had been ended before `MSPST32.DLL` wrote it to the file.
+* **AdContac** ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)). In the mailbox, Outlook ended with "Runtime Error! … abnormal program termination" and exit code 3, after the contact Bob Jones had been made. On sent mail the sample ended with an access violation at `ADCONTAC.DLL+0x1C29`, where it compares a string through a pointer it never set, because the message has no sender yet. In Personal Folders its call to `Save` (`+0x2780`) didn't return in 30 seconds, and no contact was seen. The cause wasn't found, and it may be the emulator.
+* **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
 
 ## 6. Outlook 2002
 
