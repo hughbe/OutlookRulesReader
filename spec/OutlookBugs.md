@@ -99,7 +99,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types. It was seen again in real Outlook 97 on Windows Messaging's own MAPI, making the corpus case `Property_FormTypes`: the Unicode field's "draft" was saved as an empty StringValue, and the multi-valued number field, offered with an empty Condition list, saved "3" as 0.
 
-**In Outlook 98.** The same dialog, with a form whose fields had these types. "draft", typed for a Unicode text field, was saved as an empty StringValue. A multi-valued text field was saved with an empty StringValue too. A multi-valued number field had an empty Condition list and no box for a value, and its record has StringMatch `-1` and no value.
+**In Outlook 98.** The same dialog, with a form whose fields had these types. "draft", typed for a Unicode text field, was saved as an empty StringValue. A multi-valued number field had an empty Condition list and no box for a value, and its record has StringMatch `-1` and no value.
 
 **For a reader or writer.** A DocumentProperty record from Outlook 97 or 98 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
 
