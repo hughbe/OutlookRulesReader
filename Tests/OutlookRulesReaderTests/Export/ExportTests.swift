@@ -184,6 +184,13 @@ final class ExportTests: XCTestCase {
             for version in writableVersions {
                 var supported = original
                 supported.rules = original.rules.filter { $0.isSupported(in: version) }
+                // A rule with no elements at all, as Outlook 98 makes from a count of rules that is one too many, gets
+                // "apply this rule" (0x0190) when it is written as another version, because writers must emit it
+                // (spec §5.4).
+                for i in supported.rules.indices where supported.rules[i].elements.isEmpty && supported.rules[i].unparsedElements == nil
+                    && url.lastPathComponent.hasPrefix("Outlook98_Files_Import_CountOver") && version != .outlook98 {
+                    supported.rules[i].elements = [RuleElement(identifier: .eventFlags)]
+                }
                 XCTAssertEqual(summary(of: supported), summary(of: try OutlookRules(data: original.getData(version: version))), "\(url.lastPathComponent) as \(version)")
             }
             tested += 1
