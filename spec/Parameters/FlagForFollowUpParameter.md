@@ -46,7 +46,8 @@ The wizard fills it in from the Flag Message dialog.
 | Outlook 97–2003 | Not in this version |  |
 | Outlook 2007 | Read the code | The new "Flag Message" dialog (2337), with "Flag to:" and "For:" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2010 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
-| Outlook 2013–Microsoft 365 | Not checked |  |
+| Outlook 2013 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
+| Outlook 2016–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

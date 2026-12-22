@@ -55,7 +55,8 @@ The list names are fixed; the junk-mail lists themselves were edited in their ow
 | Outlook 2003 | Read the code | The old junk-mail lists remain, next to the new Junk E-mail Filter's options ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2007 | Read the code | The list editors (23000, 23001 and 23002) are gone ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2010 | Read the code | The list names are gone from the resources ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2013–Microsoft 365 | Not checked |  |
+| Outlook 2013 | Read the code | No dialog fills it in and the wizard offers no element that uses it. The list names are gone from the resources, as in Outlook 2010 ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
+| Outlook 2016–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

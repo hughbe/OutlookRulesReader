@@ -50,7 +50,8 @@ The wizard fills it in from a list of VBA procedures.
 | Outlook 2003 | Read the code | The "select script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Rules Wizard §2](../RulesWizard.md#2-filling-in-parameters)). |
 | Outlook 2007 | Read the code | The "select script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
-| Outlook 2013–Microsoft 365 | Not checked |  |
+| Outlook 2013 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
+| Outlook 2016–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
