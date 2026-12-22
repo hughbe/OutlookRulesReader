@@ -33,7 +33,7 @@ The layout is the same in every version. It has no strings, so its bytes are the
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00E1`](../Elements/0x00E1.md#samples). |
 | Outlook 98 | Ran it | G1, 970812 | — | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x00E1`](../Elements/0x00E1.md#samples). |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | — | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00E1`](../Elements/0x00E1.md#samples). |
@@ -49,7 +49,7 @@ The wizard fills it in from the Date Received dialog.
 |---|---|---|
 | Outlook 97 | Ran it | The Date Received dialog (2318) has After and Before, each with a box to tick. It writes the chosen day at midnight, and keeps the date of a bound whose box isn't ticked ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | With After ticked at 15 March 1997, the wizard stored After at 23:59 of that day (`35504.9993`) and Before, not ticked, at midnight, and showed "received after 3/15/97" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | Stores the same values as Outlook 98: After at 23:59 of the day chosen. It shows the date in full, "received after Saturday, March 15, 1997" ([Rules Wizard §13.3](../RulesWizard.md#133-how-outlook-2000-describes-a-rule)). |
 | Outlook 2002 | Read the code | The Date Received dialog (2318) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–Microsoft 365 | Not checked |  |
 

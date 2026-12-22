@@ -37,7 +37,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x013F`](../Elements/0x013F.md#samples). |
 | Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x013F`](../Elements/0x013F.md#samples). |
@@ -53,7 +53,7 @@ The wizard fills it in from the "Select Custom Action" dialog.
 |---|---|---|
 | Outlook 97 | Ran it | The "Select Custom Action" dialog (2309) lists the actions installed on this computer. Choosing one sets Name and Location, and its Change button lets the action fill in Options and Value ([`0x013F`](../Elements/0x013F.md#the-custom-action-interface)) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | "Select Custom Action" offered Microsoft's AdContac action, stored with the name `AddSenderToContacts` and shown as "perform AddSenderToContacts" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | The "Select Custom Action" dialog took Microsoft's AdContac action, shown as "perform AddSenderToContacts" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
 | Outlook 2002 | Read the code | The "Select Custom Action" dialog (2309), with the action and "Action value" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–2007 | Not checked |  |
 | Outlook 2010 | Read the code | The "Select Custom Action" dialog (2309) is still there ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

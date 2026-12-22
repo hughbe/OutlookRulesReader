@@ -29,7 +29,7 @@ Outlook 2000 added it, and the layout is the same in every version since. Its st
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97–98 | Not in this version | — | — |  |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Outlook 2000 added it, with parameter kind `0x20` ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). Outlook 2000 added it, with parameter kind `0x20` ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x0149`](../Elements/0x0149.md#samples). |
@@ -44,7 +44,8 @@ The wizard fills it in from a file dialog.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000–Microsoft 365 | Not checked |  |
+| Outlook 2000 | Ran it | Office's file dialog gave the program's path, which the wizard stores and shows whole: "start C:\WINDOWS\NOTEPAD.EXE" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
+| Outlook 2002–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

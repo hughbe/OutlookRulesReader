@@ -32,7 +32,7 @@ Outlook 2000 added it, and the layout is the same in every version since. Its st
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97–98 | Not in this version | — | — |  |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), stamped 980413, which this library reads and writes back byte for byte ([Decompilation §5.3](../Decompilation.md#53-running-rules-and-the-exchange-server)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Not checked | G2, 1200000 | UTF-16 |  |
@@ -42,13 +42,14 @@ Outlook 2000 added it, and the layout is the same in every version since. Its st
 
 ## In the Rules Wizard
 
-How the wizard fills it in wasn't checked.
+The user writes the reply in a message window. Outlook 2000 stores the reply as an associated message in the Inbox, and puts its entry ID and subject in the parameter.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000–Microsoft 365 | Not checked |  |
+| Outlook 2000 | Ran it | Clicking the underlined words of `0x0146` opens a message window, where the user writes the reply. Closing it and answering Yes to "Do you want to save changes?" stored a 70-byte MessageEntryID and the reply's subject, "Away", as Name ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
+| Outlook 2002–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§5.3](../Decompilation.md#53-running-rules-and-the-exchange-server).

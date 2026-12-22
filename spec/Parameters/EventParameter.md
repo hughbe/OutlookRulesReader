@@ -38,7 +38,7 @@ The layout is the same in every version. It has no strings, so its bytes are the
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte, and every rule has it ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). |
 | Outlook 98 | Ran it | G1, 970812 | — | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Every Outlook 98 sample has it, since every rule does. |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | — | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: every Outlook 2007 sample has it, since every rule does. |
@@ -54,7 +54,8 @@ The wizard sets it from the kind of message the rule is for.
 |---|---|---|
 | Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Modify saves `1` or `4`, and refuses flags with neither bit ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | The first page's type of rule sets the event: "Check messages when they arrive" gives `1` and "Check messages after sending" gives `4` ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). Its resources still offer all three choices, including "after the server receives the message". |
-| Outlook 2000–2002 | Not checked |  |
+| Outlook 2000 | Ran it | No change from Outlook 98: the first page's type of rule sets it ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
+| Outlook 2002 | Not checked |  |
 | Outlook 2003–2016 | Read the code | Offer only "after the message arrives" and "after I send the message". Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2019–Microsoft 365 | Not checked |  |
 

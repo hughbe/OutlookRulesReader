@@ -551,11 +551,13 @@ What a new profile starts with:
 
 Outlook 98's row was seen by running it: in a new profile with an Exchange mailbox, every file it wrote, its own copy and its exports, had these values ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With "Update Exchange server" set to Manually, the files it wrote had ServerRulesOutOfDate `1` and ServerUpdateMode `1`. After Update Now in that state, its own copy had `0` and `2`, and an export made afterwards `1` and `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 
+Outlook 2000's row was seen by running it too: in a new profile with an Exchange mailbox and automatic updates, every file it wrote had these values, apart from the VersionStamp of rules that need a higher one ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
+
 ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode in the samples depend on the writer, not the target format:
 
 | Writer | (ClearCategoriesRuleCreated, ServerRulesOutOfDate, ServerUpdateMode) |
 |---|---|
-| Outlook 98 / 2000 | (0, 1, 2) in the samples. Outlook 98, run with an Exchange mailbox and automatic updates, wrote (0, 0, 2) in its own copy and in every export, including exports made before its first upload. With "Update Exchange server" set to Manually, it wrote (0, 1, 1). |
+| Outlook 98 / 2000 | (0, 1, 2) in the samples. Outlook 98 and Outlook 2000, run with an Exchange mailbox and automatic updates, wrote (0, 0, 2) in their own copies and in every export, including exports made before the first upload. With "Update Exchange server" set to Manually, Outlook 98 wrote (0, 1, 1). |
 | Outlook 2002 | (kept, 0, 0) |
 | Outlook 2003 | (kept, 0, 0) |
 | Outlook 2007 | (1 once it has made its Clear categories rule, 0, 0) |
@@ -666,7 +668,7 @@ Parameter counts:
 * From Outlook 2000 on, Outlook **reads the field as a count** and reads that many parameters.
 * Outlook 2000–2024 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
 
-Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later **[Inferred]**.
+Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later. Outlook 2000 says the same when the user gives a condition several words ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
 
 **Elements Outlook doesn't know.**
 
@@ -1112,14 +1114,16 @@ The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2
 
 ### 9.5 How Outlook 2000 chooses the stamp
 
-Outlook 2000 keeps a "save version" with its rules and writes that stamp, not its own:
+Outlook 2000 keeps a "save version" with its rules and writes that stamp, not its own. What follows was seen by running Outlook 2000 ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)), except where it says it was read from the code.
 
-* A new profile starts at 970812. Loading or importing a stream sets it to the stream's stamp, or 970102 if that is lower (so G0 imports count as 970102).
-* Some rules need 980413: rules using an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word.
-  * When the user creates or imports one of these while the save version is below 980413, Outlook asks first. One message says the rule "will not be compatible with Outlook versions before Outlook 2000"; another says that a rule searching for several words or phrases can't be used by an earlier version.
-  * If the user agrees, the save version becomes 980413 for good.
+* A new profile starts at 970812. Read from the code: when Outlook loads its own rules file, the save version becomes the file's stamp, or 970102 if that is lower.
+* Some rules need 980413: rules using an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. The runs made rules with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was read from the code.
+  * While the save version is below 980413, Outlook asks before the user makes one. For an element, it asks as soon as the action is ticked: "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. … Are you sure you want to create this rule?". For several words, it asks when OK closes the dialog where they are typed: "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. … Are you sure you want to create this rule?".
+  * Yes makes the save version 980413 for good. It stays there when the rule is deleted. No to several words leaves the condition without a value.
+* Importing a file never lowers the save version. Importing one with a higher stamp asks first. For a file stamped 980413 it says "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions. … Do you want to import this rule?". For one stamped 980412 or 980414 it says "The Rules Wizard is trying to import a rule that will update your rules. If you import this rule, you may not be able use your rules with previous versions of Outlook. … Do you want to import this rule?". No imports nothing. A stamp of 1000000 is refused: "Could not import rules.  The rules were created with a later version."
+  * After Yes, the save version becomes the file's stamp only when the user presses OK in the Rules Wizard window. An export made before OK still has the lower stamp, so it leaves out the imported rules that need the higher one. Outlook's own copy, which OK writes, has the file's stamp, 980412 and 980414 included, and holds the rules.
 * When saving at a version below 980413, Outlook leaves out every rule that contains an Outlook 2000-only element, and NumberOfRules counts only the rules written. When the version is exactly 970812, each element is written with at most one parameter: NumberOfParameters is `1` and only the first parameter follows ([§5.3](#53-element)).
-* Export offers two file types: "Rules Wizard rules (\*.rwz)" uses the current save version, and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" uses 970812.
+* Export offers two file types: "Rules Wizard rules (\*.rwz)" uses the current save version, and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" uses 970812. The second, chosen with a "print it" rule and a rule with two words in the window, left out the first rule and kept one word of the second. With only the "print it" rule, it wrote a file with no rules.
 
 That is why most streams written by Outlook 2000 carry 970812. In the samples, the Outlook 2000 files saved with the default settings are 970812, except the one with the Outlook 2000-only "print it" action (980413). The same rules exported for Outlook 98 have 970812, and that "print it" file has no rules at all.
 

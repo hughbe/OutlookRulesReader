@@ -32,7 +32,7 @@ Outlook 2000 added it, and the layout is the same in every version since. Its St
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|
 | Outlook 97–98 | Not in this version | — | — |  |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). When run, it read a file with this layout ([below](#in-the-rules-wizard)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16, and ANSI for the String8 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16, and ANSI for the String8 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | UTF-16, and ANSI for the String8 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00EE`](../Elements/0x00EE.md#samples). |
@@ -47,7 +47,7 @@ The wizard fills it in from the Account dialog.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | Not offered in the runs, which had Corporate or Workgroup mail support ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). A rule with both strings filled in was imported. It came in with neither, and the window's OK refused it as a rule with a value that isn't set ([Rules Wizard §13.2](../RulesWizard.md#132-questions-and-warnings)). Read from the code: Outlook looks AccountStamp up as an account ID in the Internet Account Manager. If it finds the account, it takes the account's current name, and if it doesn't, it clears both strings. In the runs it found none ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). |
 | Outlook 2002 | Read the code | The Account dialog (2333) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–Microsoft 365 | Not checked |  |
 

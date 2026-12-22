@@ -40,7 +40,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples). |
 | Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples). |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00CD`](../Elements/0x00CD.md#samples), [`0x00CE`](../Elements/0x00CE.md#samples), [`0x00CF`](../Elements/0x00CF.md#samples), [`0x00E5`](../Elements/0x00E5.md#samples), [`0x00E6`](../Elements/0x00E6.md#samples), [`0x00E8`](../Elements/0x00E8.md#samples). |
@@ -51,7 +51,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 **How many words:**
 
 * **Outlook 97 and 98** allow one phrase per condition. The prompt is "Specify a word or phrase to search for…", typed into a single text box (the "Parameter Text" dialog), and they read any non-zero NumberOfParameters as one parameter ([Rules §5.3](../Rules.md#53-element)).
-* **Outlook 2000** added several words per condition, stored as several parameters, and reads NumberOfParameters as a count.
+* **Outlook 2000** added several words per condition, stored as several parameters, and reads NumberOfParameters as a count. Its wizard takes several only for words in the subject or body ([below](#in-the-rules-wizard)).
 * **Outlook 2000 and later**, writing version 970812, write only the first word.
 * **Writers** targeting Outlook 97 or 98 SHOULD write one word, as this library does.
 
@@ -63,7 +63,7 @@ The wizard fills it in from the Search Text dialog.
 |---|---|---|
 | Outlook 97 | Ran it | The Search Text dialog (2317) takes one word or phrase and keeps it as typed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | The Search Text dialog took one word, "report", for each word condition and exception, including the message header ones ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). One phrase per condition, as in Outlook 97 ([How many words](#versions)). |
-| Outlook 2000 | Read the code | Several words per condition, each stored as a parameter of its own ([How many words](#versions)). |
+| Outlook 2000 | Ran it | The dialog for words in the subject or body (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words, each stored as a parameter of its own and shown as "with 'alpha' or 'beta' in the subject". The dialogs for words in addresses and in the message header (`0x00E5`, `0x00E6`, `0x00E8` and their exceptions) take one ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Several words need a file stamped 980413, so Outlook asks first ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)). |
 | Outlook 2002 | Read the code | The Search Text dialog (2331) takes a list of words, one parameter per entry ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–Microsoft 365 | Not checked |  |
 
