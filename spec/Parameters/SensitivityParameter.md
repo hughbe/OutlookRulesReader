@@ -48,7 +48,8 @@ The wizard fills it in from the Sensitivity dialog.
 | Outlook 98 | Ran it | Its dialog took confidential, stored as `3` and shown as "confidential" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Sensitivity dialog (2314) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | A dialog offers the sensitivity values ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

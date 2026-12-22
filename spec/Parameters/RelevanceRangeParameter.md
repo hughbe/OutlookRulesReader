@@ -48,8 +48,9 @@ The wizard fills it in from the Relevance dialog, in the versions that offer the
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
 | Outlook 2000 | Ran it | Not offered in the runs ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: `0x00ED` needs a registry key that the runs didn't have. |
-| Outlook 2002 | Read the code | The Relevance dialog (2332) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2007 | Not checked |  |
+| Outlook 2002 | Read the code | The Message Size dialog (2315) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003 | Read the code | It uses the Message Size dialog, whose box is headed "Size (kilobytes)", and takes two whole numbers, "At least" and "At most". An empty box counts as `0`. At most must be from the At least value to 999,999, and anything else gives "Please enter a whole number between *n* and 999999." The rule's description shows the numbers without " kilobytes". The condition that uses it is offered only with a registry key ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)) ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007 | Not checked |  |
 | Outlook 2010 | Read the code | Outlook 2010 RTM won't let the wizard use the condition ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–2024 | Read the code | Never offers the condition ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)). |
 | Microsoft 365 | Not checked |  |

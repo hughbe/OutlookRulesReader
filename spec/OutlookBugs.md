@@ -7,7 +7,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 ## Contents
 
 * [4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read](#4-outlook-20022024-write-an-empty-slot-that-outlook-2010-cant-read)
-* [5. Outlook 2002 and 2016 compare the date span in UTC](#5-outlook-2002-and-2016-compare-the-date-span-in-utc)
+* [5. Outlook 2002, 2003 and 2016 compare the date span in UTC](#5-outlook-2002-2003-and-2016-compare-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 * [8. Outlook 97 and 98 can't test some form fields](#8-outlook-97-and-98-cant-test-some-form-fields)
@@ -44,7 +44,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [41. Outlook 2000 ends when it forwards to a contact that isn't there](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)
 * [42. Outlook 2002 writes Outlook 97's rules so that nothing can read them](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)
 * [43. Outlook 2002 leaves rules out of its Outlook 2000 export](#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)
-* [44. Outlook 2002 can't load some Outlook 97 files](#44-outlook-2002-cant-load-some-outlook-97-files)
+* [44. Outlook 2002 and 2003 can't load some Outlook 97 files](#44-outlook-2002-and-2003-cant-load-some-outlook-97-files)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -54,9 +54,9 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Evidence.** [Rules §2.5](Rules.md#25-object-tag).
 
-## 5. Outlook 2002 and 2016 compare the date span in UTC
+## 5. Outlook 2002, 2003 and 2016 compare the date span in UTC
 
-**Versions.** Outlook 2002, when Outlook runs the rule itself (read from the code; the condition it uploads to the server is right). Outlook 2003 to 2013 weren't checked. Outlook 2016 before its update 16.0.5149.1000. The update fixes it when an Office update switch is on, and Outlook 2019–2024 fix it unless an Office setting turns the fix off.
+**Versions.** Outlook 2002 and 2003, when Outlook runs the rule itself (read from the code; the condition they upload to the server is right). Outlook 2007 to 2013 weren't checked. Outlook 2016 before its update 16.0.5149.1000. The update fixes it when an Office update switch is on, and Outlook 2019–2024 fix it unless an Office setting turns the fix off.
 
 **What happens.** "Received *in a specific date span*" (`0x00E1`) compares the message's received time, as stored in UTC, with dates the user entered in local time. **[Inferred]** The span is off by the time zone's offset.
 
@@ -160,7 +160,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 12. Modify in Outlook 97 and 98 reads an event choice it never set
 
-**Versions.** Outlook 97 and 98. Outlook 2002's code doesn't set the choice either. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2002's and 2003's code doesn't set the choice either. Later versions weren't checked.
 
 **What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory.
 
@@ -177,7 +177,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 13. Outlook 97 and 98 can't convert the Inbox Assistant's own rules
 
-**Versions.** Outlook 97 and 98. Outlook 2002 has a different fault, below. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2002 has a different fault, below. Outlook 2003 has neither: it skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others. Later versions weren't checked.
 
 **What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
@@ -360,7 +360,7 @@ The check reads the box as a floating-point number, while the save reads only th
 
 ## 24. Outlook 97 and 98 crash uploading a converted person test with no people
 
-**Versions.** Outlook 97 and 98. Outlook 2002's code reads the list of people without testing for a missing one, but whether a conversion there can leave the list out wasn't settled. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2002's and 2003's code reads the list of people without testing for a missing one, but whether a converted rule can reach the upload without one wasn't settled. Later versions weren't checked.
 
 **What happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A `RES_PROPERTY` test with neither around it still gives the element, but with no address list. The Rules Wizard window shows the rule, and OK then uploads it. Building the element's server form, Outlook counts the entries of the missing address list, reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
 
@@ -577,7 +577,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 36. Outlook 98's client-only warning has mismatched quotes
 
-**Versions.** Outlook 98. Outlook 2000's warning doesn't name the rule, so it has no quotes ([Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings)), and neither does Outlook 2002's. Later versions weren't checked.
+**Versions.** Outlook 98. Outlook 2000's warning doesn't name the rule, so it has no quotes ([Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings)), and neither does Outlook 2002's or 2003's. Later versions weren't checked.
 
 **What happens.** When the user finishes a client-only rule, the Rules Wizard warns: `This rule, "<name>,' is a client-only rule, and will process only when Outlook is running.` The rule's name opens with a double quote and closes with a single one. Outlook 97's warning closes it with a double quote ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)).
 
@@ -589,7 +589,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 37. A custom action that raises an exception ends Outlook 97, 98 and 2000
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002's rules code doesn't catch the exception either; whether something that calls it does wasn't settled. Later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002's and 2003's rules code doesn't catch the exception either; whether something that calls it does wasn't settled. Later versions weren't checked.
 
 **What happens.** Outlook runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) by calling the custom action's DLL, and doesn't catch a C++ exception that comes out of it. Microsoft's Exchange 5.5 sample AdContac ("Add Sender to Contacts") makes a contact through Outlook's object model and then moves it to the folder picked. With the default Contacts folder picked, the contact is already there, Move fails with "Can't move the items." (`DISP_E_EXCEPTION`), and the sample's MFC wrapper throws `COleDispatchException`, which nothing catches. Outlook then ends, and the mail the rule was running on stays where it was.
 
@@ -605,7 +605,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it
 
-**Versions.** Outlook 98. Later versions weren't checked.
+**Versions.** Outlook 98. It can't happen in the same way in Outlook 2003, which never makes the `#NET FOLDERS#` rule. The other later versions weren't checked.
 
 **What happens.** To save its rules file, Outlook 98 puts its own `#NET FOLDERS#` rule at the head of the window's rules ([Storage §4](Storage.md#4-outlook-98s-rules-file)). When the save fails, because the file is read-only, another program has it open or the disk is full, the window stays open or is opened again with that rule still at the head. The list's rows and check boxes don't change, so each row now stands for the rule that was above it. The first row is described as `#NET FOLDERS#`'s, "Apply this rule after the message arrives" with "(none)" twice.
 
@@ -626,7 +626,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 39. Outlook 2000 repeats the junk list's name in a junk-mail condition
 
-**Versions.** Outlook 2000. Outlook 98 doesn't: its files and its window have the name once. Outlook 2002 fixed it: it adds the name only when the condition has none. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 doesn't: its files and its window have the name once. Outlook 2002 fixed it: it adds the name only when the condition has none. Outlook 2003 does the same. Later versions weren't checked.
 
 **What happens.** The conditions "suspected to be junk e-mail or from *Junk Senders*" ([`0x00EB`](Elements/0x00EB.md)) and "containing adult content or from *Adult Content Senders*" ([`0x00EC`](Elements/0x00EC.md)) hold one value, the list's name, which Outlook fills in itself. Each time the Rules Wizard puts one of these conditions in a list box, it adds the name to the condition again, without checking whether it already has one. The rule's description then reads "suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders' …".
 
@@ -642,7 +642,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 40. Outlook 2000 and the server disagree on words in an Exchange sender's address
 
-**Versions.** Outlook 2000. Outlook 98 doesn't do this. Outlook 2002 doesn't either: the condition it uploads no longer needs an address type. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 doesn't do this. Outlook 2002 and 2003 don't either: the condition they upload no longer needs an address type. Later versions weren't checked.
 
 **What happens.** "with *specific words* in the sender's address" ([`0x00E6`](Elements/0x00E6.md)) and its exception `0x0212` can give one result when Outlook runs the rule and another when the Exchange server does.
 
@@ -658,7 +658,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 41. Outlook 2000 ends when it forwards to a contact that isn't there
 
-**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. Outlook 2002's `CONTAB32.DLL` has the same code, but whether a missing contact reaches it wasn't settled. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. Outlook 2002's and 2003's `CONTAB32.DLL` has the same code, but whether a missing contact reaches it wasn't settled. Later versions weren't checked.
 
 **What happens.** When Outlook runs "forward it to *people or public group*" ([`0x012E`](Elements/0x012E.md)) for a contact that is no longer in Personal Folders, it ends with an access violation (`0xC0000005`) in `CONTAB32.DLL`, the Outlook Address Book provider. The provider takes the length of the contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS`. It checks for a property that came back as an error (`PT_ERROR`), but these came back as `PT_NULL`.
 
@@ -670,7 +670,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 42. Outlook 2002 writes Outlook 97's rules so that nothing can read them
 
-**Versions.** Outlook 2002. Later versions weren't checked.
+**Versions.** Outlook 2002. Outlook 2003 doesn't do this, and later versions weren't checked.
 
 **What happens.** A rule imported from an Outlook 97 file keeps that file's version, 970102 ([Rules §9.2](Rules.md#92-a-rules-own-version)). When Outlook exports it as "Outlook 98 Compatible" or "Outlook 2000 Compatible", the file's stamp is 970812 or 980413, but the rule is still laid out for 970102. Its header has no Flags field, which every reader expects from 970812 ([Rules §3.4](Rules.md#34-version-dependent-fields)). Nothing in the file says so: these formats have no stamp for each rule. A reader then takes the first 4 bytes of the element list for the Flags, and everything after them is misread.
 
@@ -685,7 +685,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 43. Outlook 2002 leaves rules out of its Outlook 2000 export
 
-**Versions.** Outlook 2002. Outlook 2007 doesn't do this. The versions between and after weren't checked.
+**Versions.** Outlook 2002. Outlook 2003 and 2007 don't do this. Later versions weren't checked.
 
 **What happens.** "Outlook 2000 Compatible Rules Wizard rules" should leave out only the rules Outlook 2000 can't hold ([Rules §9.4](Rules.md#94-exporting-to-older-formats)). Outlook 2002 also leaves out every rule at version 1000000 that has an element Outlook 2000 added: `0x00ED` ("with a relevance *in a specific range*"), or one of `0x0144` to `0x014A`, such as "print it" and "permanently delete it". Before checking the elements, Outlook puts the target's stamp in the rule's version word but not the stamp's index ([Rules §9.1](Rules.md#91-version-words)), and the check uses the index. With index 0, the target counts as 970102.
 
@@ -699,17 +699,17 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 **Evidence.** [Decompilation §6.1](Decompilation.md#61-format), [§6.7](Decompilation.md#67-running-its-load-and-save-functions).
 
-## 44. Outlook 2002 can't load some Outlook 97 files
+## 44. Outlook 2002 and 2003 can't load some Outlook 97 files
 
-**Versions.** Outlook 2002. Outlook 2003 to 2024 tell the two kinds of file apart in the same way ([Rules §3.2](Rules.md#32-identifying-the-format)), but they weren't tried.
+**Versions.** Outlook 2002 and 2003. Outlook 2007 to 2024 tell the two kinds of file apart in the same way ([Rules §3.2](Rules.md#32-identifying-the-format)), but they weren't tried.
 
-**What happens.** An Outlook 97 export has no stamp. Outlook 2002 recognises one by its first 4 bytes being `0x10000000` or more. Those bytes are the number of rules, then the length and first character of the first rule's name, so they can be lower:
+**What happens.** An Outlook 97 export has no stamp. Outlook 2002 and 2003 recognise one by its first 4 bytes being `0x10000000` or more. Those bytes are the number of rules, then the length and first character of the first rule's name, so they can be lower:
 
 * When the name has 255 characters or more, the third byte is `0xFF` and the fourth is the low byte of the name's length. That byte is below `0x10` for lengths of 256 to 271 characters, 512 to 527, and so on. Outlook then reads the file with its own newest layout and asks for a very large block of memory. What the user sees wasn't checked.
 * When the name is empty, the third byte is `0` and the fourth is the first byte of Enabled, which is `1` for a rule that is on. Loading then fails.
 
-**Checked.** Seen by running Outlook 2002's own functions that load and save rules, without starting Outlook. First names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded.
+**Checked.** Seen by running both versions' own functions that load and save rules, without starting Outlook. In both, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded.
 
-**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 SHOULD keep the first rule's name between 1 and 254 characters.
+**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 or 2003 SHOULD keep the first rule's name between 1 and 254 characters.
 
-**Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions).
+**Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions).

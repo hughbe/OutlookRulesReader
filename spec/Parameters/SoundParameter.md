@@ -50,7 +50,8 @@ The wizard fills it in from a file dialog.
 | Outlook 98 | Ran it | Office's file dialog gave the sound's path, which the wizard stores and shows whole: "play C:\WINDOWS\MEDIA\DING.WAV" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The file dialog "Select a Sound to Play" gives the sound's path, which the wizard stores and shows whole. Its file types are all files and `*.wav` ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

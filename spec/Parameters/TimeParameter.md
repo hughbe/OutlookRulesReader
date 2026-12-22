@@ -51,7 +51,8 @@ The wizard fills it in from the Date Received dialog.
 | Outlook 98 | Ran it | With After ticked at 15 March 1997, the wizard stored After at 23:59 of that day (`35504.9993`) and Before, not ticked, at midnight, and showed "received after 3/15/97" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | Stores the same values as Outlook 98: After at 23:59 of the day chosen. It shows the date in full, "received after Saturday, March 15, 1997" ([Rules Wizard §13.3](../RulesWizard.md#133-how-outlook-2000-describes-a-rule)). |
 | Outlook 2002 | Read the code | The Date Received dialog (2318) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
