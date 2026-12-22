@@ -51,7 +51,8 @@ The wizard fills it in from a file dialog.
 | Outlook 2000 | Ran it | A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog. That gave the template's path, which the wizard stores and shows whole. The template's folder became the footer's TemplateDirectory ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
 | Outlook 2002 | Read the code | Outlook's own dialog, "Select a Reply Template", gives the template's path, which the wizard stores and shows whole. The path's folder becomes the footer's TemplateDirectory ([Rules §6](../Rules.md#6-rulesfooter)) ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007–Microsoft 365 | Not checked |  |
+| Outlook 2007 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
+| Outlook 2010–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

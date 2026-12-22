@@ -35,7 +35,7 @@ The layout is the same in every version. It has no strings, so its bytes are the
 | Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Not checked | G2, 1200000 | — |  |
+| Outlook 2007 | Read the code | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007 reads and writes it as Reserved and one number of 4 bytes ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2003, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
 | Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
@@ -51,7 +51,8 @@ The wizard fills it in from the Deferred Delivery dialog.
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Deferred Delivery dialog (2310) takes the minutes ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003 | Read the code | The Deferred Delivery dialog takes a whole number of minutes from 1 to 120. Anything else gives "Please enter a whole number between 1 and 120." ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007–2010 | Not checked |  |
+| Outlook 2007 | Read the code | The Deferred Delivery dialog takes a whole number of minutes from 1 to 120. Anything else gives "Enter a whole number between 1 and 120." ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)) |
+| Outlook 2010 | Not checked |  |
 | Outlook 2013 | Read the code | The Deferred Delivery dialog (2310) is still there, unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2016–2019 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2021–Microsoft 365 | Read the code | No change from Outlook 2019: every rules dialog is byte for byte the same ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

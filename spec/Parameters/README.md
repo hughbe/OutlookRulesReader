@@ -23,7 +23,7 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [SizeParameter](SizeParameter.md) | two `u32` | size |
 | [TimeParameter](TimeParameter.md) | two flags and dates | date span |
 | [FormTypeParameter](FormTypeParameter.md) | String, String8 | form, InfoPath form type |
-| [SendersListParameter](SendersListParameter.md) | String8 | the junk-mail lists |
+| [SendersListParameter](SendersListParameter.md) | String | the junk-mail lists |
 | [RelevanceRangeParameter](RelevanceRangeParameter.md) | two `u32` | relevance range |
 | [AccountParameter](AccountParameter.md) | String, String8 | account |
 | [ProfileStampParameter](ProfileStampParameter.md) | GUID | "on this computer only" |
