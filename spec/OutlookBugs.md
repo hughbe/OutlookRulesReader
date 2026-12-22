@@ -10,34 +10,35 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [5. Outlook 2016 compares the date span in UTC](#5-outlook-2016-compares-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
-* [8. Outlook 97 can't test some form fields](#8-outlook-97-cant-test-some-form-fields)
-* [9. Outlook 97 loses a custom action's export number](#9-outlook-97-loses-a-custom-actions-export-number)
+* [8. Outlook 97 and 98 can't test some form fields](#8-outlook-97-and-98-cant-test-some-form-fields)
+* [9. Outlook 97 and 98 lose a custom action's export number](#9-outlook-97-and-98-lose-a-custom-actions-export-number)
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
-* [12. Outlook 97's Modify reads an event choice it never set](#12-outlook-97s-modify-reads-an-event-choice-it-never-set)
-* [13. Outlook 97 can't convert the Inbox Assistant's own rules](#13-outlook-97-cant-convert-the-inbox-assistants-own-rules)
+* [12. Modify in Outlook 97 and 98 reads an event choice it never set](#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set)
+* [13. Outlook 97 and 98 can't convert the Inbox Assistant's own rules](#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
-* [16. Outlook 97 reads an address value from outside its block](#16-outlook-97-reads-an-address-value-from-outside-its-block)
-* [17. Outlook 97 can't save an address list with a property type MAPI refuses](#17-outlook-97-cant-save-an-address-list-with-a-property-type-mapi-refuses)
+* [16. Outlook 97 and 98 read an address value from outside its block](#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)
+* [17. Outlook 97 and 98 can't save an address list with a property type MAPI refuses](#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses)
 * [18. Outlook 97 reads past the end of a rules file](#18-outlook-97-reads-past-the-end-of-a-rules-file)
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
-* [20. Outlook 97 saves a number it refuses](#20-outlook-97-saves-a-number-it-refuses)
-* [21. Outlook 97 loses an unfinished criterion it offers to finish](#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish)
-* [22. Outlook 97 crashes modifying a rule with no event](#22-outlook-97-crashes-modifying-a-rule-with-no-event)
+* [20. Outlook 97 and 98 save a number they refuse](#20-outlook-97-and-98-save-a-number-they-refuse)
+* [21. Outlook 97 and 98 lose an unfinished criterion they offer to finish](#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish)
+* [22. Outlook 97 and 98 crash modifying a rule with no event](#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
-* [24. Outlook 97 crashes uploading a converted person test with no people](#24-outlook-97-crashes-uploading-a-converted-person-test-with-no-people)
+* [24. Outlook 97 and 98 crash uploading a converted person test with no people](#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people)
 * [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
-* [26. Outlook 97 starts with no rules when another program has its rules file open](#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open)
-* [27. Outlook 97's Export Rules and Import Rules misreport file errors](#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors)
-* [28. Outlook 97 turns rules off when the server goes down during an upload](#28-outlook-97-turns-rules-off-when-the-server-goes-down-during-an-upload)
+* [26. Outlook 97 and 98 start with no rules when another program has their rules file open](#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open)
+* [27. Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)
+* [28. Outlook 97 and 98 turn rules off when the server goes down during an upload](#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload)
 * [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
-* [30. Outlook 97 stops converting and reading back server rules at one it can't copy](#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy)
+* [30. Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)
 * [31. The Exchange assistants write an unset reply template GUID](#31-the-exchange-assistants-write-an-unset-reply-template-guid)
 * [32. Outlook 97 loses a category when the server goes down as a rule runs](#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs)
 * [33. Outlook 97 crashes choosing document properties in a profile with no default store](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)
-* [34. Outlook 97 doesn't save its rules file when it can't write its profile section](#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section)
-* [35. Outlook 97 can split a double-byte character in its rules file's name](#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name)
+* [34. Outlook 97 and 98 don't save their rules file when they can't write their profile section](#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)
+* [35. Outlook 97 and 98 can split a double-byte character in their rules file's name](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)
 * [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
 * [37. A custom action that raises an exception ends Outlook 97 and 98](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)
+* [38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -57,17 +58,19 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## 6. Outlook 97's size exception misses the bounds
 
-**Versions.** Outlook 97, on the Exchange server. Later versions weren't checked.
+**Versions.** Outlook 97, on the Exchange server. Outlook 98 doesn't do this. Later versions weren't checked.
 
 **What happens.** On the server, "with a size *in a specific range*" (`0x00E0`) becomes "`PR_MESSAGE_SIZE` at least the minimum and at most the maximum". Its exception, `0x020C` ("except if it has a size *in a specific range*"), should be the opposite. Instead Outlook 97 uploads it as the opposite of "more than the minimum and less than the maximum". So a message whose size is exactly the minimum or the maximum matches the condition, but the exception doesn't exclude it. On the client, an exception is its condition's test inverted ([Running §3](Running.md#3-condition-tests)), so the same rule can treat such a message differently on the server and on the client.
 
 **Checked.** This was seen by running Outlook 97's own code.
 
-**Evidence.** [`0x00E0`](Elements/0x00E0.md#on-the-exchange-server), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**In Outlook 98.** The condition and the exception are exact opposites on the server: both use the strict range, more than the minimum and less than the maximum. On the client, read from the code, the test compares whole kilobytes and includes both bounds. So a message at a bound can match the condition on the client and not on the server.
+
+**Evidence.** [`0x00E0`](Elements/0x00E0.md#on-the-exchange-server), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 7. Outlook 97 forwards a message twice
 
-**Versions.** Outlook 97. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions match a deferred action message to its rule ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)); whether they avoid this wasn't checked.
 
 **What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
@@ -81,11 +84,13 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * With that rules file, Outlook set the category and submitted nothing, so one forward went out. With the samples' own file (ServerRule `0`), Outlook also submitted a forward, from the mailbox's owner, and two went out.
 * Mail that arrived while Outlook was running gave the same: one forward with the rules file Outlook wrote, two with the samples' own file.
 
-**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**In Outlook 98.** With "forward it to Bob Jones" and a client-only rule for the same mail, both uploaded, the server forwarded the message once and Outlook 98 didn't forward it again. That was so with ServerRule `0` on the forward rule in the rules file too.
 
-## 8. Outlook 97 can't test some form fields
+**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-**Versions.** Outlook 97. Later versions weren't checked.
+## 8. Outlook 97 and 98 can't test some form fields
+
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), Outlook 97 offers a form's fields of several types, but two of them can't be tested:
 
@@ -94,13 +99,15 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Checked.** This was seen by running Outlook 97's own code, with a form whose fields had these types. It was seen again in real Outlook 97 on Windows Messaging's own MAPI, making the corpus case `Property_FormTypes`: the Unicode field's "draft" was saved as an empty StringValue, and the multi-valued number field, offered with an empty Condition list, saved "3" as 0.
 
-**For a reader or writer.** A DocumentProperty record from Outlook 97 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
+**In Outlook 98.** The same dialog, with a form whose fields had these types. "draft", typed for a Unicode text field, was saved as an empty StringValue. A multi-valued text field was saved with an empty StringValue too. A multi-valued number field had an empty Condition list and no box for a value, and its record has StringMatch `-1` and no value.
 
-**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**For a reader or writer.** A DocumentProperty record from Outlook 97 or 98 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
 
-## 9. Outlook 97 loses a custom action's export number
+**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-**Versions.** Outlook 97. Later versions weren't checked.
+## 9. Outlook 97 and 98 lose a custom action's export number
+
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
 
@@ -117,13 +124,19 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
 
-**For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost.
+**In Outlook 98.** Outlook 98 loses the number in another way. The Location it saves ends at the DLL's path, with no NUL and no number after it.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+* An action chosen and changed in the Rules Wizard was saved as `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL`.
+* With a rule whose Location named export `2`, which AdContac doesn't have, mail arriving made Outlook look for export `2`. The action was skipped without a message. The export made afterwards had lost the number, so the next session looks for export `1`.
+* With the same rule saved as Outlook 97 saves it, with a NUL before the `2`, Outlook 98 ran export `1`.
+
+**For a reader or writer.** A Location from Outlook 97 can contain a NUL. The part after it is the export number that was lost. A Location from Outlook 98 can have no export number.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 10. Outlook 97 crashes on a recipient with no address type
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions weren't checked.
 
 **What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97. This happened even when an earlier recipient had already matched.
 
@@ -133,13 +146,15 @@ The access violation needs the error value not to be a readable address, as on W
 
 **Which messages.** A recipient without an address type is allowed: a recipient row's address type can be "no type" (MS-OXCDATA 2.8.3.1), and a MIME reader sets no address type for an Internet address with no address part (MS-OXCMAIL 2.2.3.1.1).
 
+**In Outlook 98.** A message to Bob Jones with a second recipient that had only a display name and a recipient type arrived in Personal Folders. "Sent to Bob Jones, assign it to the Business category" gave it the category, and Outlook 98 went on.
+
 **For a reader or writer.** Nothing in the rules file causes this.
 
-**Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator).
+**Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 12. Outlook 97's Modify reads an event choice it never set
+## 12. Modify in Outlook 97 and 98 reads an event choice it never set
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory.
 
@@ -148,13 +163,15 @@ The access violation needs the error value not to be a readable address, as on W
 
 **Checked.** This was seen by running Outlook 97 on a rule with flags `0`, and with flags `8`, with the choice set just before Outlook read it: `0` or `1` ticked "received" or "sent", and Finish saved `1` or `4`; `7` ticked neither. The code that never sets the choice was read. The choice is kept on the stack, so without that it holds what earlier code left there, which wasn't seen on Windows.
 
+**In Outlook 98.** The first page has a list of types in place of the two buttons ([Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule)), and the choice isn't set either when the event has neither flag (read from the code). Run with flags `0` and with flags `8`, going through each page to Finish asked "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". After Yes, the rule kept all its elements, although the question says they are removed, and was saved as a rule for sent messages.
+
 **For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 13. Outlook 97 can't convert the Inbox Assistant's own rules
+## 13. Outlook 97 and 98 can't convert the Inbox Assistant's own rules
 
-**Versions.** Outlook 97. Later versions weren't run on these rules.
+**Versions.** Outlook 97 and 98. Later versions weren't run on these rules.
 
 **What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
@@ -169,27 +186,33 @@ The access violation needs the error value not to be a readable address, as on W
 * Outlook 97 with the Rules Wizard, on that rule: Yes to the prompt converted nothing and turned nothing off, and the rules file was unchanged. Opened again after Cancel, the Rules Wizard asked again, and again converted nothing.
 * The server's answer for the missing property, an error or an empty value, came from a server model.
 
+**In Outlook 98.** With a server that gave an error for the missing `PR_RULE_PROVIDER_DATA`, Yes converted nothing, Outlook showed no message, and the rule stayed on the server, turned on. The window had no rules to export. An empty value wasn't tried.
+
 **For a reader or writer.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with provider data.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 15. Outlook 97 asks about the conflict again after Client
 
-**Versions.** Outlook 97.
+**Versions.** Outlook 97. Outlook 98 doesn't do this.
 
 **What happens.** When the user picks Client in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads the local rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the file stays as it was, so the next time the window opens Outlook makes the same comparison and asks again. Each Client answer uploads the rules again.
 
 **Checked.** Ran it with the CD's Exchange client: the server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK with nothing changed, the file was unchanged and the window asked again. After Client, a change and OK, it didn't.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens".
+**In Outlook 98.** With the rules file of a profile whose rules had been uploaded, and a server that had none of them, Client uploaded the rules. After OK with nothing changed, the window opened again without asking.
 
-## 16. Outlook 97 reads an address value from outside its block
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-**Versions.** Outlook 97. Later versions weren't checked.
+## 16. Outlook 97 and 98 read an address value from outside its block
 
-**What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
+
+**What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
 
 **Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. In `Outlook97_SentTo.rwz`, whose block is `0xF9` bytes, `PR_SEARCH_KEY` (`0x300B0102`)'s 27 bytes were moved from offset `0xC8` to `0xF0`. Outlook 97 loaded the rule with no message. The save wrote the key back at `0xC8`: its first 9 bytes were the end of the block, and the other 18 were the bytes after the block in memory. Offsets `0x7FFF` and `0x1000000` were saved as zeros, the emulator's empty memory.
+
+**In Outlook 98.** In a rule "from Bob Jones" with an address block of `0xEC` bytes, the offset of `PR_SEARCH_KEY` (`0x300B0102`), a value of 43 bytes, was changed. The rules loaded with no message, and the description still showed Bob Jones. After the rule was renamed, both the export and OK wrote 43 bytes of other memory in the key's place. With the offset `0xE0`, they were the last 12 bytes of the block, `ENTS/CN=BOB` and a NUL, and 31 bytes that weren't in the file. With the offset `0x1000000` they were zeros.
 
 **Samples.** In `Bugs/`:
 
@@ -198,13 +221,13 @@ The access violation needs the error value not to be a readable address, as on W
 
 **For a reader or writer.** Readers SHOULD reject a value that doesn't lie inside its block. A rules file saved by Outlook 97 can hold values made of other memory, where the file it loaded had such a value.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 17. Outlook 97 can't save an address list with a property type MAPI refuses
+## 17. Outlook 97 and 98 can't save an address list with a property type MAPI refuses
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
-**What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-reads-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
+**What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
 
 **Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. With `PR_RECIPIENT_TYPE` (`0x0C150003`)'s type changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`, Outlook 97 loaded the rules with no message. In every save, the size left on the stack was `0x10004800` bytes (256 MB), and the pointer was an address in the stack. Outlook 97's buffer for the file grew to that size, and copying that many bytes from the stack ran off its end. Nothing caught the access violation, and the rules file was left as it was. Where the buffer can't grow that far, MFC throws `CMemoryException` instead. Saved on its own, nothing caught it. Saved by the Rules Wizard window's OK, OK caught it and showed "Out of memory.", and Outlook went on. **[Inferred]** On a real system the stack holds other values, so the save may instead write a block of the wrong size.
 
@@ -213,15 +236,20 @@ The access violation needs the error value not to be a readable address, as on W
 * Describing the rule ends Outlook: the description reads the entry's display name from the missing properties, and nothing catches the access violation. Import selects the rule it imported, which describes it, so importing such a rule as the last one in the file ends Outlook.
 * Imported after a plain rule, the window's OK uploads the rules to the Exchange server. The rule with the entry isn't uploaded: Outlook says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated." and turns it off. Then the save fails as above, and Outlook ends. The server keeps the other rules.
 
+**In Outlook 98.** With `PR_RECIPIENT_TYPE` made `PT_UNSPECIFIED` in a rule imported with Import Rules:
+
+* Describing the rule ends Outlook 98 with an access violation, as in Outlook 97. Importing such a rule as the last one in the file does this at once.
+* When another rule is the one described, OK uploads the other rules and refuses this one, with the message Outlook 97 shows about the server's space. The save then fails with "The operation failed." The rules file is left cut short inside this rule, at 395 bytes in the run, and Outlook 98 goes on.
+
 **Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` (`0x0C150003`) made `PT_UNSPECIFIED`.
 
 **For a reader or writer.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 18. Outlook 97 reads past the end of a rules file
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 does this in one case. Later versions weren't checked.
 
 **What happens.** Outlook 97 reads the rules file through MFC's archive, which fills its buffer from the file in blocks. When the file ends early, a fill copies nothing and reports no error, so the archive goes on reading the bytes it already had. Outlook 97 doesn't check for the end of the file either. So a file that ends early isn't always refused: according to where it ends, Outlook 97 refuses it with a message, loads it with values that aren't in the file, or ends with an access violation. A file it loads is then saved with those values. A count read from those bytes can be large: Outlook 97 then makes that many rules or values, which can take a long time and a lot of memory.
 
@@ -232,6 +260,8 @@ Two more files show how far this goes:
 * With 4 bytes taken out of the header of `Outlook97_NotifyDelivered.rwz`'s rules, the rule count is read from the rule's name: `0x6C65`. Outlook 97 loaded 27,749 rules with no message, and saved them in a file of 444,146 bytes.
 * Cut at 157 bytes, inside the form names of `0x00DF` ("with *selected properties* of documents or forms") in `Outlook97_FormFieldsNotTested.rwz`'s rules, the count of names was `0xECD01`: the file's last byte, then three bytes left in the buffer from the start of the file. Outlook 97 read 970,497 names, about 1.3 billion instructions, then refused the file with "has a bad format." and kept no rules.
 
+**In Outlook 98.** Outlook 98 refused files that ended in the header, after the count of rules, inside a rule and inside a rule's name, both as its own rules file and with Import Rules. Import Rules accepted a file whose count of rules was one too many: it read the footer's bytes as another rule, with no name and turned off, and showed no message. As its own rules file, Outlook 98 refused the same file ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+
 **Samples.** In `Bugs/`, each in Outlook 97's own copy:
 
 * `Bug_Outlook97_CutShort.rwz`: `Outlook97_BodyContains.rwz`'s rules cut at 63 bytes.
@@ -240,11 +270,11 @@ Two more files show how far this goes:
 
 **For a reader or writer.** Readers SHOULD refuse a file that ends early. A rules file saved by Outlook 97 may have values that weren't in the file it loaded.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Streams that end early".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Streams that end early", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 19. Outlook 97 gives a document property's copy another property's tag
 
-**Versions.** Outlook 97.
+**Versions.** Outlook 97. Outlook 98 doesn't do this.
 
 **What happens.** Outlook 97 saves each Office document property picked from the menu as two records. The second is a copy with MatchIfMissing `0` ([FormParameter](Parameters/FormParameter.md#matchifmissing)). The Document or Form Properties dialog keeps a list of 52 names, each with a type and the ID the store gave it. The list has the 26 internal names in the menu's order, then the 26 display names in the same order. The first record has the property's internal name. For the copy, Outlook 97 starts at the internal name's place and moves on as many places as the property's place in the dialog's list, counting from 0. It uses the tag of the name it reaches. The property's display name is 26 places on, so only the list's first property gets its own tag. For example, a list of Bytes, Author, Words and Creation Time gave copies with the tags of ByteCount, ByteCount, the display name Bytes and HiddenCount.
 
@@ -252,13 +282,15 @@ The copy then tests that other property, with the criterion's condition and valu
 
 **Checked.** Run in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. On Exchange the named property IDs came from a server model that gives each name one ID, as MS-OXCPRPT 3.2.5.10 requires. The result doesn't depend on the IDs' values.
 
+**In Outlook 98.** Bytes, Author, Words and Creation Time in one list were saved as one record each, with each property's own tag.
+
 **For a reader or writer.** The second record of a pair can name another property, with that property's type. Keep it as it is.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 20. Outlook 97 saves a number it refuses
+## 20. Outlook 97 and 98 save a number they refuse
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), a number box is checked one way and saved another.
 
@@ -270,61 +302,71 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, with the Office field Pages, making the corpus cases `Property_Number_*`. `Property_Number_AlmostOne` saved NumberValue `0`.
 
-**For a reader or writer.** A number criterion from Outlook 97 can have the value `0`, and its value can differ from what was typed ([FormParameter](Parameters/FormParameter.md)).
+**In Outlook 98.** In the box for Pages, "1.1" and "1e3" were saved as 1 and "0.99999999999999999999" as 0, without a message. "0" was refused with "Invalid property value(s); numeric value out of range".
 
-**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**For a reader or writer.** A number criterion from Outlook 97 or 98 can have the value `0`, and its value can differ from what was typed ([FormParameter](Parameters/FormParameter.md)).
 
-## 21. Outlook 97 loses an unfinished criterion it offers to finish
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-**Versions.** Outlook 97. Later versions weren't checked.
+## 21. Outlook 97 and 98 lose an unfinished criterion they offer to finish
+
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first sets its boxes up again for the field, as picking the field does: the condition goes back to the field's first, and the value box is emptied. What was typed is lost, and Add to List then saves the criterion with an empty value.
 
 **Checked.** Run in real Outlook 97 on Windows Messaging's own MAPI, making the corpus cases `Property_NotAdded_Yes` and `Property_NotAdded_No`. The Yes case types its value again before Add to List.
 
-**For a reader or writer.** A criterion from Outlook 97 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
+**In Outlook 98.** The same question, "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?", came for "Author contains Kim". After Yes the value box was empty, and "Kim" had to be typed again. After No the dialog closed with only the criteria already in the list.
 
-**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**For a reader or writer.** A criterion from Outlook 97 or 98 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
 
-## 22. Outlook 97 crashes modifying a rule with no event
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-**Versions.** Outlook 97. Later versions weren't checked.
+## 22. Outlook 97 and 98 crash modifying a rule with no event
+
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule Outlook writes always has the event `0x0190` ("apply this rule *after the message arrives*"), and it opens on the start page. A rule with no `0x0190` and no element with a parameter, such as "sent directly to me" and "delete it" alone, opens on the last page instead. That page's set-up uses the wizard's own Finish button, which Outlook adds to the window only after the first page is shown. So it reads through a null pointer, and the access violation ends Outlook 97.
 
 **Checked.** This was seen by running Outlook 97 on such a rule, made by hand and imported with Import Rules. The page that is shown first, and the code that reads the button, were read.
 
+**In Outlook 98.** Modify on "sent directly to me" and "delete it" alone, imported from a file made by hand, started the wizard on its last page, and an access violation ended Outlook 98.
+
 **For a reader or writer.** Write `0x0190` in every rule.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions weren't checked.
 
 **What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
 
 **Checked.** This was seen by running Outlook 97 with a rules file stamped 970101 holding a document properties condition, exporting, and importing the export in the same run and in a new profile.
 
+**In Outlook 98.** Started with Outlook 97's own rules file at 970101, which holds a document property with no MatchIfMissing, Outlook 98 loaded the rule. It exported it at 970812, and imported that export with no message.
+
 **For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 24. Outlook 97 crashes uploading a converted person test with no people
+## 24. Outlook 97 and 98 crash uploading a converted person test with no people
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A `RES_PROPERTY` test with neither around it still gives the element, but with no address list. The Rules Wizard window shows the rule, and OK then uploads it. Building the element's server form, Outlook counts the entries of the missing address list, reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
 
 **Checked.** This was seen by running Outlook 97 on Inbox Assistant rows put on the server by hand: one testing `PR_SENDER_SEARCH_KEY` with `RELOP_EQ`, and one testing `PR_SEARCH_KEY` with `RELOP_EQ`. Each ended Outlook on its own. With both rules deleted in the window before OK, Outlook went on, and both rows were turned off either way. The Inbox Assistant's own dialogs always put the comment or the subrestriction around these tests ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)), so only another program's rows do this.
 
-**For a reader or writer.** A `0x00CB` or `0x00CC` with no address list can't be uploaded by Outlook 97.
+**In Outlook 98.** The same two rows, each on its own, were converted to rules with no people. OK then ended Outlook 98 with an access violation as it uploaded them. With both rules deleted in the window before OK, Outlook went on.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules).
+**For a reader or writer.** A `0x00CB` or `0x00CC` with no address list can't be uploaded by Outlook 97 or 98.
+
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 25. Outlook 97 empties its rules file on a full disk
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and leaves the file cut short. Later versions weren't checked.
 
 **What happens.** Outlook 97 saves its own copy of the rules by deleting the rules file, creating it again and writing the whole stream in one write, with no temporary file ([Storage §3](Storage.md#3-outlook-97s-rules-file)). It doesn't check whether the save worked, and shows no message when it fails. On a full disk, deleting the old file frees its space, so a save that needs no more disk clusters than the old file works. A save that needs more, such as the first save of a profile or a save after rules were added, creates the file and then can't write to it. The file is left with 0 bytes, and the rules saved before are lost. At the next start, Outlook 97 reports the empty file as a stream that ends early and starts with no rules.
 
@@ -341,13 +383,15 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 * A save that grew the file from 621 bytes (one cluster) to 4506 bytes left its first 4096 bytes, which fill the cluster the deleted old file freed.
 * Outlook 97 started on that file said "There was an error reading your rules:  An attempt was made to access  past its end." and went on with no rules. The next OK wrote a new file of 164 bytes.
 
+**In Outlook 98.** OK on a full disk said "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." and left the window open. The file held the first 3,950 of 4,514 bytes, and Outlook 98 can't read such a file ([Storage §4](Storage.md#4-outlook-98s-rules-file)). The rules are lost unless the user makes room and saves again while the window is open.
+
 **For a reader or writer.** A rules file of 0 bytes in the Windows directory can be what is left of Outlook 97's rules after a full disk. It holds no rules to recover. On Windows 95 the file can instead end after a multiple of 4096 bytes, part of the way through a rule. Readers SHOULD refuse it as a file that ends early.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 26. Outlook 97 starts with no rules when another program has its rules file open
+## 26. Outlook 97 and 98 start with no rules when another program has their rules file open
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** When Outlook 97 can't open or read its rules file at start-up, it reads the rules from the profile instead, where it never writes them ([Storage §3](Storage.md#3-outlook-97s-rules-file)). So a rules file that another program has open for writing, or has locked part of, gives Outlook 97 no rules, and it shows no message. Outlook 97 opens the file letting others only read it, so this happens even when the other program lets others write the file.
 
@@ -365,13 +409,15 @@ Either way, the rules that were in the file are lost if the window saves after t
 * With its first 16 bytes locked by a program that had it open for reading: no rules and no message. The window's save couldn't replace the file either.
 * A read-only file loaded as usual.
 
+**In Outlook 98.** With its rules file open for reading and writing in another program, which shared both, and with the file open in a program that shared nothing, Outlook 98 started with no rules and no message. The rules had been uploaded, so the window asked about the conflict. After Client and a new rule, OK said "The operation failed. An object could not be found." because the other program still had the file, which kept its rules. A read-only file loaded as usual.
+
 **For a reader or writer.** None. The file itself is unchanged until the next save.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 27. Outlook 97's Export Rules and Import Rules misreport file errors
+## 27. Export Rules and Import Rules in Outlook 97 and 98 misreport file errors
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97, and in part Outlook 98. Later versions weren't checked.
 
 **What happens.** Two of the Rules Wizard's file messages name the wrong error ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)):
 
@@ -385,13 +431,17 @@ Either way, the rules that were in the file are lost if the window saves after t
 * Import Rules of a file with a locked range showed the improper-format message and added no rules.
 * On Windows 95, Export Rules showed the same message, "Export:file open failed due to: Disk full while accessing C:\FULL.RWZ.". With no free space it left a file of 0 bytes, and with room for one cluster it left the export's first 4096 bytes. On Windows 95 the write itself reports success, and the Rules Wizard finds the short count and reports the full disk.
 
+**In Outlook 98.** * Export Rules names the right error for a full disk: "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." The file is still left empty or cut short. With room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes.
+* Export Rules to a file another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no file name.
+* Import Rules still says "The file you are trying to import has an improper format. No rules were added." for a file that another program has locked, has open for writing, or doesn't share.
+
 **For a reader or writer.** A file that ends after a multiple of 4096 bytes, part of the way through a rule, can be an export cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The Rules Wizard dialog, Import Rules and Export Rules".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The Rules Wizard dialog, Import Rules and Export Rules", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 28. Outlook 97 turns rules off when the server goes down during an upload
+## 28. Outlook 97 and 98 turn rules off when the server goes down during an upload
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** When the Exchange server can't be reached while the Rules Wizard window's OK uploads the rules, every rule's write fails. Outlook 97 treats this as the server refusing the rules for lack of space ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)):
 
@@ -403,25 +453,29 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client, with the server stopped during the upload of two rules, one the server could run and one client-only. The first was saved turned off and the second stayed on, both with ServerRule `0`, and the server had no `RuleOrganizer` rules. After the server came back, opening the window uploaded nothing. With the server stopped at the named-property lookup, the "flagged for Follow up" rule was saved turned off, after the same message.
 
+**In Outlook 98.** With the server stopped as OK uploaded a rule the server could run and a client-only rule, Outlook 98 showed the same message. The first rule was saved turned off and the second stayed on, both with ServerRule `0`, and ServerRulesOutOfDate was `0`. After the server came back, opening the window uploaded nothing.
+
 **For a reader or writer.** A rules file with ServerRulesOutOfDate `0` and rules turned off with ServerRule `0` can mean that the server has none of the rules.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 29. Outlook 97 deletes a deferred action message after a server outage without running it
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions weren't checked.
 
 **What happens.** While Outlook 97 runs, it runs its rules on new mail when it is told of the mail, and deletes the server's deferred action message for that mail without running anything ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). When the server goes down after the mail is delivered and before Outlook is told of it, Outlook never runs its rules on the mail. When the server comes back, the Exchange client connects again and Outlook reads the Deferred Action Folder again. That rescan deletes the deferred action message without running any rules, as it does for a message whose mail Outlook has already handled. The client-only actions of the rules that matched the mail never run, and nothing is shown.
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client and an uploaded client-only rule that shows the New Item Alert window. Mail that matched it was delivered, the server was stopped before Outlook was told of the mail, and the server was started again. The deferred action message was deleted, the mail stayed in the Inbox, and the New Item Alert window was never shown.
 
+**In Outlook 98.** With an uploaded client-only rule that assigns a category, the server was stopped after the mail was delivered and before Outlook was told of it. Outlook 98 showed "The operation failed." When the server was back, the mail got its category.
+
 **For a reader or writer.** None.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 30. Outlook 97 stops converting and reading back server rules at one it can't copy
+## 30. Outlook 97 and 98 stop converting and reading back server rules at one they can't copy
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Outlook 97 reads a server rule's condition and actions by copying them, with code that refuses some restrictions and actions that MS-OXCDATA and MS-OXORULE allow: an empty `RES_OR` or `RES_AND`, a `RES_COMMENT` with no restriction, a value of type `PtypServerId`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The CD's Exchange client also can't read a rule with a `RES_COUNT`. When one rule fails in this way, Outlook stops reading rules there, with no message:
 
@@ -430,9 +484,14 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client, on three rules written by another client, with each of these as the second: an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` and inside a `RES_NOT`; a `RES_COMMENT` with no restriction; a `RES_COUNT`; a `RES_PROPERTY` and a `RES_CONTENT` on `PidTagSentMailSvrEid` (`0x674000FB`); an `OP_DEFER_ACTION` with no data; and an `OP_MOVE` with an empty FolderEID. Each time the first rule was converted and turned off, and the second and third stayed on. In the read-back run, the server had Outlook's rule "Bob Jones", then "Empty or" with an empty `RES_OR`, then "Beta", the last two written by another client under `RuleOrganizer`. Server kept "Bob Jones", and OK's upload left the server with "Empty or" and "Bob Jones". "Beta" was gone from both the server and the client.
 
-**For a reader or writer.** A program that writes server rules for Outlook 97 to read SHOULD avoid these forms. A `RES_OR` with no restrictions can be left out, and a `RES_COMMENT` can hold the restriction it describes.
+**In Outlook 98.** Outlook 98 stops in the same way, with no message.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Server rules Outlook 97 can't copy".
+* Converting, it stopped at an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` and inside a `RES_NOT`; a `RES_COMMENT` with no restriction, and one with no properties; a `RES_COUNT`; a `RES_PROPERTY` and a `RES_CONTENT` on `PidTagSentMailSvrEid`; an `OP_DEFER_ACTION` with no data; and an `OP_MOVE` with an empty FolderEID. The rule before it was converted and deleted from the server. OK then turned off the rule that stopped the conversion and the one after it, except for the `RES_COUNT` and the `OP_MOVE`, where both stayed on.
+* Reading back, it stopped at an empty `RES_OR`, an empty `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COUNT`, and a `RES_EXIST` on `PR_BODY`. The rules before it were kept, and it and the rules after it weren't read.
+
+**For a reader or writer.** A program that writes server rules for Outlook 97 or 98 to read SHOULD avoid these forms. A `RES_OR` with no restrictions can be left out, and a `RES_COMMENT` can hold the restriction it describes.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Server rules Outlook 97 can't copy", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 31. The Exchange assistants write an unset reply template GUID
 
@@ -448,31 +507,35 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 32. Outlook 97 loses a category when the server goes down as a rule runs
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Later versions weren't checked.
 
 **What happens.** Outlook 97 collects the changes a rule's actions make to the message, such as "assign it to the *category* category" ([0x0133](Elements/0x0133.md#running)), and writes them once when the run ends ([Running §2](Running.md#2-processing-the-rules)). When the message is in the Exchange mailbox and the server can't be reached, that save fails with `MAPI_E_NETWORK_ERROR` (`0x80040115`), and Outlook 97 ignores the failure. The message keeps no category, no row is added to Rules in Error, no message is shown, and the rule stays on. When the server comes back, nothing runs the rule on the message again.
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client. With "sent to Bob Jones, assign it to Business", the server was stopped as Outlook read the message's recipients. The rule still matched, and the save at the end of the run failed. With "with Budget in the subject, assign it to Business", the server was stopped at the save itself. In both runs the mail had no category and Outlook showed nothing. With the server up, the first rule gave the mail the Business category.
 
+**In Outlook 98.** With "with Budget in the subject, assign it to the Business category", the server was stopped as Outlook 98 started on the rule's actions. Outlook showed "The operation failed." When the server was back, the mail got its category.
+
 **For a reader or writer.** None. The rules file is unchanged.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 33. Outlook 97 crashes choosing document properties in a profile with no default store
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and goes on. Later versions weren't checked.
 
 **What happens.** The chooser of "with selected properties of documents or forms" ([0x00DF](Elements/0x00DF.md)) opens the profile's default store. When the profile has no default store, the open fails with `MAPI_E_NOT_FOUND` (`0x80040107`), and Outlook 97 uses the store it didn't get. The access violation ends Outlook 97. The chooser of "uses the *form name* form" ([0x00E4](Elements/0x00E4.md)) doesn't open the default store and works.
 
 **Checked.** This was seen by running Outlook 97 with two profiles. In the first, the Exchange service had been removed, and the Personal Folders left weren't the default store. In the second, the only Personal Folders service was removed while Outlook ran, which left the stores table empty. In both, opening the condition's Document or Form Properties dialog ended Outlook 97.
 
+**In Outlook 98.** In the first of these profiles, with the Exchange service removed, clicking the condition's underlined value showed "The operation failed.", and the wizard stayed open. The second profile wasn't tried.
+
 **For a reader or writer.** Nothing in the rules file causes this.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 34. Outlook 97 doesn't save its rules file when it can't write its profile section
+## 34. Outlook 97 and 98 don't save their rules file when they can't write their profile section
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all. Outlook 97 then behaves in these ways:
 
@@ -482,21 +545,25 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client, with the Rules Wizard's profile section key (`f86ed2903a4a11cfb57e524153480001`) made read-only for the user. Every open of the section failed with `MAPI_E_NO_ACCESS` (`0x80070005`). After OK, the rules file was byte for byte the file that was there before. With the profile's own key read-only, Outlook 97 didn't start ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 
+**In Outlook 98.** With the same section read-only, the window asked about the conflict. After Client or Server, a new rule and OK, Outlook 98 showed no message and the rules file was as it was before.
+
 **For a reader or writer.** None. The rules file is unchanged.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 35. Outlook 97 can split a double-byte character in its rules file's name
+## 35. Outlook 97 and 98 can split a double-byte character in their rules file's name
 
-**Versions.** Outlook 97. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. Later versions weren't checked.
 
 **What happens.** Outlook 97 names its rules file after the profile, and replaces the characters a file name can't hold ([Storage §3](Storage.md#3-outlook-97s-rules-file)). On a double-byte code page such as 932 (Japanese), it means to keep each lead byte with its trail byte. Its test of whether a byte is a lead byte looks at the low byte of the string's address in memory instead of the character. So whether a trail byte is kept or replaced depends on where the name is in memory, not on the name. A trail byte with the value of a character a file name can't hold, such as `|` (`0x7C`), can be replaced with a space, which leaves a lead byte followed by a byte that doesn't make a character.
 
 **Checked.** This was seen by running English Outlook 97 on Japanese Windows NT 4.0 (code page 932), with the profile 漾烟 (`E0 40 E0 7C`). Outlook 97 created the rules file `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`: the trail byte `7C` of 烟 was replaced with a space. The rules in the file were written correctly.
 
+**In Outlook 98.** The same profile, 漾烟 on Japanese Windows NT 4.0, had the rules file `E0 40 E0 20` and `.RWZ` in the application data folder. The code passes the string's address to the same test ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+
 **For a reader or writer.** On a double-byte code page, the name of Outlook 97's rules file can differ from the profile's name in more characters than [Storage §3](Storage.md#3-outlook-97s-rules-file) lists.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round".
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
 ## 36. Outlook 98's client-only warning has mismatched quotes
 
@@ -524,3 +591,24 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 **For a reader or writer.** The rule is stored as any custom action is; the failure comes only when the rule runs on a message.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98).
+
+## 38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it
+
+**Versions.** Outlook 98. Later versions weren't checked.
+
+**What happens.** To save its rules file, Outlook 98 puts its own `#NET FOLDERS#` rule at the head of the window's rules ([Storage §4](Storage.md#4-outlook-98s-rules-file)). When the save fails, because the file is read-only, another program has it open or the disk is full, the window stays open or is opened again with that rule still at the head. The list's rows and check boxes don't change, so each row now stands for the rule that was above it. The first row is described as `#NET FOLDERS#`'s, "Apply this rule after the message arrives" with "(none)" twice.
+
+The next Export Rules or OK takes each rule's on/off state from the row at its new place:
+
+* `#NET FOLDERS#` takes the state of the first rule. Export Rules writes the rule, which it normally leaves out. In Outlook's own file it is turned off, as usual.
+* Each other rule takes the state of the rule below it.
+* The last rule has no row, and is written with Enabled `3` ([Rules §5.1](Rules.md#51-ruleheader)).
+
+**Checked.** This was seen by running Outlook 98:
+
+* With a read-only file, OK failed for "Second", turned off, above "Renamed", turned on. The file was then made writable, and the rules exported and saved. Both files have `#NET FOLDERS#` turned off, "Second" turned on and "Renamed" with Enabled `3`.
+* A rule that was on, with 7 copies that were off, was saved on a full disk. Room was made and the rules exported. The export has `#NET FOLDERS#` turned on, the first rule and all but the last copy turned off, and the last copy with Enabled `3`.
+
+**For a reader or writer.** Treat every value of Enabled except `0` as on. A file from Outlook 98 whose last rule has Enabled `3` was saved after a failed save, and its other rules' on/off states may be another rule's.
+
+**Evidence.** [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures).

@@ -204,24 +204,24 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 |---|---|
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
-| [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-cant-test-some-form-fields) | Ran it |
-| [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-loses-a-custom-actions-export-number) | Ran it |
+| [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
+| [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number) | Ran it |
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§20 Outlook 97 saves a number it refuses](OutlookBugs.md#20-outlook-97-saves-a-number-it-refuses) | Ran it |
-| [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-loses-an-unfinished-criterion-it-offers-to-finish) | Ran it |
-| [§22 Outlook 97 crashes modifying a rule with no event](OutlookBugs.md#22-outlook-97-crashes-modifying-a-rule-with-no-event) | Ran it |
+| [§20 Outlook 97 saves a number it refuses](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§22 Outlook 97 crashes modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 | [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
-| [§26 Outlook 97 starts with no rules when another program has its rules file open](OutlookBugs.md#26-outlook-97-starts-with-no-rules-when-another-program-has-its-rules-file-open) | Ran it |
-| [§27 Outlook 97's Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-outlook-97s-export-rules-and-import-rules-misreport-file-errors) | Ran it |
-| [§28 Outlook 97 turns rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-turns-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§26 Outlook 97 starts with no rules when another program has its rules file open](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
+| [§27 Outlook 97's Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 turns rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
-| [§30 Outlook 97 stops converting and reading back server rules at one it can't copy](OutlookBugs.md#30-outlook-97-stops-converting-and-reading-back-server-rules-at-one-it-cant-copy) | Ran it |
+| [§30 Outlook 97 stops converting and reading back server rules at one it can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 loses a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
 | [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
-| [§34 Outlook 97 doesn't save its rules file when it can't write its profile section](OutlookBugs.md#34-outlook-97-doesnt-save-its-rules-file-when-it-cant-write-its-profile-section) | Ran it |
-| [§35 Outlook 97 can split a double-byte character in its rules file's name](OutlookBugs.md#35-outlook-97-can-split-a-double-byte-character-in-its-rules-files-name) | Ran it |
+| [§34 Outlook 97 doesn't save its rules file when it can't write its profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
+| [§35 Outlook 97 can split a double-byte character in its rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 and 98](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98) | Ran it |
 
 ## 2. Outlook 98
