@@ -108,10 +108,10 @@ Each condition is a test on the message being processed. Exceptions are tested a
   * A condition with several words matches when any one of them is there.
 * **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match, and `0x00E9` matches every message.
   * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use only the recipient table. They don't use `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or `PR_MESSAGE_RECIP_ME`.
-  * Three conditions give a different result on the client than on the server: the size bounds (`0x00E0`) are inclusive on the client only, the date span (`0x00E1`) is compared in UTC on the client ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-2003-2007-and-2016-compare-the-date-span-in-utc)), and words in the message header (`0x00E8`) must have the same case on the client only.
+  * Three conditions give a different result on the client than on the server: the size bounds (`0x00E0`) are inclusive on the client only, the date span (`0x00E1`) is compared in UTC on the client ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2010-and-2016-compare-the-date-span-in-utc)), and words in the message header (`0x00E8`) must have the same case on the client only.
 * **Outlook 2003** has the same tests as Outlook 2002 for the conditions on the user, on addresses and on the date span, with the same three differences from the server. A fourth is in its new condition on meeting invitations ([`0x00F1`](Elements/0x00F1.md#running)).
 * **Outlook 2007** adds tests for its new conditions, each described on its page.
-* **Outlook 2010** has the same tests as Outlook 2007.
+* **Outlook 2010** has the same tests as Outlook 2007, except that the Net Folders condition ([`0x00E7`](Elements/0x00E7.md)) never matches.
 * **Outlook 2013** is the same as Outlook 2010, except for `0x00ED` ("with a relevance *in a specific range*").
 * **Outlook 2016** puts every condition into the same groups as Outlook 2013, but no longer tests the InfoPath form type.
 * **Outlook 2019–2024** are the same as Outlook 2016. Microsoft 365 tests every condition as Outlook 2024 does, and converts the time in the same way.
@@ -131,7 +131,10 @@ The actions collect their changes to the message and save them together. Each ac
 * **Outlook 2002**: `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error. "Redirect it to" (`0x0144`) and "have server reply using" (`0x0146`) fail with "This action is not available in the current mode.", because only the server can carry them out.
 * **Outlook 2003** adds `0x014F` and `0x0150`. Its actions without a handler do nothing and report no error. "Redirect it to" (`0x0144`) fails with "The redirect action is not currently supported with Run Rules Now.", and "have server reply using" (`0x0146`) runs like "reply using *a specific template*" (`0x012F`).
 * **Outlook 2007** adds `0x0151` and `0x0152`. Otherwise it is as Outlook 2003: its actions without a handler do nothing and report no error, and "redirect it to" (`0x0144`) fails with the same message. The flag actions leave the flag's status and its reminder alone on a meeting request or cancellation.
-* **Outlook 2010** adds `0x0153`. `0x0134`, `0x0135` and `0x013D` still have no handler.
+* **Outlook 2010** adds `0x0153`. `0x0134`, `0x0135`, `0x013D`, `0x0140`, `0x014D` and `0x014E` have no handler, and do nothing without an error ([§5](#5-errors)). "Redirect it to" (`0x0144`) fails with Outlook 2007's message.
+  * Forwarding, forwarding as attachment, printing, permanently deleting, the New Item Alert window, scripts and part of the category actions run on Outlook's main thread. If Outlook is closing, they aren't carried out, and that doesn't count as an error.
+  * "Print it" (`0x0148`) skips a message whose rights don't allow printing, without an error.
+  * The category actions (`0x0133`, `0x0152`) also change the categories of the calendar item that belongs to a meeting request.
 * **Outlook 2013** no longer runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) or "add *number* to relevance" ([`0x0145`](Elements/0x0145.md)), and runs the other actions as in Outlook 2010.
 * **Outlook 2016–2024** run every action as Outlook 2013 does. Microsoft 365 sends every action to the same case as Outlook 2024.
 
@@ -140,7 +143,7 @@ The actions collect their changes to the message and save them together. Each ac
 When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running.
 
 * Outlook 2010 posts the update to its main thread when needed.
-* An action that has no handler does nothing in Outlook 2003 and 2007, and reports no error. Both have a message for this case, but give it only for an action marked server-only, and no such action is without a handler. Outlook 2010 and 2013 have the message too, and when they give it wasn't checked. Outlook 97 skips the action without an error ([`0x0140`](Elements/0x0140.md#running)).
+* An action that has no handler does nothing in Outlook 2003, 2007 and 2010, and reports no error. They have a message for this case, but give it only for an action they may not use, and no such action is without a handler. Outlook 2013 has the message too, and when it gives it wasn't checked. Outlook 97 skips the action without an error ([`0x0140`](Elements/0x0140.md#running)).
 
 How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over time:
 

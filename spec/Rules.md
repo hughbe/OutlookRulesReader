@@ -130,7 +130,7 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
   * Outlook 97 keeps the file in the Windows directory instead, at `<Windows directory>\<ProfileName>.rwz`, and makes the profile name a safe file name first ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
   * Outlook 98 was run, and kept its file at `%APPDATA%\Microsoft\Outlook\<ProfileName>.RWZ`. Its own copy has the layout of its exports, with a turned-off rule named `#NET FOLDERS#` first, except in a copy saved with "Update Exchange server" set to Manually ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
   * Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)).
-  * When a store has no rules message yet, Outlook 2002, 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules ([Storage §1](Storage.md#1-the-rules-message)).
+  * When a store has no rules message yet, Outlook 2002, 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules of its own ([Storage §1](Storage.md#1-the-rules-message)).
 
 Users can also export rules to a `.rwz` file and import them again. Outlook 97 exports and imports only its bare G0 layout ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)). When exporting, Outlook 2003 and later offer to write the file in the current format or in a format for Outlook 2002, 2000 or 98 ([§9.4](#94-exporting-to-older-formats)):
 
@@ -265,7 +265,7 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. **[Inferred]** Later versions write the same bytes. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2010 writes the same bytes. **[Inferred]** So do the other later versions. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ### 2.2 String
 
@@ -333,7 +333,7 @@ How Outlook handles tags:
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 2000–2013 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking the name, and they treat **any** other tag as a reference to `CRuleElement`.
 * **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
-* **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Their own readers would then misread it: Outlook 2010 doesn't accept that tag when reading. No sample contains one.
+* **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Outlook 2002 to 2010 then refuse the file when they read it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)). No sample contains one.
 
 ### 2.6 GUID
 
@@ -398,7 +398,7 @@ How each version of Outlook recognises a stream:
 * **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102. Run, it imported Outlook 97's export of every element with every value, including the document properties' MatchIfMissing, which only streams of version 970102 or later have ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
-* **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Some G0 files start with a lower value, and it can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-2003-and-2007-cant-load-some-outlook-97-files)). Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
+* **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Some G0 files start with a lower value, and it can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files)). Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
 * **Outlook 2003** does the same with 1100000 in place of 1000000: any stamp above 1100000 is read with the Outlook 2003 layout and kept as 1100000. It can't load the same G0 files.
 * **Outlook 2007** does the same with 1200000. It can't load the same G0 files.
 * **Outlook 2010–2024** do the same with `0x140000`: a G0 stream is read as 970102, and any stamp above `0x140000` is read with the Outlook 2010 layout, which is the Outlook 2002 layout. So Outlook 2013–2024 read a stream stamped `0x150000` with that layout too.
@@ -1109,7 +1109,7 @@ The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2
 
 * **Outlook 2002**'s Export Rules offers three: "Rules Wizard rules (\*.rwz)" writes the stamp at WriterVersion's index ([§9.1](#91-version-words)), "Outlook 2000 Compatible Rules Wizard rules" writes 980413, and "Outlook 98 Compatible Rules Wizard rules" writes 970812.
 * **Outlook 2003–2024** offer four: "Rules Wizard rules (\*.rwz)", and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812). With an unknown WriterVersion, the first gives stamp 0, the G0s layout ([§3.5](#35-version-0-streams-g0s)).
-* **Outlook 2010–2024** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. The file-type names are no longer in Outlook's own resources; the dialog takes them from Office's shared strings.
+* **Outlook 2010–2024** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. Outlook 2010 still has the file-type names in its own `OUTLLIBR.DLL`. Where later versions keep them wasn't checked.
 
 **Checking descriptions first.** In Outlook 2007–2024, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
 

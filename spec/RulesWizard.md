@@ -82,7 +82,7 @@ Later versions add tests that hide or refuse elements:
   * Outlook 2002's wizard leaves these two actions out when the store has no Exchange server rules, unless the rule already has them. When Outlook 2002 itself runs a rule with one of them, the action fails with "This action is not available in the current mode."
   * Outlook 2003's wizard leaves them out even when the rule already has them. It uses the test in more places: Run Rules Now doesn't list a rule with one of them when the store has no Exchange server rules, and the wizard's first page would leave out a template with one, but no template has one. When Outlook 2003 itself runs a redirect, it fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`).
   * Outlook 2007 does as Outlook 2003 does. It also refuses to change the value of one of them with "This action is not available in the current mode.", and to turn on a rule that has one with "This rule is not available in the current mode."
-  * Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST.
+  * Outlook 2010 does as Outlook 2007 does, so it also leaves them out when the rule already has them. Outlook 2013 hides them when the store has no Exchange server rules, such as a PST.
   * Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions.
   * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
 * **Availability.**
@@ -102,7 +102,7 @@ The rule-set mask exists in Outlook 2003 and 2007. Each of Outlook 2003's elemen
 
 **[Inferred]** Bit `0x1` marks rules that run on the server: no element there depends on the computer, and `0x014D` ("have server reply using *a specific message*") is the only element whose event mask is `0x2`, the event bit that is **[Inferred]** meant for "after the server receives the message". Nothing in Outlook 2003 or 2007 supports this guess, though, and the Out of Office rules don't explain it ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Rules Appendix A](Rules.md#appendix-a-open-questions)).
 
-Outlook 2010 removes the rule-set mask. Its definitions still have the field, but it is `0` in every one and is no longer used: no element is dropped when loading, and the two elements with mask `1`, `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), are gone. So the whole mechanism, and with it any use of bit `0x1`, is gone. Outlook 2013 is the same.
+Outlook 2010 removes the rule-set mask. Its definitions still have the field, but it is `0` in every one and is no longer used: no element is dropped when loading, and the two elements with mask `1`, `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), are gone. So the whole mechanism, and with it any use of bit `0x1`, is gone. Outlook 2013 is the same. Outlook 2010 still links the elements tied to this computer to "on this computer only" (`0x00EF`), without testing a mask ([§3](#3-dialogs-by-version)).
 
 ## 2. Filling in parameters
 
@@ -226,9 +226,34 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * **Run Rules Now (2330):** adds Select All and Unselect All.
 * **New Item Alerts (2321)** becomes "New Mail Alerts".
 * **Retention policies:** new dialogs "Retention Policies" (3663) and "Add or Remove Retention Policies" (1361), used outside the Rules Wizard; the rule's parameter text is "retention policy".
-* **Wording:** "people or distribution list" becomes "people or public group", the Out of Office condition becomes "which is an automatic reply", and "on this machine only" becomes "on this computer only". The blank-rule templates become "Apply rule on messages I receive" and "Apply rule on messages I send", and the template "Delete a conversation" is gone.
+* **Wording:** "people or distribution list" becomes "people or public group", the Out of Office condition becomes "which is an automatic reply", and "on this machine only" becomes "on this computer only". The blank-rule templates become "Apply rule on messages I receive" and "Apply rule on messages I send".
 * **Removed:** the junk-mail texts ("from senders on my %s", "suspected to be junk e-mail or from %s", "containing adult content or from %s", "Do not search message for commercial or adult content" and the three list names), and the string table entry "Rules Wizard". The dialogs are still titled "Rules Wizard", and "Select Custom Action" (2309) is still there.
-* **Export file types** are no longer in `OUTLLIBR.DLL` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
+* **Templates.** The first page offers nine templates, all for received messages, and the two blank rules. "Delete a conversation" is gone, each template has an example text, and the five that move messages also have "stop processing more rules" (`0x0142`).
+
+  | Group | Template | Elements |
+  |---|---|---|
+  | Stay Organized | Move messages from someone to a folder | `0x00CB`, `0x012C`, `0x0142` |
+  | | Move messages with specific words in the subject to a folder | `0x00CD`, `0x012C`, `0x0142` |
+  | | Move messages sent to a public group to a folder | `0x00CC`, `0x012C`, `0x0142` |
+  | | Flag messages from someone for follow-up | `0x00CB`, `0x0151` |
+  | | Move Microsoft InfoPath forms of a specific type to a folder | `0x00F4`, `0x012C`, `0x0142` |
+  | | Move RSS items from a specific RSS Feed to a folder | `0x00F5`, `0x012C`, `0x0142` |
+  | Stay Up to Date | Display mail from someone in the New Item Alert Window | `0x00CB`, `0x0130` |
+  | | Play a sound when I get messages from someone | `0x00CB`, `0x0136` |
+  | | Send an alert to my mobile device when I get messages from someone | `0x00CB`, `0x012E` |
+
+  The InfoPath template is there only when InfoPath is available.
+* **A public group as the sender.** When a name chosen for "from *people or public group*" is a public group of the Exchange address book, Outlook asks "To filter messages you receive as a member of a public group, we recommend using a 'sent to' condition. A 'from' condition will apply the rule to all messages received from any member of the public group. Do you want to remove public groups from this condition?" Yes leaves the groups out.
+* **A contact group.** The question is now "'*name*' is a contact group that may not be used with this feature. Would you like to use the individual members of '*name*' instead?", in a plain Yes and No message. The dialog "Add Personal Distribution List" (2320) is gone.
+* **The client-only warning** comes when the store the rules are kept in has Exchange server rules. Outlook 2007 goes by whether the profile has the Exchange service.
+* **The question about "stop processing more rules"** comes for any kind of store, but not while Outlook works offline.
+* **The question about a folder that doesn't support Unicode** comes for a rule of any version. Outlook 2007 asks it only at version 1000000 or later.
+* **"On this computer only"** (`0x00EF`) is added to a rule with "play a sound", "start application", "run a script", an account element or an address book element. It is also added with a move or copy to a folder in another store than the rules' own ([FolderParameter](Parameters/FolderParameter.md)), and with a recipient whose address type is `MOBILE`.
+* **HTTP e-mail accounts.** The two messages that rules can't filter them are gone, and the account dialog lists every mail account.
+* **An error reading the server's rules** gives "There was an error reading the rules from the server. The format of the server rules was not recognized. …".
+* **Create Rule** refuses a message sent only to a public group with "To create a rule from this message, you must add a subject or at least one individual recipient. The rule can’t be based on a message sent only to a public group."
+* **Export file types** are still in `OUTLLIBR.DLL` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
+* The evidence is in [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element).
 
 **Outlook 2013.** Compared with Outlook 2010:
 

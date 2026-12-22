@@ -33,7 +33,7 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
 
-Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
+Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 

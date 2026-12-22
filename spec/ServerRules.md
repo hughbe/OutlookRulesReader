@@ -70,6 +70,8 @@ Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rul
 * **Old rules.** Outlook 98 removes them by position, as Outlook 97 does. Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice. Against a server whose table kept its rows while it was open, it removed them all, and each rule was there once ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). Which of the two Exchange 5.5 did isn't known ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 * **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). It was there also when nothing else had been uploaded, with Manually. Its `PR_RULE_STATE` was `ST_EXIT_LEVEL` without `ST_ENABLED`, its restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, and its one action `OP_DEFER_ACTION` with the byte `"1"`. Its provider data was version `970812` with the rule after it. Which step writes it wasn't found.
 
+In Outlook 2007 and 2010, a rule the server refuses gets a second try (read from the code). Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one, and then sends the refused rule again ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). If it is refused again, Outlook turns it off.
+
 ### 2.1 Provider data
 
 | Offset | Size | Field |
@@ -364,10 +366,11 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * `PR_SENDER_NAME`, `PR_DISPLAY_NAME` and `PR_RECIPIENT_TYPE` restrictions are skipped.
   * Other `PR_MESSAGE_FLAGS` tests ask for `0x00DD`, which isn't in the definition tables.
   * Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`).
-  * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back, and nothing produces `0x00CF` ("with *specific words* in the subject or body") here.
+  * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back.
   * A content test of `PR_SEARCH_KEY` (`0x300B0102`) in a recipient subrestriction becomes `0x00E5` ("with *specific words* in the recipient's address").
 * **Outlook 2007** makes `0x00E5` from the same test. Each element's page says what gives it.
-* **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole, and put "(changed): " before its name when the condition was too complex, or "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
+* **Outlook 2002, 2003, 2007 and 2010** turn a `RES_OR` with as many tests of the subject as of the body, and no others, into `0x00CF` ("with *specific words* in the subject or body"). They first ask whether to import a rule that searches for several words or phrases, because it can't be used with earlier versions of Outlook. With No, the condition isn't made.
+* **Outlook 2003, 2007 and 2010** turn off an Inbox Assistant rule they can't convert whole, and put "(changed): " before its name when the condition was too complex, or "(failed): " otherwise. Outlook 2007 and 2010 then go on with the other rules, and say "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
 * **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"), raising the rule to 1200000.
   * An `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`.
   * In one case they also take Flags from offset `0x18` of the provider data ([Rules §5.2](Rules.md#52-rule-flags)).
