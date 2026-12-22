@@ -79,7 +79,8 @@ Later versions add tests that hide or refuse elements:
   * Outlook 2016's later updates (16.0.5149.1000 was studied) also refuse "start application" and "run a script" unless unsafe actions are allowed, so their wizard no longer offers them, even in a rule that already contains them ([Running §6](Running.md#6-unsafe-actions)).
   * Outlook 2019–2024 do the same.
 * **Server-only actions.** Outlook 2000 already offers redirect (`0x0144`) and server reply (`0x0146`) only when the store has Exchange server rules, with a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`).
-  * Outlook 2002 and 2003 never use it.
+  * Outlook 2002's wizard leaves these two actions out when the store has no Exchange server rules, unless the rule already has them. When Outlook 2002 itself runs a rule with one of them, the action fails with "This action is not available in the current mode."
+  * Outlook 2003 has the same test. Where it is used wasn't looked at.
   * Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST.
   * Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions.
   * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
@@ -114,7 +115,7 @@ Outlook 2010 removes the rule-set mask. Its definitions still have the field, bu
   * Outlook 2007–2013 also record the property's place in the table. In Outlook 2010 and 2013, names the user types in get `0`, and the dialog gets IDs for all 52 names (26 properties under both names) with `GetIDsFromNames` and `MAPI_CREATE`.
 * **Outlook 2016–2024 and Microsoft 365**: the dialog works as in Outlook 2013 ([Decompilation §15.3](Decompilation.md#153-definitions-and-parameters)).
 
-**Scripts** ([ScriptParameter](Parameters/ScriptParameter.md)). Outlook 2003's "select script" dialog lists the procedures from a list Outlook reads from its VBA project. Each entry has two strings of up to 255 characters, and choosing one copies the first into Name and the second into Function. The dialog finds the current choice by comparing Name. With no procedures, it clears both strings.
+**Scripts** ([ScriptParameter](Parameters/ScriptParameter.md)). Outlook 2003's "select script" dialog lists the procedures from a list Outlook reads from its VBA project. Each entry has two strings of up to 255 characters, and choosing one copies the second into Name and the first into Function. The dialog finds the current choice by comparing Name. With no procedures, it clears both strings. Outlook 2002's dialog does the same.
 
 ## 3. Dialogs by version
 

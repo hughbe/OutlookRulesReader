@@ -45,7 +45,7 @@ The user doesn't choose it: Outlook adds the condition itself.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–2000 | Not in this version |  |
-| Outlook 2002 | Not checked |  |
+| Outlook 2002 | Read the code | It has no dialog and nothing to edit. The value is this computer's ID, set when the condition is added to a rule. Importing a rules file replaces the file's ID with this computer's ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003–2007 | Read the code | In a rule set without bit `0x1`, Outlook adds the condition to a rule with an element tied to this computer ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
 | Outlook 2010–Microsoft 365 | Not checked |  |
 

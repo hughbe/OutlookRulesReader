@@ -48,7 +48,8 @@ The user writes the reply in a message window. Outlook 2000 stores the reply as 
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
 | Outlook 2000 | Ran it | Clicking the underlined words of `0x0146` opens a message window, where the user writes the reply. Closing it and answering Yes to "Do you want to save changes?" stored a 70-byte MessageEntryID and the reply's subject, "Away", as Name ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Not checked |  |
+| Outlook 2002 | Read the code | Outlook creates a message in the Inbox and opens it for the user to write the reply, or opens the one the rule already has. After it is saved, the parameter gets its entry ID, and its subject as Name, or "[No Subject]" when it is empty. Closing a new one without saving deletes the message and clears the value. Closing one the rule already had without saving changes nothing ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

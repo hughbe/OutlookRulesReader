@@ -50,6 +50,9 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [6.4 Running client rules](#64-running-client-rules)
   * [6.5 Rules Wizard UI](#65-rules-wizard-ui)
   * [6.6 Outlook Express rule import](#66-outlook-express-rule-import)
+  * [6.7 Running its load and save functions](#67-running-its-load-and-save-functions)
+  * [6.8 Where the rules are kept](#68-where-the-rules-are-kept)
+  * [6.9 Evidence for each element](#69-evidence-for-each-element)
 * [7. Outlook 2003](#7-outlook-2003)
   * [7.1 Format](#71-format)
   * [7.2 Definitions and parameters](#72-definitions-and-parameters)
@@ -531,7 +534,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2016]** Outlook 2016 is the same (definition unchanged; case `0x140FFF877`, which calls the assertion helper `0x140254FE0` and then the default case).
 * **`0x00EE` ("through the *specified* account").** Added in Outlook 2000 **[O2000]**. Offered only for incoming mail until Outlook 2002 allowed it on sent mail too **[O2002]**.
 * **`0x00EF` ("on this computer only").** Added in Outlook 2002 (parameter kind `0x21`) **[O2002]**.
-* **`0x00F0` ("sender is in *specified* Address Book").** Added in Outlook 2002 (kind `0x22`) **[O2002]**. Requires `0x00EF` ("on this computer only").
+* **`0x00F0` ("sender is in *specified* Address Book").** Added in Outlook 2002 (kind `0x22`) **[O2002]**. Outlook 2003 to 2007 add `0x00EF` ("on this computer only") with it. Outlook 2002 doesn't ([§6.9](#69-evidence-for-each-element)).
 * **`0x00F1` ("which is a meeting invitation or update").** Added in Outlook 2003 **[O2003]**.
 * **`0x00F3` ("which is an *Alert E-mail*").** Added in Outlook 2003 (parameter kind `0x26`) **[O2003]**. Created only from an Office alert source. **[O2007]** Still kind `0x26`. **[O2010–2024]** Parameter kind `0x25` in Outlook 2010–2024; Outlook 2010 renumbers the kinds above `0x23` ([§9.2](#92-definitions-and-parameters)).
 * **`0x00F4` ("of the *specific* form type (InfoPath)").** Requires InfoPath. Added in Outlook 2007 (parameter kind `0x29`: Reserved, String, String8) **[O2007]**.
@@ -1010,7 +1013,7 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 **[O98–2002]** The client test doesn't read the parameter.
 
 * For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") it checks that the message's junk-mail property (`0x1083`, `PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2` (Outlook 98: `0x6E76FD4E`; Outlook 2002: `0x34AB3521`, tag array `0x34BA2988`).
-* `0x00E9` ("from senders on my *Exception List*") matches every message in Outlook 98 and 2000, and never matches in Outlook 2002 ([§2.7](#27-elements)).
+* `0x00E9` ("from senders on my *Exception List*") matches every message in Outlook 98, 2000 and 2002 ([§2.7](#27-elements)).
 * Outlook reads the junk-mail property (`0x1083`) from the message with `GetProps`, using the same static list as the other properties (Outlook 98: `0x6E4083F2`, list `0x6E84CE10`), so it is a property stored on the message.
 * **[O98]** The junk filter writes it, with the tag taken from that list. `OUTLAS.DLL` calls a method of an object that Outlook gives it (`OUTLLIB.DLL` `0x6E77C5A9`), which sets item `0x30` of the property list at `0x6E84CE14`, whose tag is `0x10830003`. The call was seen in a run ([§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)).
 
@@ -1129,7 +1132,7 @@ The plain String class. Outlook 2003's hidden action `0x014D` ("have server repl
 * **[O2002]** Read and written as described above. The script action (`0x34AA0CDE`) opens the message as an Outlook item (`0x34AA07A0`), gets the text through parameter method `+0x18` (`0x34AB13C0`), which returns Name (`+0x14`, the first String the serializer `0x34AB1381` writes), runs it through VBA (`0x348A4C76`), and on failure reports error `0x1E025C` quoting it, as Outlook 2003 does.
 * **[O2003]** Read and written as in Outlook 2002 ([§7.1](#71-format)). The name is not split between the two strings. The parameter object (kind `0x23`, vtable `0x30125330`) holds Name at `+0x14` and Function at `+0x8`, and serializes them in that order (`0x3060FB69`).
 * **Running it.** The script action (`0x305FCE68`) gets the text through the element (`0x3061EB3E`, parameter method `+0x10` = `0x3060023A`), which returns Name only, and calls VBA with it (`0x303F11A7`). If that fails, the error (`0x1E025C`) quotes Name.
-* **Choosing it.** The "select script" dialog (`0x3060FEB0`) lists the procedures from a list Outlook reads from its VBA project (`0x303F14E6`). Each entry has two strings of up to 255 characters, and choosing one (`0x3060FD1B`) copies the first into Name and the second into Function. The current choice is found by comparing Name. With no procedures, both strings are cleared (`0x3060FB55`).
+* **Choosing it.** The "select script" dialog (`0x3060FEB0`) lists the procedures from a list Outlook reads from its VBA project (`0x303F14E6`). Each entry has two strings of up to 255 characters, and choosing one (`0x3060FD1B`) copies the second (entry `+0xC`) into Name (`+0x14`) and the first (entry `+0`) into Function (`+0x8`). Outlook 2002's `0x34AB1343` does the same. The current choice is found by comparing Name. With no procedures, both strings are cleared (`0x3060FB55`).
 
 **[O2007]** Read and written as in Outlook 2002 ([§8.1](#81-format)). The script action (`0x303A9FA0`) opens the message as an Outlook item (message method `+0xB4`), gets the text through the element (`0x30650F3F`, parameter method `+0x10`) and runs it; on failure it reports error `0x1E025C`, as Outlook 2003 does.
 
@@ -1232,7 +1235,7 @@ Supports [Running rules](Running.md), [Exchange server rules](ServerRules.md), [
 **The definitions' extra fields** ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
 
 * **The flag at `+0x20`: "the wizard may offer this element"** ([§3.1](#31-element-definitions)). Outlook 97–2000 never read it.
-  * In Outlook 2002 and 2003, a search of every virtual call made on a definition reached through an element or the ID lookup (`0x306335E1`) found only one reader: Outlook 2003 reads `+0x20` to build the description of `0x00F3` ("which is an *Alert E-mail*"), the one element where it is `0` (getter at vtable slot `0x4` of the definition class `0x30126BB0`, called at `0x30621993`).
+  * In Outlook 2002 and 2003, a search of the virtual calls made on a definition reached through an element or the ID lookup (`0x306335E1`) found one reader: Outlook 2003 reads `+0x20` to build the description of `0x00F3` ("which is an *Alert E-mail*"), the one element where it is `0` (getter at vtable slot `0x4` of the definition class `0x30126BB0`, called at `0x30621993`).
   * Outlook 2010 and 2013 copy `+0x20` into the definition object (`+0x1C`; Outlook 2013: `0x570C2B`) and read it in definition slot `+0x4` (Outlook 2010: `0x30A2C259`; Outlook 2013: `0xEF9986`).
   * That method returns true when the flag is clear, which is only `0x00F3`'s case, and for the InfoPath elements (`0x00F4`, `0x0218`) when InfoPath isn't available; Outlook 2013's also returns true for `0x013F` ("perform *a custom action*").
   * So `+0x20` means "the wizard may offer this element", and slot `+0x4` says when it may not.
@@ -1243,7 +1246,7 @@ Supports [Running rules](Running.md), [Exchange server rules](ServerRules.md), [
   * **[O2019]** Outlook 2019's hide test (`0x141586670`) is the same as Outlook 2016's, and its element list (`0x141597B78`) asks the same two methods in the same order ([§12.3](#123-definitions-and-parameters)).
   * **[O365]** Microsoft 365's hide test (`0x141B79A40`) has the same logic as Outlook 2024's, and its definition records are byte-identical to Outlook 2024's ([§15.3](#153-definitions-and-parameters)).
 * **The field Outlook 2002 added: server-only actions** ([§6.2](#62-definitions-and-parameters)).
-  * The same search found no caller of its getter (Outlook 2003: definition object `+0x24`, vtable slot `0xC`, `0x30632403`) in Outlook 2002 or 2003, so neither version uses it.
+  * In Outlook 2002 and 2003 the definition's availability method calls its getter through the definition's own vtable (Outlook 2002: getter `0x34ACD593`, method `0x34ACC1AD`; Outlook 2003: definition object `+0x24`, getter `0x30632403` in vtable slot `0xC`, method `0x30632356` in slot `0x10`). With a non-zero argument the method refuses the elements whose field is set. The callers in Outlook 2003 weren't followed.
   * Outlook 2010 and 2013 still set it only for `0x0144` ("redirect it to *people or public group*") and `0x0146` ("have server reply using *a specific message*"); its getter is slot `0x14` of the definition class (`0x3010E2DC`, which is shared with other classes by folding; Outlook 2013: `0x45578E`).
   * In Outlook 2010 and 2013 the getter's caller is slot `+0x18`, the "may this element be used" check (Outlook 2010: `0x30A2C1AB`; Outlook 2013: `0xEF99F8`, call at `0xEF9A0C`): with a non-zero argument it refuses the elements whose field is set.
   * The wizard's element lists pass a flag of the wizard object (`+0x914`, set when the wizard is created, Outlook 2013: `0xF25103`).
@@ -2292,7 +2295,7 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
   * No other action gets a server action.
   * While building, Outlook asks each element whether it can run on the server (element method `+0x18`, from the definition's client-only flag). It skips a client-only element and marks the rule as needing the client (`0x6E776EF5`).
   * After the loop, a rule that needs the client gets its whole action list replaced by a single deferred action (`0x6E776F16`): its server actions are dropped and Outlook runs the rule itself when the deferred action arrives.
-  * Outlook 2002 instead keeps the server actions alongside the deferred action ([§6.3](#63-exchange-server-rules)).
+  * Outlook 2002 does the same, except for its Download Options rule ([§6.3](#63-exchange-server-rules)).
   * A rule with no condition gets a restriction that matches every message: `PR_MESSAGE_CLASS` exists.
 
 ### 4.2 Exchange server rules
@@ -2654,7 +2657,7 @@ An English Outlook 2000 CD (part number X04-85647) has a different build, `OUTLL
 
 The English build was run in the same x86 emulator as Outlook 97 and 98 (§3.6, §4.5), inside Outlook 2000 as its Windows Installer package installs it for Corporate or Workgroup mail support on Windows NT 4.0. It used the MAPI and Exchange client from the CD (`MSMAPI32.DLL`, `MSPST32.DLL`, `CONTAB32.DLL`, `EMSMDB32.DLL`, `EMSABP32.DLL`, `EMSUI32.DLL`), against the same model of an Exchange server. The custom action was Microsoft's `AdContac.dll`. The machine's clock started at 1 January 1996, 00:00.
 
-No product key was used. Office's licence verification therefore said "Required registry information is missing and this application cannot run." at every start, and `MSO9.DLL` ended Outlook some time later. That ended this round's one case with "have server reply using *a specific message*" (`0x0146`) before its export. The second round's case has a file ([§5.3](#53-running-rules-and-the-exchange-server)).
+No product key was used. Outlook 2000 asks for one on its first start and ends when it isn't given (`TerminateProcess(1)` in `MSO9.DLL`, which returns to `0x30CD0EDA`), so the runs didn't use an unregistered copy. The Windows Installer model reported a made-up registration instead: a user name and the product ID `50609-000-0000000-00000`, whose digits after the first group are all `0`. Every Outlook 2000 result in this section and in [§5.3](#53-running-rules-and-the-exchange-server) depends on it. Office's licence verification still said "Required registry information is missing and this application cannot run." at every start, and `MSO9.DLL` ended Outlook some time later. That ended this round's one case with "have server reply using *a specific message*" (`0x0146`) before its export. The second round's case has a file ([§5.3](#53-running-rules-and-the-exchange-server)).
 
 **The corpus.** The first round has 138 cases with 274 files (`Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)): each element the wizard offers alone in a rule, the types of rule on the first page, rules with no conditions, export and import, and the version stamps. 134 cases have Export Rules' file, all have Outlook 2000's own copy, and two also have a file exported as "Outlook 98 Compatible Rules Wizard rules". The four without an export ended with no rules in the window. This library reads every file and writes it back byte for byte.
 
@@ -2684,7 +2687,7 @@ No product key was used. Office's licence verification therefore said "Required 
 
 The corpus's second round ran the rules Outlook 2000 made: on mail that arrived, on mail it sent, and on the Exchange server. It ran the same build in the same emulator, against the same model of an Exchange server as §5.2, with Internet Explorer 5's `MLANG.DLL` (5.00.2314.1000) from the same CD added. It has 204 cases, each with Export Rules' file and Outlook 2000's own copy, 408 files in all ([list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). Its cases in Conditions, Actions, Exceptions and SentRules have names with `Run_`; RulesInError, Server and OldBugs hold only second-round cases. Case names below leave out `Outlook2000_`. This library reads, and writes back byte for byte, all 408 files, and `Outlook2000CorpusTests` checks each case's rules against what was typed.
 
-**The licence verification.** As in §5.2, no product key was used and the check was left as it is. It ended Outlook in 335 sessions: an idle task (`0x30946E2D` in `MSO9.DLL`, through `0x30AD7BA7` and `0x30CD0E95`) calls `TerminateProcess`, which returns to `0x30CD0EDA`. This shaped the cases and limits what they show:
+**The licence verification.** As in §5.2, no product key was used, Outlook was given the same made-up registration, and the check itself was left as it is. It ended Outlook in 335 sessions: an idle task (`0x30946E2D` in `MSO9.DLL`, through `0x30AD7BA7` and `0x30CD0E95`) calls `TerminateProcess`, which returns to `0x30CD0EDA`. This shaped the cases and limits what they show:
 
 * The rules were made and saved in one session, and the mail arrived in later ones, each started with the rules file, profile, server and Personal Folders file the one before left.
 * With Personal Folders as the default store, each of these sessions had one message and no export afterwards. The files are from the session that made the rules, so no file shows what a failed action does to a rule. RunError and Enabled after an action were read from Outlook's memory.
@@ -2748,11 +2751,13 @@ The corpus's second round ran the rules Outlook 2000 made: on mail that arrived,
 
 ## 6. Outlook 2002
 
-The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `OFFICE1.CAB` holds `OUTLLIB.DLL` (version of 7 March 2001), which contains the code, and `OUTLLIBR.DLL`, which holds the resources. Addresses below are in `OUTLLIB.DLL`.
+The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `OFFICE1.CAB` holds `OUTLLIB.DLL` (version of 7 March 2001), which contains the code, and `OUTLLIBR.DLL`, which holds the resources. Addresses below are in `OUTLLIB.DLL` (10.0.2627.1, base `0x345F0000`).
+
+Outlook 2002 itself hasn't been run. On its first start, Office asks for the product key, and without one `MSO.DLL` ends Outlook with `TerminateProcess(1)` before it logs on to MAPI. The call returns to `0x30D962F5`. That check was left as it is, so everything here was read from the code, except for [§6.7](#67-running-its-load-and-save-functions), where the functions that load and save rules were called on their own.
 
 ### 6.1 Format
 
-* **Header** (load `0x34AB9841`, save `0x34AB9CC9`). Same field order as before, plus WriterVersion and the ExtraData block ([Rules §4](Rules.md#4-rulesheader)). Unknown1, ServerRulesOutOfDate and ServerUpdateMode are read and discarded and written as `0`. Unknown2, Unknown3, ClearCategoriesRuleCreated, the two Inbox Assistant settings, ExtraData and the footer's Unknown are only loaded, saved and copied (`0x34AB9F95`). New profiles get Unknown2, Unknown3 and ClearCategoriesRuleCreated = `0`, both Inbox Assistant settings = `1` and stamp 1000000 (constructor `0x3463EA33`).
+* **Header** (load `0x34AB9841`, save `0x34AB9CC9`). Same field order as before, plus WriterVersion and the ExtraData block ([Rules §4](Rules.md#4-rulesheader)). Unknown1, ServerRulesOutOfDate and ServerUpdateMode are read and discarded and written as `0`. Unknown2, Unknown3, ClearCategoriesRuleCreated, the two Inbox Assistant settings, ExtraData and the footer's Unknown are only loaded, saved and copied (`0x34AB9F95`). New profiles get Unknown2, Unknown3 and ClearCategoriesRuleCreated = `0`, both Inbox Assistant settings = `1` and stamp 1000000 (constructor `0x3463EA33`). The version word of a new store's rules is `0x000F4240`, stamp 1000000 with index 0 (`0x3463DFC4`). Loading a saved rules message raises the index to 3 (`0x34AB98F2`–`0x34AB990F`).
 * **Version words** (table at `0x347B6890`: 970102, 970812, 980413, 1000000, 1100000, 1200000, 1300000). Both WriterVersion and each rule's VersionStamp hold a stamp in bits 0–23 and a table index in bits 24–31.
   * `0x34AB9648` reads the stamp at a word's index, `0x34AB960D` and `0x34AB871F` set the index from a stamp, and `0x34ABA443` upgrades the rules and copies the result into every rule.
   * "Export Rules" (`0x34ABE0D0`) offers three file types:
@@ -2760,13 +2765,15 @@ The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores ra
     * "Outlook 2000 Compatible Rules Wizard rules" writes 980413;
     * "Outlook 98 Compatible Rules Wizard rules" writes 970812.
 * **Rule** (`0x34AB8768`). VersionStamp, Name, Enabled, RunError, ServerRule, Flags (from 970812), ServerRuleId and DataSize (from 1000000), then the elements. The rule's contents use the older of the stream's version and the rule's own ([Rules §5.1](Rules.md#51-ruleheader)). Rules newer than 1000000 are kept as unparsed bytes. Load and save of Outlook's own copy pass mode 0; in that mode the rule's VersionStamp and ServerRuleId are read and written whatever the version. Import (mode 2) clears ServerRuleId, and export (mode 4) leaves out rules that the target version can't hold.
+  * **The version check on export** (`0x34AB9656`). For a rule whose stamp is above the target's, Outlook puts the bare target stamp in the rule's version word (`0x34AB96A5`, `0x34AB9716`), asks each element whether it fits (`0x34AB9585`, element method `+0x1C`, definition's `0x34ACC0C0`) and puts the word back. The definition gets the rule's version from the table entry at the word's index (`0x34AB875A`), and a bare stamp has index 0, which is 970102. So any element that needs 980413 or more is refused, whatever the target ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). A rule whose stamp isn't above the target's isn't checked.
+  * **The stamp of an older rule.** The rule's contents are written at the older of the two versions (`0x34AB87A5`–`0x34AB87BB`), also on export. Import Rules copies the stamp of an imported rule (`0x34AB8BA3`), so a rule from an Outlook 97 file keeps 970102 and is written without its Flags, which start at 970812 (`0x34AB88BC`) ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 * **Element list** (`0x34ABA4B6`) and **element** (`0x34ABF690`). Unchanged from Outlook 2000, including writing at most one parameter at version 970812 and reading `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"). An unknown identifier fails the load.
 * **Strings** (`0x34AC3468`). UTF-16 from 1000000, ANSI below. Every String in this document uses it, including the address book and script names.
 
 ### 6.2 Definitions and parameters
 
 * **Definition tables** (44-byte records): item type `0x34665280`, conditions `0x346652B0` (31), actions `0x34665808` (32, with `0x0130` and `0x0133` listed twice), exceptions `0x34665D88` (25), event `0x346661D8`.
-  * The records gain a field at `+0x20`, set only for `0x0144` (redirect) and `0x0146` (server reply). **[Unknown]** its meaning: the definition class has a getter for it (vtable slot 2), but no caller was found.
+  * The records gain a field at `+0x20`, set only for `0x0144` (redirect) and `0x0146` (server reply), the two actions only the server can carry out. Its getter (`0x34ACD593`, vtable slot 2) is called by the definition's availability method (`0x34ACC1AD`), which refuses such an element when its argument isn't `0`. The wizard's lists and the code that runs an action both call that method ([§6.4](#64-running-client-rules), [§6.5](#65-rules-wizard-ui)).
   * The two older flags (record `+0x18` and `+0x24`) still have no reader.
   * New elements: `0x00EF` ("on this computer only"), `0x00F0` ("sender is in *specified* Address Book"), `0x014B` ("run *a script*"), `0x014C` ("mark it as read") and `0x0215` ("except if sender is in *specified* Address Book").
 * **Parameter factory** (jump table `0x34ACC6C8`, kinds 1–`0x23`). New kinds: `0x21` "on this computer only" (Reserved, GUID), `0x22` address book (Reserved, entry ID, String) and `0x23` script (Reserved, String, String). Every other kind keeps its layout.
@@ -2780,7 +2787,9 @@ The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores ra
 Server rules are built at `0x34AC6B1C`. Each condition becomes a MAPI restriction and each server action a MAPI action.
 
 * **Restriction.** Exceptions use the restriction of their matching condition (the condition's identifier + 300, or the pairs in [Rules §7.5](Rules.md#75-exceptions)), wrapped in `RES_NOT`. The rule's restriction is `RES_AND` of every condition and negated exception; a rule with just one becomes that restriction alone.
-* **Client part.** An element whose definition is client-only is left out of the server rule. The rule then starts with an `OP_DEFER_ACTION` action whose data is the one byte `"1"`, and the whole rule is embedded in its provider data ([§4](#4-outlook-98)). When the rule fires, Exchange delivers a deferred action message (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` and runs the client-only parts from the embedded copy. Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
+* **Client part.** An element whose definition is client-only is left out of the server rule. All the rule's actions are then replaced by one: the number of actions is set to 1 and `OP_DEFER_ACTION` is written over the first (`0x34AC71B6`). Only a rule with Flags `0x40` (Download Options) keeps its other actions. For a rule of stamp 1000000 or more, the whole rule is in the deferred action's data, and the provider data holds only the version, the ServerRuleId and the date (`0x10` bytes, or `0x1C` with the Flags at `0x18`) (`0x34AC71CD`–`0x34AC71ED`). For a rule below 1000000, the data is the one byte `"1"` and the whole rule is in its provider data ([§4](#4-outlook-98)). When the rule fires, Exchange delivers a deferred action message (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` and runs the client-only parts from the embedded copy. Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
+* **Handling a deferred action message** (`0x34AA4525`). Outlook carries out an `OP_MOVE` or `OP_COPY` in it (`0x34AA428D`). An `OP_DEFER_ACTION` of more than one byte that holds a rule of stamp 1000000 to 1099999 runs that rule alone (`0x34AA1257`). If the rule has a client-only condition or exception other than `0x00EF`, all its conditions are tested again, where Outlook 2003 tests only the client-only ones. Otherwise its actions run directly. If the rule ends turned off, the local rule with the same ServerRuleId is turned off and saved (`0x34ABA3CA`). An `OP_DEFER_ACTION` of one byte runs all the rules once (`0x34A9F983`, `0x34A9FBFF`).
+* **What isn't uploaded.** "Can the server run it" is `0x34AB9265`. The upload loop is `0x34AC8224`–`0x34AC830F`.
 * **Provider name.** `PR_RULE_PROVIDER` is `RuleOrganizer`, followed by `2` when the rule's version is 1000000 or later. For "on this machine only" (`0x00EF`), the machine's GUID follows as 32 uppercase hex digits. When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID. The Inbox Assistant's rules use the provider `MSFT:TDX Rules`.
 * **Timestamp.** Each upload sets the provider-data timestamp to the current local time and then stores that same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)).
 * **Reading server rules back** (`0x34AC7EBF`). A rule created by Outlook comes back from the copy embedded in its provider data. Any other server rule, such as an Inbox Assistant rule, is rebuilt from its restriction and actions (`0x34AAFAF1`, `0x34AAFEC9`):
@@ -2800,8 +2809,18 @@ The server form of each element is in [Server rules §3](ServerRules.md#3-server
 * **Client rules.** Before running client rules on a message, Outlook 2002 fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`).
   * The matching code (`0x34AA0050`) dispatches each condition to a method of the message being processed, exactly as Outlook 2003 does ([§7.8](#78-evaluating-conditions-on-the-client)); Outlook 2003's methods are the same ones one vtable slot further on.
   * A test returns `0` for a match.
-  * The differences: Outlook 2002 tests `0x00EA`–`0x00EC` with a junk-mail method (vtable `+0xD8`), which Outlook 2003 replaced with "never matches". In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DD` and `0x00E9` ("from senders on my *Exception List*") go to the default branch, which counts as no match.
+  * The differences: Outlook 2002 tests `0x00EA`–`0x00EC` with a junk-mail method (vtable `+0xD8`), which Outlook 2003 replaced with "never matches". In Outlook 2002, `0x00E9` ("from senders on my *Exception List*") matches every message: its case (`0x34AA01BF`) sets the result to a match without testing anything. In Outlook 2003 it goes to the default branch. In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` go to the default branch (Outlook 2002: `0x34AA05AC`), which counts as no match.
 * **Remote mail.** The "Filter Messages" dialog (1910), "Download only header for items larger than…", doesn't create a Rules Wizard rule; only "Download Options" (1129) does, with Flags `0x40`.
+* **The message's properties.** The message object has the vtable `0x347B5FBC` and the constructor `0x34AB17AF`. It reads 57 properties in one call (tag array `0x34BA2988`) and `PR_BODY` only when a rule needs it (`0x34AA0F0F`). A missing `PR_IMPORTANCE` counts as 1. Missing sensitivity, flag status, numbers and times count as 0, and missing strings as empty (`0x34AB1916`–`0x34AB1ABF`). Actions that set properties change them in memory. `0x34AB1ECA` writes them once at the end of the run, with one `SetProps`, one `DeleteProps` and `SaveChanges`. If `SaveChanges` returns `MAPI_E_OBJECT_CHANGED`, it saves again with `FORCE_SAVE`.
+* **The user as a recipient.** `0x34AB5910` works out the answers for `0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3` from the recipient table alone. A row is the user when its `PR_SEARCH_KEY` (`0x300B0102`) is byte for byte one of the user's identities (`0x34AB2B58` → `0x34AB1745`). Type 1 sets the To flag and type 2 the Cc flag, and a table with exactly one row, of type To or Cc, sets the "only me" flag. When the table can't be read, none of the five conditions matches. `PR_MESSAGE_TO_ME` (`0x0057000B`), `PR_MESSAGE_CC_ME` (`0x0058000B`) and `PR_MESSAGE_RECIP_ME` (`0x0059000B`) are in the tag array, but none of the condition tests reads their slots.
+* **The run.** `0x34A9FDCA` runs the rules in order on a message. For each it tests the conditions and exceptions (`0x34AA0001`) and, if all of them match, runs the actions (`0x34AA0701`). A test method returns 1 for a match, and the dispatcher `0x34AA0050` turns that into 0 (`0x34AA05AC`), which is what lets the rule go on. An element with no case leaves the method's result at 0, which counts as no match. All actions of a rule run even if one fails. The run's flag at `+4` stops later rules, and the flag at `+0x18` marks the message as gone. After each action the rule's RunError is set. A failure turns the rule off and adds it to Rules in Error (`0x34AC2A66`).
+  * An action that fails turns the rule off and lists it in Rules in Error. This includes a missing sound or template file, for which Outlook 2000 did nothing. Two actions don't report a failure: "delete it" when the move to Deleted Items fails, and a custom action whose DLL can't be loaded.
+* **Server-only actions.** Before running an action, `0x34AA08F6` calls the element's method `+0x18` with argument 1. That method calls the definition's `0x34ACC1AD`, which refuses a server-only definition (field `+0x20`, read by `0x34ACD593`) when the argument is not 0. The action then fails with `0x1701D4`, "This action is not available in the current mode.". Only `0x0144` and `0x0146` have the field set.
+* **Where the client and the server differ.** The server forms are built by `0x34AC6B1C`, after a counting pass at `0x34AC6993`; the condition jump tables are `0x34AC731A` and `0x34AC739E`.
+  * `0x00E0` (size): the bounds are inclusive on the client. On the server they are strict, `RELOP_GT` against the lower bound times 1,024 and `RELOP_LT` against the upper one.
+  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-and-2016-compare-the-date-span-in-utc)).
+  * `0x00E8` (message header): the client compares with case and the server without.
+* **The computer's ID** (`0x346405E2` → `0x34640607`) is read once into the global `0x34B85EF8`, from a property of the user's profile. When the property isn't there, `0x34AA3DB7` opens another profile section, reads property `0x60020048` there, makes the ID with `CoCreateGuid` when that is missing too (`0x34AA3E02`), and saves it (`0x34AA3E38`). It then stores a copy as binary (`0x34AA3E54`–`0x34AA3E71`).
 
 ### 6.5 Rules Wizard UI
 
@@ -2829,9 +2848,251 @@ Resources in `OUTLLIBR.DLL`.
 * Download Options dialog 1129 builds the Flags `0x40` rule. Dialog 2215, "Offline rules turned on", offers "Turn off big item rule" and "Move big items back to Inbox".
 * Each element's text comes from its definition record: text, placeholder (text + `0x3E8`) and prompt (text + `0x7D0`), as in Outlook 97. Outlook 2002's English wording matches [Rules §7](Rules.md#7-elements), with "people or distribution list" for *people or public group*.
 * The resources still contain Outlook 97's "Rules Wizard rule set (\*.rst)" file type and its "Your client rules have been modified more recently than your Exchange Server rules" message, but no code that loads them was found.
+* **The lists of elements.** The lists are filled by `0x34AA244D` (conditions), `0x34A9E0BF` (actions) and `0x34AA865A` (exceptions). The definition tables are `0x346652B0`, `0x34665808` and `0x34665D88`. An element is listed when its definition's availability method allows it and its masks overlap the rule's, or when the rule already has it. Event bit `0x1` in the mask means received messages, and `0x4` sent messages. The availability argument is "the store has no Exchange rules" (the rules object's `+0x50` equals `0x10`). The texts are the string resources named in the record, the placeholder is the text's ID + `0x3E8` and the prompt is the ID + `0x7D0`. The client-only warning `0x180098` is shown at Finish by `0x34AC1EBC`–`0x34AC1F63`, when "can the server run it" (`0x34AB9265`) is false and `0x3463D60B` finds the service `MSEMS` in the profile. "Can the server run it" is false for any client-only element, for a rule with no action, and for event bit `0x4`, so every rule for sent messages gets the warning.
+  * `0x00EB` and `0x00EC` aren't listed when the registry value `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\10.0\Outlook\JunkEmail` isn't `0`. `0x00E9` is never listed, because of its parameter kind.
+* **Stores without Exchange rules.** When the Rules Wizard window opens such a store, it turns off each rule with an element that isn't available there and sets its RunError (`0x34ABD05E`). Editing such an element's value says that it "is not available in the current mode" (`0x1701D3`–`0x1701D5`). A server-only action together with a client-only element is refused at Next and Finish with `0x17021A`.
+* **Versions needed by element** (`0x34ACC0C0`): 980413 for `0x00ED` and `0x0144`–`0x014A`; 1000000 for `0x00EE`, `0x00EF`, `0x00F0`, `0x014B`, `0x014C` and `0x0214`. `0x0215` isn't in the list, so it neither asks nor raises the rule's version.
+* **A new rule's version.** The wizard gives a new rule the window's version word (`0x34ABD2F0`, stored at `0x34AC3866`). A store that has no rules message yet has index 0 in that word ([§6.1](#61-format)), so until a rules message has been loaded, a new rule counts as 970102. In that first session:
+  * ticking an element that needs 980413 or 1000000 asks about earlier versions (`0x34AC2696`). Yes sets the rule's stamp to the version needed (`0x34AC26FB`–`0x34AC2721`), so "print it", for example, gives 980413;
+  * `0x00EF` isn't added for `0x0136` and `0x0149` (`0x34ABC5DB`, `0x34AC26B2`). It is added for `0x014B`, because Yes to that element's own question has already raised the rule to 1000000;
+  * "Rules Wizard rules (\*.rwz)" exports in the format of 970102 (`0x34ABE242`–`0x34ABE24D`).
+  * In later sessions the index is 3 and none of this happens. After a new rule, the store's word is raised to the rule's (`0x34ABD39D`–`0x34ABD3E8`).
+* **Questions about versions.** Reading the server's rules has its own texts (`0x34AC25E1`, called only from `0x34AC7E33`): `0x1701D6` "Could not import rules. The rules were created with a later version.", `0x1701D7`, `0x1701D8` and `0x1701D9`. Import Rules doesn't use them. The others:
+
+| Text | When |
+|---|---|
+| `0x1701E2` "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. …" | An element needs 980413 and the rule is older (`0x34AC2696`). |
+| `0x1A02A5` "The rule you are creating will not be seen in the list of rules when you use a previous version of Outlook. However, because it is rule run on the server it will run correctly. …" | An element needs 1000000 and the server can run the rule. |
+| `0x1A02A6` "… Because this is a client side rule, this rule will not run on previous versions of Outlook. …" | The same, for a rule the server can't run. |
+| `0x1A02A2` and `0x1A02A3` "The rule you are creating contains text characters that previous versions of Outlook cannot read. …" | The rule is below 1000000 and has characters outside the ANSI code page (`0x34AB92C1`, asked at `0x34AC1E39`–`0x34AC1EB7`). |
+| `0x1701E1` | More than one word in one element, below 980413 (`0x34AC2582`). |
+| `0x1A02A4` "Outlook has detected rules created with a previous version of Outlook. It is recommended that you upgrade your rules …" | The Rules Wizard window opens on rules whose WriterVersion is below 1000000 (`0x34AC24BE`). Yes upgrades everything to 1000000 (`0x34ABA443`), No keeps the rules as they are, and Cancel stops. A store with no rules is upgraded without asking. |
+
+* **Upgrade Now** is disabled when WriterVersion is 1000000 or more (`0x34AB6E73`–`0x34AB6E96`). A click only marks the upgrade, which is made when the dialog closes (`0x34AB6EA1`).
+* **Import Rules** clears each ServerRuleId and gives every `0x00EF` the importing computer's ID (`0x34AB75F2`–`0x34AB7600`).
+
 ### 6.6 Outlook Express rule import
 
 How Outlook 2002 imports Outlook Express rules, and how each code maps to an element, is in [Import](Import.md). In Outlook 2002, `OUTLLIB.DLL`'s `HrImportRules` export builds the table of callbacks it passes to `IMPMAIL.DLL`'s `ImportRules` at `0x34AA2E96`. For Outlook Express 5, Outlook 2003's `IMPMAIL.DLL` creates Outlook Express's rules manager (CLSID `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`) at `0x356BD08E`.
+
+### 6.7 Running its load and save functions
+
+Outlook 2002's own functions that load and save rules were called without starting Outlook, in the same x86 emulator as the other versions. `OUTLLIB.DLL` was loaded with the libraries it uses from the same CD, and its collection of rules was created (`0x3463EA33`), loaded (`0x34AB9841`) and saved (`0x34AB9CC9`) on streams in memory. Nothing else of Outlook ran, so this shows what the two functions do with a file, and not what Outlook asks or shows around them.
+
+The files were 4,190 of this library's samples. Files from Outlook 2002 and later were loaded as Outlook's own copy (mode 0) and older ones as an import (mode 2). Each was saved at its own version and exported (mode 4) at 1000000, 980413 and 970812. All 13,387 saves reported success.
+
+**Loading.** Every undamaged file loaded, apart from these:
+
+* An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+
+**Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x7777` made loading fail right after the identifier. `0x00E7`, `0x00E9` and `0x0140` loaded.
+
+**Saving at the same version.** Of 60 files at each of 1000000, 980413 and 970812, 54 came back byte for byte. Across all the files, these are the differences:
+
+* ServerRulesOutOfDate and ServerUpdateMode are written as `0`.
+* WriterVersion's index is raised to 3 on loading.
+* Dates are kept in whole minutes. The footer's Timestamp, and the dates of `0x00E1`, can change in the last place of the double, or by the rounding to a minute.
+* The named property IDs of `0x00DF` are mapped again through the store that is open, so `0x81A2` became `0x8000`.
+* The unused values in an address property that hold what was left of a pointer are written as `0`.
+
+**Exporting to older formats.**
+
+* For the Outlook 2002 format samples that Outlook 2007 wrote, Outlook 2002's export at 970812 was byte for byte Outlook 2007's own export of the same rules for Outlook 98 in 54 of 57 files, and its export at 980413 Outlook 2007's for Outlook 2000 in 49 of 57. In 3 files of each, only dates and property IDs differ.
+* The other 5 at 980413 are rules with `0x00ED`, `0x0145`, `0x0147`, `0x0148` or `0x014A`, which Outlook 2002 left out and Outlook 2007 keeps ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). The cause is the version check described in [§6.1](#61-format).
+* 216 of the Outlook 97 files with rules were exported at 970812 and at 980413 with rules that lack the Flags field. Outlook 2002's own load function read none of them back as they were: 155 returned `0x800300FD`, 33 stopped early and reported success, and 28 failed in another way. All of them, exported at 1000000, were read back ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
+
+### 6.8 Where the rules are kept
+
+[Storage §1](Storage.md#1-the-rules-message) describes the rules message.
+
+* Each store has its own rules object, found by comparing store entry IDs (`0x3463DE28` → `0x3463DE5D`).
+* **Loading.** Outlook lists the associated messages of the Inbox with class `IPM.RuleOrganizer` and takes the first (`0x3463EA84`, `0x3463EB84`). It asks for no sort order. It uses `PR_LONGTERM_ENTRYID_FROM_TABLE` (`0x66700102`) when there is one, else `PR_ENTRYID`, and reads `PR_RW_RULES_STREAM` (`0x68020102`).
+* **Creating.** The message is created only when rules are first saved (`0x34ABA212`).
+* **Saving** (`0x34AB9B51`) uploads to the server first (`0x3463F220`), drops rules marked as deleted, writes the stream (`0x34AB9CC9`, mode 0) and calls `SaveChanges`. It doesn't delete junk-mail rules.
+* **An older version's rules** (`0x3463ECF3`): `<profile name>.RWZ` in Outlook's application data folder (`0x3463EF98`, Office's `MsoHrGetAppDataFolder`), or, if the profile's name can't be read, `PR_RW_RULES_STREAM` in the profile section. The stream is loaded as an import (mode 2). The stream version becomes at least 1000000 (`0x34ABA38B`), and WriterVersion keeps the file's stamp. A setting then records that this was done (`0x34ABA3AE`), kept for the profile (`0x3463ED3A`).
+
+### 6.9 Evidence for each element
+
+Where the code for each page's Outlook 2002 rows is. The dispatcher for conditions and exceptions is `0x34AA0050` and the one for actions `0x34AA0701`; the message methods are in the vtable at `0x347B5FBC`.
+
+* **[`0x0064`](Elements/0x0064.md).**
+  * Running: The dispatcher `0x34AA0050` calls the message method `+0x30` for `0x0064` (`0x34AA02B1`), which is `0x345FFFFC` and always returns 1 (match). `0x34AA0001` calls the dispatcher for every condition and exception.
+  * Server: The counting pass `0x34AC6993` and the builder leave `0x0064` out (`0x34AC6D7B`–`0x34AC6D83` → `0x34AC70DB`). No condition left: `0x34AC7203`.
+* **[`0x00C8`](Elements/0x00C8.md).**
+  * Running: The recipient flags ([§6.4](#64-running-client-rules)). Dispatcher case in `0x34AA0050`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC80` and `0xDAC`.
+* **[`0x00C9`](Elements/0x00C9.md).**
+  * Running: The recipient flags ([§6.4](#64-running-client-rules)). Dispatcher case in `0x34AA0050`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC81` and `0xDAD`.
+* **[`0x00CA`](Elements/0x00CA.md).**
+  * Running: The recipient flags ([§6.4](#64-running-client-rules)). Dispatcher case in `0x34AA0050`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC82` and `0xDAE`.
+* **[`0x00CB`](Elements/0x00CB.md).**
+  * Running: `0x34AB288A`: search keys, then type and address, then name.
+* **[`0x00CC`](Elements/0x00CC.md).**
+  * Running: Dispatcher case for `0x00CC` and `0x00DB` in `0x34AA0050` (message methods in the vtable at `0x347B5FBC`), with recipient types 1 and 2.
+* **[`0x00D0`](Elements/0x00D0.md).**
+  * Running: `0x34AB3240`. "Any" is string `0x28A0`.
+* **[`0x00D2`](Elements/0x00D2.md).**
+  * Running: `0x34AB2F31` (compares at `0x34AB2F4B`); default 1 from the reader at `0x34AB1916`–`0x34AB1ABF`.
+* **[`0x00D3`](Elements/0x00D3.md).**
+  * Running: `0x34AB2F57` (compares at `0x34AB2F71`); default 0 from the reader at `0x34AB1916`–`0x34AB1ABF`.
+* **[`0x00D4`](Elements/0x00D4.md).**
+  * Running: Test: `0x34AA019F` (user in To, method `+0x44`; meeting class, method `+0x34`, `0x34AB202A`). Not in the condition table `0x346652B0` or any other. `0x34ABF690` looks the element up with `0x34ACD250`; for 0 it calls `0x34B5CBD9` with `0x80004005`, which returns the failure (`0x34ABF77D`–`0x34ABF790`). Import: `0x34ABE506` throws, handler `0x34ABE52C`–`0x34ABE56E` shows `0x1701D1`.
+* **[`0x00D5`](Elements/0x00D5.md).**
+  * Running: Test: `0x34AA01C7` (user not in To, method `+0x44`; meeting class, method `+0x34`, `0x34AB202A`). Not in the condition table `0x346652B0` or any other. `0x34ABF690` looks the element up with `0x34ACD250`; for 0 it calls `0x34B5CBD9` with `0x80004005`, which returns the failure (`0x34ABF77D`–`0x34ABF790`). Import: `0x34ABE506` throws, handler `0x34ABE52C`–`0x34ABE56E` shows `0x1701D1`.
+* **[`0x00D7`](Elements/0x00D7.md).**
+  * Running: `0x34AB3323` (`_wcsicmp`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC8E` and `0xDBA`, placeholder "category".
+* **[`0x00DA`](Elements/0x00DA.md).**
+  * Running: Test: dispatcher `0x34AA0050`, case `0x00DA`. Not in the condition table `0x346652B0` or any other. `0x34ABF690` looks the element up with `0x34ACD250`; for 0 it calls `0x34B5CBD9` with `0x80004005`, which returns the failure (`0x34ABF77D`–`0x34ABF790`). Import: `0x34ABE506` throws, handler `0x34ABE52C`–`0x34ABE56E` shows `0x1701D1`.
+* **[`0x00DB`](Elements/0x00DB.md).**
+  * Running: Test: dispatcher `0x34AA0050`, same case as `0x00CC`. Not in the condition table `0x346652B0` or any other. `0x34ABF690` looks the element up with `0x34ACD250`; for 0 it calls `0x34B5CBD9` with `0x80004005`, which returns the failure (`0x34ABF77D`–`0x34ABF790`). Import: `0x34ABE506` throws, handler `0x34ABE52C`–`0x34ABE56E` shows `0x1701D1`.
+* **[`0x00DC`](Elements/0x00DC.md).**
+  * Running: Dispatcher case in `0x34AA0050`; whole-string comparison ignoring case.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC91` and `0xDBD`.
+* **[`0x00DE`](Elements/0x00DE.md).**
+  * Running: `0x34AB2F7D`. The named property has the ID `0x8F07` in Outlook's own numbering.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC93` and `0xDBF`.
+* **[`0x00E0`](Elements/0x00E0.md).**
+  * Running: `0x34AB392A`; property read at `0x34AB393D`. Header-only size: ID `0x8F05` in Outlook's own numbering. Server form: strict `RELOP_GT` and `RELOP_LT` against the bound times 1,024 (the server forms ([§6.4](#64-running-client-rules))).
+* **[`0x00E1`](Elements/0x00E1.md).**
+  * Running: `0x34AB39AE`; conversion `0x34626A52`, which has no local-time conversion. The server builder converts the bounds with `LocalFileTimeToFileTime` (`0x34AC5F42`), which shows that the parameter is in local time.
+* **[`0x00E2`](Elements/0x00E2.md).**
+  * Running: The recipient flags ([§6.4](#64-running-client-rules)). Dispatcher case in `0x34AA0050`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC97` and `0xDC3`.
+* **[`0x00E3`](Elements/0x00E3.md).**
+  * Running: The recipient flags ([§6.4](#64-running-client-rules)). Dispatcher case in `0x34AA0050`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC98` and `0xDC4`.
+* **[`0x00E4`](Elements/0x00E4.md).**
+  * Running: `0x34AB3A43`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xC99` and `0xDC5`, placeholder "form name". Dialog: see FormTypeParameter.
+* **[`0x00E5`](Elements/0x00E5.md).**
+  * Running: `0x34AB3AD6`.
+* **[`0x00E6`](Elements/0x00E6.md).**
+  * Running: Client `0x34AB3BCC`. Server `0x34AC70A2` → `0x34AC5BB0` → `0x34AC5B2E`.
+* **[`0x00E7`](Elements/0x00E7.md).**
+  * Running: `0x34AB568D`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)): masks 0 in the record at `0x34665780`. `0x34ABA730` tests a rule's name for `#NET FOLDERS#`. The window takes such a rule out of its list (`0x34ABF007`), and so do the copy and import routine (`0x34AB9404`) and the count in `0x34AC24BE`. The string at `0x347C17D8` has five references in OUTLLIB.DLL, and all five compare with it (`0x34AB569F`, `0x34ABA743`, `0x34ABB360`, `0x34AC6D91`, `0x34AC7D4A`).
+* **[`0x00E8`](Elements/0x00E8.md).**
+  * Running: Client `0x34AB57A9` (`wcsstr`, property read at `0x34AB57D3`). Server `0x34AC70B7` (`RES_CONTENT`, substring, ignoring case).
+* **[`0x00EF`](Elements/0x00EF.md).**
+  * Running: Comparison `0x34AA034D`–`0x34AA036E` with the 16 bytes at `0x34B85EF8`, filled by `0x346405E2` → `0x34640607`. Reading and creating the ID: `0x34AA3DB7`–`0x34AA3E76` ([§6.4](#64-running-client-rules)).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEACD`. Tick handler `0x34ABC502`, `0x34ABC5A9`; the three identifiers are the table at `0x347B6B50`. Version check: `0x34ABC5DB` passes ask = 0, and `0x34AC26B2` then refuses a rule below 1000000. The other references to `0xEF` are the tests at `0x34AA0303` and `0x34AA12ED` and the default parameter at `0x34AC0F3E`.
+* **[`0x00F0`](Elements/0x00F0.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Texts `0xEACE` and `0xEACF`, placeholder "specified". It isn't in the table at `0x347B6B50`. Ticking the exception asks nothing, because `0x0215` isn't in the version list (`0x34ACC0C0`).
+* **[`0x012C`](Elements/0x012C.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCE4`, placeholder "specified". Not in the table at `0x347B6B50`, so a move never adds `0x00EF`.
+* **[`0x012D`](Elements/0x012D.md).**
+  * Running: Action case for `0x012D` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`). See the run ([§6.4](#64-running-client-rules)) for the stop flag.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCE5`. Templates `0x34AC8AF4`.
+* **[`0x012E`](Elements/0x012E.md).**
+  * Running: `0x34AB4A35`: check `0x34AB31E8` → `0x34AB2FBF` (report classes `0x34AB311F`), Forward command `0xF813`, Send `0xF05E`. Already-forwarded list `0x34AC2D39`: last 20 characters of the subject and last 20 of the address, up to 1,000 entries. Before sending it also sets the forwarded item's internal property number 5 to true; what that does wasn't followed.
+* **[`0x012F`](Elements/0x012F.md).**
+  * Running: `0x34AB4CD5`; item from template `0x34AB4BD9`; recipient `0x34AB4C50`; failure text `0x1A01F4`. Name list (whole name, same case): Postmaster, Postman, Postoffice, Mailer, daemon, mmdf, root, uucp, services, owner, request, bounce. `RFNoTrack` is under `HKEY_CURRENT_USER\Software\Microsoft\Office\10.0\Outlook\Options\Mail` (option table entry `0x34657458`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCE7`, placeholder "a specific template". Dialog `0x34AC9292`.
+* **[`0x0130`](Elements/0x0130.md).**
+  * Running: Action case for `0x0130` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`), queue `0x34AC292E`, which creates the window (`0x34AB63CD`) from dialog 2321, titled "New Messages of Interest".
+* **[`0x0131`](Elements/0x0131.md).**
+  * Running: `0x34AB5274`. The two named properties have the IDs `0x8560` and `0x8502`. Current time cut to the minute at `0x34AB52F0` (`0x346269BC`).
+* **[`0x0132`](Elements/0x0132.md).**
+  * Running: `0x34AB5237`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEA`.
+* **[`0x0133`](Elements/0x0133.md).**
+  * Running: Action case for `0x0133` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEB`, placeholder "category". It is in the table twice, for received and for sent messages, but the wizard's list shows it by mask.
+* **[`0x0136`](Elements/0x0136.md).**
+  * Running: Action case for `0x0136` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`); missing file text `0x1E0233`; `PlaySound` flags `0x20001` (`SND_FILENAME` and `SND_ASYNC`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEE`, placeholder "a sound". Table `0x347B6B50`; version condition as for `0x00EF`.
+* **[`0x0137`](Elements/0x0137.md).**
+  * Running: Action case for `0x0137` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`). Saved at the end of the run by `0x34AB1ECA`.
+* **[`0x0138`](Elements/0x0138.md).**
+  * Running: Action case for `0x0138` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF0`, placeholder "sensitivity". Masks `0x40007`.
+* **[`0x0139`](Elements/0x0139.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF1`, placeholder "specified". Not in the table at `0x347B6B50`.
+* **[`0x013A`](Elements/0x013A.md).**
+  * Running: Action case for `0x013A` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF2`. Masks `0x40007`.
+* **[`0x013B`](Elements/0x013B.md).**
+  * Running: Action case for `0x013B` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF3`. Masks `0x40007`.
+* **[`0x013C`](Elements/0x013C.md).**
+  * Running: Action case for `0x013C` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+* **[`0x013E`](Elements/0x013E.md).**
+  * Running: Action case for `0x013E` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`).
+* **[`0x013F`](Elements/0x013F.md).**
+  * Running: `0x34AB544C` → parameter method `0x34AA3AD4`; DLL loaded by `0x34AA38D5` (the action string must start with "4.0;", then the DLL name and an optional export number, default 1); release `0x34AA3A99`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF7`, placeholder "a custom action". Dialog filled at `0x34AA30CC`: opens the key with option id `0x40CA` (`0x34AA319C`), lists its values with `RegEnumValueW` (`0x34AA3228`). Option `0x40CA` is the entry at `0x34657878`, whose key chain is Software, Microsoft, Exchange, Client, Custom Actions, under the same root as Installed Components.
+* **[`0x0140`](Elements/0x0140.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)): masks 0 in the record at `0x34665D04`; it has no text (`0xCF8`).
+* **[`0x0141`](Elements/0x0141.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)): masks 0 in the record at `0x34665D30`. `0x34ABA730` tests a rule's name for `#NET FOLDERS#`. The window takes such a rule out of its list (`0x34ABF007`), and so do the copy and import routine (`0x34AB9404`) and the count in `0x34AC24BE`. The string at `0x347C17D8` has five references in OUTLLIB.DLL, and all five compare with it (`0x34AB569F`, `0x34ABA743`, `0x34ABB360`, `0x34AC6D91`, `0x34AC7D4A`).
+* **[`0x0142`](Elements/0x0142.md).**
+  * Running: the run ([§6.4](#64-running-client-rules)).
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCF9`. Table `0x347B6B5C`.
+* **[`0x0143`](Elements/0x0143.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)): masks 0 in the record at `0x34665D5C`; text `0xCFA`.
+* **[`0x0144`](Elements/0x0144.md).**
+  * Running: server-only actions ([§6.4](#64-running-client-rules)). The case after the check has a handler, but it can't be reached.
+* **[`0x0145`](Elements/0x0145.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEAC7`, placeholder "number". Availability `0x34ACC1AD`, registry key tested at `0x34ACC08A`. Question as for `0x0148`.
+* **[`0x0147`](Elements/0x0147.md).**
+  * Running: `0x34AB4786`; subject prefix string `0xE73E`; same check `0x34AB31E8`.
+* **[`0x0148`](Elements/0x0148.md).**
+  * Running: Action case for `0x0148` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`), with a setjmp guard.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEAC8`. Question `0x1701E2` from `0x34AC2696`; the condition is [§6.1](#61-format).
+* **[`0x0149`](Elements/0x0149.md).**
+  * Running: `0x34A8AC5E`: mask `0x440`; retries with the verb `openas` when there is no association.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEAC9`, placeholder "application". Table `0x347B6B50`; question as for `0x0148`.
+* **[`0x014A`](Elements/0x014A.md).**
+  * Running: Action case for `0x014A` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`). `IMAPIFolder` vtable `+0x54`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEACA`. Question `0x1701E4` from definition method `0x34ACC167`; `0x0142` from the table at `0x347B6B5C`.
+* **[`0x014B`](Elements/0x014B.md).**
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEAD0`, placeholder "a script". Dialog 3001, `0x34AB13DC`. Yes to the question raises the rule to 1000000 (`0x34AC26FB`–`0x34AC2721`) before `0x00EF` is tried, so `0x00EF` is always added. No test of whether VBA is installed was found in the availability method `0x34ACC1AD`; without VBA the edit ends with an error (`0x34AB160A`).
+* **[`0x014C`](Elements/0x014C.md).**
+  * Running: Action case for `0x014C` (loop `0x34AA0701`, one action `0x34AA08F6`, jump table `0x34AA0E49`): `SetReadFlag` with `0x9` and then with `0x60`.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xEAD1`. Question `0x1A02A5` or `0x1A02A6` from `0x34AC2696`; the condition is [§6.1](#61-format).
+* **[`0x0190`](Elements/0x0190.md).**
+  * Server: "Can the server run it": `0x34AB9265`, which refuses event bit `0x4` at `0x34AB9294`. Upload loop `0x34AC8224`–`0x34AC830F`: refused, bit `0x1` clear and stamp no higher than 1000000 → not uploaded (`0x34AC827F`–`0x34AC8293` → `0x34AC8307`) and ServerRule cleared (`0x34AB9555`).
+  * Wizard: Dialog 2301. Types `0x34AC91B2`; choice to event `0x34AB0E3B` and `0x34AB08C2`; templates `0x34AC8AF4`; question `0x1701C5`.
+* **[AddressBookParameter](Parameters/AddressBookParameter.md).**
+  * Wizard: `0x34A9F4DC`, dialog 2998. Level from `PR_DEPTH` (`0x30050003`).
+* **[AddressParameter](Parameters/AddressParameter.md).**
+  * Wizard: `0x34A9E9B8`: `IAddrBook::Address` (`0x34A9EB7B`), then `ResolveName` (`0x34A9EB94`, result ignored). Box texts `0xE75D` for `0x00CB`, `0x00D6`, `0x00D8` and `0x01F7` (`0x34A9EB02`–`0x34A9EB1A`), else `0xE75C`. Lists: `0x34A9EE10` tests `PR_ADDRTYPE` for `MAPIPDL` (`0x34A9EF46`), asks `0x1A02A1` in dialog 2320, "Add Personal Distribution List" (`0x34A9F00D`) unless already asked (`0x34A9F005`), and calls itself for lists inside lists (`0x34A9F383`). Description `0x34A9E876`.
+* **[ApplicationParameter](Parameters/ApplicationParameter.md).**
+  * Wizard: `0x34AA8AA0`; title `0x1800A5`; filter "All Files (*.*)|Executable Files (*.exe)|".
+* **[CategoryParameter](Parameters/CategoryParameter.md).**
+  * Wizard: `0x34AA1CCE`: splits the value at ", " (`0x34AA1D83`–`0x34AA1DF4`), keeps the entries the dialog marks (`0x34AA1E4B`) and joins them with "; " (`0x34AA1E59`). Description `0x34AA1B0C`.
+* **[EventParameter](Parameters/EventParameter.md).**
+  * Wizard: Dialog 2301, types `0x34AC91B2`, choice to event `0x34AB0E3B`, event to choice `0x34AB09C9`–`0x34AB09DA`.
+* **[FolderParameter](Parameters/FolderParameter.md).**
+  * Wizard: `0x34AA98DB` → `0x34AA9953`, stored by `0x34AA95B7`. `PR_ACCESS` (`0x0FF40003`) bit `0x10` at `0x34AA9AD9` and `0x34AA9C22`, text `0x1701C0`. Unicode warning `0x1A02FE`, `0x34AA9B5F`–`0x34AA9BBA`.
+* **[FormTypeParameter](Parameters/FormTypeParameter.md).**
+  * Wizard: Element edit `0x34ABF9C5` at `0x34ABFB74`: `MAPIOpenFormMgr`, `ResolveMultipleMessageClasses`, `SelectMultipleForms` with title `0xEA60`. More than one form in a rule below 980413 asks `0x1701E2`. The parameter's own edit method (`0x34ACA2DE`, one form) isn't reached for `0x00E4` and `0x0210`.
+* **[ProfileStampParameter](Parameters/ProfileStampParameter.md).**
+  * Wizard: Constructor `0x34AB756E`. Import: `0x34AB75C7`, mode 2 at `0x34AB75F2`–`0x34AB7600`. Description empty (`0x34AB7669`).
+* **[RelevanceParameter](Parameters/RelevanceParameter.md).**
+  * Wizard: `0x34AC56E4`, dialog 2332; default `0x34AC56AE`; limit `0x34AC531C`–`0x34AC5329`; arrows `0x34AC53DF` and `0x34AC53EF`.
+* **[ScriptParameter](Parameters/ScriptParameter.md).**
+  * Wizard: `0x34AB13DC`, dialog 3001. List `0x34AB160A` → `0x348A4D1D`, entries of two strings. `0x34AB1343` copies the entry's second string to parameter `+0x14` and its first to `+0x08`; the serializer `0x34AB1381` writes `+0x14` first, so the second string is Name and the first is Function. Clearing `0x34AB132E`. The current choice is found by Name (`0x34AB15D2`).
+* **[ServerReplyParameter](Parameters/ServerReplyParameter.md).**
+  * Wizard: `0x34ACE44F` → `0x34ACE29B`; new message `0x34ACDFE1`; form `0x34ACE19D`; subject `0x34ACE385` (text `0x1A01F6`); a new message is deleted when the form returns `0x80004004` (`0x34ACE39D`–`0x34ACE407`); an existing one isn't (`0x34ACE3AF`–`0x34ACE3C3`).
+* **[SoundParameter](Parameters/SoundParameter.md).**
+  * Wizard: `0x34AA89E9`; title `0x1800A6`; filter "All Files (*.*)|Sound Files (*.wav)|".
+* **[TemplateParameter](Parameters/TemplateParameter.md).**
+  * Wizard: `0x34AC9292`; title `0x1800A7`; folder to the global at `0x34B85F18` (`0x34AC937B`–`0x34AC93AE`).
+
+Not settled:
+
+* The names of the two properties that items downloaded as headers only use for size and attachments (`0x8F05` and `0x8F07` in Outlook's numbering).
+* What the item property number 5, set on a forwarded message before it is sent, does.
+* Whether a caller above the rules code catches an exception from a custom action ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000)).
+* Whether `CONTAB32.DLL` gives `PT_NULL` for a missing contact ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)), and whether a converted Inbox Assistant rule can have a person condition without people ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people)).
+* Whether the actions list shows "assign it to the *category* category" and "notify me using *a specific message*" twice, because their records are in the table twice.
+* What Exchange returns for a missing `PR_RULE_PROVIDER_DATA` ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules)).
+* Which procedures of the VBA project the script list takes. The routine `0x348A4D1D` in the VBA support code wasn't read to the end.
 
 ## 7. Outlook 2003
 
@@ -2858,7 +3119,7 @@ Every structure in this document was checked against this code. Outlook 2003 rea
   * Each record is ID, group, kind, order, string ID, item-type and event masks, the `+0x20` flag, client-only, Outlook 2002's field, the `+0x24` flag, UI text ID, and a new rule-set mask.
   * The `+0x24` flag is no longer copied into the definition objects.
   * The `+0x20` flag is `0` only for `0x00F3` ("which is an *Alert E-mail*"), and Outlook reads it only when building that element's description.
-  * Outlook 2002's field is still set only for `0x0144` ("redirect it to *people or public group*") and `0x0146` ("have server reply using *a specific message*"), and its getter (vtable slot 3 of the definition class, `0x30126BB0`) still has no caller that was found.
+  * Outlook 2002's field is still set only for `0x0144` ("redirect it to *people or public group*") and `0x0146` ("have server reply using *a specific message*"). Its getter (vtable slot 3 of the definition class, `0x30126BB0`) is called by the availability method in slot 4 (`0x30632356`), as in Outlook 2002 ([§6.2](#62-definitions-and-parameters)).
   * The rule-set mask is `3` for most elements, `2` for some (for example the client-only ones, the body word conditions `0x00CE` and `0x00CF`, and Cc `0x013C`), and `1` for `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification").
   * Every rule Outlook 2003 makes or loads has mask `2` (stored at rule `+0x7C`; set at `0x305F86EC`, `0x3062A8F8`, and passed as `2` by every caller of the rule serializer).
   * The only code that refers to `0x014D` or `0x014E` is their definition records.

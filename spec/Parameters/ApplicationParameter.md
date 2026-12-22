@@ -45,7 +45,8 @@ The wizard fills it in from a file dialog.
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
 | Outlook 2000 | Ran it | Office's file dialog gave the program's path, which the wizard stores and shows whole: "start C:\WINDOWS\NOTEPAD.EXE" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Not checked |  |
+| Outlook 2002 | Read the code | The file dialog "Select an Application to Execute" gives the program's path, which the wizard stores and shows whole. Its file types are all files and `*.exe` ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
