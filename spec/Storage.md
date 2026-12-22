@@ -49,7 +49,7 @@ Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAP
 Office's settings can change either.
 
 * In Outlook 2019 and 2021 those settings are feature gates of Office's experimentation framework, looked up by the flag's name.
-* The framework keeps its data in the registry under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Common` (for example `FeatureFlightMapping` and `ExperimentEcs`), and **[Inferred]** fills it from configuration that Office downloads from Microsoft.
+* The framework keeps its data in the registry under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Common` (for example `FeatureFlightMapping` and `ExperimentEcs`), and fills it from configuration that Office downloads from Microsoft ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)).
 * In Outlook 2019, until Office has set the framework up, every lookup returns the flag's default. No file in Office 2019 links to the step that sets it up, so **[Inferred]** Outlook 2019 gets the defaults unless something finds that step at run time; the code alone can't settle which.
 * Which of its stores decides the two flags wasn't traced either ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)).
 
