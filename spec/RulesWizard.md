@@ -34,6 +34,8 @@ As in the format specification, a statement about an Outlook version was read fr
   * [12.10 Create Rule](#1210-create-rule)
   * [12.11 The rest of the window](#1211-the-rest-of-the-window)
   * [12.12 What Export Rules and Import Rules say](#1212-what-export-rules-and-import-rules-say)
+  * [12.13 The junk filter's rules](#1213-the-junk-filters-rules)
+  * [12.14 The limits Microsoft lists](#1214-the-limits-microsoft-lists)
 
 ## 1. Element definitions
 
@@ -585,7 +587,7 @@ What follows was seen by running Outlook 98's Rules Wizard, which is in `OUTLLIB
 
 **The first page** is a list of 11 types of rule. Its first two entries are "Check messages when they arrive" and "Check messages after sending", which start a rule with no elements, for messages the user receives or sends. The other nine start a rule that already has elements ([§12.5](#125-the-types-of-rule-on-the-first-page)). The page has no separate choice of event: the type of rule sets it.
 
-**What the lists offer.** Each list offered the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, except "from senders on my *Exception List*" (`0x00E9`), which wasn't offered although its event mask has `0x1`. The code that fills the conditions and exceptions pages leaves out every element whose parameter is of `0x00E9`'s kind, and `0x00E9` is the only such element. It also leaves out the kinds of the junk-mail conditions `0x00EB` and `0x00EC` when a flag is set, which wasn't so in the runs ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("do not search message for commercial or adult content") have empty masks and weren't offered.
+**What the lists offer.** Each list offered the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, except "from senders on my *Exception List*" (`0x00E9`), which wasn't offered although its event mask has `0x1`. The code that fills the conditions and exceptions pages leaves out every element whose parameter is of `0x00E9`'s kind, and `0x00E9` is the only such element. It also leaves out the kinds of the junk-mail conditions `0x00EB` and `0x00EC` when the junk filter is disabled in the registry ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). Run with the filter disabled, the wizard offered neither ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it), [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("do not search message for commercial or adult content") have empty masks and weren't offered.
 
 | Page | For received messages | For sent messages |
 |---|---|---|
@@ -821,3 +823,30 @@ What the window says when it can't read or write Outlook's rules file is in [Sto
 | A file another program has locked, or has open for writing or without sharing it | "The file you are trying to import has an improper format. No rules were added." |
 | A file with an element Outlook 98 doesn't define ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)) | The same message. |
 | A damaged file | The same message in most cases. The cases that import are in [Storage §4](Storage.md#4-outlook-98s-rules-file). |
+
+### 12.13 The junk filter's rules
+
+Turning on Outlook 98's junk filter adds up to three rules to the window's list: "Junk E-mail Rule", "Adult Content Rule" and "Exception List" ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). Run in Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)):
+
+* Modify is disabled for all three, and Copy for Exception List.
+* A copy of Junk E-mail Rule is an ordinary rule with Flags `0`, turned off like every copy.
+* A renamed rule keeps its Flags, and Outlook still turns it on and off with the junk e-mail feature.
+* Turning off or deleting Exception List asks "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?". No keeps the rule as it was. Turning off Junk E-mail Rule asks nothing.
+* Turning off the rules in the window doesn't turn off the feature.
+* The rules can be reordered: Exception List was moved above Junk E-mail Rule.
+
+### 12.14 The limits Microsoft lists
+
+Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) lists what doesn't work in Outlook 98's rules. These are its statements. Where the runs tested one, the last column says what they showed.
+
+| Readme | Statement | Run |
+|---|---|---|
+| §1.2 | After a move to the Internet Mail Only setup, the rules have to be imported again. | Not run |
+| §5.1 | Rules on incoming mail don't work with an IMAP account. Rules on outgoing mail do. | Not run |
+| §7.1 | Outlook 97's Rules Wizard can't import Outlook 98's rules, and the two shouldn't be used on the same Exchange account. | The first part is the same: Outlook 97 refuses a file with Outlook 98's version stamp ([§4](#4-import-export-and-folders-in-outlook-97)). The second wasn't run. |
+| §7.2 | An Inbox Assistant rule is deleted once it has been converted. One that can't be converted is turned off and kept. These aren't converted: several words separated by semicolons in Subject or Message body, specific forms, and document properties. | Partly the same ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)) |
+| §7.4 | With an Exchange account, "from" and "sent to" a person with an Internet address work only when the person was picked from an address book, because the rule looks at the display name. | Not run |
+| §7.5 | "With *specific words* in the sender's address" and "in the recipient's address" work only on Internet mail, not for people in the Global Address List. | The same, with the word "example": it matched lee@example.com, and not Exchange users ([`0x00E6`](Elements/0x00E6.md#running), [`0x00E5`](Elements/0x00E5.md#running)) |
+| §7.6 | "Uses the *form name* form" doesn't work with the Report form. The Inbox Assistant is the way to make such a rule. | Not run |
+| §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | Not run |
+| §7.8 | Words in the body aren't found in mail signed with S/MIME. | Not run |

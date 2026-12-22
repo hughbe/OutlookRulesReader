@@ -226,7 +226,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 
 ## 2. Outlook 98
 
-Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Outlook 98, on the MAPI its setup installs and with an Exchange mailbox, to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The corpus's second round ran those rules on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Its third round made and changed rules in the other ways the wizard offers, damaged the rules files, stopped the server, converted Inbox Assistant rules and made actions fail ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). What these runs didn't reach is as read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
+Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Outlook 98, on the MAPI its setup installs and with an Exchange mailbox, to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The corpus's second round ran those rules on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Its third round made and changed rules in the other ways the wizard offers, damaged the rules files, stopped the server, converted Inbox Assistant rules and made actions fail ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). Its fourth round turned the junk filter on, used the Exchange assistants from Outlook 98's Tools menu, and ran mail at the bounds of a size range ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). What these runs didn't reach is as read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
 
 ### 2.1 Reading and writing
 
@@ -250,7 +250,9 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | A profile name with double-byte characters | Ran it | [Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) |
 | Outlook 97's file taken over when Outlook 98 has none | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
-| The junk filter it keeps in memory | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The Organize pane's Junk E-mail page, and the colors it gives messages | Not checked | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The rules after a failed save | Ran it | [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it) |
@@ -283,14 +285,19 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | Options | Ran it | [Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options) |
 | Export Rules and Import Rules, and Delete | Ran it | [Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options) |
 | Copy, Move Up and Move Down, the check boxes, the values in the description, and Cancel | Ran it | [Rules Wizard §12.11](RulesWizard.md#1211-the-rest-of-the-window) |
+| The junk filter's rules in the window: Modify, Copy, renaming, turning off and deleting | Ran it | [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules) |
 | Export Rules: the name's extension, replacing a file, a read-only or open file, a missing folder and a full disk | Ran it | [Rules Wizard §12.12](RulesWizard.md#1212-what-export-rules-and-import-rules-say) |
 | Import Rules: a missing, read-only, locked or open file, damaged files, and Outlook 97's files | Ran it | [Rules Wizard §12.12](RulesWizard.md#1212-what-export-rules-and-import-rules-say), [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The client and server conflict when the window opens | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | The prompt to convert Inbox Assistant rules: Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead" | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Converting each kind of restriction and action, apart from the next row | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
-| Converting `OP_OOF_REPLY` and `OP_BOUNCE`, and `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` | Read the code | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Converting `OP_OOF_REPLY` and `OP_BOUNCE`, and reading them back from the server | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [§5](ServerRules.md#5-reading-server-rules-back) |
+| Converting `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` | Read the code | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | What is left on the server after the conversion, and Cancel after Yes | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
-| The Inbox Assistant window opened from Outlook 98's menu | Not checked |  |
+| The Inbox Assistant and the Out of Office Assistant opened from Outlook 98's menu, and the Rules Wizard with their rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
+| Choosing between the Rules Wizard and the Inbox Assistant in the Add-In Manager | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Uploading, reading back and converting against a server whose rules table keeps its rows, and one whose table drops them at once | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Whether Exchange 5.5's rules table drops a deleted row at once, and what it gives for missing provider data | Not checked | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Outlook bugs §13](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) |
 
 ### 2.5 Running rules
 
@@ -305,7 +312,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | Elements the wizard doesn't offer, loaded from a file: `0x00E7`, `0x00E9`, `0x0140`, `0x0141` and `0x0143` | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The conditions Outlook 98 doesn't define, which it refuses to load | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
 | The edges of the date span, on the client and on the server | Ran it | [`0x00E1`](Elements/0x00E1.md#running) |
-| The bounds of the size range on the client | Read the code | [`0x00E0`](Elements/0x00E0.md#running) |
+| The bounds of the size range on the client, in Personal Folders and in a rule handed back by the server | Ran it | [`0x00E0`](Elements/0x00E0.md#running) |
 | A copy and a move to a deleted folder, and the actions after one that failed | Ran it | [Running §5](Running.md#5-errors) |
 | A sound file or a custom action's DLL that is missing | Ran it | [Running §5](Running.md#5-errors) |
 | A forward to a deleted contact, and to an address the server doesn't have | Ran it | [Running §5](Running.md#5-errors) |
