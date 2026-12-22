@@ -8,6 +8,8 @@ The second round runs Outlook 98's rules on mail that arrives and mail it sends,
 
 The third round makes and edits rules, presses the Rules Wizard window's buttons, exports and imports rules files, starts Outlook 98 with files that are missing, damaged or locked, makes saves fail, takes the Exchange server away, reads back other clients' rules, converts Inbox Assistant rules, runs actions that fail, loads elements the wizard doesn't offer, and repeats what makes Outlook 97's bugs appear ([OutlookBugs.md](../../../../spec/OutlookBugs.md)). It fills Window, Files, Unavailable, OtherClients, Conversion, Loaded and OldBugs, all of Rules but the first three cases, and all of Running but `Run_Category`. When Outlook's own copy holds other rules than the export, `ownRules` in `Outlook98Corpus.json` lists them. Five cases have only an own copy, because no rules were left and Export Rules says "There are no rules defined for export.". A case whose name ends in `_Ends` ended Outlook 98, and its files are those of the session before. `Damaged` holds the 34 files the round damaged, or that a failed save left, named `<case>_Damaged.rwz`. In Conversion, a case described as "each followed by one more rule" has an extra Inbox Assistant rule after each rule, because Outlook 98 passed over the rule after each one it converted ([ServerRules.md §7](../../../../spec/ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
+The fourth round runs Outlook 98's junk filter, server rules with an out-of-office reply or a bounce, the Inbox Assistant and the Out of Office Assistant opened from Outlook 98's Tools menu, mail exactly at the bounds of a size range, and an Exchange server whose rules table keeps its rows while it is open. It fills JunkFilter, ServerActions, Assistants, SizeBounds and KeptRows.
+
 ## Conditions
 
 Every condition the new-rule wizard offers, alone. `_Sent` cases are in a rule for sent messages.
@@ -732,3 +734,166 @@ What makes Outlook 97's bugs appear (OutlookBugs.md), done in Outlook 98.
 | `Profile_SectionReadOnly_Client` | Two's profile, its Rules Wizard section (f86ed2903a4a11cfb57e524153480001) readable but not writable by the user: the window asks which rules to keep; Client; a rule and OK, which leaves the rules file as it was |
 | `Profile_SectionReadOnly_Server` | Two's profile, its Rules Wizard section (f86ed2903a4a11cfb57e524153480001) readable but not writable by the user: the window asks which rules to keep; Server; a rule and OK, which leaves the rules file as it was |
 | `Profile_Japanese` | a rule in a profile named 漾烟 (E0 40 E0 7C) on Japanese Windows NT 4.0 (ANSI code page 932): the trail byte 7C, the code of |, is replaced with a space in the rules file's name |
+
+## JunkFilter
+
+Outlook 98's junk filter (OUTLAS.DLL): the rules Outlook makes when Junk E-mail or Adult Content is turned on in the Organize pane, its lists of senders, which messages it marks, and the conditions "suspected to be junk e-mail" and "containing adult content" with it on and off.
+
+| Case | What it covers |
+|---|---|
+| `On_Color` | Junk messages turned on with the page's default, "color": only the rule Exception List is made, with Flags 0x20 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `On_Move` | Junk messages turned on with "move" and the folder Junk E-Mail, which doesn't exist: Create New Folder with its name typed, and No to a shortcut in the Outlook Bar (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `On_Move_Deleted` | Junk messages turned on with "move" and Deleted Items (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `On_Move_OtherFolder` | Junk messages turned on with "move" and Other Folder..., with Archive picked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Adult_On_Color` | Adult Content messages turned on with "color" (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Adult_On_Move` | Adult Content messages turned on with "move" and the page's Junk E-Mail folder, which is made (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Both_On_Move` | Junk messages turned on with "move", then Adult Content messages: the folder made for the first is used, and Adult Content Rule is put first (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Off` | Junk messages turned on with "move", then off: the rules stay, turned off (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `One_Off` | both turned on with "move", then Junk messages off: the filter and Exception List stay on (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `On_Again` | Junk messages turned on with "move", off and on again: the same rules are turned on, and no folder is asked for (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Change_ToColor` | Junk messages turned on with "move", then "color" picked in the page's list (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Change_ToMove` | Junk messages turned on with "color", then "move" picked in the page's list, with Deleted Items (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Change_Folder` | Junk messages turned on with "move", then Deleted Items picked as the folder (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Folder_Named` | Junk messages turned on with "move", the new folder named Spam, then Adult Content messages: Spam isn't the page's folder, so a folder is asked for again (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Folder_Cancel` | Junk messages turned on with "move" and Create New Folder cancelled: the feature is off again, and Exception List is left, turned off (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Rename` | Junk messages turned on with "move", and the rule renamed in the Rules Wizard: it keeps its Flags, by which Outlook finds it, so turning the feature off turns it off (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Copy` | both turned on with "move", and Junk E-mail Rule copied in the Rules Wizard: the copy has Flags 0 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Delete` | Junk E-mail Rule deleted in the Rules Wizard, and the feature turned off and on again with Deleted Items: the rule is made again (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Toggle` | Junk E-mail Rule and Exception List turned off in the Rules Wizard's list: the filter's own switch stays on (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Toggle_No` | Exception List turned off in the list, and No to Outlook's question (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `MoveDown` | Exception List moved above Junk E-mail Rule (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Import` | both turned on with "move", exported, all three rules deleted, and the file imported: their Flags come from the file (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Mailbox_Color` | the mailbox the default store: Junk messages turned on with "color" (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Mailbox_Both` | the mailbox the default store: both turned on with "move" (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Words` | Junk messages turned on with "color": messages with no word of the filter's lists, with one of the junk list's, one of the adult list's, one of each, one in capitals, and a word of the list for the body in the subject only (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Words_AdultOnly` | only Adult Content messages turned on: the filter still looks for both kinds (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Words_Off` | the same messages with the feature never turned on (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Words_TurnedOff` | the same messages with Junk messages turned on, then off (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Words_Disabled` | Junk messages turned on, and JunkEmail\Disable set to 1 in the registry (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Subject_Pairs` | Junk messages turned on: a subject with one half of a pair the filter's list has, and with both (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Digits` | Junk messages turned on: senders whose addresses start with 7 and with 8 digits (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Moved` | both turned on with "move": the messages are marked and moved (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Moved_JunkOnly` | only Junk messages turned on, with "move": a message marked 2 stays (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Mailbox_Moved` | the mailbox the default store: both turned on with "move" (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Junk` | Junk Senders.txt with a whole address and a domain, and messages from that address, one that ends the same way, the domain, a host in the domain, and another (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Part` | Junk Senders.txt with a part of an address that it neither starts nor ends with (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Form` | Junk Senders.txt written by hand in capitals, with lines that end with LF only, an empty line and no end of line after the last (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Adult` | Adult Content Senders.txt with an address: marked 2, unless the junk words are in the message too (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_JunkAndAdult` | an address in both Junk Senders.txt and Adult Content Senders.txt (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Exception` | Exception List.txt with an address, which is in Junk Senders.txt too: nothing from it is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `List_Exception_Off` | Exception List.txt with an address, and the rule Exception List turned off in the Rules Wizard: the filter reads the file whatever the rule (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Junk_On` | a rule made in the wizard, "suspected to be junk e-mail...", move it to Archive, with the feature turned on with "color"; a message with a word of the filter's list, and one that came with 0x1083 = 1 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Junk_NotOn` | a rule made in the wizard, "suspected to be junk e-mail...", move it to Archive, with the feature never turned on: the filter runs because of the rule; a message with a word of the filter's list, and one that came with 0x1083 = 1 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Junk_Disabled` | a rule made in the wizard, "suspected to be junk e-mail...", move it to Archive, with JunkEmail\Disable set to 1 once the rule is made: the filter doesn't run; a message with a word of the filter's list, and one that came with 0x1083 = 1 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Junk_RuleOff` | the same rule, turned off: the filter doesn't run (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Adult_On` | a rule made in the wizard, "containing adult content...", move it to Archive, with the feature turned on with "color"; a message with a word of the filter's list, and one that came with 0x1083 = 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Adult_NotOn` | a rule made in the wizard, "containing adult content...", move it to Archive, with the feature never turned on: the filter runs because of the rule; a message with a word of the filter's list, and one that came with 0x1083 = 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Adult_Disabled` | a rule made in the wizard, "containing adult content...", move it to Archive, with JunkEmail\Disable set to 1 once the rule is made: the filter doesn't run; a message with a word of the filter's list, and one that came with 0x1083 = 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Condition_Adult_RuleOff` | the same rule, turned off: the filter doesn't run (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Other_Rule` | the feature never turned on, and a client-only rule without a junk-mail condition: the filter doesn't run (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `No_Rules` | Junk messages turned on, and Exception List, Outlook's only rule, deleted in the Rules Wizard: with no rules, the filter doesn't run, though it is still switched on (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `No_Exception_Rule` | the same, and then a client-only rule without a junk-mail condition made: the filter runs (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Set_Before` | Junk messages turned on, and messages that arrive with 0x1083 already set (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Menu_Junk_NotOn` | Actions > Junk E-mail > Add to Junk Senders list before the feature is turned on |
+| `Menu_Adult_NotOn` | Actions > Junk E-mail > Add to Adult Content Senders list before the feature is turned on |
+| `Menu_Junk` | Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones: Sender with his address, OK, and OK in Edit Junk Senders; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Menu_Adult` | the same with Add to Adult Content Senders list: his next message is marked 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Dialog_Junk` | the page's link to Edit Junk Senders: two entries added, the first edited, a third added and deleted, OK (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Dialog_Cancel` | Edit Junk Senders: an entry added and Cancel: no file is written (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Dialog_Adult` | the page's link to Edit Adult Content Senders: an entry added and OK (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Dialog_Exception` | Junk messages turned on; "Exception List" clicked in the rule's description in the Rules Wizard, an entry added and OK: the entry is in the file, and the rule holds only the list's name (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Offered_Disabled` | the wizard's conditions with JunkEmail\Disable set to 1 in the registry: "suspected to be junk e-mail" and "containing adult content" are left out |
+| `Offered_On` | the wizard's conditions with the feature turned on: both are offered, and none for Exception List (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Menu_Disabled` | Actions > Junk E-mail with JunkEmail\Disable set to 1 before the menu is opened |
+
+## ServerActions
+
+Server rules with an out-of-office reply or a bounce, which Outlook 98 has no action for: converted from the Inbox Assistant, and read back with Server in the conflict dialog.
+
+| Case | What it covers |
+|---|---|
+| `Convert_OofReply_Ends` | three Inbox Assistant rules, the last with OP_OOF_REPLY: No to converting them, a rule made and saved; the Rules Wizard again and Yes: Outlook ends with an access violation (the second rule is one Outlook 98 passes over, as it deletes the first from the table it reads) |
+| `ReadBack_OofReply_Ends` | a rule made and saved; another client adds a rule under Outlook's provider with OP_OOF_REPLY; the window again and Server: Outlook ends with an access violation |
+| `Convert_Bounce_TooLarge_Ends` | three Inbox Assistant rules, the last with OP_BOUNCE with the code 0x0D (the message is too large): No to converting them, a rule made and saved; the Rules Wizard again and Yes: Outlook ends with an access violation (the second rule is one Outlook 98 passes over, as it deletes the first from the table it reads) |
+| `ReadBack_Bounce_TooLarge_Ends` | a rule made and saved; another client adds a rule under Outlook's provider with OP_BOUNCE with the code 0x0D (the message is too large); the window again and Server: Outlook ends with an access violation |
+| `Convert_Bounce_NoDisplay_Ends` | three Inbox Assistant rules, the last with OP_BOUNCE with the code 0x1F (it can't be displayed to the user): No to converting them, a rule made and saved; the Rules Wizard again and Yes: Outlook ends with an access violation (the second rule is one Outlook 98 passes over, as it deletes the first from the table it reads) |
+| `ReadBack_Bounce_NoDisplay_Ends` | a rule made and saved; another client adds a rule under Outlook's provider with OP_BOUNCE with the code 0x1F (it can't be displayed to the user); the window again and Server: Outlook ends with an access violation |
+| `Convert_Bounce_Denied_Ends` | three Inbox Assistant rules, the last with OP_BOUNCE with the code 0x26 (delivery is denied for other reasons): No to converting them, a rule made and saved; the Rules Wizard again and Yes: Outlook ends with an access violation (the second rule is one Outlook 98 passes over, as it deletes the first from the table it reads) |
+| `ReadBack_Bounce_Denied_Ends` | a rule made and saved; another client adds a rule under Outlook's provider with OP_BOUNCE with the code 0x26 (delivery is denied for other reasons); the window again and Server: Outlook ends with an access violation |
+
+## Assistants
+
+The Exchange client's Inbox Assistant and Out of Office Assistant opened from Outlook 98's Tools menu, the rows they write, and the switch between the Inbox Assistant and the Rules Wizard in the Add-In Manager.
+
+| Case | What it covers |
+|---|---|
+| `Inbox_Open` | Tools > Inbox Assistant...: nothing changed and OK |
+| `Inbox_Delete` | Tools > Inbox Assistant...: Subject "alpha" and Delete |
+| `Inbox_Conditions` | Tools > Inbox Assistant...: From Bob Jones, Sent To the Sales Team, Sent directly to me, Copied (Cc) to me, Subject "hello; world" and Message body "text", and Delete |
+| `Inbox_Advanced` | Tools > Inbox Assistant...: Advanced: at least 5 and at most 9 K, only items with attachments, and high importance; Delete |
+| `Inbox_Move` | Tools > Inbox Assistant...: Move to Projects, and "Do not process subsequent rules" |
+| `Inbox_Move_Personal` | Tools > Inbox Assistant...: Move to Personal Folders' Archive, which needs this computer |
+| `Inbox_Forward` | Tools > Inbox Assistant...: Forward to Bob Jones, Method Leave message intact |
+| `Inbox_Reply` | Tools > Inbox Assistant...: Reply with, Template..., the template written and saved |
+| `Inbox_Alert` | Tools > Inbox Assistant...: Alert with, Action..., text "Hello", which needs this computer |
+| `Inbox_Custom` | Tools > Inbox Assistant...: Custom, AdContac's action |
+| `Inbox_Two` | Tools > Inbox Assistant...: two rules added, alpha then beta: the new one goes at the top |
+| `Inbox_MoveUp` | Tools > Inbox Assistant...: two rules, and Move Up on the second |
+| `Inbox_Edit` | Tools > Inbox Assistant...: a rule saved with OK; the assistant opened again, its subject changed to gamma and the rule turned off with Space, OK |
+| `Inbox_DeleteRule` | Tools > Inbox Assistant...: two rules saved; the assistant opened again and the top one deleted, with Yes |
+| `Inbox_Cancel` | Tools > Inbox Assistant...: a rule added, Cancel and Yes |
+| `Oof_OutOfOffice_Reply` | Tools > Out of Office Assistant..., as Outlook 97's case: the Out of Office Assistant: "I am currently Out of the Office" and the AutoReply text; OK sets PR_OOF_STATE and saves the AutoReply rule (sequence 50, state 0xD, user flags 2, no condition, OP_OOF_REPLY naming an IPM.Note.Rules.OofTemplate.Microsoft template whose PR_BODY is the text: Exchange assistants §7) |
+| `Oof_No_Text` | Tools > Out of Office Assistant..., as Outlook 97's case: Out of the Office with no AutoReply text: PR_OOF_STATE true, and the AutoReply rule still saved, its template's PR_BODY empty |
+| `Oof_Rule_And_Reply` | Tools > Out of Office Assistant..., as Outlook 97's case: a rule and the AutoReply text: the AutoReply rule (50) before the rule (100) |
+| `Oof_Back_In_Office` | Tools > Out of Office Assistant..., as Outlook 97's case: Out of the Office with a text, OK; opened again, "I am currently In the Office", OK: PR_OOF_STATE false, and the AutoReply rule and its template left as they were |
+| `Oof_On_At_Start_Yes` | Tools > Out of Office Assistant..., as Outlook 97's case: Outlook started with the mailbox Out of the Office: "Out of Office is currently on.  Would you like to turn it off?" Yes clears PR_OOF_STATE |
+| `Oof_On_At_Start_No` | Tools > Out of Office Assistant..., as Outlook 97's case: the same, No: PR_OOF_STATE stays true |
+| `Oof_Subject` | Tools > Out of Office Assistant..., as Outlook 97's case: Subject "hello" and Delete: RES_CONTENT 0x50001 on PR_SUBJECT (§4); Delete is OP_MOVE to Deleted Items with flags 1, and the state ST_ENABLED, ST_ONLY_WHEN_OOF and ST_EXIT_LEVEL (§3, §7) |
+| `Oof_From_Two` | Tools > Out of Office Assistant..., as Outlook 97's case: From Bob and the Sales Team: a RES_OR of the two people's comments |
+| `Oof_SentTo_Or_ToMe` | Tools > Out of Office Assistant..., as Outlook 97's case: Sent To Bob or Sent directly to me: a RES_OR of the To test and then the recipient test |
+| `Oof_Anded` | Tools > Out of Office Assistant..., as Outlook 97's case: Subject, From and Sent directly to me: a RES_AND in that order |
+| `Oof_Move_Projects` | Tools > Out of Office Assistant..., as Outlook 97's case: Move to Projects in the mailbox: OP_MOVE with the mailbox's store entry ID and the folder's ServerEid, flags 0; a move doesn't end the rules (no ST_EXIT_LEVEL) |
+| `Oof_Forward_Attachment` | Tools > Out of Office Assistant..., as Outlook 97's case: Method Insert message as an attachment: OP_FORWARD flavor 4 (FWD_AS_ATTACHMENT) |
+| `Oof_Alert_Text` | Tools > Out of Office Assistant..., as Outlook 97's case: Alert with, Action..., text "Hello": OP_DEFER_ACTION nT=, a sound of length 0, and the text; the provider has the profile's GUID |
+| `Oof_Two_Rules` | Tools > Out of Office Assistant..., as Outlook 97's case: two rules added, alpha then beta: a new rule goes at the top of the list, and OK numbers the list from the top, 100 and then 105 |
+| `Oof_Saved_Then_Edited` | Tools > Out of Office Assistant..., as Outlook 97's case: a rule saved with OK; the assistant opened again, the rule edited (subject gamma) and turned off with Space, OK: the row is changed in place, keeping its sequence |
+| `Oof_Saved_Then_Deleted` | Tools > Out of Office Assistant..., as Outlook 97's case: two rules saved; the assistant opened again and the top one deleted: alpha is left with sequence 105 |
+| `Oof_Cancel` | Tools > Out of Office Assistant..., as Outlook 97's case: a rule added and the Out of Office Assistant's Cancel: "Some rules have been modified, but have not yet been saved, do you really wish to discard your changes?" Yes; the server has no rules |
+| `Oof_No_Condition` | Tools > Out of Office Assistant..., as Outlook 97's case: a rule with Delete and no condition: "This rule will fire for all incoming messages.  Is this what you want?" Yes |
+| `Oof_Advanced_Not_Match` | Tools > Out of Office Assistant..., as Outlook 97's case: Subject hello and, in the Advanced dialog, attachments and "Only items that do not match these conditions": RES_NOT around the RES_AND of the subject and the Advanced comment |
+| `Wizard_Yes` | a rule made in the Inbox Assistant (Subject alpha, Delete); the Rules Wizard chosen in the Add-In Manager and opened: it asks to convert the rule. With Yes nothing is converted or shown, and the rule stays on: the assistant's rule has no PR_RULE_PROVIDER_DATA |
+| `Wizard_No` | the same, with No: the rule stays on the server |
+| `Wizard_Off` | the same, with the rule turned off in the Inbox Assistant |
+| `Wizard_OutOfOffice` | a rule and an AutoReply text made in the Out of Office Assistant, and the Rules Wizard: nothing is asked, and OK leaves both on the server |
+| `Instead` | an Inbox Assistant rule on the server: No, "I want to use the Inbox Assistant instead" and OK, and the Rules Wizard window's OK; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again |
+| `Instead_Edit` | the same choice, and the Inbox Assistant opened: it lists the rule, whose OP_DELETE isn't one of its actions; its subject is changed and Delete ticked. The row keeps its name and provider data, and Yes in the Rules Wizard converts it |
+| `Own_Rules` | a client-only rule made in the Rules Wizard and saved; the Inbox Assistant chosen in the Add-In Manager and opened, which lists nothing; Budget mail arrives; then the Rules Wizard chosen and opened: its rules are still there |
+
+## SizeBounds
+
+Mail exactly at the bounds of "with a size in a specific range" and of its exception.
+
+| Case | What it covers |
+|---|---|
+| `Size` | Personal Folders the default store, Update server Manually: "with a size at least 10 and at most 12 kilobytes, move it to Archive"; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+| `Size_Except` | Personal Folders the default store, Update server Manually: "except with a size at least 10 and at most 12 kilobytes, move it to Archive"; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+| `Size_AtLeast` | Personal Folders the default store, Update server Manually: "with a size at least 10 and at most 999999 kilobytes, the most the dialog takes, move it to Archive"; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+| `Size_AtMost` | Personal Folders the default store, Update server Manually: "with a size at most 12 kilobytes, and no lower bound, move it to Archive"; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+| `Size_Server` | the mailbox the default store: "with a size at least 10 and at most 12 kilobytes, assign it to the Business category", which only the client can do, uploaded; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+| `Size_Except_Server` | the mailbox the default store: "except with a size at least 10 and at most 12 kilobytes, assign it to the Business category", which only the client can do, uploaded; 11 messages from 10239 to 13313 bytes, their subjects the PR_MESSAGE_SIZE the store reports |
+
+## KeptRows
+
+A server whose rules table keeps the rows it had when it was opened (KeepsRows_), beside one whose table drops a deleted row at once (DropsRows_): the Inbox Assistant conversion, and what an upload leaves of Outlook's old rules.
+
+| Case | What it covers |
+|---|---|
+| `KeepsRows_Convert_Ten` | a server whose rules table keeps the rows it had when it was opened until it is closed (no document says whether Exchange 5.5's does): ten Inbox Assistant rules, and Yes to converting them; then OK |
+| `KeepsRows_Convert_TooComplex` | a server whose rules table keeps the rows it had when it was opened until it is closed (no document says whether Exchange 5.5's does): three Inbox Assistant rules, the second with two subject tests in one RES_OR, which Outlook 98 can't convert, and Yes: the first and third are converted and deleted, and OK turns the second off |
+| `KeepsRows_Upload_Again` | a server whose rules table keeps the rows it had when it was opened until it is closed (no document says whether Exchange 5.5's does): two rules saved with OK; the window again, Second renamed to Changed, and OK: a second upload |
+| `DropsRows_Upload_Again` | the server model's own rules table, which drops a deleted row at once: two rules saved with OK; the window again, Second renamed to Changed, and OK: a second upload |
+| `Uploaded_First` | a rule saved with OK and uploaded, for the read-back cases to start with |
+| `KeepsRows_ReadBack_Upload` | a server whose rules table keeps the rows it had when it was opened until it is closed (no document says whether Exchange 5.5's does): the server has, beside Outlook's rule First, a rule another client wrote under Outlook's provider: Server in the conflict dialog, which reads the server's rules back; then a rule made and OK, which uploads them |
+| `DropsRows_ReadBack_Upload` | the server model's own rules table, which drops a deleted row at once: the server has, beside Outlook's rule First, a rule another client wrote under Outlook's provider: Server in the conflict dialog, which reads the server's rules back; then a rule made and OK, which uploads them |
+| `KeepsRows_JunkFilter_Off` | a server whose rules table keeps the rows it had when it was opened until it is closed (no document says whether Exchange 5.5's does): Junk messages turned on, then off, each of which uploads the rules; the Rules Wizard opened (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `DropsRows_JunkFilter_Off` | the server model's own rules table, which drops a deleted row at once: Junk messages turned on, then off, each of which uploads the rules; the Rules Wizard opened (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |

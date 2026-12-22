@@ -5,8 +5,9 @@
 //  Created by Hugh Bellamy on 09/11/2026.
 //
 
-/// The flags in a rule's header (spec §5.2). Rules the user creates have none. Outlook 2000 sets them on the
-/// rules it creates itself (junk mail, Download Options), and finds those rules again by their flag rather than by name.
+/// The flags in a rule's header (spec §5.2). Rules the user creates have none. Outlook 98 to 2002 set them on
+/// the rules they create themselves (junk mail, and from Outlook 2000 Download Options), and find those rules again by
+/// their flag rather than by name.
 /// Outlook 2003 deletes the junk-mail rules (0x08, 0x10 and 0x20) whenever it saves.
 /// Present from version 970812 (Outlook 98); 0 in older formats.
 public struct RuleFlags: OptionSet, Hashable {
