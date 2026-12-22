@@ -431,7 +431,9 @@ Either way, the rules that were in the file are lost if the window saves after t
 * Import Rules of a file with a locked range showed the improper-format message and added no rules.
 * On Windows 95, Export Rules showed the same message, "Export:file open failed due to: Disk full while accessing C:\FULL.RWZ.". With no free space it left a file of 0 bytes, and with room for one cluster it left the export's first 4096 bytes. On Windows 95 the write itself reports success, and the Rules Wizard finds the short count and reports the full disk.
 
-**In Outlook 98.** * Export Rules names the right error for a full disk: "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." The file is still left empty or cut short. With room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes.
+**In Outlook 98.** Some of these errors have a message of their own:
+
+* Export Rules names the right error for a full disk: "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." The file is still left empty or cut short. With room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes.
 * Export Rules to a file another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no file name.
 * Import Rules still says "The file you are trying to import has an improper format. No rules were added." for a file that another program has locked, has open for writing, or doesn't share.
 
