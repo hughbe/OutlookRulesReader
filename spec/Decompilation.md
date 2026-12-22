@@ -94,6 +94,8 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [10.5 Import](#105-import)
   * [10.6 Rules and Alerts dialogs](#106-rules-and-alerts-dialogs)
   * [10.7 Unchanged from Outlook 2010](#107-unchanged-from-outlook-2010)
+  * [10.8 Running its load and save functions](#108-running-its-load-and-save-functions)
+  * [10.9 Evidence for each element](#109-evidence-for-each-element)
 * [11. Outlook 2016](#11-outlook-2016)
   * [11.1 Format](#111-format)
   * [11.2 Definitions and parameters](#112-definitions-and-parameters)
@@ -557,7 +559,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
 
 * **`0x012F` ("reply using *a specific template*").** Path to an `.oft` file.
 * **`0x0131` ("flag message for *action in a number of days*").** Pre-2007 flag. **[O2007–2024]** Outlook 2007–2024 offer it only for rules on sent messages; `0x0151` ("flag message for *follow up at this time*") replaces it for received mail.
-* **`0x0137` ("mark it as *importance*").** **[O2013]** Offered only when the store doesn't support a certain interface (definition method `+0x2C`, [§10.2](#102-definitions-and-parameters)), which **[Inferred]** only Exchange ActiveSync stores support.
+* **`0x0137` ("mark it as *importance*").** **[O2013]** Offered only when the store doesn't support a certain interface (definition method `+0x2C`, [§10.2](#102-definitions-and-parameters)). Of the stores that Office's own providers make, only Exchange ActiveSync ones support it.
   * **[O2016]** Outlook 2016 makes the same test (definition method `+0x50`, `0x1410257D0`, [§11.2](#112-definitions-and-parameters)).
   * **[O2019]** So does Outlook 2019 (method `+0x58`, `0x141586480`, [§12.3](#123-definitions-and-parameters)).
   * **[O2021]** So does Outlook 2021 (`0x1415C8930`).
@@ -648,7 +650,7 @@ The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2
 * **[O2003–2024]** Export Rules offers four file types: "Rules Wizard rules (\*.rwz)" (the stamp at WriterVersion's index, [Rules §4](Rules.md#4-rulesheader)), and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812).
 * **[O2010–2024]** Outlook 2010's, 2013's, 2016's and 2019's Export Rules (Outlook 2010: `0x30A08049`; Outlook 2013: `0xF11EFC`, cap at `0xF120F7`; Outlook 2016: `0x141049E74`, cap at `0x14104A051`; Outlook 2019: `0x1415AAAD0`, cap at `0x1415AAD02`) cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`.
   * A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout ([Rules §3.1](Rules.md#31-generations)).
-  * The dialog takes the file-type names from strings `0x18006B` and `0x18006C`, which Outlook 2010 has in `OUTLLIBR.DLL` (Outlook 2013: `0xF1208E`; where its strings are wasn't checked).
+  * The dialog takes the file-type names from strings `0x18006B` and `0x18006C`, which Outlook 2010 has in `OUTLLIBR.DLL` (Outlook 2013: used at `0xF1208E`, and also in `OUTLLIBR.DLL`).
 
 **Element names.** An earlier analysis of the format gave the elements these names ([Rules §7.8](Rules.md#78-element-names-and-server-support)).
 
@@ -922,7 +924,7 @@ Used by `0x00D0` ("flagged for *action*") and `0x01FC` ("except if it is flagged
 
 **[O2010]** Outlook 2010 renumbers it to `0x26`, still a class of the same size as kind `0x06`'s ([§9.2](#92-definitions-and-parameters)).
 
-* **[O2013]** Outlook 2013 keeps kind `0x26`, which shares kind `0x06`'s code with a flag (`0xEF9E69`). New: it offers the action only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`, which **[Inferred]** only Exchange ActiveSync stores support ([§10.2](#102-definitions-and-parameters)).
+* **[O2013]** Outlook 2013 keeps kind `0x26`, which shares kind `0x06`'s code with a flag (`0xEF9E69`). New: it offers the action only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`, which, of the stores that Office's own providers make, only Exchange ActiveSync ones support ([§10.2](#102-definitions-and-parameters)).
 * **[O2016]** Outlook 2016 is the same: kind `0x26` builds kind `0x06`'s class (vtable `0x1416CD350`), and the availability test is still there ([§11.2](#112-definitions-and-parameters)).
 
 **[FormParameter](Parameters/FormParameter.md) FormParameter.**
@@ -1870,7 +1872,7 @@ Uploaded, `0x00DF` and `0x0138` are handed back as client-only; the hidden actio
   * `R6B_DAM_DownAtRow`: at start-up with a deferred action message waiting, the server was stopped at `0x10017942`. The `PR_CLIENT_ACTIONS` open failed, no rule ran, and the message stayed on the server. The window, opened with the server still down, emptied the "move it to Projects" rule's folder and turned it off with RunError (the folder check above). OK showed "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." and the window stayed open; the rules file still had the rule on, with Projects and ServerRule `1`.
   * `R6B_Start_DownAtDeferredSetUp`: the server stopped at the start of `0x10017E08`. `GetProps(PR_IPM_DAF_ENTRYID)`, `OpenEntry`, `GetContentsTable` and `SetColumns` all returned `0`, because EMSMDB32 defers its errors, so the set-up succeeded and the outage showed later, as a `QueryRows` failure in `0x10017D4C`. With the server back, the window opened as usual.
 * **Rules running** (`R6B_Move_DownAtAction`, `R6B_Alert_OpenWhileDown`). With the server stopped as a "move it to Projects" rule's actions started (`0x100127F2`), Rules in Error listed "To Projects" and "Cannot move to the 'Projects' folder.", and the mail stayed in the Inbox; the rule was off in memory and on in the rules file. Open in New Messages of Interest with the server down showed `0xE74D` (`0x100319BA`), and the row stayed.
-* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
+* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-2010-and-2013-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
 * **"From" by name** (`R6B_Run_FromName_NoMatch`, `R6B_Run_FromName_NoSenderName`). For an address with a display name and no search key, `0x1002C847` tests `PR_SENDER_NAME` for the display name with `FL_SUBSTRING | FL_IGNORECASE | FL_LOOSE`. Mail from another sender took `0x1002C86D`, and mail with no `PR_SENDER_NAME` took `0x1002C859`; neither matched.
 * Sides left untaken, and why:
   * the Deferred Action Folder's open (four sides): answered from the logon, or deferred;
@@ -2189,7 +2191,7 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
   * Client: the window's start-up uploaded both rules (`0x100382B3` → `0x1003A9AF`, two calls of `0x10042E2F`) and cleared ServerRulesOutOfDate in memory (`0x1003AB7B`), so the start-up's out-of-date upload (`0x10038886`) didn't run. OK with nothing changed wrote no file.
   * Server: the start-up's out-of-date upload (`0x10038886`) uploaded the rules read back, and OK uploaded again (`0x1003842B`, in `0x100383C2`) and saved ServerRulesOutOfDate `0`. The server ended with three `RuleOrganizer` rows.
 * **Two Rules Wizard windows** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). `R7F_TwoWindows_RulesWizard`: while the window was open, both explorers were disabled (`EnableWindow` from `OUTLLIB.DLL`, among others at `0x6E0CEBBA`). The command's path in `RULESWIZ.DLL` (`0x1000C54C`) has no check of its own (read in the code). `R7F_TwoComputers_RulesWizard`: another computer's Outlook 97 on the same mailbox uploaded "Beta" while this one's window was open, and this one's OK then removed it with the other `RuleOrganizer` rows. No conflict question came at OK.
-* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
+* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-2010-and-2013-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
 * **Profiles** ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). `0x10018F3A` finds the default store and `0x1001910E` walks the stores table; both read MAPI32's own table, which is local.
   * `R7g_Profile_MailboxRemoved`: the Exchange service removed (`IMsgServiceAdmin::DeleteMsgService`). No store has `PR_DEFAULT_STORE` (`0x10019090`). The Document or Form Properties dialog's `OpenMsgStore` at `0x1001DC77` returned `MAPI_E_NOT_FOUND`, and `0x1001DC97` read address `0`; the access violation ended Outlook ([Outlook bugs §33](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)). "Uses the form" (`0x00E4`) doesn't call `0x10018F3A`.
   * `R7g_Profile_StoresRemovedWhileRunning`: another MAPI program on Outlook's session removed the only Personal Folders service. MAPI32's `QueryRows` on the empty stores table returned `MAPI_E_INVALID_PARAMETER`, not zero rows (`0x10019029`, `0x100191D5`, `0x100191D9`), and the same dialog ended Outlook.
@@ -2824,7 +2826,7 @@ The server form of each element is in [Server rules §3](ServerRules.md#3-server
 * **Server-only actions.** Before running an action, `0x34AA08F6` calls the element's method `+0x18` with argument 1. That method calls the definition's `0x34ACC1AD`, which refuses a server-only definition (field `+0x20`, read by `0x34ACD593`) when the argument is not 0. The action then fails with `0x1701D4`, "This action is not available in the current mode.". Only `0x0144` and `0x0146` have the field set.
 * **Where the client and the server differ.** The server forms are built by `0x34AC6B1C`, after a counting pass at `0x34AC6993`; the condition jump tables are `0x34AC731A` and `0x34AC739E`.
   * `0x00E0` (size): the bounds are inclusive on the client. On the server they are strict, `RELOP_GT` against the lower bound times 1,024 and `RELOP_LT` against the upper one.
-  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2010-and-2016-compare-the-date-span-in-utc)).
+  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc)).
   * `0x00E8` (message header): the client compares with case and the server without.
 * **The computer's ID** (`0x346405E2` → `0x34640607`) is read once into the global `0x34B85EF8`, from a property of the user's profile. When the property isn't there, `0x34AA3DB7` opens another profile section, reads property `0x60020048` there, makes the ID with `CoCreateGuid` when that is missing too (`0x34AA3E02`), and saves it (`0x34AA3E38`). It then stores a copy as binary (`0x34AA3E54`–`0x34AA3E71`).
 
@@ -2890,7 +2892,7 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2013-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 
 **Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x7777` made loading fail right after the identifier. `0x00E7`, `0x00E9` and `0x0140` loaded.
 
@@ -3389,7 +3391,7 @@ The files were 4,192 of this library's samples. Files stamped 0, or 1000000 and 
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`), as in Outlook 2002.
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2013-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0 ([Rules §3.5](Rules.md#35-version-0-streams-g0s)), when it was loaded as Outlook's own copy. As an import it loaded.
 
 **Damaged files.** Seven of the eight samples in `Bugs/`, all of files that Outlook 97 or 2002 wrote wrongly, failed with `0x800300FD` or `0x80070057`, as did two Outlook 97 files cut short by a full disk. Of 34 damaged Outlook 98 files, 4 loaded: two stamped 970813, and two with extra bytes after the end, which were left unread. The files that were cut short, had a wrong rule count, were empty or held other text returned `0x800300FD`. Those stamped 960705 or 970102 returned a failure code ending in `4005`. One of the two stamped 1000000 asked for a very large block of memory.
@@ -3681,7 +3683,7 @@ The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, we
 **Loading.** Every undamaged file loaded, apart from these, which Outlook 2003 can't load either:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files)). The same lengths failed as in Outlook 2003.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2013-cant-load-some-outlook-97-files)). The same lengths failed as in Outlook 2003.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0, when it was loaded as Outlook's own copy. As an import it loaded.
 
 **Damaged files.** The results were the same as Outlook 2003's: 7 of the 8 samples in `Bugs/` failed, as did two Outlook 97 files cut short by a full disk and 30 of the 34 damaged Outlook 98 files.
@@ -3701,7 +3703,7 @@ The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, we
 * Exporting its 57 samples of version 1200000 at 1000000, 980413 and 970812 gave, byte for byte, the files Outlook 2007 itself had exported from the same rules in 56 of 57 cases each. The 57th is the rule with document properties, where only the property IDs differ. So the functions run on their own do what the whole program did.
 * Every twelfth sample was also exported by Outlook 2003 at 1000000, 980413 and 970812. The files were the same in both versions, except for the property IDs, the last place of the footer's Timestamp, WriterVersion for files that have none, and rules newer than Outlook 2003.
 
-**Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-and-2010-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2013-cant-import-a-version-0-file-with-document-properties)).
 
 **Junk-mail list names.** The name in a [SendersListParameter](Parameters/SendersListParameter.md) is a String. Outlook 98's samples of `0x00E9`, `0x00EB` and `0x00EC`, exported at 1000000 and 1200000 (Outlook 2003: 1000000 and 1100000), had the name in UTF-16, and at 970812 in ANSI. Outlook 2002's functions kept the rule's own version of 970812 in a file stamped 1000000, with both strings in ANSI. They read the UTF-16 files too, and saved them again with the same bytes.
 
@@ -4218,7 +4220,7 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2007:
 
-* The two Outlook 97 files stamped 970101 and the unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The two Outlook 97 files stamped 970101 and the unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2013-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz`, stamped 0, fails as Outlook's own copy and loads as an import.
 * `Outlook2002_Junk_2002.rwz`, whose rule keeps version 970812 in a file stamped 1000000, fails as Outlook's own copy and loads as an import. Outlook 2002, 2003 and 2007 do the same.
 * 7 of the 8 samples in `Bugs/` fail, as do two Outlook 97 files cut short by a full disk and 30 of the 34 damaged Outlook 98 files.
@@ -4237,7 +4239,7 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 * Rules imported from Outlook 97 files, and rules with the elements Outlook 2000 added, are exported correctly ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 * 565 samples were also exported by Outlook 2007 at 970812, 980413, 1000000 and 1200000, and 1,872 of the 2,260 pairs of files were the same. The others differ only in the cleared bytes, the property IDs, WriterVersion for files that have none, and rules newer than Outlook 2007.
 
-**Files stamped 0.** They are imported as by Outlook 2007. 28 samples with document properties were exported at version 0, and none could be imported again (`0x800300FD`). Each of the 188 other samples exported at version 0 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-and-2010-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** They are imported as by Outlook 2007. 28 samples with document properties were exported at version 0, and none could be imported again (`0x800300FD`). Each of the 188 other samples exported at version 0 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2013-cant-import-a-version-0-file-with-document-properties)).
 
 ### 9.9 Evidence for each element
 
@@ -4610,6 +4612,13 @@ The 878 were then sorted and paired as for Outlook 2010 (`leftover.py`, `viacall
 
 So every unit is accounted for. Code outside that range apart from the functions cited in this appendix wasn't compared. Neither build has the `EnableUnsafeClientMailRules` value; it came with later updates, as in Outlook 2010 ([§9](#9-outlook-2010)).
 
+**Starting Outlook 2013.** `OUTLOOK.EXE` was started once, unmodified, on an emulated Windows 7 with Service Pack 1 that had the features, registry values and components the ISO's packages install by default. No product key was given. It didn't get as far as mail or rules:
+
+* It loaded `MSO.DLL`, `OUTLLIBR.DLL`, `MSOINTL.DLL`, `MSORES.DLL` and `OFFICE.ODF`, and then looked for `osppc.dll`, the client of the Office Software Protection Platform, which checks Office's licence. Outlook 2010 looks for the same service.
+* The service's files weren't on the machine. Outlook tried to start Office's Setup Controller (`Setup.exe`) and asked Windows Installer to reinstall the feature `OSpp` (`MsiReinstallFeature`). The run was stopped there, so what Outlook does without the service wasn't seen.
+
+The product code is `{90150000-0011-0000-0000-0000000FF1CE}`. Its second-group digits mark a volume licence, as in Outlook 2010 ([§9](#9-outlook-2010)).
+
 Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes stamp `0x140000`: nothing in its code uses `0x150000` except the version table. [§10.1](#101-format)–[§10.6](#106-rules-and-alerts-dialogs) describe the differences, and [§10.7](#107-unchanged-from-outlook-2010) what was checked and found unchanged.
 
 ### 10.1 Format
@@ -4622,7 +4631,7 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
 * **Rule** (`0xEF0770`, slot `+0x58` of the rule vtable `0x742288`). The vtable has the same 23 slots as Outlook 2010 RTM's, matched one to one; Outlook 2013 RTM doesn't have the slot the Outlook 2010 update inserted at `+0x24`. Same fields in the same order. New rules start at 1000000 with state `9` (`0xEEFF33`). Rules above `0x140000` are kept unparsed (`0xEF09B9`), so a rule stamped `0x150000` is kept as bytes, the Download Options rule has no element list only at exactly 1100000, and errors in rules with Flags `0x1`/`0x2` are tolerated (`0xEF0B6D`).
 * **Serializer modes.** The rules in the mailbox are loaded and saved in mode `0`, which always writes each rule's VersionStamp and ServerRuleId; Export Rules uses mode `4` (target version as each rule's stamp) and import mode `2` (clears ServerRuleId) ([the open questions](#appendix-open-questions), question 4).
 * **Element list** (`0xEEF119`) and **element** (`0xEF372F`). `0x00EA` (older form of junk senders) is read as `0x00EB` (`0xEF3822`), an unknown identifier fails the load with error `0x00380069` (`0xEF3850`), and at 970812 at most one parameter is written (`0xEF3781`). No element is dropped.
-* **Version needed** (definition method `+0x30`, `0xEF9B1C`). As in Outlook 2010, including `0x140000` for `0x0153` (`0xEF9B97`).
+* **Version needed** (definition method `+0x30`, `0xEF9B1C`). As in Outlook 2010, including `0x140000` for `0x0153` (`0xEF9B97`), except that `0x00ED` and `0x0145` no longer need 980413 ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
 * **Clear categories rule** (removed). Outlook 2013 no longer creates the "Clear categories on mail (recommended)" rule: the code after loading (`0x570F68`) no longer calls the routine that made it, and the registry value `AcceptCategories` and the rule's name (string 30009) are gone. It still loads and saves ClearCategoriesRuleCreated ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)).
 * **Saving.** The save loop is now part of the save routine (`0xEF155D`). It still deletes the old junk-mail rules (test `0xEF0580`) and every rule whose name starts with `#NET` (`0xEF0561`, a 4-character compare).
 * **Export** (`0xF11EFC`). Four file types; the first is capped at `0x140000` (`0xF120F7`).
@@ -4641,7 +4650,8 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
     * The same interface ID is in Outlook 2013's `OLMAPI32.DLL`, where a small helper queries a store for it (`0x101D4B90`). That helper belongs to an object `OLMAPI32.DLL` creates from its class-factory table (`0x10085B48`) for the class `{4BA7E6C0-9E16-4701-9DCE-1BD606080420}` (create function `0x101D499C`). Neither ID is documented anywhere public, and the only name in the surrounding code is `HrCreateOsmSyncShareTask`.
     * Of all the executables in the ISO's two main cabs, only `OUTLOOK.EXE`, `OLMAPI32.DLL` and `PSTPRX32.DLL` (the "Proxy Store Provider", 15.0.4420.1017) contain this ID, and only `PSTPRX32.DLL` implements it: a QueryInterface (`0x1006819E`, vtable `0x100063FC`) returns it, next to `{1291AD2F-…}` and the proxy-store ID `{29F3AB18-554D-11D0-A97C-00A0C911F50A}` (Microsoft documents the `IProxyStoreObject` IDs as `0x29F3AB10` plus a number).
     * That object is built (`0x10067F52`, called at `0x10068BF4` and `0x10068FFB`) in the part of `PSTPRX32.DLL` that holds its Exchange ActiveSync code, between the exports `HrEasSetOriginatingServerId` and `HrEasCreateSendMailTask`, and away from `HrConfigureIMAPStore`; every other code use of the ID is in that part too, apart from one near `MSProviderInit` (`0x10015EE7`).
-    * **[Inferred]** So the stores that support it are Exchange ActiveSync stores, such as an Outlook.com account added in Outlook 2013, and Outlook 2013 doesn't offer "mark it as importance" for them.
+    * `PSTPRX32.DLL` chooses the kind of store from a named property of the profile section, in the set `{29F3AB56-554D-11D0-A97C-00A0C911F50A}`. When its value is 5, it makes this object (`0x100C4916`–`0x100C4935` → `0x1005FD62` → `0x10068FD1` → `0x10067F52`), and when it is 1, it goes to the IMAP code. `HrConfigureEASStore` (`0x1005BC79`) writes 5 (`0x1005BCA4` → `0x1005D982`, `0x10069BE3`), and `HrConfigureIMAPStore` (`0x100C4FD4`) writes 1 (`0x100C506E`).
+    * So, of the stores that Office's own providers make, only Exchange ActiveSync ones support the interface, and Outlook 2013 doesn't offer "mark it as importance" for them. A provider from another company could support it too. **[Inferred]** An Outlook.com account added in Outlook 2013 is an Exchange ActiveSync store. `PSTPRX32.DLL` exports `HrEasCreateFromOLC`, but what calls it wasn't followed.
 * **Parameter factory** (`0xEF9BFA`, jump table `0xEFA2B7`, kinds 1–`0x2B`). The same kinds as Outlook 2010, and every class's serializer writes the same fields in the same order. Changes:
   * Kind `0x1C` (add to relevance) no longer has a class: it goes to the default case, which creates the plain String class (`0xEFA255`, constructor `0xEEEC3A`), without the debug assertion that kinds `0x18`–`0x1B` still raise (`0xEFA24A`).
   * Kind `0x14` (relevance range) keeps its class (`0xEFE8DA`), but no definition uses it now.
@@ -4669,7 +4679,10 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
   The retention action still builds two `OP_TAG` actions for `PR_POLICY_TAG` and `PR_RETENTION_PERIOD` (`0xEF9174`).
 * **Reading server rules back** (`0xEE48FB`): an `OP_TAG` on `PR_POLICY_TAG` still becomes `0x0153` (`0xEE5024`), with the rule raised to `0x140000`, and the Keywords tag still becomes `0x0152` (`0xEE4FDA`), with the rule raised to 1200000.
 * **ServerRule and ServerRuleId** are set by the same code as Outlook 2010 (for example the reset of every rule at `0xF25C4A`, and the counter when the server actions are built, `0xEF69D0`).
-* **Deferred action messages** are matched to their rule by ServerRuleId, for rules from 1000000 to `0x140000` (`0xEE0DB7`, test at `0xEE0F34`).
+* **Deferred action messages** (`0xEE0DB7`) are handled as in Outlook 2010 ([§9.3](#93-exchange-server-rules)).
+  * When the action's data is longer than one byte (`0xEE0EFE`–`0xEE0F02`), Outlook reads a rule from it (`0xEE0F14` → `0xEF41B5`), takes only versions from 1000000 to `0x140000` (`0xEE0F29`–`0xEE0F39`), and runs that rule alone (`0xEE0FFA` → `0xEDE1A9`).
+  * If the run turned that copy off, Outlook finds the stored rule by ServerRuleId and turns it off too (`0xEE101C`–`0xEE1031` → `0xEF202C`).
+  * When the data is one byte, the stored rules below 1000000 run once (`0xEE104B`–`0xEE1086`).
 * `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x6357E0`). When Outlook reads the server's rules (`0x59929E`), it still removes every rule whose `PR_RULE_NAME` starts with `#NET` (`0x7ED9DC`).
 * **Timestamp comparison** (`0x5991AF`, slot `+0x20` of vtable `0x62D3E4`) and the ServerRuleId counter (reset `0x5992C7`, raised `0x7EDA81`) work as in Outlook 2010 ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
 * **Hidden rules note.** The rules window still asks `ExchangeMailboxRules14` (`0xF12C46`); there is no `ExchangeMailboxRules15`.
@@ -4677,10 +4690,10 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
 ### 10.4 Running client rules
 
 * **The run** (`0xEDDEFD`, reached through `0xEDF6C1`) is the same as Outlook 2010's: the conditions are tested by `0xEDE46D` and the actions run by `0xEDEE04`, which updates RunError after each. Deferred actions: `0xEDE1A9`. `HrCleanupDAM` (`0xEDF97C`) and the Run Rules Now folder run (`0xF25BFD`, `0xF25F91`) are unchanged.
-* **Condition switch** (`0xEDE504`, table for `0x0064`–`0x00F5` at `0xEDEC6C`, index bytes at `0xEDECF4`). The same cases as Outlook 2010, except that **`0x00ED` (relevance range) now shares the case of `0x00E7` (Net Folders) and `0x00E9`–`0x00EC`**, which raises a debug assertion and fails (`0xEDE865`). Outlook 2010 had its own case for it (`0x30254FEF`).
+* **Condition switch** (`0xEDE504`, table for `0x0064`–`0x00F5` at `0xEDEC6C`, index bytes at `0xEDECF4`). The same cases as Outlook 2010, except that **`0x00ED` (relevance range) now shares the case of `0x00E7` (Net Folders) and `0x00E9`–`0x00EC`**, which raises a debug assertion and gives no match (`0xEDE865`). Outlook 2010 had its own case for it (`0x30254FEF`).
 * **Action switch** (`0xEDEF18`, `0x012C`–`0x0153`, table `0xEDF50D`). Changes from Outlook 2010:
-  * **`0x013F` (perform a custom action) no longer runs.** It goes to the default case with `0x0134`, `0x0135`, `0x013D`, `0x0140` (hidden, no text), `0x014D` ("have server reply using *a specific message*") and `0x014E` (`0xEDF4DB`, error `0x380043` at `0xEDF4ED`).
-  * **`0x0145` (add to relevance)** now shares the case of `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content"), which only raises a debug assertion (`0xEDF161`).
+  * **`0x013F` (perform a custom action) no longer runs.** It goes to the default case (`0xEDF4DB`) with `0x0134`, `0x0135`, `0x013D`, `0x0140` (hidden, no text), `0x014D` ("have server reply using *a specific message*") and `0x014E`. The default case asks whether the element may be used (`0xEF99F8`, through element method `+0x14`, `0xEF33CA`), and gives error `0x380043` (`0xEDF4ED`) only when it may not. That is so only for `0x013F`. `0x0140` does nothing, and a rule with one of the others doesn't load ([§10.8](#108-running-its-load-and-save-functions)).
+  * **`0x0145` (add to relevance)** now shares the case of `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content"), which raises a debug assertion, does nothing and reports success (`0xEDF161`).
   * The other cases map to the same handlers as in Outlook 2010, including `0x0153` (`0xEDF4CC`).
 * **Scripts** run Name; the error string is still `0x1E025C` (`0xEDF42C`) ([ScriptParameter](Parameters/ScriptParameter.md)).
 
@@ -4694,7 +4707,8 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
 Resources in `OUTLLIBR.DLL`, compared with Outlook 2010's:
 
 * **Removed:** "Select Custom Action" (2309) and the string "a custom action" (4319), with the custom action itself ([§10.4](#104-running-client-rules)). The UI text "perform %s" is still in the string table, and the definition still points to it.
-* **Main window (2300), finish page (2306) and Run Rules Now (2330)** each lose one `NativeFontCtl` control; their texts are unchanged.
+* **Main window (2300), finish page (2306) and Run Rules Now (2330)** each lose one `NativeFontCtl` control, and so do dialogs 2998 and 3001. Their texts are unchanged.
+* **Reworded strings:** the message for a missing value (`0x380030`) and the client-only warning (`0x380066`), and "Create Rule...", now with four dots ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
 * **Unchanged:** the client/server prompt (234), 2301–2305, 2307, 2310, New Mail Alerts (2321), Options (2322), Rules in Error (2326), Create Rule (3002), Automatic Replies (3662) and the retention dialogs (3663, 1361). The relevance texts ("with a relevance %s", "add %s to relevance") and "apply retention policy: %s" are still there.
 * `outlklr.cab` adds index files (`OUTLLIBR.DLL.IDX_DLL_1033`, `OUTLLIBR.REST.IDX_DLL_1033`). The dialogs and strings above are still in `OUTLLIBR.DLL` itself.
 
@@ -4710,6 +4724,387 @@ These were checked and are the same as in Outlook 2010:
 * **Condition tests** for words, account (`0xEE9696`), this computer and document properties, which use the same switch cases.
 * **The move-or-copy check** for server-capable rules (`0xEEF96F`, [§7.4](#74-running-client-rules)).
 * **The export check** that every element with a parameter has a complete description (rule method `+0x2C`, `0xEEFADE`, the same instructions as Outlook 2010's `0x30A04136`).
+
+### 10.8 Running its load and save functions
+
+Outlook 2013's own functions that load and save rules were called without starting Outlook, as Outlook 2010's were ([§9.8](#98-running-its-load-and-save-functions)). `OUTLOOK.EXE` was loaded with the libraries it uses, and the run-time library's set-up and the program's static constructors were run (`0x401F91`, `0x4020BD`). Three of the 42 steps of Outlook's start-up (table `0x12FF8E0`) were then run. They tell `MSO.DLL` where Outlook's resources are (`0x414AC3`), load `OUTLLIBR.DLL` (`0x414B0C`) and set up `MSO.DLL` (`0x415056`). A collection of rules was created (`0x570EE1`), loaded (`0xEF10EF`) and saved (`0xEF1986`) on streams in memory. This shows what the two functions do with a file, and not what Outlook asks or shows around them.
+
+The files were the 4,195 samples that Outlook 2010 was given, and they were loaded and saved in the same way. 4,147 files loaded, and all 20,735 saves of them reported success.
+
+**Loading.** The files that load and those that don't are the same as for Outlook 2010, apart from the three samples with a relevance range, below:
+
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2013-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
+
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-cant-load-a-relevance-range-and-loses-the-number-of-add-to-relevance)). Outlook 2013 reads the parameters of `0x00ED` and `0x0145` as Reserved and one String ([§10.2](#102-definitions-and-parameters)).
+
+* The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file.
+* The three `Outlook2007_AddToRelevance` samples load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`, so the files are 3 bytes shorter.
+* A file of version 1000000 with the "add to relevance" rule twice loads in Outlook 2010 and fails in Outlook 2013.
+* Outlook 2013 exports the "add to relevance" rule at 970812. Outlook 2010 leaves it out there, because its table needs 980413 ([§10.1](#101-format)).
+
+**Unknown elements.** With one element's identifier changed in a file of version 1000000, the same identifiers as in Outlook 2010 made loading fail right after the identifier:
+
+* conditions `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x00F2`;
+* actions `0x0134`, `0x0135`, `0x013D`, `0x014D` and `0x014E`;
+* exceptions `0x01FD`, `0x0200`, `0x0201`, `0x0202`, `0x0204`, `0x0205`, `0x0206`, `0x0207`, `0x0209` and `0x0217`.
+
+**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)).
+
+**Saving.** Of the 4,147 files, 4,021 were saved at their own version with the same bytes as by Outlook 2010. The other 126 differ in three ways:
+
+* The three "add to relevance" samples, as above.
+* 122 files with document properties differ only in the named property IDs, which each program's MAPI hands out itself.
+* `Bug_Outlook97_SearchKeyPastItsBlock.rwz` has an address value outside its block, so the saved bytes are whatever the memory there held ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)).
+
+**Exporting to older formats.** Outlook 2013 read back every export at 970812, 980413, 1000000 and `0x140000`. Rules imported from Outlook 97 files, and rules with the elements Outlook 2000 added, are exported as by Outlook 2010 ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
+
+**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2013-cant-import-a-version-0-file-with-document-properties)).
+
+### 10.9 Evidence for each element
+
+Where the code for the Outlook 2013 rows is, for the pages whose rows link here. Texts and other strings are given by their number in `OUTLLIBR.DLL`, and addresses are in `OUTLOOK.EXE` unless another file is named.
+
+* **[`0x0064`](Elements/0x0064.md).**
+  * Running: Condition function `0xEDE504` (byte table `0xEDECF4`, jump table `0xEDEC6C`). Case for `0x64`: `0xEDE678`, always a match.
+  * Server: The condition switch handles ids from `0xC8` (`0xEF93F6`), so `0x64` writes nothing; the exist restriction is made at `0xEF6B8F`–`0xEF6BA0` by `0xEF7FD2` with argument 1.
+* **[`0x00C8`](Elements/0x00C8.md).**
+  * Running: `0xEE985B`. Recipient method `0xEEC8E3`: table read at `0xEECA2E`, own addresses from `0xEEDB78`, `memcmp` of the keys; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row (`0xEECA10`–`0xEECA22`).
+  * Server: Case `0xEF9434`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, true `0xEE5F6F`, false `0xEE5FD0`.
+  * Wizard: Record `0x0056F8B8`, masks `0x10001`, client-only 0, text 3200; exception record `0x00570608`, text 3500; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00C9`](Elements/0x00C9.md).**
+  * Running: `0xEE9879`. Recipient method `0xEEC8E3`: table read at `0xEECA2E`, own addresses from `0xEEDB78`, `memcmp` of the keys; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row (`0xEECA10`–`0xEECA22`).
+  * Server: Case `0xEF945C` → `0xEF8597` (";" `0x6349B4`, `RES_NOT` at `0xEF8657`, empty string `0x6349C0`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back `0xEE4102`–`0xEE412E` → `0xEE6FA5`.
+  * Wizard: Record `0x0056F888`, masks `0x10001`, client-only 0, text 3201; exception record `0x005705D8`, text 3501; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CA`](Elements/0x00CA.md).**
+  * Running: `0xEE9897`; an unread table gives no match here too. Recipient method `0xEEC8E3`: table read at `0xEECA2E`, own addresses from `0xEEDB78`, `memcmp` of the keys; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row (`0xEECA10`–`0xEECA22`).
+  * Server: Case `0xEF94C2`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE5FD0`.
+  * Wizard: Record `0x0056F9D8`, masks `0x10001`, client-only 0, text 3202; exception record `0x00570728`, text 3502; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CB`](Elements/0x00CB.md).**
+  * Running: `0xEE98F1`, then `0xEED073`: key `0xEED317`, type and address `0xEED420`, name `0xEED3E0` (flags `0x50001`), which is used only when the type or the address is missing (`0xEED270`). An entry that has only an entry ID gets its key from the address book at `0xC0FF4F`.
+  * Server: Case `0xEF94E9` → `0xEF84D4` → `0xEF6290` (`RES_OR` when there are several), each address `0xEF5EB6`: `OpenEntry` `0xEF5FF2`, provider test `0xEF6081`–`0xEF60A5`, relation 100 at `0xEF60C2`, comment `0xEF5C64`, name test `0xEF5E5A`. `0xD6` and `0xD8` use the same case, as does the exception `0x1F7`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, content test `0xEE6654` (`0xE6` at `0xEE6672`) and equality `0xEE6784`. An entry whose entry ID belongs to the provider {50A70A61-55DE-D311-9D60-00C04F4C8EFA} and whose address type is `SMTP` gets the key "type:address" in upper case from its own values (`0xEF60CE`–`0xEF61CB`); Outlook 2010 does the same (`0x30A1FE05`–`0x30A1FEEE`).
+  * Wizard: Record `0x0056F7C8`, masks `0x10001`, client-only 0, text 3203; exception record `0x00570548`, text 3503; templates `0xF2E7A2`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CC`](Elements/0x00CC.md).**
+  * Running: `0xEE9910` (To) and `0xEE9941` (Cc), then `0xEECDCE` and `0xEECC38` (`CCMAIL` test `0xEECD20`–`0xEECD87`); names `0xEED359`.
+  * Server: Case `0xEF9657` → `0xEF8519` (`PR_MESSAGE_RECIPIENTS` at `0xEF8579`), then as `0x00CB`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6907`–`0xEE6956`.
+  * Wizard: Record `0x0056FA08`, masks `0x50001`, client-only 0, text 3204; exception record `0x00570758`, text 3504; templates `0xF2E7A2`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CD`](Elements/0x00CD.md).**
+  * Server: Case `0xEF950C` → `0xEF8193`, flags `0x10001`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6259`.
+  * Wizard: Record `0x0056F7F8`, masks `0x50001`, client-only 0, text 3205; exception record `0x00570578`, text 3505; templates `0xF2E7A2`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CE`](Elements/0x00CE.md).**
+  * Running: `0xEE9972` with argument 1 (body); the search is `MSO.DLL` ordinal 3761 (`0x10074362`) with argument 1 (ignore case). Empty text gives no match (`0xEE9A49`).
+  * Server: Case `0xEF9575` → `0xEF8193`, flags `0x10001`; `0xD9` uses the same case. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE699D`.
+  * Wizard: Record `0x0056FA38`, masks `0x50001`, client-only 0, text 3206; exception record `0x00570788`, text 3506; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00CF`](Elements/0x00CF.md).**
+  * Running: `0xEE9972`, called twice: argument `0x18` (`PR_SUBJECT`) at `0xEDE6D5`, then 1 (body) at `0xEDE702`.
+  * Server: Case `0xEF959F` → `0xEF83AA`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE716B`: counts `0xEE766E`–`0xEE76F3`, the equal counts `0xEE79BB`–`0xEE79C7`, question `0x38004D` at `0xEE79CD` (7 = No, `0xEE79E0`), the element made at `0xEE79EF`–`0xEE7A2F`, one word taken from every second test (`0xEE7A6F`–`0xEE7AE4`).
+  * Wizard: Record `0x0056FA68`, masks `0x50001`, client-only 0, text 3207; exception record `0x005707B8`, text 3507; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00D0`](Elements/0x00D0.md).**
+  * Running: `0xEEBF6C`: status at `0xEEBFF5`, "Any" is string `0x28A0` (`0xEEC050`), comparison `0x515B2F`. List index `0x20` is `0x8530` in PSETID_Common.
+  * Server: Case `0xEF9676` → `0xEF8793` ("Any" `0x28A0` at `0xEF8806`; the pair at `0xEF886C`–`0xEF88C6`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE5AC5` and `0xEE6B79`–`0xEE6BA5`.
+  * Wizard: Record `0x0056F948`, masks `0x10001`, client-only 0, text 3208; exception record `0x00570698`, text 3508; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00D2`](Elements/0x00D2.md).**
+  * Running: `0xEE9A7B`; the default is set when the message is read, at `0xEE8F1D`–`0xEE8F33` (`1` for list index 9, `0` for the others).
+  * Server: Case `0xEF95BF`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE5E2F`.
+  * Wizard: Record `0x0056F8E8`, masks `0x50001`, client-only 0, text 3209; exception record `0x00570638`, text 3509; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00D3`](Elements/0x00D3.md).**
+  * Running: `0xEE9AA0`; the default is set when the message is read, at `0xEE8F1D`–`0xEE8F33` (list index `0x16`).
+  * Server: Case `0xEF95EF`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE5B61`.
+  * Wizard: Record `0x0056F918`, masks `0x50001`, client-only 0, text 3210; exception record `0x00570668`, text 3510; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00D4`](Elements/0x00D4.md).**
+  * Running: The byte table `0xEDECF4` sends the id to the default case `0xEDEC53` (no match). The element reader `0xEF372F` fails on an id it doesn't find, with string `0x380069` (`0xEF3850`). Definition tables from `0x56F798`.
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xD4` and `0xD5`. Load failure `0xEF3850`.
+* **[`0x00D5`](Elements/0x00D5.md).**
+  * Running: The byte table `0xEDECF4` sends the id to the default case `0xEDEC53` (no match). The element reader `0xEF372F` fails on an id it doesn't find, with string `0x380069` (`0xEF3850`). Definition tables from `0x56F798`.
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xD4` and `0xD5`. Load failure `0xEF3850`.
+* **[`0x00D7`](Elements/0x00D7.md).**
+  * Running: `0xEEC0D2` with argument 0: split at `0xEEC182`, comparison `0xEEC207`. A piece that matched no category leaves the loop (`0xEEC21B` → `0xEEC342`) and the function returns 1, no match.
+  * Wizard: Record `0x0056FB28`, masks `0x50001`, client-only 1, text 3214; exception record `0x00570878`, text 3514; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00DA`](Elements/0x00DA.md).**
+  * Running: Case `0xEDE680`, `0xEE9941` only. The element reader `0xEF372F` fails on an id it doesn't find, with string `0x380069` (`0xEF3850`). Definition tables from `0x56F798`.
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xDA` and `0xDB`. Load failure `0xEF3850`.
+* **[`0x00DB`](Elements/0x00DB.md).**
+  * Running: Shares case `0xEDE658` of `0xCC`. The element reader `0xEF372F` fails on an id it doesn't find, with string `0x380069` (`0xEF3850`). Definition tables from `0x56F798`.
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xDA` and `0xDB`. Load failure `0xEF3850`.
+* **[`0x00DC`](Elements/0x00DC.md).**
+  * Wizard: Record `0x0056FB88`, masks `0x10001`, client-only 0, text 3217; exception record `0x005708D8`, text 3517; ; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00DE`](Elements/0x00DE.md).**
+  * Running: `0xEE9AC5`; header-only test `0x509F15`; the named property is list index `0x2F`, resolved in `0xEE8399`.
+  * Server: Case `0xEF9695` → `0xEF890D` (`BMR_NEZ`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back `0xEE6FEB` (`0xDE` at `0xEE704D`, `0x20A` at `0xEE709C`; any other flag asks for `0xDD`, `0xEE70FF`).
+  * Wizard: Record `0x0056FBB8`, masks `0x50001`, client-only 0, text 3219; exception record `0x00570908`, text 3519; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E0`](Elements/0x00E0.md).**
+  * Running: `0xEE9F4C`; the named property is list index `0x2E`, resolved in `0xEE8399`.
+  * Server: Case `0xEF961F` → `0xEF8B42` (relations 2, `RELOP_GT`, and 0, `RELOP_LT`; shift by 10 bits at `0xEF8BCF` and `0xEF8BFA`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE631C`.
+  * Wizard: Record `0x0056FBE8`, masks `0x50001`, client-only 0, text 3221; exception record `0x00570938`, text 3521; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E1`](Elements/0x00E1.md).**
+  * Running: `0xEE9FD4`; conversion `0x41B38B`, which adds half a minute (`0x11E1A300`), divides by a minute (`0x23C34600`) and calls no time-zone function.
+  * Server: Case `0xEF963B` → `0xEF8C2C`; `0xEF8314` converts with `LocalFileTimeToFileTime` (`0xEF833B`); relations 2 and 0. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6487`.
+  * Wizard: Record `0x0056FC18`, masks `0x10001`, client-only 0, text 3222; exception record `0x00570968`, text 3522; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E2`](Elements/0x00E2.md).**
+  * Running: `0xEE98B5`. Recipient method `0xEEC8E3`: table read at `0xEECA2E`, own addresses from `0xEEDB78`, `memcmp` of the keys; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row (`0xEECA10`–`0xEECA22`).
+  * Server: Case `0xEF947B` → `0xEF86D9`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE619B`; first in a `RES_AND` `0xEE4167` → `0xEE6FC8`.
+  * Wizard: Record `0x0056F978`, masks `0x10001`, client-only 0, text 3223; exception record `0x005706C8`, text 3523; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E3`](Elements/0x00E3.md).**
+  * Running: `0xEE98D3`. Recipient method `0xEEC8E3`: table read at `0xEECA2E`, own addresses from `0xEEDB78`, `memcmp` of the keys; bits 1 = a To row, 2 = a Cc row, 4 = one of these in a table of exactly one row (`0xEECA10`–`0xEECA22`).
+  * Server: Case `0xEF949A`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6131`; the `RES_OR` `0xEE7356`–`0xEE7378` and `0xEE7574`–`0xEE75C8`.
+  * Wizard: Record `0x0056F9A8`, masks `0x10001`, client-only 0, text 3224; exception record `0x005706F8`, text 3524; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E4`](Elements/0x00E4.md).**
+  * Running: `0xEEA089`; comparison `0x443ED2`.
+  * Server: Case `0xEF9414` → `0xEF7E48`, flags `0x50002`; the `RES_OR` is written for one form too (`0xEF7EED`–`0xEF7EFF`). The RSS conditions' test is `0xEF7FD2` with argument 0 (`0xEF9738`; equality with the empty string `0x634594`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE5C72`; the empty string `0xEE5C30`–`0xEE5C55` → `0xEE5433` (`0xF7` or `0x21B`, stamp `0x124F80` at `0xEE54D0`).
+  * Wizard: Record `0x0056FC48`, masks `0x50001`, client-only 0, text 3225; exception record `0x00570998`, text 3525; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E5`](Elements/0x00E5.md).**
+  * Running: `0xEEA147` (`CharUpperA`; substring search `FPropContainsProp`, `OLMAPI32.DLL` ordinal 78).
+  * Wizard: Record `0x0056FAC8`, masks `0x50001`, client-only 1, text 3226; exception record `0x00570818`, text 3526; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E6`](Elements/0x00E6.md).**
+  * Running: `0xEEA26A` (`CharUpperA`).
+  * Server: Case `0xEF96D6` → `0xEF8051`, flags 1 (`FL_SUBSTRING`), `CharUpperA` at `0xEF80C6` and `0xEF8148`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6654`–`0xEE6672`.
+  * Wizard: Record `0x0056FAF8`, masks `0x10001`, client-only 0, text 3227; exception record `0x00570848`, text 3527; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00E7`](Elements/0x00E7.md).**
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xE7`. The test for `#NET` is `0xEF0561` (four characters of "#NET FOLDERS#"); rules deleted on the server `0x7ED9D5`–`0x7EDA1F`, `ROW_REMOVE` `0xEF293A` (Decompilation §10.3).
+  * Wizard: Record `0x0056FD68`, masks `0x0`, client-only 0, text 31102; the rule's mask test, rule method `+0x4C` (`0xEEFCA4`), called on each page (`0xEFFC9C`, `0xF051AD`, `0xF06574`).
+* **[`0x00E8`](Elements/0x00E8.md).**
+  * Running: `0xEEC7C2` (`wcsstr`).
+  * Server: Case `0xEF96F6` → `0xEF8193`, flags `0x10001`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE606E`.
+  * Wizard: Record `0x0056FA98`, masks `0x10001`, client-only 0, text 3228; exception record `0x005707E8`, text 3528; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00EB`](Elements/0x00EB.md).**
+  * Wizard: Records `0x0056FCD8` (`0x00EB`) and `0x0056FD08` (`0x00EC`), masks `0x0`; text 31102 ("(none)"); the rule's mask test, rule method `+0x4C` (`0xEEFCA4`).
+* **[`0x00EC`](Elements/0x00EC.md).**
+  * Wizard: Records `0x0056FCD8` (`0x00EB`) and `0x0056FD08` (`0x00EC`), masks `0x0`; text 31102 ("(none)"); the rule's mask test, rule method `+0x4C` (`0xEEFCA4`).
+* **[`0x00EE`](Elements/0x00EE.md).**
+  * Wizard: Record `0x0056F828`, masks `0x50001`, client-only 1, text 60107; exception record `0x005705A8`, text 60108; `0xF11711` tests the id with `0xEF479D` (table `0xEF47C0`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`), and `0xF19BD8` → `0xF053CC` adds `0xEF`; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x38004F`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00EF`](Elements/0x00EF.md).**
+  * Server: Record `0x56FE88` is client-only, so the element method `+0x28` fails at `0xEF66C7`–`0xEF66CC`: the element is skipped and the rule marked as needing the client. Deferred run `0xEDE1A9`: a condition that isn't server-capable sets the retest flag at `0xEDE272`, except `0xEF` (`0xEDE26A`).
+  * Wizard: Record `0x0056FE88`, masks `0x50001`, client-only 1, text 60109; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x38004F`; adding `0xEF3FAD` and `0xF053CC`, the search for an element that needs it `0xEEFD5D`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00F0`](Elements/0x00F0.md).**
+  * Wizard: Record `0x0056FD98`, masks `0x10001`, client-only 1, text 60110; exception record `0x005709F8`, text 60111; `0xF11711` tests the id with `0xEF479D` (table `0xEF47C0`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`), and `0xF19BD8` → `0xF053CC` adds `0xEF`; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x38004F`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00F1`](Elements/0x00F1.md).**
+  * Running: `0xEE948C`; comparison `0x443ED2`.
+  * Server: Case `0xEF9536` → `0xEF89D1`, flags `0x10002`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). None of the read-back routines (`0xEE4082`, `0xEE716B`, `0xEE59B7` and the small ones they call) makes `0xF1`.
+  * Wizard: Record `0x0056FDC8`, masks `0x50001`, client-only 0, text 60114; exception record `0x00570A28`, text 60115; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00F3`](Elements/0x00F3.md).**
+  * Server: Case `0xEF9555` → `0xEF8AA7`, flags `0x10001`; the text comes from `0xEFF990`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). None of the read-back routines makes `0xF3`.
+* **[`0x00F5`](Elements/0x00F5.md).**
+  * Wizard: Record `0x0056FDF8`, masks `0x50001`, client-only 0, text 60119; exception record `0x00570A58`, text 60120; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); question string `0x160044` in `0xF249E0`, called at `0xF26E63`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00F6`](Elements/0x00F6.md).**
+  * Server: Case `0xEF9719` → `0xEF898C` (`RES_EXIST`; tag from `0xE59888`). Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back `0xEE4242`–`0xEE428E` → `0xEE6E8E`.
+  * Wizard: Record `0x0056FB58`, masks `0x50001`, client-only 0, text 3215; exception record `0x005708A8`, text 3515; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x00F7`](Elements/0x00F7.md).**
+  * Wizard: Record `0x0056FE28`, masks `0x50001`, client-only 0, text 60121; exception record `0x00570A88`, text 60122; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); question `0xF249E0` (string `0x160044`) at `0xF10E29`, asked for elements whose definition method `+0xC` (`0xEF99DF`) is true; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x012C`](Elements/0x012C.md).**
+  * Wizard: Record `0x0056FEB8`, masks `0x10001`, client-only 0, text 3300; templates `0xF2E7A2`; `0xEF3E62`: for `0x12C` and `0x139` it calls the folder's method `+0xC` (`0xEFD2AF`, true when SecondaryStore is 0) at `0xEF3F73`, and adds `0xEF` at `0xEF3FAD` when that is false; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x012D`](Elements/0x012D.md).**
+  * Wizard: Record `0x0056FF18`, masks `0x10001`, client-only 0, text 3301; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x012E`](Elements/0x012E.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF201` → `0xEEB550`: meeting test, then `0xEEB656` as an attachment. Shared filter `0xEE8B9D`: `Mobile` loop `0xEE8BD8`–`0xEE8C1D`, report classes `0x66C060`, last 20 characters of subject and address `0xEE896A`, cache `0xEF51B1`. A filtered message gives `0x80040113`, which is treated as success (`0xEEB5B3`–`0xEEB5BB`). The work is done on Outlook's main thread by "::FForwardFg" (`0xEEE245`, started at `0xEE8C8C`).
+  * Wizard: Record `0x0056FFA8`, masks `0x10001`, client-only 0, text 3302; templates `0xF2E7A2`; `0xEF3E62`: for `0x12E`, `0x147`, `0x144` and `0x13C` it calls `0xEFBDAF` at `0xEF3F26`, which compares each `PR_ADDRTYPE` (`0x3002001F`) with "Mobile" without regard to case, and adds `0xEF` at `0xEF3FAD`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x012F`](Elements/0x012F.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF25B`, shared by `0x12F` and `0x146` → `0x6DA4D0`. Names `0x6DA8B8` (Postmaster, Postman, Postoffice, Mailer, daemon, mmdf, root, uucp, services, owner, request, bounce); once per address `0xEE8968` with argument 1 (last 40 characters of the address). The reply is made on Outlook's main thread by "::FReplyFg" (`0xEEE59E`), which Outlook 2010 doesn't have; prefix and normalized subject `0xEEE719`–`0xEEE7F1`. Marked as replied at `0x6DA7D4`–`0x6DA834`, after the test of `RFNoTrack` (`0x6DA7C4`, descriptor `0x6C2A14`). Failure string `0x1A018A` at `0x6DA83D`.
+  * Server: Record `0x570068`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570068`, masks `0x10001`, client-only 1, text 3303; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0130`](Elements/0x0130.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF27B` → `0xEEB7A9` → `0xF0CE26`, then "::FNotifyMeWithFg" (`0xF0D41B`) on Outlook's main thread; `0xF0D8AB` creates the window once (`0x13063F4`, `0xF0D8C4`–`0xF0D940`) and adds the message (`0xF0D985`).
+  * Wizard: Record `0x00570308`, masks `0x10001`, client-only 1, text 3304; templates `0xF2E7A2`; edit `0xF31BEA`, dialogs 2313 and 2321; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0131`](Elements/0x0131.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF2ED` → `0xEEBA4A`: flag text list index `0x20`, `0x85C0` index `0x45`; when the message isn't a meeting request or cancellation indices `0x25`, `0x24`, `0x1E` and `0x1F`, days times 1440, `LocalFileTimeToFileTime` `0xEEBB49` and indices `0x1D`, `0x22` and `0x23`.
+* **[`0x0132`](Elements/0x0132.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF338` → `0xEEB88A`: the state 2 ("remove") is stored for list indices `0x25`, `0x1E`, `0x1F`, `0x22`, `0x23`, `0x20` and `0x45` only when the meeting test `0xEE948C` fails (`0xEEB898`–`0xEEB8C5`), and for the others always; `0x0E2B0003` is index `0x38`. Indices `0x20` and `0x45` are the flag text. Outlook 2010's `0x309F91B9` is the same: its indices `0x20` and `0x46` are also stored only when the meeting test fails (`0x309F91E8`–`0x309F91F4`), so the page's Outlook 2010 row needs the same correction.
+  * Server: Record `0x570128`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570128`, masks `0x10001`, client-only 1, text 3306; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0133`](Elements/0x0133.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF2B4` → `0xEEB823` → `0xEEC0D2` with argument 1; the list is stored at `0xEEC32D`. `0xEED478` tests for a meeting request and runs "::FUpdateCategoriesOnAssociatedItemFg" (`0xEEE90C`), which gets the associated item and changes its categories (`0xEEEA39`).
+  * Server: Record `0x56FEE8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x0056FEE8`, masks `0x50001`, client-only 1, text 3307; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0136`](Elements/0x0136.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF344` → `0xF24C5E`: `MSO.DLL` ordinal 8983 first, length check against `0x100`, `_wfopen_s` `0xF24D2F`, `0x2710` ms, play `0x6CFAEA` with flags `0x30001`; error string `0x1E0233`.
+  * Wizard: Record `0x005701E8`, masks `0x10001`, client-only 1, text 3310; templates `0xF2E7A2`; `0xF11711` tests the id with `0xEF479D` (table `0xEF47C0`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`), and `0xF19BD8` → `0xF053CC` adds `0xEF`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0137`](Elements/0x0137.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC3E1` (list index 9).
+* **[`0x0138`](Elements/0x0138.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC3C2` (list index `0x16`).
+  * Wizard: Record `0x00570368`, masks `0x40001`, client-only 1, text 3312; the server test `0xEEF915` refuses event bit 4 (`0xEEF942`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0139`](Elements/0x0139.md).**
+  * Wizard: Record `0x0056FF78`, masks `0x50001`, client-only 0, text 3313; `0xEF3E62`: for `0x12C` and `0x139` it calls the folder's method `+0xC` (`0xEFD2AF`, true when SecondaryStore is 0) at `0xEF3F73`, and adds `0xEF` at `0xEF3FAD` when that is false; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x013A`](Elements/0x013A.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC40B` (list index `0x11`).
+  * Server: Record `0x570398`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570398`, masks `0x40001`, client-only 1, text 3314; the server test `0xEEF915` refuses event bit 4 (`0xEEF942`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x013B`](Elements/0x013B.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC417` (list index `0x10`).
+  * Server: Record `0x5703C8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x005703C8`, masks `0x40001`, client-only 1, text 3315; the server test `0xEEF915` refuses event bit 4 (`0xEEF942`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x013C`](Elements/0x013C.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC423`: value 2 written into the parameter's own rows at `0xEEC45A`, then `ModifyRecipients` with flag 2 (`MODRECIP_ADD`).
+  * Server: Record `0x5703F8`, client-only 0. The action switch `0xEF6736` in `0xEF63E6` has no case for it: it falls through to the condition switch `0xEF93CD`, whose byte table gives the default (25).
+  * Wizard: Record `0x005703F8`, masks `0x40001`, client-only 0, text 3316; `0xEF3E62`: for `0x12E`, `0x147`, `0x144` and `0x13C` it calls `0xEFBDAF` at `0xEF3F26`, which compares each `PR_ADDRTYPE` (`0x3002001F`) with "Mobile" without regard to case, and adds `0xEF` at `0xEF3FAD`; the server test `0xEEF915` refuses event bit 4 (`0xEEF942`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x013E`](Elements/0x013E.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEEC47B`: `GetSystemTimeAsFileTime` `0xEEC499`, minutes added at `0xEEC4A4`–`0xEEC4C2`, not rounded to whole minutes; list index 2 is copied from the property list entry `+0x20` and tested at `0xEEC4CC`, and its time is compared with "no date" (`0x5AE980E0`) at `0xEEC4E1`; it is stored at `0xEEC4F5` only when missing or "no date"; index 3 always at `0xEEC504`. Outlook 2010's `0x309FA528` stores both without a test.
+  * Server: Record `0x570428`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570428`, masks `0x40001`, client-only 1, text 3318; the server test `0xEEF915` refuses event bit 4 (`0xEEF942`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x013F`](Elements/0x013F.md).**
+  * Server: Record `0x5702D8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+* **[`0x0140`](Elements/0x0140.md).**
+  * Server: Record `0x570458`, client-only 0. The action switch `0xEF6736` in `0xEF63E6` has no case for it: it falls through to the condition switch `0xEF93CD`, whose byte table gives the default (25).
+  * Wizard: Record `0x00570458`, masks `0x0`, client-only 0, text 3320; the rule's mask test, rule method `+0x4C` (`0xEEFCA4`), called on each page (`0xEFFC9C`, `0xF051AD`, `0xF06574`).
+* **[`0x0141`](Elements/0x0141.md).**
+  * Server: Record `0x570488`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570488`, masks `0x0`, client-only 1, text 31102; the rule's mask test, rule method `+0x4C` (`0xEEFCA4`), called on each page (`0xEFFC9C`, `0xF051AD`, `0xF06574`).
+* **[`0x0142`](Elements/0x0142.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF4C0` sets the flag that ends the run. It is the same as in Outlook 2007 and Outlook 2010.
+  * Wizard: Record `0x005702A8`, masks `0x50001`, client-only 0, text 3321; templates `0xF2E7A2`; question string `0x38003D` asked at `0xF15447`–`0xF154BD`; the test `0xEEFDF1` calls each condition's and exception's definition method +0 (`0x49C416`, "not client-only"); `0x448C0A` is the offline test (`0xF15470`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0143`](Elements/0x0143.md).**
+  * Server: Record `0x5704B8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+* **[`0x0144`](Elements/0x0144.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. Case `0xEDF237`; string `0x38001A`. The action method is told by the caller `0xEDEE04` that it failed, which turns the rule off (`0xEDEE66`).
+* **[`0x0145`](Elements/0x0145.md).**
+  * Server: Record `0x570338`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+* **[`0x0147`](Elements/0x0147.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF21C` → `0xEEB656`. Shared filter `0xEE8B9D`: `Mobile` loop `0xEE8BD8`–`0xEE8C1D`, report classes `0x66C060`, last 20 characters of subject and address `0xEE896A`, cache `0xEF51B1`. A filtered message gives `0x80040113`, which is treated as success (`0xEEB5B3`–`0xEEB5BB`). "::FForwardAsAttachFg" (`0xEEDE4D`) makes an `IPM.Note` (`0xEEDECE`), attaches the original (`0xEEE01F`), adds the prefix (string `0xE73E`, `0xEEE040`) and sends (`0xEEE19E`).
+  * Wizard: Record `0x0056FFD8`, masks `0x10001`, client-only 0, text 60102; `0xEF3E62`: for `0x12E`, `0x147`, `0x144` and `0x13C` it calls `0xEFBDAF` at `0xEF3F26`, which compares each `PR_ADDRTYPE` (`0x3002001F`) with "Mobile" without regard to case, and adds `0xEF` at `0xEF3FAD`; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x380050`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0148`](Elements/0x0148.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF1E9` → `0xF0CB48`, then "::FPrintFg" (`0xF0D179`): `0x539934` asks `MSO.DLL` ordinal 5899 whether the right `0x10` is missing (`0xF0D27F`), and the printing is then skipped with success (`0xF0D288`). Print `0xCD562C`.
+  * Server: Record `0x5701B8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x005701B8`, masks `0x10001`, client-only 1, text 60104; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x380050`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0149`](Elements/0x0149.md).**
+  * Server: Record `0x570218`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+* **[`0x014A`](Elements/0x014A.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF192`: setting `0xB0` ("Receipt Response", records such as the one before `0xA041CC`, default 2) read by `0x42AFA0`, then `0xEEC397` (as `0x014C`), then `0xEEB43F` (`DeleteMessages` at `0xEEB4D6`). "::FDeletePermFg" (`0xEEDD7F`) runs before the deletion and its failure is ignored. A partial completion (`0x40680`) counts as access denied. "Stop processing" is set at `0xEDF1DB`.
+  * Server: Record `0x56FF48`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x0056FF48`, masks `0x10001`, client-only 1, text 60106; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x380050`; second question string `0x380052` at `0xEF9A37` (method `+0x1C`, `0xEF9A1E`); the added action comes from the table `0xF11874`, which holds only `0x14A` (`0xF11730`, `0xF11746`); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x014B`](Elements/0x014B.md).**
+  * Wizard: Record `0x00570278`, masks `0x10001`, client-only 1, text 60112; `0xF11711` tests the id with `0xEF479D` (table `0xEF47C0`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`), and `0xF19BD8` → `0xF053CC` adds `0xEF`; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x38004F`; edit `0xF31772`, dialog 3001; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x014C`](Elements/0x014C.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF45A` → `0xEEC397`: flags `0x9` (`SUPPRESS_RECEIPT`, `MAPI_DEFERRED_ERRORS`), then `0x68` (`CLEAR_RN_PENDING`, `CLEAR_NRN_PENDING`, `MAPI_DEFERRED_ERRORS`).
+  * Server: Record `0x570248`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x00570248`, masks `0x10001`, client-only 1, text 60113; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x38004F`; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x014F`](Elements/0x014F.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF299` → `0xF0D038` → `0xEC7C79` with second argument 0, which posts request `0x12` to Outlook's main window (`0x59EE96`). The caller for new mail, `0x5A6E5E`, first reads setting `0x15C` ("NewmailDesktopAlerts", `0x6CED29`–`0x6CED3A`) and passes 1 (`0x6CED79`–`0x6CED7E`).
+  * Server: Record `0x5704E8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x005704E8`, masks `0x10001`, client-only 1, text 3325; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0150`](Elements/0x0150.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF329` → `0xEEB92B`: colour 0 at `0xEEB98C`, icon index `0x33`, status index `0x25`, text indices `0x20` and `0x45`.
+  * Server: Record `0x5700C8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+* **[`0x0151`](Elements/0x0151.md).**
+  * Server: Record `0x5700F8`, client-only 1. The element method `+0x28` (`0x49C416`) fails at `0xEF66C7`–`0xEF66CC`, so the action is skipped and the rule is marked as needing the client.
+  * Wizard: Record `0x005700F8`, masks `0x10001`, client-only 1, text 3327; templates `0xF2E7A2`; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0152`](Elements/0x0152.md).**
+  * Running: Action function `0xEDEEC7`, table `0xEDF50D`. `0xEDF2D2` → `0xEEB834`: `0xEED478` with no new categories, then state 2 ("remove") for list index `0x1A`. For the associated item see `0x0133`.
+  * Wizard: Record `0x00570158`, masks `0x50001`, client-only 0, text 3308; version question `0xEF5809`, version needed `0xEF9B1C`, string `0x390031` (the server can run the rule) or `0x390032` (it can't); warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
+* **[`0x0190`](Elements/0x0190.md).**
+  * Wizard: Templates and blank rules `0xF2E7A2` (the blank rules have the names `0x4E32` and `0x4E2F`); choice to event `0xF0C302`–`0xF0C327`; question string `0x380038` at `0xF0C338`–`0xF0C351`.
+* **[`AccountParameter`](Parameters/AccountParameter.md).**
+  * Wizard: Edit `0xF0EE99`, dialog 2333; it lists every account of `CLSID_OlkMail` (`0x005B0A24`, `0xF0EF3C`); properties `0x0002001F` at `0xF0EFEA` and `0x00030003` at `0xF0F02B`.
+* **[`AddressBookParameter`](Parameters/AddressBookParameter.md).**
+  * Wizard: Edit `0xF2FDF9`, dialog 2998; list filled at `0xF300A8`, stored at `0xEFBEC6`.
+* **[`AddressParameter`](Parameters/AddressParameter.md).**
+  * Wizard: Edit `0xF2F29F`; box `0xF2F452`–`0xF2F4B3` (strings `0xE75D` "From", for the ids `0xCB`, `0xD6`, `0xD8` and `0x1F7`, and `0xE75C` "To"); `0xF2F68B`: public group question string `0x410003` at `0xF2F949`, for an `EX` address with `PR_DISPLAY_TYPE` 1 or 5 (`0xF2F835`–`0xF2F844`), a 7 (No) keeps the groups (`0xF2F953`–`0xF2F969`); contact group question string `0x37006D` at `0xF2FA14`, Yes at `0xF2FAEA`, clearing `0xEFB4FB`; description `0xEFBA1C` (limit 10 at `0xEFBA5F`).
+* **[`AlertParameter`](Parameters/AlertParameter.md).**
+  * Wizard: Dialogs 2302, 2334 and 2335 in OUTLLIBR.DLL, the same as Outlook 2010's; `0x00F3` is hidden by the definition's method +4 (`0xEF9986`, record flag 0), called on the pages (`0xEFFCE4`, `0xF051D8`, `0xF0658A`).
+* **[`ApplicationParameter`](Parameters/ApplicationParameter.md).**
+  * Wizard: Edit `0xEFCA13`; filter string `0x1A0056`, title `0x180068`, dialog and storing of the whole path `0xF30ACF`.
+* **[`CategoryParameter`](Parameters/CategoryParameter.md).**
+  * Wizard: Edit `0xF304B6`, prompt string `0x370282` (`0xF30510`); joined by `0xE1FE51` with the separator `0x006349B4` (";"), only when the result is 1 (`0xF30530`); description `0xEFC0A4`, string `0xE716`.
+* **[`FlagForFollowUpParameter`](Parameters/FlagForFollowUpParameter.md).**
+  * Wizard: Dialog `0xB07925` (template 2337), shown from `0xB07838`; texts `0x1A0086`–`0x1A008F`, or `0x36000D`–`0x360016` in the other branch, filled at `0xB07BF0`–`0xB07CCF`, the third being the one kept (`0xB07CB7`); "For:" table `0x013A9FB8` (strings `0x2E017D`–`0x2E0181` and `0x2F00D6`, values 1, 2, 3, 4, 7 and 10), filled at `0xB07D68`; OK `0xB07A04`, which uses the kept text when the box is empty (`0xB07A47`–`0xB07A55`).
+* **[`FolderParameter`](Parameters/FolderParameter.md).**
+  * Wizard: Edit `0xF30B60` → `0xF30C42`, title string `0x180055`; `PR_ACCESS` (`0x0FF40003`) bit `0x10` at `0xF30E2A`–`0xF30E5D` (string `0x380033`); read-only `0xF30EAC` (`0x39007F`); special `0xF30EE2` (`0x1F0036`); Unicode `0xF3101F`–`0xF310A5` (`0x39003C`). SecondaryStore: `0xF310DE` calls `0xEFCB06`, which returns 1 when `IMAPISession::CompareEntryIDs` (`0xEFCB67`) finds the folder's store different from the rules' store, and `0xEFCDDA` stores it at field `+0x2C` (`0xEFCE58`). The result is 0 when the rules' store has no saved entry ID (`0xEFCB42`) or when method `+0x24` of the folder object gives a non-zero answer (`0xEFCB3D`); that method wasn't followed.
+* **[`FormTypeParameter`](Parameters/FormTypeParameter.md).**
+  * Wizard: Editor `0xF266ED`, title string 60000 at `0xF26ACF`, `IMAPIFormMgr::SelectMultipleForms` at `0xF26B15`; question string `0x380050` at `0xF26B2E`–`0xF26B45`, `0xEF578C`. InfoPath edit `0xF33E53`.
+* **[`ImportanceParameter`](Parameters/ImportanceParameter.md).**
+  * Wizard: Edit `0xF313CB`, dialog 2312, label `0xF31584` (string `0x2E0117`).
+* **[`MessageParameter`](Parameters/MessageParameter.md).**
+  * Wizard: Edit `0xF31BEA`, dialog 2313.
+* **[`ProfileStampParameter`](Parameters/ProfileStampParameter.md).**
+  * Wizard: The adding elements are the table `0xEF47C0`, tested by `0xEF479D` when an element is ticked (`0xF11711`); the folder and `MOBILE` recipient tests are in `0xEF3E62` (`0xEF3F73`, `0xEF3F26`), and `0xF19BD8` → `0xF053CC` adds `0x00EF`; `0xEEFD5D` finds whether anything still needs it. None of these reads a rule-set mask.
+* **[`ScriptParameter`](Parameters/ScriptParameter.md).**
+  * Wizard: Edit `0xF31772`, dialog 3001; list `0xF318F7`, copy `0xEFDEC7`; cleared by `0xEFE02F` when the list is empty (`0xF3180A`).
+* **[`SendersListParameter`](Parameters/SendersListParameter.md).**
+  * Wizard: Its elements `0x00EB` and `0x00EC` have the masks `0x0` and the text "(none)" (records `0x0056FCD8`, `0x0056FD08`); OUTLLIBR.DLL has none of the strings "Junk Senders", "Adult Content Senders" and "Exception List", and no dialogs 23000 to 23002.
+* **[`SensitivityParameter`](Parameters/SensitivityParameter.md).**
+  * Wizard: Edit `0xF3282F`, dialog 2314.
+* **[`ServerReplyParameter`](Parameters/ServerReplyParameter.md).**
+  * Wizard: Edit `0xF323B1` → `0xF321D2`; new message `0xF325DF` in the folder `IMsgStore::GetReceiveFolder` gives (`0xF3247C`); editing `0xF3208B`; subject or string `0x1A018C` at `0xF32274`–`0xF322E5`; an abandoned new message (`0x80004004`, `0xF3230B`) goes to the deletion and clearing at `0xF3232F`, an abandoned existing one (`0xF3231B`) doesn't, and any other error does.
+* **[`SizeParameter`](Parameters/SizeParameter.md).**
+  * Wizard: Edit `0xF32B56`, dialog 2315; length `0xF32E05` (EM_LIMITTEXT with 6), limits `0xF32D68` → `0xF24BDC` (999999, string `0x380068`), empty box string `0x7618` (`0x114B424`).
+* **[`SoundParameter`](Parameters/SoundParameter.md).**
+  * Wizard: Edit `0xEFC955`; filter string `0x1A0055`, title `0x180069`, dialog and storing of the whole path `0xF30ACF`.
+* **[`StringParameter`](Parameters/StringParameter.md).**
+  * Wizard: `0x00F5` editor `0xF26D9F`, question string `0x160044` in `0xF249E0`, called at `0xF26E63`. The question can also be skipped by a policy (`0x436565`, `0xF24A06`) or because it was dismissed for good (`0xA8602E`, `0xF24A15`).
+* **[`TemplateParameter`](Parameters/TemplateParameter.md).**
+  * Wizard: Edit `0xF333EE`, title string `0x18006A`; path stored at `0xF33505`, folder global `0x013063E4` set at `0xF3352A`–`0xF3355C` (cut at the last "\").
+* **[`TimeParameter`](Parameters/TimeParameter.md).**
+  * Wizard: Edit `0xF335AF`, dialog 2318; times `0xF3362D`–`0xF3365D` (`0x17`:`0x3B` for After, 0:0 for Before); refusal string `0x38004C` at `0xF33A29`–`0xF33A6B`; a date that isn't valid gives "Enter a valid date." (`0x380034`, `0xF33A8A`).
+* **[`WordParameter`](Parameters/WordParameter.md).**
+  * Wizard: Editor `0xF26D9F`, dialog 2331 (`0xADED25`); question string `0x38004E` at `0xF26EE9`–`0xF26EF6`; comparison and raise `0xEF578C`.
+
+**The Rules Wizard** ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
+
+* **Templates.** `0xF2E7A2`, called at `0xF0C851`; InfoPath test `0xF2EC1C`–`0xF2EC2F`.
+* **Reworded messages.** Strings `0x380030` and `0x380066`.
+* **The RSS question.** String `0x160044`: `0xF10E29`, `0xF10F1A` and, for Create Rule on an RSS item, `0xF04151`.
+* **The custom action.** Hidden by `0xEF9986` and refused by `0xEF99F8`.
+* **Export file types.** String `0x18006B`, used by Export (`0xF1208E`) and Import (`0xF123A1`).
+
+**Actions without a handler** ([Running §5](Running.md#5-errors)). [§10.4](#104-running-client-rules), "Action switch". `0xEF99F8` refuses `0x013F` always, and `0x0144` and `0x0146` with argument 1, which have cases of their own.
+
+**The template reply** ([Running §4](Running.md#4-actions)). It is passed to the main thread at `0xEEE59E`.
+
+**Uploading** ([Server rules §2](ServerRules.md#2-uploading-rules)). `0xEF75D0` has no second try. When the caller asks for it, an upload that fails returns `0x8007000E` instead of showing a message (`0xEF77C1`–`0xEF77E8`), as in Outlook 2010.
+
+**Reading server rules back** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
+
+* **Which rules.** The restriction `0x598FF8` is applied at `0x5990EE`, and each rule's provider is compared with `RuleOrganizer` at `0xEF7420`–`0xEF7475`. `MSFT:TDX` is used only by the test on deferred action messages (`0xEDFC90`, `0xEDFCA0`).
+* **Renaming.** The code that puts "(changed): " or "(failed): " before a rule's name (`0xEF71CA`–`0xEF723B`) needs a third argument other than 0, and its one caller passes 0 (`0xEF22C5`–`0xEF22CB`). The rule is turned off either way (`0xEF71BE`–`0xEF71C5`).
+* **Messages.** The conflict and conversion messages are shown only on the main thread (`0xEF22EA`, `0xEF22F6`), as in Outlook 2010.
+
+**Counts** ([Rules §2.1](Rules.md#21-count)). `0xEFB03C` writes 2 bytes below 65535, and otherwise `0xFFFF` and 4 bytes. The numbers of rules, elements and document properties all go through it (`0xEF0F35`, `0xEEF163`, `0xEE3FA3`); reading is `0xEFAFD4`.
+
+**Flags bits `0x01` and `0x02`** ([Rules §5.2](Rules.md#52-rule-flags)). Outlook 2013 doesn't set them. The rules code sets the field to 0 (`0xEEFFB9`), copies it (`0xEF0261`), reads it from the file (`0xEF0935`) and from the server's copy (`0xEF7188`), and clears it when a rule with either bit is edited (`0xF140C9`–`0xF140D5`).
+
+**Outlook bugs** ([Outlook bugs](OutlookBugs.md)). What Outlook 2013's code shows for each bug whose section mentions it.
+
+* **§5.** `0xEE9FD4`; the conversion `0x41B38B` calls no time-zone function. The server form uses `LocalFileTimeToFileTime` (`0xEF833B`).
+* **§6.** `0xEF66E2`–`0xEF6713`.
+* **§7.** Data longer than one byte, and data of one byte: [§10.3](#103-exchange-server-rules). In the second case the versions below 1000000 are tested at `0xEDDF77`–`0xEDDF84`, and ServerRule `0` at `0xEDDFBC`–`0xEDDFC5` (read by `0x5835FA`). New mail: `0x56F20D` and `0x8699D6` → `0xEDF6C1` with second argument 1. The message flag `0x10000` is tested at `0x56EFB4` and `0x844076`. `EMSMDB32.DLL` 15.0 uses `PR_MESSAGE_FLAGS` (`0x0E070003`) in 12 places, and none of them sets the bit beside it.
+* **§8.** Type test `0xF09CA2`, after the bit `0x1000` is taken off (`0xF092EE`–`0xF09303`). Setting up the boxes: `0x1003` goes to `0xF08985`, which turns the list of conditions off (`0xF089C4`). Add to List `0xF0A76E`: the type switch `0xF0A83C`–`0xF0A863` has no case for `0x1003`, and goes on at `0xF0A910` to add the criterion.
+* **§9 and §37.** `0x013F` goes to the default case `0xEDF4DB`. Outlook 2010's functions for it have no counterpart.
+* **§10.** `0xEECD3C`–`0xEECD5E`.
+* **§12.** Modify passes 1 as the third argument (`0xF14015`), kept at wizard field `+0x874` and tested at `0xF2527E`, which selects page 1. The choice: `0xF0C833`, `0xF0C8EB`, constructor `0xF0C073`.
+* **§13.** `0xEF738D`.
+* **§16.** `0xEFB943`–`0xEFB94C`, `0xEFB97E` → `0xEFB545` (`HrConvertADRLIST` `0xEFB55D`). `OLMAPI32.DLL` `ScRelocProps` `0x1004DB6C`: binary values `0x1004DC1C`, strings `0x1004DC48`–`0x1004DC87`.
+* **§17.** `OLMAPI32.DLL`: load `0x1004DBD8` (type 0), `0x1004DBE0` (types from 1); count for the save `0x10020B55`, `0x10020B0D`. The save checks `ScDupPropset` (`0xEFB6AD`) and `ScRelocProps` (`0xEFB6D5`).
+* **§18.** `0x47EC7A`, `0x77A6CE`.
+* **§20.** `0xF08E11` calls `_wtoi`; the same number is tested (`0xF08E1A`–`0xF08E2C`) and kept (`0xF08E31`). String `0x380035` at `0xF08E44`. An empty box skips the test (`0xF08DFE`–`0xF08E02`).
+* **§21.** `0xF0AD96`, string `0x380037`; on Yes `0xF0ADC4`–`0xF0ADD4` calls `0xF086EE` with the stored criterion.
+* **§22.** `0xF25204`, as for §12.
+* **§23.** Version table `0x8AFA78`.
+* **§24.** Read-back `0xEE59B7`, element made at `0xEE6784`–`0xEE67B1`; upload `0xEF63E6` → `0xEF84D4` → `0xEF6290`, which reads it at `0xEF5B05` without a test.
+* **§25, §26, §34, §35.** [§10.1](#101-format), "No migration of older rules".
+* **§27.** Export `0xF121A0`–`0xF121AB` (string `0x380067`), `0xF12242`–`0xF1228D`. Import `0xF1255E`–`0xF125DC` (string `0x380040`; the three are `0x80030104`, `0x8007000E` and `0x8004010F`).
+* **§28.** `0xEF778D`–`0xEF779A`; message string `0x380041` at `0xEF7800`.
+* **§29.** `0xEDFE6F`, called at `0x83FCBB`, `0x869879`, `0xEDFA99`, `0xEDFD49` and `0xEE045A`; run `0xEE0090`, deletion `0xEDFF9C`–`0xEE02BD`; network errors `0x80040115`, `0x80040126` and `0x80040125` at `0xEDFF6E`–`0xEE001E`; result looked at only for `0x8000000B` (`0xEE00BC`).
+* **§30.** `0xEF738D`, loop `0xEF7420`; message string `0x380049` at `0xEF22F8`.
+* **§32.** `0xEDE441` calls `0xEEC56F` and ignores its result; `SaveChanges` `0xEEC6EF` is tried again only for `0x80040109` (`0xEEC701`).
+* **§33.** `0xF081E5`–`0xF081EC`.
+* **§36.** String `0x380066`.
+* **§38.** The name `0x8B4918` is used only by the test `0xEF0561`.
+* **§39.** Rows of `0x00EB` and `0x00EC`.
+* **§40.** Row of `0x00E6`, On the Exchange server: `0xEF8051`.
+* **§41.** `CONTAB32.DLL` (base `0x10000000`) `0x10015835`: only `PT_ERROR` counts as missing (`0x10015911`, `0x1001591A`); the conversion of a string `0x10016BCA` reads it without a test (`0x10016BD9`); a null pointer is refused by `0x1000B15F`.
+* **§42.** In the export mode the rule's own version is passed over (`0xEF07D6`–`0xEF07E7`), and the Flags are written from 970812 of the file's stamp (`0xEF092C`). Seen by running it too ([§10.8](#108-running-its-load-and-save-functions)).
+* **§43.** `0xEF0EC0`–`0xEF0EEF`, `0xEEFD29` → `0xEF9A63` → `0xEF5809`, which passes a rule whose bare stamp is high enough (`0xEF5827`–`0xEF5831`). Seen by running it too ([§10.8](#108-running-its-load-and-save-functions)).
+* **§44.** `0xEF1147`–`0xEF114D`. Seen by running it too ([§10.8](#108-running-its-load-and-save-functions)).
+* **§45.** `0xEF1070` → `0xEE53EF` (at least 970102), `0xEF07DC`–`0xEF07E4` takes the rule's version, `0xEE3963` reads the field from 970102. Seen by running it too ([§10.8](#108-running-its-load-and-save-functions)).
+* **§46.** [§10.2](#102-definitions-and-parameters), "Parameter factory", and [§10.8](#108-running-its-load-and-save-functions).
+
+**Not settled.**
+
+* Which messages the Exchange store marks with the message flag `0x10000` (§7).
+* Whether rules turned off by a failed upload are uploaded again later (§28).
+* Which values `CONTAB32.DLL` gets for a contact that is gone (§41).
+* Whether anything catches an access violation from an address value outside its block (§16).
+* What calls `HrEasCreateFromOLC`.
+* What sets Flags bits `0x01` and `0x02`, and which rules the `ExchangeMailboxRules14` interface reports.
+
 ---
 
 ## 11. Outlook 2016

@@ -22,7 +22,7 @@ RelevanceParameter holds a number to add to the relevance.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Value | 4 | The number to add to the relevance. |
 
-Outlook 2013–2024 no longer use this layout. As with `0x00ED` ([RelevanceRangeParameter](RelevanceRangeParameter.md)), they read and write a `0x0145` parameter as Reserved and one String.
+Outlook 2013–2024 no longer use this layout. As with `0x00ED` ([RelevanceRangeParameter](RelevanceRangeParameter.md)), they read and write a `0x0145` parameter as Reserved and one String. So Outlook 2013 loses the number in a file from an earlier version ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-cant-load-a-relevance-range-and-loses-the-number-of-add-to-relevance)).
 
 ## Versions
 
