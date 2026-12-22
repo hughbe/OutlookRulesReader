@@ -34,7 +34,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Its parameter factory made the same class for both, with kind `0x0C` for the action and `0x11` for the condition ([Decompilation §3.2](../Decompilation.md#32-parameter-classes)). Samples: [`0x0131`](../Elements/0x0131.md#samples), [`0x00D0`](../Elements/0x00D0.md#samples). |
 | Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x0131`](../Elements/0x0131.md#samples), [`0x00D0`](../Elements/0x00D0.md#samples). |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00D0`](../Elements/0x00D0.md#samples). |
@@ -50,7 +50,7 @@ The wizard fills it in from the Flag Message dialog for the action, and the Flag
 |---|---|---|
 | Outlook 97 | Ran it | The Flag Message dialog (2316) takes a flag, and "By" a number of days. The Flagged Message dialog (2307) takes a flag from a list that starts with "Any" ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | "flagged for" took "Any", and "flag message for" took "Follow up" and 3 days, shown as "Follow up within 3 days" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Flag Message dialog (2316) takes the flag and the "by" days, and the Flagged Message dialog (2307) the flag ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–2010 | Not checked |  |
 | Outlook 2013 | Read the code | The Flagged Message dialog (2307) is still there, unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). The Flag Message dialog wasn't checked. |

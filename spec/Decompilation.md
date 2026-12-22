@@ -40,6 +40,8 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [4.7 Making rules, files, conversion and failures](#47-making-rules-files-conversion-and-failures)
   * [4.8 The junk filter, the assistants and size bounds](#48-the-junk-filter-the-assistants-and-size-bounds)
 * [5. Outlook 2000](#5-outlook-2000)
+  * [5.1 The English build](#51-the-english-build)
+  * [5.2 Checked by running it](#52-checked-by-running-it)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
   * [6.2 Definitions and parameters](#62-definitions-and-parameters)
@@ -148,7 +150,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 |---|---|---|
 | Outlook 97 | The Rules Wizard add-in, `docs/Internals/RULESWIZ.DLL`, disassembled. This shows how Outlook 97 writes and uses each field. From the Outlook 97 CD: `OUTLLIB.DLL` 8.01, `OUTLOOK.EXE`, `MSO97.DLL`, the type library `msoutl8.olb`, `outlook.srg`, the extension configuration files in `Addins`, Exchange's client extension `EMSUIX32.DLL` 5.0.1457.3 (its Windows 95 and Windows NT builds), Outlook's Delegate Access extension `DLGSETP.DLL` 8.0, and the Exchange client's `EXCHNG32.EXE`. | [§3](#3-outlook-97-ruleswizdll), [§17](#17-outlook-97s-delegate-access-extension-dlgsetpdll) |
 | Outlook 98 | `OUTLLIB.DLL` from the Outlook 98 CD. | [§4](#4-outlook-98) |
-| Outlook 2000 | `OUTLLIB.DLL` and its Turkish resource DLL `1055/OUTLLIBR.DLL` from an Outlook 2000 CD. | [§5](#5-outlook-2000) |
+| Outlook 2000 | `OUTLLIB.DLL` and its Turkish resource DLL `1055/OUTLLIBR.DLL` from an Outlook 2000 CD. The English CD's Outlook 2000 (`OUTLLIB.DLL` 9.0.0.2711) was run. | [§5](#5-outlook-2000) |
 | Outlook 2002 | `OUTLLIB.DLL` and `IMPMAIL.DLL` from an English Outlook 2002 CD. | [§6](#6-outlook-2002) |
 | Outlook 2003 | `OUTLLIB.DLL` and `OUTLLIBR.DLL` from an English Office 2003 DVD. | [§7](#7-outlook-2003) |
 | Outlook 2007 | `OUTLOOK.EXE`, which now holds the rules code, and `OUTLLIBR.DLL` from an English Office 2007 Ultimate DVD. | [§8](#8-outlook-2007) |
@@ -586,7 +588,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2019]** Outlook 2019 refuses it unless `EnableUnsafeClientMailRules` is set, as Outlook 2016's 2021 update does: the wizard leaves it out, and a rule that contains it gets RunError ([§12.3](#123-definitions-and-parameters)). Its action case is still there (`0x14155CBA8`).
   * **[O2021]** The same in Outlook 2021 (case `0x141562C37`).
   * **[O2024]** The same in Outlook 2024 (case `0x140B36D13`).
-* **`0x014A` ("permanently delete it").** Added in Outlook 2000 **[O2000]**. Outlook also requires `0x0142` ("stop processing more rules").
+* **`0x014A` ("permanently delete it").** Added in Outlook 2000 **[O2000]**. Outlook 2007's samples have `0x0142` ("stop processing more rules") after it. Outlook 2000, when run, saved a rule with it and no `0x0142` (§5.2).
 * **`0x014B` ("run *a script*").** Added in Outlook 2002 (kind `0x23`) **[O2002]**. Hidden in Outlook 2016+. **[O2019]** Treated like `0x0149` in Outlook 2019; its action case is still there (`0x14155CBD2`). **[O2021]** The same in Outlook 2021 (case `0x141562C5D`). **[O2024]** The same in Outlook 2024 (case `0x140B36D3B`).
 * **`0x014C` ("mark it as read").** Added in Outlook 2002 **[O2002]**.
 * **`0x014D` ("have server reply using *a specific message*").** **[O2003]** A hidden twin of `0x0146` ("have server reply using *a specific message*") with the same text, defined by Outlook 2003 with parameter kind `0x24` (Reserved and one String), event mask `0x2` and no item types. Outlook 2003 discards it when loading ([Rules Wizard §1](RulesWizard.md#1-element-definitions)), so it never appears in a rule it saves.
@@ -2634,6 +2636,49 @@ The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-by
   * The actions with a server form are those of Outlook 2002's table ([§6.3](#63-exchange-server-rules)): move (`0x012C`, and `0x0134`), copy, delete, forward (`0x012E`, and `0x0135`), redirect (`0x0144`), forward as attachment (`0x0147`), have server reply (`0x0146`) and stop processing (`0x0142`).
 * **Client conditions** (`0x3A873784`). The same design and tests as Outlook 98's ([§4.4](#44-running-client-rules)), including `0x00E9` ("from senders on my *Exception List*"), which matches every message (`0x3A8739AF`), plus relevance (`0x00ED`).
 * **Client and server rules conflict** (`0x3A884321`). The same check as Outlook 98's ([§4.3](#43-client-and-server-rules-conflict)): the newest server timestamp (`0x3A87EF19`) against the footer Timestamp, then dialog 234 (`0x3A88F2D7`).
+
+### 5.1 The English build
+
+An English Outlook 2000 CD (part number X04-85647) has a different build, `OUTLLIB.DLL` 9.0.0.2711 of 12 March 1999 (base `0x3A420000`, SHA-256 `5a17c187c1101615add704531931870f6e2de615eae8d88a9d31d162f13cda3e`), with `OUTLOOK.EXE` 9.0.0.2416. The addresses above are the Turkish CD's, and those below and in §5.2 are this build's.
+
+* **Definition tables.** Conditions `0x3A497648` (29, starting with `0x00EE`), actions `0x3A497AD0` (28), exceptions `0x3A497F30` (24). They define the same elements as the Turkish build's.
+* **Account elements.** `0x3A874E62` and `0x3A441CE0`: `0x00EE` and `0x0214` are offered only when the mail support isn't Corporate or Workgroup.
+* **Redirect and server reply.** `0x3A4969E2`: `0x0144` and `0x0146` are offered only when the store has Exchange server rules.
+* **Importing.** `0x3A885DB5` keeps the file's stamp in the window when it is higher than the save version, and `0x3A885560`, on OK, makes it the save version ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+* **An account's value** (`0x3A883D65`). Outlook looks AccountStamp up as an account ID in the Internet Account Manager and takes that account's current name. When it finds none, it clears both strings.
+* **Filling the pages.** The loops at `0x3A895713` and `0x3A8957EF` leave out parameter kind `0x18` (`0x00E9`), as Outlook 98's do, and kinds `0x19`–`0x1B` when a flag is set.
+* **Parameter factory.** Jump table `0x3A496FC4`. Kinds `0x1A` and `0x1B` (the lists of `0x00EB` and `0x00EC`) are made by `0x3A8745CE` and `0x3A87463F`.
+
+### 5.2 Checked by running it
+
+The English build was run in the same x86 emulator as Outlook 97 and 98 (§3.6, §4.5), inside Outlook 2000 as its Windows Installer package installs it for Corporate or Workgroup mail support on Windows NT 4.0. It used the MAPI and Exchange client from the CD (`MSMAPI32.DLL`, `MSPST32.DLL`, `CONTAB32.DLL`, `EMSMDB32.DLL`, `EMSABP32.DLL`, `EMSUI32.DLL`), against the same model of an Exchange server. The custom action was Microsoft's `AdContac.dll`. The machine's clock started at 1 January 1996, 00:00.
+
+No product key was used. Office's licence verification therefore said "Required registry information is missing and this application cannot run." at every start, and `MSO9.DLL` ended Outlook some time later. That ended the one case with "have server reply using *a specific message*" (`0x0146`) before its export, so the corpus has no file with it.
+
+**The corpus.** 138 cases with 274 files (`Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)): each element the wizard offers alone in a rule, the types of rule on the first page, rules with no conditions, export and import, and the version stamps. 134 cases have Export Rules' file, all have Outlook 2000's own copy, and two also have a file exported as "Outlook 98 Compatible Rules Wizard rules". The four without an export ended with no rules in the window. This library reads every file and writes it back byte for byte.
+
+**Compared with Outlook 98.** 111 cases are also in Outlook 98's corpus, with 222 files. All have the same length, and 194 are the same byte for byte except for the footer's Timestamp. The other 28 differ in entry IDs, in the ID the mailbox gave a named property (`0x8043` where Outlook 98's had `0x800E`), or in the letters' case of the template's path.
+
+**Header, rules and footer.** In every file: Unknown1–3 `0`, ClearCategoriesRuleCreated `0`, ServerRulesOutOfDate `0`, ServerUpdateMode `2`, and both Inbox Assistant fields `1`. Exports have a Timestamp of `-109205.0` and own copies `35065.0`, the machine's clock at the upload. One export has `35065.0` too: `Options_Own_Read_At_Start`, made from rules that had already been uploaded.
+
+**Version stamps** ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+
+| Cases | Export | Own copy |
+|---|---|---|
+| Rules that Outlook 98 can hold | 970812 | 970812 |
+| `Actions_0x0144`, `0x0147`, `0x0148`, `0x0149`, `0x014A`; the six `Versions_Words_…` cases with two words; `Versions_Repeated_…` | 980413 | 980413 |
+| `Versions_Kept_After_Delete`: the "print it" rule deleted | 980413 | 980413 |
+| `Versions_Import_98_After_2000`: a 970812 file imported beside a "print it" rule | 980413 | 980413 |
+| `Versions_Import_2000_Yes`, `Versions_Import_Stamp980413`: a 980413 file imported, exported before OK | 970812 | 980413 |
+| `Versions_Import_Stamp980412`, `Versions_Import_Stamp980414` | 970812 | The file's stamp |
+| `Versions_Import_2000_No`, `Versions_Import_Stamp1000000`: nothing imported | None | 970812 |
+
+`Versions_Import_2000_Yes`'s export has no rules, and its own copy has the "print it" rule. `Versions_Export_For98` exported three rules as "Outlook 98 Compatible": the file, `…_File98.rwz`, has two, without the "print it" one, and one of the two words.
+
+**The account elements.** `Versions_Import_0x00EE` and `Versions_Import_0x0214` imported a file with both strings filled in. The rule came in with no account, and OK refused it, because the Internet Account Manager isn't installed for this kind of mail support and the lookup at `0x3A883D65` found nothing. A lookup that finds an account wasn't run.
+
+**The junk list's name** ([Outlook bugs §39](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition)). `0x3A88E3EF`, called from `0x3A88DA8C`, `0x3A896CBD` and `0x3A896D81`, adds an element's row to a list box (`LB_ADDSTRING`, `0x180`). For `0x00EB` and `0x00EC` only (`0x3A88E400`–`0x3A88E413`), it first makes a new parameter with `0x3A496EED` (at `0x3A88E41B`) and adds it to the element, without checking whether the element has one. How often the lists are filled, and so the number of copies, was only counted in the runs.
+
 ## 6. Outlook 2002
 
 The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `OFFICE1.CAB` holds `OUTLLIB.DLL` (version of 7 March 2001), which contains the code, and `OUTLLIBR.DLL`, which holds the resources. Addresses below are in `OUTLLIB.DLL`.

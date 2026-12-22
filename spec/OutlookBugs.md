@@ -39,6 +39,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
 * [37. A custom action that raises an exception ends Outlook 97 and 98](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98)
 * [38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)
+* [39. Outlook 2000 repeats the junk list's name in a junk-mail condition](#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition)
 
 ## 4. Outlook 2002–2024 write an empty slot that Outlook 2010 can't read
 
@@ -569,7 +570,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 36. Outlook 98's client-only warning has mismatched quotes
 
-**Versions.** Outlook 98. Later versions weren't checked.
+**Versions.** Outlook 98. Outlook 2000's warning doesn't name the rule, so it has no quotes ([Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings)). Later versions weren't checked.
 
 **What happens.** When the user finishes a client-only rule, the Rules Wizard warns: `This rule, "<name>,' is a client-only rule, and will process only when Outlook is running.` The rule's name opens with a double quote and closes with a single one. Outlook 97's warning closes it with a double quote ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)).
 
@@ -614,3 +615,19 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 **For a reader or writer.** Treat every value of Enabled except `0` as on. A file from Outlook 98 whose last rule has Enabled `3` was saved after a failed save, and its other rules' on/off states may be another rule's.
 
 **Evidence.** [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures).
+
+## 39. Outlook 2000 repeats the junk list's name in a junk-mail condition
+
+**Versions.** Outlook 2000. Outlook 98 doesn't: its files and its window have the name once. Later versions weren't checked.
+
+**What happens.** The conditions "suspected to be junk e-mail or from *Junk Senders*" ([`0x00EB`](Elements/0x00EB.md)) and "containing adult content or from *Adult Content Senders*" ([`0x00EC`](Elements/0x00EC.md)) hold one value, the list's name, which Outlook fills in itself. Each time the Rules Wizard puts one of these conditions in a list box, it adds the name to the condition again, without checking whether it already has one. The rule's description then reads "suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders' …".
+
+* While the rule was being made in the wizard, the description had the name 10 times. A rule imported from one of Outlook 98's files showed it 3 times. The count depends on how often the condition has been listed.
+* A file stamped 970812 is unaffected, because Outlook writes only the first parameter of each element at that version ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+* A file stamped 980413 holds every copy. With "print it" (`0x0148`) in the same rule, which needs that stamp, both the export and Outlook's own copy had NumberOfParameters 11 and the name 11 times, for `0x00EB` and for `0x00EC`.
+
+**Checked.** Seen by running Outlook 2000 (`Versions/Outlook2000_Versions_Repeated_0x00EB.rwz` and `Versions/Outlook2000_Versions_Repeated_0x00EC.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). The cause was read from the code.
+
+**For a reader or writer.** A reader MUST read NumberOfParameters as a count for these two elements too, and can use the first name. A writer SHOULD write one.
+
+**Evidence.** [Decompilation §5.2](Decompilation.md#52-checked-by-running-it).

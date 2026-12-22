@@ -36,6 +36,11 @@ As in the format specification, a statement about an Outlook version was read fr
   * [12.12 What Export Rules and Import Rules say](#1212-what-export-rules-and-import-rules-say)
   * [12.13 The junk filter's rules](#1213-the-junk-filters-rules)
   * [12.14 The limits Microsoft lists](#1214-the-limits-microsoft-lists)
+* [13. The Rules Wizard in Outlook 2000](#13-the-rules-wizard-in-outlook-2000)
+  * [13.1 Making a rule](#131-making-a-rule)
+  * [13.2 Questions and warnings](#132-questions-and-warnings)
+  * [13.3 How Outlook 2000 describes a rule](#133-how-outlook-2000-describes-a-rule)
+  * [13.4 Export and import](#134-export-and-import)
 
 ## 1. Element definitions
 
@@ -73,12 +78,13 @@ Later versions add tests that hide or refuse elements:
   * Outlook 2013 and 2016 RTM refuse only the custom action.
   * Outlook 2016's later updates (16.0.5149.1000 was studied) also refuse "start application" and "run a script" unless unsafe actions are allowed, so their wizard no longer offers them, even in a rule that already contains them ([Running §6](Running.md#6-unsafe-actions)).
   * Outlook 2019–2024 do the same.
-* **Server-only actions.** Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`).
+* **Server-only actions.** Outlook 2000 already offers redirect (`0x0144`) and server reply (`0x0146`) only when the store has Exchange server rules, with a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`).
   * Outlook 2002 and 2003 never use it.
   * Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST.
   * Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions.
   * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
 * **Availability.**
+  * Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only when mail support isn't Corporate or Workgroup, and the relevance elements (`0x00ED`, `0x0145`) only with a registry key ([§13.1](#131-making-a-rule)).
   * Outlook 2010 and 2013 offer the retention policy action (`0x0153`) only when retention policies are available.
   * Outlook 2013 also offers "mark it as *importance*" (`0x0137`, [ImportanceParameter](Parameters/ImportanceParameter.md)) only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`. The interface is undocumented. **[Inferred]** Only Exchange ActiveSync stores support it, such as an Outlook.com account added in Outlook 2013, so Outlook doesn't offer "mark it as importance" for them.
   * Outlook 2016–2024 make the same two tests.
@@ -123,7 +129,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 
 **Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". Its resources also hold a dialog 2329 with the same title and the same controls, and the Options button opened 2329 in every run, with the mailbox and with Personal Folders as the default store ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
-**Outlook 2000.** The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. The Options dialog (2322) no longer has the Inbox Assistant option, but the prompt (2323) is unchanged. The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)).
+**Outlook 2000.** The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. The Options dialog (2322) no longer has the Inbox Assistant option, but the prompt (2323) is unchanged. The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)). What the wizard did when run is in [§13](#13-the-rules-wizard-in-outlook-2000).
 
 **Outlook 2002.**
 
@@ -850,3 +856,63 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 | §7.6 | "Uses the *form name* form" doesn't work with the Report form. The Inbox Assistant is the way to make such a rule. | Not run |
 | §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | Not run |
 | §7.8 | Words in the body aren't found in mail signed with S/MIME. | Not run |
+
+## 13. The Rules Wizard in Outlook 2000
+
+This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. Rules acting on mail, the update settings in Options, Rename, Modify, Copy and Create Rule weren't run.
+
+### 13.1 Making a rule
+
+**The first page** has the same 11 types of rule as Outlook 98's, and each starts a rule with the same elements ([§12.5](#125-the-types-of-rule-on-the-first-page)).
+
+**What the lists offer.** The lists are Outlook 98's ([§12.1](#121-making-a-rule)), with six more actions for received messages:
+
+| Page | For received messages | For sent messages |
+|---|---|---|
+| Conditions | The same 25 | The same 12 |
+| Actions | 19: `0x012C`, `0x0139`, `0x012D`, `0x014A`, `0x012E`, `0x0147`, `0x0148`, `0x0144`, `0x012F`, `0x0146`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0149`, `0x0137`, `0x013F`, `0x0142` | The same 11 |
+| Exceptions | The same 23 | The same 12 |
+
+These elements of Outlook 2000's weren't offered:
+
+* "through the *specified* account" (`0x00EE`, `0x0214`). Read from the code: it is offered only when mail support isn't Corporate or Workgroup.
+* The relevance elements (`0x00ED`, `0x0145`). Read from the code: they need the registry key `Relevance` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook`.
+* "from senders on my *Exception List*" (`0x00E9`), and the elements with empty masks, `0x00E7`, `0x0140`, `0x0141` and `0x0143`, as in Outlook 98.
+
+**Values.** Every element offered was put in a rule of its own, except "have server reply using *a specific message*" (`0x0146`), which was offered but has no finished rule. Most values are chosen as in Outlook 98. These are different:
+
+* **Words.** The dialog for words in the subject, the body, or either (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words. The dialogs for words in addresses (`0x00E5`, `0x00E6`) and in the message header (`0x00E8`) take one.
+* **Forms** (`0x00E4`, `0x0210`). MAPI's Choose Forms dialog, which can take several forms.
+* **Reply templates** (`0x012F`). A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog.
+* **Applications** (`0x0149`), which Outlook 98 doesn't have. Office's file dialog gave the program's path.
+* **People** for "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) come from the address book, as for "forward it to".
+
+### 13.2 Questions and warnings
+
+* **Rules earlier versions can't use.** Ticking `0x0144`, `0x0146`, `0x0147`, `0x0148`, `0x0149` or `0x014A`, or giving a condition several words, asks first ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+* **"permanently delete it"** (`0x014A`) also asks "All messages deleted by this rule will be gone from your mailbox with no way to retrieve them. Are you sure you want the permanent delete action?".
+* **No conditions.** Outlook 98's questions, "This rule will be applied to every message you receive. Is this correct?" and "This rule will be applied to every message you send. Is this correct?" ([§12.2](#122-finishing-a-rule)).
+* **The client-only warning** no longer names the rule: "This rule is a client-only rule, and will process only when Outlook is running." Every rule for sent messages got it. A rule for received messages got it for the same elements as in Outlook 98 ([§12.2](#122-finishing-a-rule)), and for "print it" (`0x0148`), "start *application*" (`0x0149`) and "permanently delete it" (`0x014A`). "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) got no warning.
+* **A value that isn't set.** OK in the Rules Wizard window refused an imported rule whose account wasn't set: "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
+
+### 13.3 How Outlook 2000 describes a rule
+
+The window describes a rule as Outlook 98's does ([§12.4](#124-how-outlook-98-describes-a-rule)), with these differences:
+
+| Element | Outlook 98 | Outlook 2000 |
+|---|---|---|
+| `0x00C8` | sent directly to me | where my name is in the To box. Its exception `0x01F4` is still "except if sent directly to me" |
+| `0x00E1`, `0x020D` | received after 3/15/97 | received after Saturday, March 15, 1997 |
+| Several words | — | with 'alpha' or 'beta' in the subject |
+| `0x00EB`, `0x00EC` | The list's name once | The list's name many times ([Outlook bugs §39](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition)) |
+| `0x00EE`, `0x0214` with no value | — | when received through the specified account; except when received through the specified account |
+
+The new actions read "redirect it to Alice Example (E-mail)", "forward it to Alice Example (E-mail) as an attachment", "print it", "start C:\WINDOWS\NOTEPAD.EXE" and "permanently delete it".
+
+### 13.4 Export and import
+
+* Export Rules offers two file types, one of them for Outlook 98 ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). It leaves out the `#NET FOLDERS#` rule. With no rules in the window, it says "There are no rules defined for export."
+* Two rules were exported, both deleted, and the file imported. A second export was byte for byte the same as the first.
+* Outlook 97's export of every element and five of Outlook 98's exports imported with no message, and the exports written afterwards held the same rules at version 970812.
+* A file with "through the *specified* account" (`0x00EE` or `0x0214`) imported after the question about Outlook 2000's rules, without its value ([AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard)).
+* The question before importing a file with a newer stamp, and what OK then does, are in [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp).

@@ -1,0 +1,4936 @@
+{
+ "Outlook2000_Actions_0x012C": {
+  "covers": "`0x012C` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012C",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x012D": {
+  "covers": "`0x012D` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012D",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x012E": {
+  "covers": "`0x012E` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " forward it to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012E",
+    "values": {
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x012F": {
+  "covers": "`0x012F` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " reply using C:\\TEMPLATES\\REPLY.oft"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x012F",
+    "values": {
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\REPLY.oft"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0130": {
+  "covers": "`0x0130` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " notify me using New mail from the boss"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0130",
+    "values": {
+     "0x0130": {
+      "message": "New mail from the boss"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0131": {
+  "covers": "`0x0131` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " flag message for Follow up within 3 days"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0131",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0131_Sent": {
+  "covers": "`0x0131` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " flag message for Follow up within 3 days"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0131",
+    "values": {
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0132": {
+  "covers": "`0x0132` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " clear the Message Flag"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0132"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0132",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0133": {
+  "covers": "`0x0133` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0133",
+    "values": {
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0133_Sent": {
+  "covers": "`0x0133` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0133",
+    "values": {
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0136": {
+  "covers": "`0x0136` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " play C:\\WINDOWS\\MEDIA\\DING.WAV"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0136"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0136",
+    "values": {
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\DING.WAV"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0137": {
+  "covers": "`0x0137` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0137",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0137_Sent": {
+  "covers": "`0x0137` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0137",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0138_Sent": {
+  "covers": "`0x0138` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " mark it as confidential"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0138"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0138",
+    "values": {
+     "0x0138": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0139": {
+  "covers": "`0x0139` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0139",
+    "values": {
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0139_Sent": {
+  "covers": "`0x0139` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0139",
+    "values": {
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013A_Sent": {
+  "covers": "`0x013A` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013A",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013B_Sent": {
+  "covers": "`0x013B` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is delivered"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013B"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013B",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013C_Sent": {
+  "covers": "`0x013C` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " Cc the message to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013C",
+    "values": {
+     "0x013C": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013E_Sent": {
+  "covers": "`0x013E` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " defer delivery by 30 minutes"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013E"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013E",
+    "values": {
+     "0x013E": {
+      "minutes": 30
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013F": {
+  "covers": "`0x013F` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " perform AddSenderToContacts"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x013F",
+    "values": {
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x013F_Sent": {
+  "covers": "`0x013F` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " perform AddSenderToContacts"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x013F",
+    "values": {
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0142": {
+  "covers": "`0x0142` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " stop processing more rules"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0142",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0142_Sent": {
+  "covers": "`0x0142` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " stop processing more rules"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0142",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0144": {
+  "covers": "`0x0144` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " redirect it to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0144"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0144",
+    "values": {
+     "0x0144": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0147": {
+  "covers": "`0x0147` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " forward it to Alice Example (E-mail) as an attachment"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0147"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0147",
+    "values": {
+     "0x0147": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0148": {
+  "covers": "`0x0148` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0148",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x0149": {
+  "covers": "`0x0149` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " start C:\\WINDOWS\\NOTEPAD.EXE"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0149"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0149",
+    "values": {
+     "0x0149": {
+      "path": "C:\\WINDOWS\\NOTEPAD.EXE"
+     }
+    }
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Actions_0x014A": {
+  "covers": "`0x014A` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " permanently delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "All messages deleted by this rule will be gone from your mailbox with no way to retrieve them. Are you sure you want the permanent delete action?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x014A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x014A",
+    "values": {}
+   }
+  ],
+  "section": "Actions"
+ },
+ "Outlook2000_Conditions_0x00C8": {
+  "covers": "`0x00C8` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C8",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00C9": {
+  "covers": "`0x00C9` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent only to me",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C9",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00C9",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CA": {
+  "covers": "`0x00CA` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is not in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CA",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CA",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CB": {
+  "covers": "`0x00CB` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Alice Example (E-mail)",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CB",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CC": {
+  "covers": "`0x00CC` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " sent to Alice Example (E-mail)",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CC_Sent": {
+  "covers": "`0x00CC` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " sent to Alice Example (E-mail)",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CC",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CD": {
+  "covers": "`0x00CD` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CD_Sent": {
+  "covers": "`0x00CD` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the subject",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CD",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CE": {
+  "covers": "`0x00CE` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the body",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CE_Sent": {
+  "covers": "`0x00CE` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the body",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CE",
+    "values": {
+     "0x00CE": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CF": {
+  "covers": "`0x00CF` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject or body",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00CF_Sent": {
+  "covers": "`0x00CF` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the subject or body",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00CF",
+    "values": {
+     "0x00CF": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D0": {
+  "covers": "`0x00D0` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " flagged for Any",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D0",
+    "values": {
+     "0x00D0": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D2": {
+  "covers": "`0x00D2` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as high importance",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D2_Sent": {
+  "covers": "`0x00D2` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " marked as high importance",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D2",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D2",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D3": {
+  "covers": "`0x00D3` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " marked as confidential",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D3_Sent": {
+  "covers": "`0x00D3` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " marked as confidential",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D3",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D3",
+    "values": {
+     "0x00D3": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D7": {
+  "covers": "`0x00D7` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " assigned to Business",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00D7_Sent": {
+  "covers": "`0x00D7` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " assigned to Business",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00D7",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00D7",
+    "values": {
+     "0x00D7": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00DC": {
+  "covers": "`0x00DC` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which is an Out of Office message",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DC",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00DE": {
+  "covers": "`0x00DE` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " which has an attachment",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DE",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00DE_Sent": {
+  "covers": "`0x00DE` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00DE",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00DF": {
+  "covers": "`0x00DF` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00DF",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00DF_Sent": {
+  "covers": "`0x00DF` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with selected properties of documents or forms",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00DF",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E0": {
+  "covers": "`0x00E0` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with a size at least 10 and at most 100 kilobytes",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E0_Sent": {
+  "covers": "`0x00E0` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with a size at least 10 and at most 100 kilobytes",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E0",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E0",
+    "values": {
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E1": {
+  "covers": "`0x00E1` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " received after Saturday, March 15, 1997",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E1",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E1",
+    "values": {
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E2": {
+  "covers": "`0x00E2` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the Cc box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E2",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E2",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E3": {
+  "covers": "`0x00E3` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To or Cc box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E3",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E3",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E4": {
+  "covers": "`0x00E4` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " uses the Vacation Request form",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E4_Sent": {
+  "covers": "`0x00E4` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " uses the Vacation Request form",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E4",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E4",
+    "values": {
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E5": {
+  "covers": "`0x00E5` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the recipient's address",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E5_Sent": {
+  "covers": "`0x00E5` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " with report in the recipient's address",
+    " notify me when it is read"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E5",
+     "0x013A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x00E5",
+    "values": {
+     "0x00E5": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E6": {
+  "covers": "`0x00E6` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the sender's address",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E6",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E6",
+    "values": {
+     "0x00E6": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00E8": {
+  "covers": "`0x00E8` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the message header",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E8",
+    "values": {
+     "0x00E8": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00EB": {
+  "covers": "`0x00EB` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders'",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EB",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Conditions_0x00EC": {
+  "covers": "`0x00EC` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " containing adult content or from 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders'",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EC",
+    "values": {}
+   }
+  ],
+  "section": "Conditions"
+ },
+ "Outlook2000_Exceptions_0x01F4": {
+  "covers": "`0x01F4` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if sent directly to me"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F4"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F4",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F5": {
+  "covers": "`0x01F5` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if sent only to me"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F5"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F5",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F6": {
+  "covers": "`0x01F6` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except where my name is not in the To box"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F6"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F6",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F7": {
+  "covers": "`0x01F7` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if from Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F7"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F7",
+    "values": {
+     "0x01F7": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F8": {
+  "covers": "`0x01F8` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if sent to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F8_Sent": {
+  "covers": "`0x01F8` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if sent to Alice Example (E-mail)"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01F8"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F8",
+    "values": {
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F9": {
+  "covers": "`0x01F9` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the subject contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01F9_Sent": {
+  "covers": "`0x01F9` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if the subject contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01F9",
+    "values": {
+     "0x01F9": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FA": {
+  "covers": "`0x01FA` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the body contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FA_Sent": {
+  "covers": "`0x01FA` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if the body contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FA",
+    "values": {
+     "0x01FA": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FB": {
+  "covers": "`0x01FB` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the subject or body contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FB_Sent": {
+  "covers": "`0x01FB` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if the subject or body contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FB",
+    "values": {
+     "0x01FB": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FC": {
+  "covers": "`0x01FC` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it is flagged for Any"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FC"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FC",
+    "values": {
+     "0x01FC": {
+      "action": "Any"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FE": {
+  "covers": "`0x01FE` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it is marked as high importance"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FE_Sent": {
+  "covers": "`0x01FE` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if it is marked as high importance"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FE"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FE",
+    "values": {
+     "0x01FE": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FF": {
+  "covers": "`0x01FF` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it is marked as confidential"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x01FF_Sent": {
+  "covers": "`0x01FF` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if it is marked as confidential"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x01FF"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x01FF",
+    "values": {
+     "0x01FF": {
+      "rawSensitivity": 3
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0203": {
+  "covers": "`0x0203` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if assigned to Business"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0203",
+    "values": {
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0203_Sent": {
+  "covers": "`0x0203` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if assigned to Business"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0203"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0203",
+    "values": {
+     "0x0203": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0208": {
+  "covers": "`0x0208` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it is an Out of Office message"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0208"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0208",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020A": {
+  "covers": "`0x020A` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it has an attachment"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020A",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020A_Sent": {
+  "covers": "`0x020A` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if it has an attachment"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020A"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020A",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020B": {
+  "covers": "`0x020B` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except with selected properties of documents or forms"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020B",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020B_Sent": {
+  "covers": "`0x020B` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except with selected properties of documents or forms"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020B"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020B",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020C": {
+  "covers": "`0x020C` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except with a size at least 10 and at most 100 kilobytes"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020C",
+    "values": {
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020C_Sent": {
+  "covers": "`0x020C` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except with a size at least 10 and at most 100 kilobytes"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x020C"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x020C",
+    "values": {
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020D": {
+  "covers": "`0x020D` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if received after Saturday, March 15, 1997"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020D",
+    "values": {
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020E": {
+  "covers": "`0x020E` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except where my name is in the Cc box"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020E"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020E",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x020F": {
+  "covers": "`0x020F` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if my name is in the To or Cc box"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x020F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x020F",
+    "values": {}
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0210": {
+  "covers": "`0x0210` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if it uses the Vacation Request form"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0210",
+    "values": {
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0210_Sent": {
+  "covers": "`0x0210` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except if it uses the Vacation Request form"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0210",
+    "values": {
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0211": {
+  "covers": "`0x0211` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except with report in the recipient's address"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0211",
+    "values": {
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0211_Sent": {
+  "covers": "`0x0211` alone on its page, in a rule for sent messages",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " which has an attachment",
+    " notify me when it is read",
+    " except with report in the recipient's address"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DE",
+     "0x013A",
+     "0x0211"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Element 0x0211",
+    "values": {
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0212": {
+  "covers": "`0x0212` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except with report in the sender's address"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0212"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0212",
+    "values": {
+     "0x0212": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Exceptions_0x0213": {
+  "covers": "`0x0213` alone on its page, in a rule for received messages",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the message header contains report"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0213"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0213",
+    "values": {
+     "0x0213": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Exceptions"
+ },
+ "Outlook2000_Options_Export_Import": {
+  "covers": "two rules exported, both deleted, and the export imported: the second export is the first, byte for byte",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with budget in the subject",
+    " mark it as high importance",
+    "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running.",
+   "Delete rule \"Second\"?",
+   "Delete rule \"First\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook2000_Options_Import_Outlook97": {
+  "covers": "Outlook 97's export of every element (Options/Outlook97_Options_Import_Everything.rwz of its corpus) imported, then exported: the rules are Outlook 97's",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with selected properties of documents or forms",
+    " delete it"
+   ],
+   [
+    " Apply this rule after I send the message",
+    " sent to Alice Example (E-mail)",
+    "   and with report in the recipient's address",
+    "   and with report in the subject",
+    "   and with report in the body",
+    "   and with report in the subject or body",
+    "   and marked as high importance",
+    "   and marked as confidential",
+    "   and assigned to Business",
+    "   and which has an attachment",
+    "   and with selected properties of documents or forms",
+    "   and with a size at least 10 and at most 100 kilobytes",
+    "   and uses the Vacation Request form",
+    " flag message for Follow up within 3 days",
+    "   and assign it to the Business category",
+    "   and mark it as high importance",
+    "   and mark it as confidential",
+    "   and defer delivery by 30 minutes",
+    "   and notify me when it is read",
+    "   and notify me when it is delivered",
+    "   and Cc the message to Alice Example (E-mail)",
+    "   and perform AddSenderToContacts",
+    "   and move a copy to the Projects folder",
+    " except if sent to Alice Example (E-mail)",
+    "    or except with report in the recipient's address",
+    "    or except if the subject contains report",
+    "    or except if the body contains report",
+    "    or except if the subject or body contains report",
+    "    or except if it is marked as high importance",
+    "    or except if it is marked as confidential",
+    "    or except if assigned to Business",
+    "    or except if it has an attachment",
+    "    or except with selected properties of documents or forms",
+    "    or except with a size at least 10 and at most 100 kilobytes",
+    "    or except if it uses the Vacation Request form"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if sent directly to me",
+    "    or except if sent only to me",
+    "    or except where my name is in the Cc box",
+    "    or except where my name is not in the To box",
+    "    or except if my name is in the To or Cc box",
+    "    or except if from Alice Example (E-mail)",
+    "    or except if sent to Alice Example (E-mail)",
+    "    or except with report in the recipient's address",
+    "    or except with report in the sender's address",
+    "    or except if the subject contains report",
+    "    or except if the body contains report",
+    "    or except if the subject or body contains report",
+    "    or except if it is flagged for Any",
+    "    or except if it is marked as high importance",
+    "    or except if it is marked as confidential",
+    "    or except if assigned to Business",
+    "    or except if it is an Out of Office message",
+    "    or except if it has an attachment",
+    "    or except with selected properties of documents or forms",
+    "    or except with a size at least 10 and at most 100 kilobytes",
+    "    or except if received after Saturday, March 15, 1997",
+    "    or except if it uses the Vacation Request form"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " play C:\\WINDOWS\\MEDIA\\Ding.wav",
+    "   and notify me using New mail from the boss",
+    "   and reply using C:\\TEMPLATES\\Reply.oft",
+    "   and flag message for Follow up within 3 days",
+    "   and clear the Message Flag",
+    "   and assign it to the Business category",
+    "   and mark it as high importance",
+    "   and forward it to Alice Example (E-mail)",
+    "   and perform AddSenderToContacts",
+    "   and move it to the Projects folder",
+    "   and move a copy to the Projects folder",
+    "   and delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    "   and sent only to me",
+    "   and where my name is in the Cc box",
+    "   and where my name is in the To or Cc box",
+    "   and where my name is not in the To box",
+    "   and from Alice Example (E-mail)",
+    "   and sent to Alice Example (E-mail)",
+    "   and with report in the recipient's address",
+    "   and with report in the sender's address",
+    "   and with report in the subject",
+    "   and with report in the body",
+    "   and with report in the subject or body",
+    "   and flagged for Any",
+    "   and marked as high importance",
+    "   and marked as confidential",
+    "   and assigned to Business",
+    "   and which is an Out of Office message",
+    "   and which has an attachment",
+    "   and with selected properties of documents or forms",
+    "   and with a size at least 10 and at most 100 kilobytes",
+    "   and received after Saturday, March 15, 1997",
+    "   and uses the Vacation Request form",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00DF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Three criteria",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00CC",
+     "0x00E5",
+     "0x00CD",
+     "0x00CE",
+     "0x00CF",
+     "0x00D2",
+     "0x00D3",
+     "0x00D7",
+     "0x00DE",
+     "0x00DF",
+     "0x00E0",
+     "0x00E4",
+     "0x0139",
+     "0x0131",
+     "0x0133",
+     "0x0137",
+     "0x0138",
+     "0x013A",
+     "0x013B",
+     "0x013C",
+     "0x013E",
+     "0x013F",
+     "0x01F8",
+     "0x0211",
+     "0x01F9",
+     "0x01FA",
+     "0x01FB",
+     "0x01FE",
+     "0x01FF",
+     "0x0203",
+     "0x020A",
+     "0x020B",
+     "0x020C",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Everything sent",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x00E5": {
+      "value": "report"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x0138": {
+      "rawSensitivity": 3
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     },
+     "0x013C": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x013E": {
+      "minutes": 30
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F9": {
+      "value": "report"
+     },
+     "0x01FA": {
+      "value": "report"
+     },
+     "0x01FB": {
+      "value": "report"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x0211": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F4",
+     "0x01F5",
+     "0x020E",
+     "0x020F",
+     "0x01F6",
+     "0x01F7",
+     "0x01F8",
+     "0x0211",
+     "0x0212",
+     "0x01F9",
+     "0x01FA",
+     "0x01FB",
+     "0x01FC",
+     "0x01FE",
+     "0x01FF",
+     "0x0203",
+     "0x0208",
+     "0x020A",
+     "0x020B",
+     "0x020C",
+     "0x020D",
+     "0x0210"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every exception",
+    "values": {
+     "0x01F7": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F8": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x01F9": {
+      "value": "report"
+     },
+     "0x01FA": {
+      "value": "report"
+     },
+     "0x01FB": {
+      "value": "report"
+     },
+     "0x01FC": {
+      "action": "Any"
+     },
+     "0x01FE": {
+      "rawImportance": 2
+     },
+     "0x01FF": {
+      "rawSensitivity": 3
+     },
+     "0x0203": {
+      "rawCategories": "Business"
+     },
+     "0x020C": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x020D": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x0210": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x0211": {
+      "value": "report"
+     },
+     "0x0212": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012C",
+     "0x0139",
+     "0x012D",
+     "0x012E",
+     "0x012F",
+     "0x0130",
+     "0x0131",
+     "0x0132",
+     "0x0133",
+     "0x0136",
+     "0x0137",
+     "0x013F"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every action",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     },
+     "0x012E": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x012F": {
+      "path": "C:\\TEMPLATES\\Reply.oft"
+     },
+     "0x0130": {
+      "message": "New mail from the boss"
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     },
+     "0x0136": {
+      "path": "C:\\WINDOWS\\MEDIA\\Ding.wav"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     },
+     "0x013F": {
+      "name": "AddSenderToContacts",
+      "value": "Add Sender to Contacts"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x00C9",
+     "0x00E2",
+     "0x00E3",
+     "0x00CA",
+     "0x00CB",
+     "0x00CC",
+     "0x00E5",
+     "0x00E6",
+     "0x00CD",
+     "0x00CE",
+     "0x00CF",
+     "0x00D0",
+     "0x00D2",
+     "0x00D3",
+     "0x00D7",
+     "0x00DC",
+     "0x00DE",
+     "0x00DF",
+     "0x00E0",
+     "0x00E1",
+     "0x00E4",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every condition",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CC": {
+      "displayNames": [
+       "Alice Example (E-mail)"
+      ]
+     },
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x00CE": {
+      "value": "report"
+     },
+     "0x00CF": {
+      "value": "report"
+     },
+     "0x00D0": {
+      "action": "Any"
+     },
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x00D3": {
+      "rawSensitivity": 3
+     },
+     "0x00D7": {
+      "rawCategories": "Business"
+     },
+     "0x00E0": {
+      "maximum": 100,
+      "minimum": 10
+     },
+     "0x00E1": {
+      "after": 35504.0,
+      "hasAfter": true,
+      "hasBefore": false
+     },
+     "0x00E4": {
+      "messageClass": "IPM.Note.Vacation",
+      "name": "Vacation Request"
+     },
+     "0x00E5": {
+      "value": "report"
+     },
+     "0x00E6": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook2000_Options_Own_Read_At_Start": {
+  "covers": "Outlook started with Export_Import's own copy as its rules file: the rules it read are exported",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with budget in the subject",
+    " mark it as high importance",
+    "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x0137",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Second",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     },
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "First",
+    "values": {}
+   }
+  ],
+  "section": "Options"
+ },
+ "Outlook2000_Rules_NoConditions": {
+  "covers": "a rule for received messages with no conditions: \"This rule will be applied to every message you receive. Is this correct?\" answered Yes",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule will be applied to every message you receive. Is this correct?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Every message",
+    "values": {
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_NoConditions_Sent": {
+  "covers": "a rule for sent messages with no conditions, answered Yes",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " mark it as high importance"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule will be applied to every message you send. Is this correct?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0137"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Every sent message",
+    "values": {
+     "0x0137": {
+      "rawImportance": 2
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_StopProcessing": {
+  "covers": "\"stop processing more rules\" after a move, in a rule with a condition",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject",
+    " move it to the Projects folder",
+    "   and stop processing more rules"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Move and stop",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_AssignContent": {
+  "covers": "a rule of the first page's type #8, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with budget in the subject or body",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type AssignContent",
+    "values": {
+     "0x00CF": {
+      "value": "budget"
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_AssignSent": {
+  "covers": "a rule of the first page's type #7, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " sent to Bob Jones",
+    " assign it to the Business category"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0133"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Type AssignSent",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0133": {
+      "rawCategories": "Business"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_DeleteConversation": {
+  "covers": "a rule of the first page's type #5, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with budget in the subject",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type DeleteConversation",
+    "values": {
+     "0x00CD": {
+      "value": "budget"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_FlagFromSomeone": {
+  "covers": "a rule of the first page's type #6, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    " flag message for Follow up within 3 days"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x0131"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type FlagFromSomeone",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0131": {
+      "action": "Follow up",
+      "days": 3
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_MoveContent": {
+  "covers": "a rule of the first page's type #4, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with budget in the subject or body",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type MoveContent",
+    "values": {
+     "0x00CF": {
+      "value": "budget"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_MoveFromSomeone": {
+  "covers": "a rule of the first page's type #2, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " from Bob Jones",
+    " move it to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CB",
+     "0x012C"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type MoveFromSomeone",
+    "values": {
+     "0x00CB": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_MoveSent": {
+  "covers": "a rule of the first page's type #9, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after I send the message",
+    " sent to Bob Jones",
+    " move a copy to the Projects folder"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CC",
+     "0x0139"
+    ],
+    "enabled": true,
+    "event": "sent",
+    "name": "Type MoveSent",
+    "values": {
+     "0x00CC": {
+      "displayNames": [
+       "Bob Jones"
+      ]
+     },
+     "0x0139": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_NotifyImportant": {
+  "covers": "a rule of the first page's type #3, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    "   and marked as high importance",
+    " notify me using Important mail"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x00D2",
+     "0x0130"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type NotifyImportant",
+    "values": {
+     "0x00D2": {
+      "rawImportance": 2
+     },
+     "0x0130": {
+      "message": "Important mail"
+     }
+    }
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Rules_Type_StopAll": {
+  "covers": "a rule of the first page's type #10, the values it leaves unset filled in",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " stop processing more rules"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "This rule will be applied to every message you receive. Is this correct?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Type StopAll",
+    "values": {}
+   }
+  ],
+  "section": "Rules"
+ },
+ "Outlook2000_Versions_Export_For98": {
+  "covers": "three rules exported as \"Outlook 98 Compatible Rules Wizard rules (*.rwz)\": \"print it\" is left out, and the first of two words is kept",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with 'alpha' or 'beta' in the subject",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Two words",
+    "values": {
+     "0x00CD": {
+      "value": "alpha"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Print",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Export_For98_None": {
+  "covers": "a rule only Outlook 2000 has exported for Outlook 98: the file has no rules",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Print",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_0x00EE": {
+  "covers": "a file with 0x00EE (\"through the specified account\"), an account parameter of two strings, stamped 980413, imported: Yes. The account's value isn't set, OK refuses the rule, and it is deleted",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " when received through the specified account",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?",
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard.",
+   "Delete rule \"Plain\"?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_0x0214": {
+  "covers": "a file with 0x0214 (\"through the specified account\"), an account parameter of two strings, stamped 980413, imported: Yes. The account's value isn't set, OK refuses the rule, and it is deleted",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except when received through the specified account"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?",
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard.",
+   "Delete rule \"Plain\"?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_2000_No": {
+  "covers": "the same file imported, and No: nothing is imported",
+  "descriptions": [],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_2000_Yes": {
+  "covers": "a file with \"print it\", stamped 980413, imported where the stamp is 970812: Yes. The export, made before OK, is stamped 970812 and has no rules, and Outlook's own copy, saved by OK, has the rule",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?"
+  ],
+  "ownRules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_98_After_2000": {
+  "covers": "a file stamped 970812 imported where a rule only Outlook 2000 has is held",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with report in the message header",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Print",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00E8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E8",
+    "values": {
+     "0x00E8": {
+      "value": "report"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_Outlook98": {
+  "covers": "five of Outlook 98's exports imported: Conditions/Outlook98_Conditions_0x00E8.rwz, Conditions/Outlook98_Conditions_0x00EB.rwz, Conditions/Outlook98_Conditions_0x00EC.rwz, Exceptions/Outlook98_Exceptions_0x0213.rwz, Rules/Outlook98_Rules_StopProcessing.rwz",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with report in the message header",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders'",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " containing adult content or from 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders'",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the message header contains report"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with report in the subject",
+    " move it to the Projects folder",
+    "   and stop processing more rules"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00E8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00E8",
+    "values": {
+     "0x00E8": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00EB",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EB",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00EC",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x00EC",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x0213"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Element 0x0213",
+    "values": {
+     "0x0213": {
+      "value": "report"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012C",
+     "0x0142"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Move and stop",
+    "values": {
+     "0x00CD": {
+      "value": "report"
+     },
+     "0x012C": {
+      "folderName": "Projects"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_Stamp1000000": {
+  "covers": "a rule's file with its version stamp changed to 1000000, imported",
+  "descriptions": [],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "Could not import rules.  The rules were created with a later version.",
+   "There are no rules defined for export."
+  ],
+  "problems": [],
+  "rules": [],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_Stamp980412": {
+  "covers": "a rule's file with its version stamp changed to 980412, imported",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that will update your rules. If you import this rule, you may not be able use your rules with previous versions of Outlook.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_Stamp980413": {
+  "covers": "a rule's file with its version stamp changed to 980413, imported",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Import_Stamp980414": {
+  "covers": "a rule's file with its version stamp changed to 980414, imported",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "Delete rule \"Plain\"?",
+   "The Rules Wizard is trying to import a rule that will update your rules. If you import this rule, you may not be able use your rules with previous versions of Outlook.For more information, search for help on \"Upgrading Rules\". Do you want to import this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Kept_After_Delete": {
+  "covers": "a rule only Outlook 2000 has made and deleted: the stamp stays 980413",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " print it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running.",
+   "Delete rule \"Print\"?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Repeated_0x00EB": {
+  "covers": "`0x00EB` and \"print it\", which needs the stamp 980413: the element holds the name \"Junk Senders\" several times",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders' or 'Junk Senders'",
+    " print it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EB",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Repeated 0x00EB",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Repeated_0x00EC": {
+  "covers": "`0x00EC` and \"print it\", which needs the stamp 980413: the element holds the name \"Adult Content Senders\" several times",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " containing adult content or from 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders' or 'Adult Content Senders'",
+    " print it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?",
+   "This rule is a client-only rule, and will process only when Outlook is running."
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00EC",
+     "0x0148"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Repeated 0x00EC",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x00CD": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with 'alpha' or 'beta' in the subject",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x00CD": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x00CE": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with 'alpha' or 'beta' in the body",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CE",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x00CE": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x00CF": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " with 'alpha' or 'beta' in the subject or body",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00CF",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x00CF": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x01F9": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the subject contains 'alpha' or 'beta'"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01F9"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x01F9": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x01FA": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the body contains 'alpha' or 'beta'"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FA"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x01FA": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_0x01FB": {
+  "covers": "two words in one element, and Yes to the question about earlier versions",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it",
+    " except if the subject or body contains 'alpha' or 'beta'"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D",
+     "0x01FB"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Words",
+    "values": {
+     "0x01FB": {
+      "value": "alpha"
+     }
+    }
+   }
+  ],
+  "section": "Versions"
+ },
+ "Outlook2000_Versions_Words_No": {
+  "covers": "two words given for one condition, and No to the question about earlier versions; then Cancel",
+  "descriptions": [
+   [
+    " Apply this rule after the message arrives",
+    " where my name is in the To box",
+    " delete it"
+   ]
+  ],
+  "messages": [
+   "Required registry information is missing and this application cannot run.  Please rerun setup to correct this problem.",
+   "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. For more information, search for help on \"Upgrading Rules\". Are you sure you want to create this rule?"
+  ],
+  "problems": [],
+  "rules": [
+   {
+    "elements": [
+     "0x00C8",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Plain",
+    "values": {}
+   }
+  ],
+  "section": "Versions"
+ }
+}

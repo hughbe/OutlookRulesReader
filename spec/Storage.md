@@ -14,6 +14,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.3 Outlook 98's junk filter](#23-outlook-98s-junk-filter)
 * [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
 * [4. Outlook 98's rules file](#4-outlook-98s-rules-file)
+* [5. Outlook 2000's rules file](#5-outlook-2000s-rules-file)
 
 ## 1. The rules message
 
@@ -291,3 +292,12 @@ Outlook 98 takes the stamps 960706 to 970812 ([Rules §3.2](Rules.md#32-identify
 * **The profile's settings can't be written.** OK doesn't write the file and says nothing ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
 After a failed save, the rules in the window take each other's on/off states ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)).
+
+## 5. Outlook 2000's rules file
+
+Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running it with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). What it does with a missing or damaged file, or when a save fails, wasn't run.
+
+* **The layout.** A G1 stream, stamped 970812 or, once the rules need it, with a later stamp ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). For the same rules at 970812, the file is the same as Outlook 98's byte for byte, except for the footer's Timestamp and values that belong to the mailbox, such as entry IDs.
+* **The `#NET FOLDERS#` rule.** Every copy started with it, as in Outlook 98: turned off, for received messages, with [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) and no values. Export Rules leaves it out, and the Rules Wizard window doesn't show it. A copy that already has it doesn't get a second one.
+* **Saving.** OK in the Rules Wizard window writes the file. In it, every rule for received messages had ServerRule `1`, the `#NET FOLDERS#` rule included, and every rule for sent messages `0`. The footer's Timestamp was the time of the upload. Exports made before OK had ServerRule `0` and the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)).
+* **Reading.** Outlook 2000 started with a copy that an earlier run had written, and the Rules Wizard window showed its rules.

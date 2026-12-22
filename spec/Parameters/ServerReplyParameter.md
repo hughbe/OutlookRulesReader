@@ -42,12 +42,13 @@ Outlook 2000 added it, and the layout is the same in every version since. Its st
 
 ## In the Rules Wizard
 
-How the wizard fills it in wasn't checked.
+The user writes the reply in a message window. What the wizard stores from it was seen in no version.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000–Microsoft 365 | Not checked |  |
+| Outlook 2000 | Ran it | Clicking the underlined words of `0x0146` opens a message window, where the user writes the reply. No rule with it was finished in the runs ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
+| Outlook 2002–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

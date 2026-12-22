@@ -46,7 +46,8 @@ The wizard offers "add *number* to relevance" only in some versions.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000–2007 | Not checked |  |
+| Outlook 2000 | Ran it | Not offered in the runs ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: `0x0145` needs a registry key that the runs didn't have. |
+| Outlook 2002–2007 | Not checked |  |
 | Outlook 2010 | Read the code | Outlook 2010 RTM won't let the wizard use the action ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–2024 | Read the code | Never offers the action ([`0x0145`](../Elements/0x0145.md#in-the-rules-wizard)). |
 | Microsoft 365 | Not checked |  |

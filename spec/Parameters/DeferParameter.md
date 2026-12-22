@@ -32,7 +32,7 @@ The layout is the same in every version. It has no strings, so its bytes are the
 |---|---|---|---|---|
 | Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x013E`](../Elements/0x013E.md#samples). |
 | Outlook 98 | Ran it | G1, 970812 | — | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | — | No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
+| Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
 | Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
 | Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
 | Outlook 2007 | Not checked | G2, 1200000 | — |  |
@@ -48,7 +48,7 @@ The wizard fills it in from the Deferred Delivery dialog.
 |---|---|---|
 | Outlook 97 | Ran it | The Deferred Delivery dialog (2310) takes from 1 to 120 minutes ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | Its dialog took 30 minutes, shown as "defer delivery by 30 minutes" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Deferred Delivery dialog (2310) takes the minutes ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–2010 | Not checked |  |
 | Outlook 2013 | Read the code | The Deferred Delivery dialog (2310) is still there, unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

@@ -47,7 +47,7 @@ The wizard fills it in from the Relevance dialog, in the versions that offer the
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version |  |
-| Outlook 2000 | Not checked |  |
+| Outlook 2000 | Ran it | Not offered in the runs ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: `0x00ED` needs a registry key that the runs didn't have. |
 | Outlook 2002 | Read the code | The Relevance dialog (2332) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003–2007 | Not checked |  |
 | Outlook 2010 | Read the code | Outlook 2010 RTM won't let the wizard use the condition ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
