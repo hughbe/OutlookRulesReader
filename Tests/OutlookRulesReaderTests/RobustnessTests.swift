@@ -289,6 +289,14 @@ final class RobustnessTests: XCTestCase {
         }
     }
 
+    /// Outlook 97's rules in the Outlook 98 and 2000 formats, as Outlook 2002's save function writes them: their rules
+    /// have no Flags, so nothing can read them (spec/OutlookBugs.md §42).
+    func testOutlook2002BugSamplesAreRefused() throws {
+        for name in ["Bug_Outlook2002_Outlook97Rules_98", "Bug_Outlook2002_Outlook97Rules_2000"] {
+            XCTAssertThrowsError(try OutlookRules(data: getData(name: name, fileExtension: "rwz")), name)
+        }
+    }
+
     /// In Outlook 2002 and later formats, a rule with elements this library can't read is kept, using its DataSize,
     /// instead of failing the whole file (spec §5.1).
     func testRuleWithUnknownElementIsKept() throws {

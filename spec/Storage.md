@@ -20,16 +20,18 @@ As in the format specification, a statement about an Outlook version was read fr
 
 From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2](Rules.md#12-where-rules-are-stored)). Each store has its own rules, and Outlook saves the rules of every store whose rules have changed.
 
-**Finding it** (Outlook 2003). Outlook opens the Inbox's associated contents table, keeps the rows whose `PR_MESSAGE_CLASS` is `IPM.RuleOrganizer`, sorts them by `PR_LAST_MODIFICATION_TIME`, newest first, and uses the first. So if a store holds several rules messages, the most recently modified wins. It reads the rules from that message's `PR_RW_RULES_STREAM` in its own-copy mode ([Rules §9.2](Rules.md#92-a-rules-own-version)).
+**Finding it** (Outlook 2003). Outlook opens the Inbox's associated contents table, keeps the rows whose `PR_MESSAGE_CLASS` is `IPM.RuleOrganizer`, sorts them by `PR_LAST_MODIFICATION_TIME`, newest first, and uses the first. So if a store holds several rules messages, the most recently modified wins. It reads the rules from that message's `PR_RW_RULES_STREAM` in its own-copy mode ([Rules §9.2](Rules.md#92-a-rules-own-version)). Outlook 2002 looks for the same class of message but asks for no order, so with several it uses whichever the table gives first.
 
-**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`.
+**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved.
 
-**Migrating older rules** (Outlook 2003 and 2007). When a store has no rules message, and a per-store "already migrated" setting is still clear, Outlook looks for older rules to import:
+**Saving** (Outlook 2002). Outlook updates the Exchange server first, then drops the rules marked as deleted and writes the stream.
+
+**Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear (kept for each store by Outlook 2003 and 2007, and once for the profile by Outlook 2002), Outlook looks for older rules to import:
 
 1. It reads the profile name (`PR_PROFILE_NAME`) from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep.
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
-It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
+It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
 
 Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
 

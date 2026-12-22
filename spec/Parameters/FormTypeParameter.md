@@ -50,7 +50,8 @@ The wizard fills it in from Outlook's form chooser.
 | Outlook 97 | Ran it | Outlook's form chooser picks one form, whose display name and message class the wizard keeps ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | Outlook 98's own Choose Form dialog gave a form from the Standard Forms Library, and the wizard kept its display name, "Vacation Request", and message class, `IPM.Note.Vacation` ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | MAPI's Choose Forms dialog, which can take several forms, gave one from the Standard Forms Library. The wizard kept its display name, "Vacation Request", and message class, `IPM.Note.Vacation` ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Not checked |  |
+| Outlook 2002 | Read the code | MAPI's "Choose Forms" dialog, which can take several forms, gives each form's display name and message class, one parameter for each form ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

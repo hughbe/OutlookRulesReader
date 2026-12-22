@@ -50,7 +50,8 @@ The wizard fills it in from Outlook's folder chooser.
 | Outlook 97 | Ran it | Takes the folder's and the store's entry IDs and the folder's display name from the chooser, or the store's name for the top of the store's folders. Refuses a folder the user can't change ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). When the dialog shows the rule, Outlook 97 checks the folder again and sets FolderName to its current name. A folder it can't find in the profile's stores, or can't change, is emptied: both entry IDs and FolderName become empty, and the rule gets Enabled `0` and RunError `1` ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)). |
 | Outlook 98 | Ran it | Outlook 98's own folder chooser gave a folder under the mailbox's top folder, shown by its name, "Projects" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | A folder under the mailbox's top folder, chosen in Outlook's folder chooser, was shown by its name, "Projects" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Not checked |  |
+| Outlook 2002 | Read the code | Outlook's folder chooser opens at the current folder. The user must be able to create items in the folder chosen: otherwise Outlook says "You don't have appropriate permissions for this folder.". It stores the folder's and the store's entry IDs and the folder's name, which the description shows. In a multilingual setup, it also warns about a store that doesn't support Unicode ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
+| Outlook 2003–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

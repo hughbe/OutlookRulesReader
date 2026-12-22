@@ -106,7 +106,9 @@ Each condition is a test on the message being processed. Exceptions are tested a
 * **Outlook 2000** has the same design, and the same tests except for "with *specific words* in the sender's address" (`0x00E6`, `0x0212`), which also looks at Exchange senders ([Outlook bugs §40](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address)).
   * Each condition and exception its wizard offers was run with a message it matches and one it doesn't, in Personal Folders and in the mailbox, and on mail being sent for those offered there. The size conditions weren't tested on the server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
   * A condition with several words matches when any one of them is there.
-* **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). In both, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match.
+* **Outlook 2002** fetches the message body only if a rule needs it: word conditions on the body (`0x00CE`, `0x00CF` and their exceptions) or the junk-mail conditions (`0x00E9`–`0x00EC`). `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match, and `0x00E9` matches every message.
+  * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use only the recipient table. They don't use `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or `PR_MESSAGE_RECIP_ME`.
+  * Three conditions give a different result on the client than on the server: the size bounds (`0x00E0`) are inclusive on the client only, the date span (`0x00E1`) is compared in UTC on the client ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-and-2016-compare-the-date-span-in-utc)), and words in the message header (`0x00E8`) must have the same case on the client only.
 * **Outlook 2007** adds tests for its new conditions, each described on its page.
 * **Outlook 2010** has the same tests as Outlook 2007.
 * **Outlook 2013** is the same as Outlook 2010, except for `0x00ED` ("with a relevance *in a specific range*").
@@ -125,7 +127,7 @@ The actions collect their changes to the message and save them together. Each ac
 * **Outlook 2000** has a handler for each action from `0x012C` to `0x014A`, except that `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error, and "redirect it to" (`0x0144`) fails with a message.
   * Each action the wizard offers was run on mail that arrived or mail being sent ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). What each did is on its page. The server ran move, copy, delete, forward, redirect, forward as attachment and server reply, and Outlook ran the others from the deferred action message.
   * A failing action turns the rule off ([§5](#5-errors)).
-* **Outlook 2002**: the actions without a handler (`0x0134`, `0x0135` and `0x013D`) do nothing and, unlike Outlook 2003's, report no error.
+* **Outlook 2002**: `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and, unlike Outlook 2003's actions without a handler, report no error. "Redirect it to" (`0x0144`) and "have server reply using" (`0x0146`) fail with "This action is not available in the current mode.", because only the server can carry them out.
 * **Outlook 2007** adds `0x0151` and `0x0152`.
 * **Outlook 2010** adds `0x0153`. `0x0134`, `0x0135` and `0x013D` still have no handler.
 * **Outlook 2013** no longer runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) or "add *number* to relevance" ([`0x0145`](Elements/0x0145.md)), and runs the other actions as in Outlook 2010.
@@ -178,6 +180,7 @@ How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over tim
 * **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed.
   * When an action fails they also turn the rule off and add it to the "Rules in Error" window instead of showing a message.
   * Because the field is set after every action, a later action that succeeds sets it back to `0`, though the rule stays off: Outlook doesn't turn a rule back on when it later runs without error.
+  * In Outlook 2002, a missing sound or template file counts as a failure, unlike in Outlook 2000. "Delete it" reports none when the move to Deleted Items fails, and neither does a custom action whose DLL can't be loaded.
 * **Outlook 2010–2024** do the same, but no longer keep RunError as a separate number. Like Enabled, it is a bit of the rule's state in memory. Loading sets the bit for any non-zero value, and saving writes `1` or `0`. So any other non-zero value, such as an error code, is written back as `1`.
 * **Outlook 2010 updates** (14.0.7261), **Outlook 2016 updates** (16.0.5149.1000), **Outlook 2019**, **Outlook 2021** and **Outlook 2024** also mark a rule as failed when it contains an element that the update no longer allows ([§6](#6-unsafe-actions)): such a rule is saved with RunError `1`, and gets the RunError bit when it is loaded.
 
