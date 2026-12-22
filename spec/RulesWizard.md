@@ -80,7 +80,7 @@ Later versions add tests that hide or refuse elements:
   * Outlook 2019–2024 do the same.
 * **Server-only actions.** Outlook 2000 already offers redirect (`0x0144`) and server reply (`0x0146`) only when the store has Exchange server rules, with a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for redirect (`0x0144`) and server reply (`0x0146`).
   * Outlook 2002's wizard leaves these two actions out when the store has no Exchange server rules, unless the rule already has them. When Outlook 2002 itself runs a rule with one of them, the action fails with "This action is not available in the current mode."
-  * Outlook 2003 has the same test. Where it is used wasn't looked at.
+  * Outlook 2003's wizard does the same. It uses the test in more places: Run Rules Now doesn't list a rule with one of them when the store has no Exchange server rules, and the wizard's first page would leave out a template with one, but no template has one. When Outlook 2003 itself runs a redirect, it fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`).
   * Outlook 2010 and 2013 hide these two actions when the store has no Exchange server rules, such as a PST.
   * Outlook 2016–2024 and Microsoft 365 do the same: their wizards pass "the store has no Exchange server rules" to the "may this element be used" test, which then refuses these two actions.
   * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
@@ -165,9 +165,17 @@ How the user interface changed, version by version. Dialog numbers are resource 
 * New dialog 2336, "Select Flag Color" ("Flag message using this color"), for `0x0150` ([FlagColorParameter](Parameters/FlagColorParameter.md)).
 * Renamed: 2313 "Notification Message" → "Alert Message", for `0x0130` ("display *a specific message* in the New Item Alert window"); 2321 "New Messages of Interest" → "New Item Alerts".
 * Removed: 1910 "Filter Messages" and 2323.
-* The wizard's templates come in two groups, "Stay Organized" and "Stay Up to Date", plus the blank rules "Check messages when they arrive" and "Check messages after sending". New among them are "Flag messages from someone with a colored flag" and "Send an alert to my mobile device when I get messages from someone". The others include moving messages from someone, with specific words in the subject or sent to a distribution list, deleting a conversation, showing mail in the New Item Alert window, playing a sound, and assigning categories.
+* The wizard's templates come in two groups, "Stay Organized" and "Stay Up to Date", plus the blank rules "Check messages when they arrive" and "Check messages after sending". There are eight, all for received messages. "Stay Organized" has five: move messages from someone, move messages with specific words in the subject, move messages sent to a distribution list, delete a conversation, and "Flag messages from someone with a colored flag", which is new. "Stay Up to Date" has three: show mail from someone in the New Item Alert window, play a sound, and "Send an alert to my mobile device when I get messages from someone", which is also new and makes a rule with "forward it to" (`0x012E`). The texts of a template for assigning categories are still there, but nothing uses them.
 * The old junk-mail lists remain as `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt` strings, next to the new Junk E-mail Filter's options.
 * The Options dialog keeps Outlook 2002's "Rules upgrade" section and "Upgrade Now" button.
+* **Marks in the list of rules.** Besides "(client-only)", a rule's name can be followed by:
+  * "(For other machine)", when the rule has "on this machine only" (`0x00EF`) with another computer's ID;
+  * "(Error)", when an element's value is missing;
+  * "(OOF)" or "(External)", for two states in memory that also keep Outlook from running the rule. What sets them wasn't found.
+* **Rules with missing values.** Saving turns them off, and asks "Some of your rules do not have all their options set. If you save your rules, these rules with missing options will be deactivated. Do you want to save your rules?"
+* **Stop processing more rules.** The question about a rule with it and a client-only condition ([§12.8](#128-the-question-about-stop-processing-more-rules)) now reads "The rule has a condition that the server cannot process. The action 'stop processing more rules' will prevent all remaining server rules from being carried out. Are you sure this is what you want to do?"
+* **Newer rules.** The description of a rule newer than 1100000 is "This rule was created by an unknown version of Outlook. No description can be displayed."
+* **Run Rules Now** leaves out rules for another computer, rules with missing values and rules newer than 1100000. Whether Outlook 2002 does too wasn't checked.
 
 **Outlook 2007.** Compared with Outlook 2003:
 

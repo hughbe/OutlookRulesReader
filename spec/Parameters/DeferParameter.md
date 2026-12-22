@@ -50,7 +50,8 @@ The wizard fills it in from the Deferred Delivery dialog.
 | Outlook 98 | Ran it | Its dialog took 30 minutes, shown as "defer delivery by 30 minutes" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Deferred Delivery dialog (2310) takes the minutes ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2010 | Not checked |  |
+| Outlook 2003 | Read the code | The Deferred Delivery dialog takes a whole number of minutes from 1 to 120. Anything else gives "Please enter a whole number between 1 and 120." ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–2010 | Not checked |  |
 | Outlook 2013 | Read the code | The Deferred Delivery dialog (2310) is still there, unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2016–2019 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2021–Microsoft 365 | Read the code | No change from Outlook 2019: every rules dialog is byte for byte the same ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

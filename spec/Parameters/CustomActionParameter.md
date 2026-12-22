@@ -55,7 +55,8 @@ The wizard fills it in from the "Select Custom Action" dialog.
 | Outlook 98 | Ran it | "Select Custom Action" offered Microsoft's AdContac action, stored with the name `AddSenderToContacts` and shown as "perform AddSenderToContacts" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | The "Select Custom Action" dialog took Microsoft's AdContac action, shown as "perform AddSenderToContacts" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
 | Outlook 2002 | Read the code | The "Select Custom Action" dialog (2309), with the action and "Action value" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2007 | Not checked |  |
+| Outlook 2003 | Read the code | A dialog lists the custom actions that are installed, and a button lets the action's own DLL set the action value. Choosing another action clears the value. Cancel puts back what the parameter had ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007 | Not checked |  |
 | Outlook 2010 | Read the code | The "Select Custom Action" dialog (2309) is still there ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2013 | Read the code | The dialog is gone, with the action ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2016–Microsoft 365 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |

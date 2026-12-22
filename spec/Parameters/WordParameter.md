@@ -65,7 +65,8 @@ The wizard fills it in from the Search Text dialog.
 | Outlook 98 | Ran it | The Search Text dialog took one word, "report", for each word condition and exception, including the message header ones ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). One phrase per condition, as in Outlook 97 ([How many words](#versions)). |
 | Outlook 2000 | Ran it | The dialog for words in the subject or body (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words, each stored as a parameter of its own and shown as "with 'alpha' or 'beta' in the subject". The dialogs for words in addresses and in the message header (`0x00E5`, `0x00E6`, `0x00E8` and their exceptions) take one ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Several words need a file stamped 980413, so Outlook asks first ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)). |
 | Outlook 2002 | Read the code | The Search Text dialog (2331) takes a list of words, one parameter per entry ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | The Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Several entries in a rule below version 1000000 ask "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with Outlook 2000 and earlier versions. For more information, search for help on 'Upgrade my rules from a previous version'. Are you sure you want to create this rule?" ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

@@ -49,7 +49,8 @@ The wizard fills it in from the Account dialog.
 | Outlook 97–98 | Not in this version |  |
 | Outlook 2000 | Ran it | Not offered in the runs, which had Corporate or Workgroup mail support ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). A rule with both strings filled in was imported. It came in with neither, and the window's OK refused it as a rule with a value that isn't set ([Rules Wizard §13.2](../RulesWizard.md#132-questions-and-warnings)). Read from the code: Outlook looks AccountStamp up as an account ID in the Internet Account Manager. If it finds the account, it takes the account's current name, and if it doesn't, it clears both strings. In the runs it found none ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). |
 | Outlook 2002 | Read the code | The Account dialog (2333) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | A dialog lists the profile's mail accounts, without the HTTP (Hotmail) ones. The parameter stores the chosen account's name and account number ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

@@ -51,7 +51,8 @@ The wizard fills it in from the Message Size dialog.
 | Outlook 98 | Ran it | Its dialog took at least 10 and at most 100, shown as "with a size at least 10 and at most 100 kilobytes" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | The Message Size dialog (2315) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | The Message Size dialog takes two whole numbers in kilobytes, "At least" and "At most". Typing takes at most 6 characters, and an empty box counts as `0`. At most must be from the At least value to 999,999, and anything else gives "Please enter a whole number between *n* and 999999." So a size with only a lower bound is refused ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

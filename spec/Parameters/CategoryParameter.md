@@ -47,7 +47,8 @@ The wizard fills it in from the Categories dialog.
 | Outlook 98 | Ran it | The Categories dialog took "Business", stored as typed and shown as "assigned to Business" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98. |
 | Outlook 2002 | Read the code | Outlook's Categories dialog opens with the parameter's categories ticked. OK stores the ticked ones, joined with "; ", and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
-| Outlook 2003–Microsoft 365 | Not checked |  |
+| Outlook 2003 | Read the code | The Categories dialog opens with the parameter's categories ticked. OK stores the ticked ones joined with "; ", and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
+| Outlook 2007–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
