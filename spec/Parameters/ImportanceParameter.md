@@ -56,7 +56,8 @@ The wizard fills it in from the Importance dialog.
 | Outlook 2007 | Read the code | A dialog offers Low, Normal and High. Its label is "Specify the importance to set:" for the action "mark it as *importance*" (`0x0137`) and "Specify the importance to look for:" for the condition and exception ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | A dialog offers Low, Normal and High. Its label is "Specify the importance to set:" for the action "mark it as *importance*" (`0x0137`) and "Specify the importance to look for:" for the condition and exception ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | A dialog offers Low, Normal and High. Its label is "Specify the importance to set:" for the action "mark it as *importance*" (`0x0137`) and "Specify the importance to look for:" for the condition and exception ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | A dialog offers Low, Normal and High. Its label is "Specify the importance to set:" for the action "mark it as *importance*" (`0x0137`) and "Specify the importance to look for:" for the condition and exception ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
