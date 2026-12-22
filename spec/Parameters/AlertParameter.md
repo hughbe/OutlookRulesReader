@@ -48,7 +48,8 @@ Alerts fill it in, not the wizard: only an alert makes "which is an *Alert E-mai
 | Outlook 2007 | Read the code | The Manage Alerts page (2302) and its New Alert (2334) and Alert Properties (2335) dialogs make the alerts that create the condition, as in Outlook 2003. The wizard can't add the condition to a rule itself ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | The Manage Alerts page (2302) and its New Alert (2334) and Alert Properties (2335) dialogs make the alerts that create the condition, as in Outlook 2003 and 2007. The wizard can't add the condition to a rule itself ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | The Manage Alerts page (2302) and its New Alert (2334) and Alert Properties (2335) dialogs make the alerts that create the condition, as in Outlook 2003 to 2010. The wizard can't add the condition to a rule itself ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | The Manage Alerts page (2302) and its New Alert (2334) and Alert Properties (2335) dialogs make the alerts that create the condition, as in Outlook 2003 to 2013. The wizard can't add the condition to a rule itself ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

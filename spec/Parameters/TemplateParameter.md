@@ -54,7 +54,8 @@ The wizard fills it in from a file dialog.
 | Outlook 2007 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | Outlook's "Select a Reply Template" dialog chooses the template file. The parameter stores the whole path. The file's folder becomes the TemplateDirectory of the rules file ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

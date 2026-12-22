@@ -22,7 +22,7 @@ Two optional dates: after and before.
 ## Values
 
 * **The dates are days.** Outlook 97 tests "after the end of the After day" and "no later than the start of the Before day", whatever time of day is stored ([0x00E1](../Elements/0x00E1.md#running)). Outlook 97's dialog writes the chosen day at midnight ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Outlook 98 writes After at 23:59 on the chosen day and Before at midnight. Outlook 98's wizard did this when run, with After ticked and Before not ticked ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)).
-* **Time zone.** After and Before carry no time zone. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them, so **[Inferred]** they are local times.
+* **Time zone.** After and Before are local times, and carry no time zone. The condition that Outlook 2016 uploads to an Exchange server converts them from local time to UTC. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them.
 * **A bound that doesn't apply** still has a date stored; it is ignored.
 
 ## Versions
@@ -55,7 +55,8 @@ The wizard fills it in from the Date Received dialog.
 | Outlook 2007 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)) |
 | Outlook 2010 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)) |
 | Outlook 2013 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

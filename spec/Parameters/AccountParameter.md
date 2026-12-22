@@ -53,7 +53,8 @@ The wizard fills it in from the Account dialog.
 | Outlook 2007 | Read the code | A dialog lists the profile's mail accounts, without the HTTP (Hotmail) ones. The parameter stores the chosen account's name and account number ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

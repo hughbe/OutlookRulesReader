@@ -51,7 +51,8 @@ How the wizard fills it in wasn't checked.
 | Outlook 2007 | Read the code | The Add Address List dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | The Add Address List dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | The Add Address List dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | The Add Address List dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

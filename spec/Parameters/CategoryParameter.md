@@ -51,7 +51,8 @@ The wizard fills it in from the Categories dialog.
 | Outlook 2007 | Read the code | Outlook 2007's Color Categories dialog opens with the parameter's categories ticked, and says "To select a Color Category, select its category check box." OK stores the ticked ones in one string, separated by `;`, and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | Outlook's Color Categories dialog opens with the parameter's categories ticked, and says "To select a Color Category, select its category check box." OK stores the ticked ones in one string, separated by `;`, and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
 | Outlook 2013 | Read the code | Outlook's Color Categories dialog opens with the parameter's categories ticked, and says "To select a Color Category, select its category check box." OK stores the ticked ones in one string, separated by `;`, and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016–Microsoft 365 | Not checked |  |
+| Outlook 2016 | Read the code | Outlook's Color Categories dialog opens with the parameter's categories ticked, and says "To select a Color Category, select its category check box." OK stores the ticked ones in one string, separated by `;`, and Cancel changes nothing. The rule's description joins them with " and " ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
+| Outlook 2019–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
