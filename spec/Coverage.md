@@ -232,7 +232,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
-| [§21 Outlook 97 and 98 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§21 Outlook 97, 98 and 2010 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-and-2010-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 | [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
@@ -242,11 +242,11 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
 | [§30 Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
-| [§32 Outlook 97 loses a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
+| [§32 Outlook 97 and 2010 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2010-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
 | [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
 | [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
 
 ## 2. Outlook 98
 
@@ -299,7 +299,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | The question about "stop processing more rules" | Ran it | [Rules Wizard §12.8](RulesWizard.md#128-the-question-about-stop-processing-more-rules) |
 | Renaming and modifying | Ran it | [Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule) |
 | Create Rule, from a message | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule) |
-| Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) |
+| Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-98-and-2010-lose-an-unfinished-criterion-they-offer-to-finish) |
 
 ### 2.4 The Rules Wizard window
 
@@ -370,7 +370,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) | Ran it |
 | [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
-| [§21 Outlook 97 and 98 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§21 Outlook 97, 98 and 2010 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-and-2010-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Ran it |
 | [§26 Outlook 97 and 98 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
@@ -380,7 +380,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§36 Outlook 98's client-only warning has mismatched quotes](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 
 ## 3. Outlook 2000
@@ -457,7 +457,7 @@ Of Outlook 97's and 98's bugs, §7, §9, §10, §15, §36 and §37 were tried in
 
 | Bug | Checked |
 |---|---|
-| [§37 A custom action that raises an exception ends Outlook 97, 98 and 2000](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-and-2000) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
 | [§39 Outlook 2000 repeats the junk list's name in a junk-mail condition](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) | Ran it |
 | [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
 | [§41 Outlook 2000 ends when it forwards to a contact that isn't there](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there) | Ran it |
@@ -591,7 +591,7 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 
 ## 7. Outlook 2010
 
-Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 7.1 Reading and writing
 
@@ -615,17 +615,21 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself hasn't been run. 
 
 ### 7.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Whether Outlook 2010 has §7, §8, §20, §21, §22, §24, §29, §32, §33 and §37 wasn't settled. These are the ones it has, §16, §27 and §28 only in part.
+Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §32 and §41 weren't settled ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). These are the ones it has, §8, §16, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2010 and 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2010-and-2016-compare-the-date-span-in-utc) | Read the code |
+| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
 | [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
-| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Read the code |
 | [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Read the code |
+| [§21 Outlook 97, 98 and 2010 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-and-2010-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 and 98 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2010 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2010-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Read the code |
 | [§44 Outlook 2002 to 2010 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2010-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 and 2010 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-and-2010-cant-import-a-version-0-file-with-document-properties) | Ran it |
 
