@@ -53,7 +53,8 @@ The wizard fills it in from the Message Size dialog.
 | Outlook 2002 | Read the code | The Message Size dialog (2315) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2003 | Read the code | The Message Size dialog takes two whole numbers in kilobytes, "At least" and "At most". Typing takes at most 6 characters. The arrows count an empty box as `0`, and OK refuses one with "Please enter an integer." At most must be from the At least value to 999,999, and anything else gives "Please enter a whole number between *n* and 999999." So a size with only a lower bound is refused ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
 | Outlook 2007 | Read the code | The Message Size dialog takes two whole numbers in kilobytes, "At least" and "At most". Typing takes at most 6 characters. At most must be from the At least value to 999,999, and anything else gives "Enter a whole number between *n* and 999999." An empty box is refused with "Please enter an integer." So a size with only a lower bound is refused ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010–Microsoft 365 | Not checked |  |
+| Outlook 2010 | Read the code | The Message Size dialog takes two whole numbers in kilobytes, "At least" and "At most". Typing takes at most 6 characters. At most must be from the At least value to 999,999, and anything else gives "Enter a whole number between *n* and 999999." An empty box is refused with "Please enter an integer." So a size with only a lower bound is refused ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
+| Outlook 2013–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

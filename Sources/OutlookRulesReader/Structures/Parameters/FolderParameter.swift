@@ -25,6 +25,8 @@ public struct FolderParameter: RuleParameter {
         set { storeEntryIdBytes = newValue.map(RawEntryID.encode) ?? [] }
     }
     public var folderName: String
+    /// Whether the folder is in another store than the one the rules belong to, or nil in formats without the field.
+    /// The samples have false for a folder in the Exchange mailbox and true for one in Personal Folders.
     public var secondaryStore: Bool? {
         get { rawSecondaryStore.map { $0 != 0 } }
         set { if newValue != secondaryStore { rawSecondaryStore = newValue.map { $0 ? 1 : 0 } } }

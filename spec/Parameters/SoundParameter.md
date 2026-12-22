@@ -52,7 +52,8 @@ The wizard fills it in from a file dialog.
 | Outlook 2002 | Read the code | The file dialog "Select a Sound to Play" gives the sound's path, which the wizard stores and shows whole. Its file types are all files and `*.wav` ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
 | Outlook 2007 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010–Microsoft 365 | Not checked |  |
+| Outlook 2010 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
+| Outlook 2013–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

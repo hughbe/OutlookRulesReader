@@ -340,6 +340,20 @@ final class SpecTests: XCTestCase {
         XCTAssertNil(folder.secondaryStore)
     }
 
+    /// SecondaryStore is 1 for a folder in Personal Folders and 0 for one in the Exchange mailbox (spec
+    /// Parameters/FolderParameter.md).
+    func testSecondaryStore() throws {
+        for (name, expected) in [("Outlook2007_MoveToFolder_Default", true), ("Outlook98_MoveToFolder", true),
+                                 ("Outlook98_Running_Dates_Both_Server", false)] {
+            let file = try OutlookRules(data: try getData(name: name, fileExtension: "rwz"))
+            let folders = file.rules.flatMap(\.actions).compactMap { $0.parameter as? FolderParameter }
+            XCTAssertFalse(folders.isEmpty, name)
+            for folder in folders {
+                XCTAssertEqual(expected, folder.secondaryStore, name)
+            }
+        }
+    }
+
     /// Outlook 97 and 98 read one parameter per element, so their formats get only the first (spec §5.3). Outlook 2007's
     /// own "for Outlook 98" export of the same two-word rule has only the first word too.
     func testOneParameterForOutlook97And98() throws {
