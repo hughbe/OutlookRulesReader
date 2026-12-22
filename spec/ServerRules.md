@@ -70,7 +70,7 @@ Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rul
 * **Old rules.** Outlook 98 removes them by position, as Outlook 97 does. Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice. Against a server whose table kept its rows while it was open, it removed them all, and each rule was there once ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). Which of the two Exchange 5.5 did isn't known ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 * **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). It was there also when nothing else had been uploaded, with Manually. Its `PR_RULE_STATE` was `ST_EXIT_LEVEL` without `ST_ENABLED`, its restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, and its one action `OP_DEFER_ACTION` with the byte `"1"`. Its provider data was version `970812` with the rule after it. Which step writes it wasn't found.
 
-In Outlook 2007 and 2010, a rule the server refuses gets a second try (read from the code). Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one, and then sends the refused rule again ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). If it is refused again, Outlook turns it off. Outlook 2013 and 2016, which no longer make that rule, turn a refused rule off at once and go on with the next one ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element), [§11.10](Decompilation.md#1110-evidence-for-each-element)).
+In Outlook 2007 and 2010, a rule the server refuses gets a second try (read from the code). Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one, and then sends the refused rule again ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). If it is refused again, Outlook turns it off. Outlook 2013 and 2016, which no longer make that rule, turn a refused rule off at once and go on with the next one ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element), [§11.10](Decompilation.md#1110-evidence-for-each-element)). Outlook 2019 has no second try either ([§2.5](#25-writing-the-rules-in-one-batch)).
 
 ### 2.1 Provider data
 
@@ -116,7 +116,7 @@ Outlook 2003 also reads the field in one other place. When the junk-mail options
 
 * When Outlook 2002 first saves a rule to the server, it gives it the next number from a counter. The counter isn't stored anywhere: when Outlook reads the server's rules, it sets the counter to the highest ID found at offset 4 of their provider data ([§2](#2-uploading-rules)). Outlook stores the number at that offset of the rule's own `PR_RULE_PROVIDER_DATA` too, and uses it to match local rules with server rules. Importing a rules file clears it.
 * Outlook 2003–2013 work the same way: a rule with ServerRuleId `0` gets the next number when its server rule is built, importing clears the field, and reading the server's rules resets the counter to `0` and raises it to the highest ID.
-* Outlook 2010, 2013 and 2016 also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
+* Outlook 2010, 2013, 2016 and 2019 also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently.
 
@@ -158,7 +158,7 @@ Outlook 2019 has a second way of writing its rules to the server. It uses it whe
 
 * After "Client" or "Server" was chosen in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook first removes every rule in the server's rules table.
 * Otherwise it removes the server copy of each deleted or disabled rule that has a ServerRuleId, and clears that rule's ServerRuleId.
-* It then writes each rule to the server on its own. A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again. For any other rule, only the server copy's `PR_RULE_SEQUENCE` is changed. The sequence is the rule's position in Outlook's list plus 10.
+* It then writes each rule to the server on its own. An enabled rule whose version is at most `0x140000` is built again, whether or not it has changed. For a newer rule, only the server copy's `PR_RULE_SEQUENCE` is changed. The sequence is the rule's position in Outlook's list plus 10.
 * A rule whose write fails is turned off at once, and Outlook shows an error message at the end.
 * Rules on the server that Outlook doesn't have are left alone.
 
@@ -171,14 +171,15 @@ Outlook 2019 has a second way of writing its rules to the server. It uses it whe
 5. Server rules that none of Outlook's rules matched are kept. These are rules that exist only on the server. Each one keeps its place: Outlook puts it just before the first of its own rules whose server copy came after it on the server.
 6. Outlook numbers the whole list, its own rules in their order with the kept server rules among them. The first gets `PR_RULE_SEQUENCE` 10, the next 11, and so on. Each kept server rule gets its new sequence and nothing else.
 7. Outlook's own rules are written in two passes: enabled rules first, then, only when both flags are on, disabled ones.
-   * A rule that has changed since it was last written, and whose version is at most `0x140000`, is built again in full. In some cases, depending on a state bit whose meaning wasn't traced, Outlook updates only the server copy's sequence, ServerRuleId and timestamp instead.
-   * Any other rule with a server copy only gets its new sequence.
-   * A rule without a server copy that hasn't changed isn't sent.
+   * A rule whose version is at most `0x140000` is built again in full when the user has edited it, or when it has no server copy. Otherwise Outlook updates only the server copy's sequence, ServerRuleId and timestamp.
+   * A newer rule with a server copy only gets its new sequence. One without a server copy isn't sent.
 8. All of these changes go to the server together, in one call. Then Outlook reads the server's rules once more. A rule that should be on the server but isn't is turned off, its ServerRule is set to `0`, and Outlook shows the same error message as the older way.
 
 So with the batch way, rules that only the server has keep their place in the order, and every rule on the server is numbered again from 10.
 
-**[Inferred]** "Changed since it was last written" is a state bit Outlook keeps in memory for each rule. New rules start with it, only rules that have it are built again, and Outlook 2021 sets it when it gives a rule a new ServerRuleId.
+**Which rules count as edited.** Outlook keeps a mark in memory for each rule, and never writes it to the file. In Outlook 2019, a rule gets the mark when it is changed with the wizard, when it is renamed, when its check box is used and when an action is added to it in the Rules and Alerts window. Loading the rules doesn't set it ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element)).
+
+If the write fails, neither way tries again. In the batch way a failure ends the upload and turns no rule off. When its caller asks for it, an upload that fails returns an error instead of showing the message.
 
 ### 2.6 When the server can't be reached
 
@@ -212,7 +213,7 @@ The same happens when the server goes down as the upload looks up the named prop
 * **Down when Outlook starts.** Outlook 98 showed no message and started on the mailbox's offline folder file. It stayed offline until it was closed, even when the server came back before the Rules Wizard opened. A rule made then was saved and not uploaded, with no message. Outlook's rules file had ServerRulesOutOfDate `1`, and the new rule had ServerRule `0`.
 * **Down when the window opens, or when OK is clicked.** No message was shown. OK saved the rules file with ServerRulesOutOfDate `1` and ServerRule `0`. The next time the window opened with the server up, it uploaded the rules. An export made then had ServerRulesOutOfDate `0` and ServerRule `1`. The rules file wasn't written again, because OK with nothing changed doesn't write it.
 * **Down during the upload.** Outlook 98 did what Outlook 97 does: the message about the server's space, the rule the server could run saved turned off, the client-only rule left on, ServerRule `0` on both, and ServerRulesOutOfDate `0`. Once the server was back, opening the window uploaded nothing ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload)).
-* **Down as a client-only rule runs.** Whether the server went down as Outlook started on the rule's actions, or after the mail was delivered and before Outlook was told of it, Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category in both cases ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-and-2010-to-2016-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
+* **Down as a client-only rule runs.** Whether the server went down as Outlook started on the rule's actions, or after the mail was delivered and before Outlook was told of it, Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category in both cases ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-and-2010-to-2019-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
 
 **Deferred action messages and rules that run** while the server is down are described in [§4](#4-client-only-parts-and-deferred-actions) and [Running §5](Running.md#5-errors).
 
@@ -270,8 +271,8 @@ A rule with client-only parts still goes to the server, which hands each message
   * Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
   * A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([ProfileStampParameter](Parameters/ProfileStampParameter.md)).
 * **Outlook 2003** matches deferred action messages to rules as Outlook 2002 does. A message whose provider is `MSFT:TDX OOF Rules` or `MSFT:TDX Rules` comes from an Exchange assistant's rule rather than one of Outlook's.
-* **Outlook 2010, 2013 and 2016** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once.
-* **Outlook 2019–2024 and Microsoft 365** also use ServerRuleId for a deferred action message, for the same versions. Whether they run the rule in the message's data or the stored one wasn't checked. In these versions and in Outlook 2010, 2013 and 2016:
+* **Outlook 2010, 2013, 2016 and 2019** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once.
+* **Outlook 2021, Outlook 2024 and Microsoft 365** also use ServerRuleId for a deferred action message, for the same versions. Whether they run the rule in the message's data or the stored one wasn't checked. In these versions and in Outlook 2010, 2013, 2016 and 2019:
   * When the rule rebuilt from the message ends up disabled, Outlook turns off the first enabled local rule with the same ServerRuleId and marks its RunError.
   * In Outlook 2019–2024 this still uses only ServerRuleId, not the server sequence ([§2.3](#23-recording-the-upload)), so it can't tell apart rules whose ServerRuleId is `0`.
 
@@ -372,7 +373,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
 * **Outlook 2007** makes `0x00E5` from the same test. Each element's page says what gives it.
 * **Outlook 2002, 2003, 2007 and 2010** turn a `RES_OR` with as many tests of the subject as of the body, and no others, into `0x00CF` ("with *specific words* in the subject or body"). They first ask whether to import a rule that searches for several words or phrases, because it can't be used with earlier versions of Outlook. With No, the condition isn't made.
 * **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole, and put "(changed): " before its name when the condition was too complex, or "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
-* **Outlook 2010, 2013 and 2016** read back only rules whose `PR_RULE_PROVIDER` starts with `RuleOrganizer`, so they don't convert Inbox Assistant rules.
+* **Outlook 2010, 2013, 2016 and 2019** read back only rules whose `PR_RULE_PROVIDER` starts with `RuleOrganizer`, so they don't convert Inbox Assistant rules.
   * It converts a rule from its restriction and actions when the provider data starts with `1` ([§2.1](#21-provider-data)).
   * It turns off a rule it can't convert whole, goes on with the other rules and shows the same message as Outlook 2007. The code that puts "(changed): " or "(failed): " before the name is still there, but the one use found of the read-back doesn't ask for it.
 * **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"), raising the rule to 1200000.
