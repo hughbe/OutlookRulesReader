@@ -37,6 +37,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [4.4 Running client rules](#44-running-client-rules)
   * [4.5 Checked by running it](#45-checked-by-running-it)
   * [4.6 Running rules and the Exchange server](#46-running-rules-and-the-exchange-server)
+  * [4.7 Making rules, files, conversion and failures](#47-making-rules-files-conversion-and-failures)
 * [5. Outlook 2000](#5-outlook-2000)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
@@ -508,14 +509,15 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2013]** Outlook 2013's client case is the same (`0xEDE78A`) and keeps the class name; its server form is the same too (`0xEF8932`: a content restriction on `PR_MESSAGE_CLASS` (`0x001A001E`) with flags `0x10000`).
   * **[O2016]** Outlook 2016's client case is still its own (`0x140FFF718`), and it still has the class name (`0x141580110`). Its server form is the same too (`0x141022CD8`, called from the server condition builder at `0x1410209DD`: a content restriction on `PR_MESSAGE_CLASS` (`0x001A001E`) with flags `0x10000`, `0x141022D10`).
 * **`0x00E4` ("uses the *form name* form").** **[O2016]** **[O2019]** Outlook 2016 and 2019 still test it on the client: the test (Outlook 2016: `0x141012CF0`; Outlook 2019: `0x14156F08C`, with the same trace tag and structure) compares the message class with each form's class. **[O2021]** So does Outlook 2021 (`0x141582E64`). **[O2024]** So does Outlook 2024 (`0x14173D338`).
-* **`0x00E7`.** Only seen in the hidden `#NET FOLDERS#` rule created by Outlook 98/2000 Net Folders (`NetFolders/Outlook2000_NetFolders_Default.rwz`). Outlook 98 defines it with no parameter, the text "(none)" and empty masks, so the wizard never offers it **[O98]**. **[O2000]** It means "the subject begins with `#NET FOLDERS#`": Outlook 2000 turns it into a prefix content restriction on `PR_SUBJECT`. Net Folders' own messages carry that subject.
+* **`0x00E7`.** Only seen in the hidden `#NET FOLDERS#` rule created by Outlook 98/2000 Net Folders (`NetFolders/Outlook2000_NetFolders_Default.rwz`). Outlook 98 defines it with no parameter, the text "(none)" and empty masks, so the wizard never offers it **[O98]**. It means "the subject begins with `#NET FOLDERS#`": Outlook 98 and 2000 turn it into a prefix content restriction on `PR_SUBJECT` **[O98]** **[O2000]**, and Outlook 98's client test, when run, was case-sensitive ([§4.7](#47-making-rules-files-conversion-and-failures)). Net Folders' own messages carry that subject.
 * **`0x00E8` ("with *specific words* in the message header").** Added in Outlook 98 **[O98]**.
 * **`0x00E9` ("from senders on my *Exception List*").** Junk-mail feature of Outlook 98/2000. Parameter kind `0x18` **[O98]**.
-  * **[O98–2002]** Never matches when Outlook 98, 2000 or 2002 runs rules ([SendersListParameter](Parameters/SendersListParameter.md)).
+  * **[O98–2000]** Matches every message when Outlook 98 or 2000 runs rules. Its case in the condition switch only returns 1 (Outlook 98: `0x6E408F07`; Outlook 2000: `0x3A8739AF`, reached through the index bytes at `0x3A873BB7` and the table at `0x3A873B3B`). Outlook 98 did this when run ([§4.7](#47-making-rules-files-conversion-and-failures)).
+  * **[O2002]** Never matches when Outlook 2002 runs rules ([§6.4](#64-running-client-rules)).
   * **[O2003]** Removed in 2003, which still reads it but deletes rules that use it when it saves ([Rules §5.2](Rules.md#52-rule-flags)), and never matches it, or `0x00EA`–`0x00EC`, when running rules.
   * **[O2007]** Outlook 2007 still deletes such rules when it saves.
   * **[O2010–2016]** Outlook 2010–2016 still define it and delete such rules when they save, but its UI text is gone (the definition points to "(none)"); they read the parameter with the plain String class ([SendersListParameter](Parameters/SendersListParameter.md)) and never match it (Outlook 2013: `0xEDE865`; Outlook 2016: `0x140FFF877`).
-* **`0x00EA` (older form of junk senders).** Not in Outlook 98's or 2000's tables, but Outlook 2000 reads it as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") **[O2000]**. **[Inferred]** From pre-release Outlook 98 builds.
+* **`0x00EA` (older form of junk senders).** Not in Outlook 98's or 2000's tables, but both read it as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") **[O98]** **[O2000]**. Outlook 98 did this when it imported a file ([§4.7](#47-making-rules-files-conversion-and-failures)). **[Inferred]** From pre-release Outlook 98 builds.
 * **`0x00EB` ("suspected to be junk e-mail or from *Junk Senders*").** Added in Outlook 98, removed in 2003 (as `0x00E9`, and in Outlook 2010 and 2013 likewise). Parameter kind `0x1A` **[O98]**.
 * **`0x00EC` ("containing adult content or from *Adult Content Senders*").** Added in Outlook 98, removed in 2003 (as `0x00E9`, and in Outlook 2010 and 2013 likewise). Parameter kind `0x1B` **[O98]**.
 * **`0x00ED` ("with a relevance *in a specific range*").** Added in Outlook 2000 **[O2000]**. Hidden unless `HKCU\Software\Microsoft\Office\8.0\Outlook\Relevance` exists.
@@ -1004,7 +1006,7 @@ The table is at `0x306095B0`. The first property of a pair has the internal name
 **[O98–2002]** The client test doesn't read the parameter.
 
 * For `0x00EA` (older form of junk senders) and `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") it checks that the message's junk-mail property (`0x1083`, `PT_LONG`, one of the properties Outlook fetches for every message it runs rules on) is `1`, and for `0x00EC` ("containing adult content or from *Adult Content Senders*") that it is `2` (Outlook 98: `0x6E76FD4E`; Outlook 2002: `0x34AB3521`, tag array `0x34BA2988`).
-* `0x00E9` ("from senders on my *Exception List*") never matches.
+* `0x00E9` ("from senders on my *Exception List*") matches every message in Outlook 98 and 2000, and never matches in Outlook 2002 ([§2.7](#27-elements)).
 * Outlook reads the junk-mail property (`0x1083`) from the message with `GetProps`, using the same static list as the other properties (Outlook 98: `0x6E4083F2`, list `0x6E84CE10`), so it is a property stored on the message.
 * No code in `OUTLLIB.DLL` or `OUTLAS.DLL` writes it: its tag appears only in that list. What sets it was not found in these binaries.
 
@@ -2316,7 +2318,7 @@ The message "Your client rules have been modified more recently than your Exchan
 ### 4.4 Running client rules
 
 * **Conditions** (`0x6E408E86`). Each condition calls a method of the message being processed, as in Outlook 2002 and 2003 ([§7.8](#78-evaluating-conditions-on-the-client)); the switch for `0x00C9`–`0x00EC` is at `0x6E408EF3`.
-  * `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test, `0x00E9` ("from senders on my *Exception List*") never matches, and `0x00EA`–`0x00EC` use the junk-mail test ([SendersListParameter](Parameters/SendersListParameter.md)).
+  * `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` have no test, `0x00E9` ("from senders on my *Exception List*") matches every message (its case, `0x6E408F07`, only returns 1), and `0x00EA`–`0x00EC` use the junk-mail test ([SendersListParameter](Parameters/SendersListParameter.md)).
   * Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * **Actions** (`0x6E408F3B`, switch `0x6E408FE2` for `0x012C`–`0x0142`). Each action is a method of the message being processed; copy (`0x0139`) uses the same method as move, "play a sound" (`0x0136`) has its own handler, and "stop processing more rules" (`0x0142`) is handled by the loop. `0x0134`, `0x0135`, `0x013D` and `0x0140` (hidden, no text) have no handler, as in Outlook 2003 ([§7.4](#74-running-client-rules)). After each action Outlook stores its result in RunError and sets Enabled ([Rules §5.1](Rules.md#51-ruleheader)). A failed move stored `1` when run ([§4.6](#46-running-rules-and-the-exchange-server)).
 * **Reading foreign server rules back.** The restriction reader (around `0x6E781000`) recognises the same properties as Outlook 2003's ([§7.3](#73-exchange-server-rules)), except `PR_NEWSGROUP_NAME`.
@@ -2326,7 +2328,7 @@ The message "Your client rules have been modified more recently than your Exchan
 
 **The corpus.** Its first round has 102 cases, each with Export Rules' file and Outlook 98's own copy, 204 files in all (`Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus`, [list](../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)). Every element the wizard offers was put in a rule alone, for received messages and, where offered, for sent messages: 61 cases for received messages and 35 for sent ones. The other six cases are a rule with no condition for each kind of message, "stop processing more rules" after a move (`Rules_StopProcessing`), and the three Options cases below. The messages Outlook 98 showed and its description of each rule are kept with each case. This library reads, and writes back byte for byte, all 204 files (`Outlook98CorpusTests`). The corpus's second round, which ran the rules on mail and on the Exchange server, is in §4.6.
 
-**The rules file** ([Storage §4](Storage.md#4-outlook-98s-rules-file)). `0x6E4546C7` builds the path from the folder `SHGetSpecialFolderLocation` gives for `CSIDL_APPDATA`, the profile's `PR_PROFILE_NAME` (`0x3D12001E`, at `0x6E4546DB`) and `.RWZ` (`0x6E455F08`). Its caller is `0x6E41AEA7`. No registry value or profile property names the file. In the runs the file was `Microsoft\Outlook\<profile name>.RWZ` under that folder, and it existed after start-up in every case.
+**The rules file** ([Storage §4](Storage.md#4-outlook-98s-rules-file)). `0x6E4546C7` builds the path from the folder `SHGetSpecialFolderLocation` gives for `CSIDL_APPDATA`, the profile's `PR_PROFILE_NAME` (`0x3D12001E`, at `0x6E4546DB`) and `.RWZ` (`0x6E455F08`). Its caller is `0x6E41AEA7`. No registry value or profile property names the file. In the runs the file was `Microsoft\Outlook\<profile name>.RWZ` under that folder. Outlook 98 makes it when the Rules Wizard window opens, not when it starts ([§4.7](#47-making-rules-files-conversion-and-failures)).
 
 **The `#NET FOLDERS#` rule.** The name is at `0x6E406AD0`, used at `0x6E409418`, `0x6E454FA6`, `0x6E76D38A`, `0x6E77719B`, `0x6E7775B1` and `0x6E78006E`.
 
@@ -2465,6 +2467,93 @@ The corpus's second round ran the rules Outlook 98 made: on mail that arrived, o
 
 **Coverage.** Measured as in §4.5. Over the second round, `OUTLLIB.DLL`'s code ran 43,237 blocks, 508,993 bytes or 11.2% of its `.text`, of which 25,806 blocks hadn't run in the first round; 25,984 of the 33,088 branch sides on branches it reached were taken (78.5%). In the Rules Wizard's windows, `0x6E76C000`–`0x6E790000`, it took 3,054 of 3,762 sides and ran 58.6% of the range's bytes; in the rule objects and their storage, `0x6E404000`–`0x6E456000`, 5,670 of 7,046 sides and 29.6% of the bytes. Over both rounds together: 43,471 blocks and 11.2% of `.text`; 26,095 of 33,196 sides; the wizard's windows 3,147 of 3,862 sides and 60.4% of the bytes; the rule objects 5,682 of 7,046 sides and 29.6%. The first round alone ran 4.5% of `.text`, 47.4% of the wizard's range and 14.9% of the rule objects' range.
 
+### 4.7 Making rules, files, conversion and failures
+
+The corpus's third round made and changed rules in every way the Rules Wizard offers, damaged the rules files, stopped the Exchange server, converted Inbox Assistant rules and made actions fail. It ran in the same emulator, on the same MAPI and against the same model of an Exchange server as §4.5 and §4.6. It has 326 cases ([list](../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)). Case names below leave out `Outlook98_`.
+
+| Section | Cases | What they do |
+|---|---|---|
+| Rules | 81 | The first page's types, unset values, names, Back and Cancel, the questions at Finish, Create Rule |
+| Window | 41 | Copy, Delete, Rename, Modify, the order, the check boxes, Cancel |
+| Files | 78 | Export Rules and Import Rules, damaged files, the file's name, failed saves |
+| Unavailable | 8 | The Exchange server stopped at different times |
+| OtherClients | 10 | Server rules another client wrote, left alone or read back |
+| Conversion | 44 | Inbox Assistant rules converted |
+| Running | 23 | Date spans at their edges, and actions that fail |
+| Loaded | 9 | Files with elements the wizard doesn't offer |
+| OldBugs | 32 | Outlook 97's bugs tried in Outlook 98 |
+
+**The files.** 321 of the cases have both Export Rules' file and Outlook 98's own copy. Five have only the own copy, because no rule was left to export: `Conversion_BareKeys`, `Conversion_Yes_Cancel_Yes`, `OldBugs_Convert_NoProviderData`, `Window_Cancel_New` and `Window_DeleteAll`. That makes 647 files, and this library reads them and writes them back byte for byte. `Outlook98CorpusTests` compares each own copy with its export, and `testThirdRoundOwnCopies` holds the cases where they differ and why. The 34 files in `Damaged` are the ones Outlook 98 was given in the damaged-file cases. This library refuses 30 of them and reads four, which are VersionStamp 970813 and the 11 extra bytes, each as the imported file and as Outlook's own (`testDamagedFiles`). The library and Import Rules differ on two kinds of file. Outlook 98 refuses 970813, and it imports files with a missing or cut footer or a wrong count, which the library refuses.
+
+**Making a rule** ([Rules Wizard §12.5–12.10](RulesWizard.md#125-the-types-of-rule-on-the-first-page)).
+
+* The question about changing the type is string 59195, passed at `0x6E78C44D`–`0x6E78C46B`. "Any changes made to this rule are not yet saved…" is string 59285, at `0x6E78C3B2`.
+* The question at OK about "stop processing more rules" is string 57346, shown at `0x6E77B600`. The test for it is `0x6E76CF90`.
+* The messages about an empty name are strings 59279, in Rename, and 59280, in the wizard.
+* No case showed string 59188 ("Changing the item type of this rule will make other selected conditions and/or actions invalid. Do you wish to Continue anyway?") or string 59171 ("Do you want to save changes to the rules?").
+* String 59281, "(client-only)", is what the window adds to a client-only rule in its list.
+
+**The rules file** ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+
+* `0x6E453D80` changes the characters a file name can't hold. The device names are in a table at `0x6E453FD0`. Its test for a double-byte character, `0x6E3F9CDB`, passes its argument to the system's test, and the caller gives it the string's address instead of the character ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)).
+* `0x6E4546C7`, which builds the path (§4.5), also copies Outlook 97's file from the Windows folder when there is no file at that path.
+* The file written when the window first opens has 162 bytes and holds only `#NET FOLDERS#`.
+* "There was an error reading your rules: bad schema" is string 59232. An element Outlook 98 doesn't define gives it too, when the file is Outlook's own (`Loaded_Startup_UnknownID`).
+
+**Enabled `3` after a failed save** ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)). `0x6E452EBE` returns a row's on/off state. It reads the row's item data from the list box (`LB_GETITEMDATA`, `0x199`) and combines it with a mask that `0x6E452EEC` makes from the same data. For a row that isn't there Windows returns `LB_ERR` (`-1`), and the result is `3`. `testSavesThatFailed` and `testEnabledAfterAFailedSave` check the files.
+
+**The Exchange server** ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached), [§5](ServerRules.md#5-reading-server-rules-back)).
+
+* `Unavailable_Upload` stopped the server during an upload, and the rule being uploaded was saved turned off. With the server back, opening the window again didn't upload it. `Unavailable_OK` and `Unavailable_Open_Window` stopped it before, and the rules were uploaded when the window next opened with the server up (`testRulesThatWerentUploaded`).
+* `OtherClients_ReadBack_Unread_Ends` and `ReadBack_MarkAsRead_Ends` chose Server in the conflict dialog for a rule with a test of `MSGFLAG_READ`, or with `OP_MARK_AS_READ`. Outlook 98 ended with exit code `0xC0000005`, on a read of address `0x10` at `0x6E40685A`. `Conversion_UnreadOnly_Ends` and `Conversion_MarkAsRead_Ends` ended at the same place.
+
+**The Inbox Assistant conversion** ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The question is dialog 2323, with controls 3300 to 3304.
+
+* `Conversion_Ten` had 10 rules on the server and converted 5. `Conversion_Fifty` had 51 and converted 26. The model's rules table drops a deleted row at once, as MS-OXCTABL 3.1.1 describes, and Outlook 98 then goes on to the next position (§4.6). Most of the other cases have an extra rule after each one, for Outlook to pass over.
+* "I want to use the Inbox Assistant instead" sets bit `0x4000` of the `DWORD` at offset 12 of the `Settings` value of `HKLM\Software\Microsoft\Office\8.0\Outlook`.
+* The reasons a rule wasn't converted are strings 59530 to 59534, of which 59533 ("Inbox Assistant rule #%1 failed to import; it has a reply template that is not yet supported.") never appeared. "Some Inbox Assistant rules could not be converted." is string 59275. The question after Cancel is string 59537.
+* The messages about a full server are strings 59208 ("There is not enough space on the Microsoft Exchange Server to store your rules. …") and 59536 ("There is not enough space on the Microsoft Exchange Server to store all of your rules. …").
+
+**Running rules** ([Running §5](Running.md#5-errors), [`0x00E1`](Elements/0x00E1.md#running)).
+
+* The six `Running_Dates_` cases had messages received one second to either side of each edge, in Personal Folders and in the mailbox. With After 15 March 1997 and Before 20 March 1997, Outlook 98's client matched the messages received from 23:58:30 on 15 March to 00:00:29 on 20 March, and not those of 23:58:29 and 00:00:30. The server matched from 23:59:01 on 15 March to 23:59:59 on 19 March, and not 23:59:00 or 00:00:00.
+* The client's size test, `0x6E770141`, divides `PR_MESSAGE_SIZE` by 1024, drops the remainder, and refuses only a result above Maximum or below Minimum. It includes both bounds, and the server form leaves them out. No mail of a size at a bound was run.
+* In `Running_Fails_Copy_ThenDelete` the copy failed and the "delete it" after it ran. The rule also ran on the next message. In `Running_Fails_Copy_Twice` a copy was the only action, and the rule didn't run on the next message. Both exports have Enabled `0`, RunError `1` and the folder unset (`testFailedCopiesAndMoves`).
+
+**Elements the wizard doesn't offer.** The Loaded cases changed an element's ID in an exported file and imported it.
+
+* `Loaded_Import_Hidden` imported `0x00E7`, `0x00E9`, `0x0140`, `0x0141` and `0x0143`, each in a rule of its own. The rule with `0x0140` wasn't uploaded. On the server, `0x00E7`'s rule had `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` and `OP_MOVE`. `0x00E9`'s had `RES_EXIST` on `PR_MESSAGE_CLASS`, one `OP_DEFER_ACTION` and `PR_RULE_STATE` `17`. The rules with `0x0141` and `0x0143` had one `OP_DEFER_ACTION` and `PR_RULE_STATE` `1`.
+* `Loaded_Import_UnknownIDs` tried `0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`, `0x00DD`, `0x0200`, `0x0201`, `0x0206`, `0x0207`, `0x0209` and `0x013D`, one file for each. Import Rules refused every one.
+* `Loaded_Import_0x00EA` has `0x00EA` with "Junk Senders" and with no parameter. Both were exported as `0x00EB` with "Junk Senders" (`testCopiesOutlookReadAndExported`).
+
+**Outlook 97's bugs** ([Outlook bugs](OutlookBugs.md)). What each OldBugs case showed is in the bug's own section. The addresses are these:
+
+* §9, a custom action's Location: `0x6E409155`.
+* §17, a property type MAPI refuses: describing the rule ends Outlook 98 on a read of address 0 at `0x6E778AAA`. When the rule isn't described, the save leaves a file of 395 bytes.
+* §22, Modify on a rule with no event: a read of address 4 at `0x6E78AEF9`.
+* §24, uploading a person test with no people: a read of address 0 at `0x6E7780C1`.
+
+**Coverage.** Measured as in §4.5.
+
+| | Round 3 | Rounds 1 to 3 | Rounds 1 and 2 |
+|---|---|---|---|
+| `.text`: blocks run, share of its bytes | 40,577, 10.5% | 48,036, 12.3% | 43,471, 11.2% |
+| `.text`: branch sides taken, of those on branches reached | 24,970 of 31,200 | 29,154 of 36,398 | 26,095 of 33,196 |
+| Rules Wizard's windows, `0x6E76C000`–`0x6E790000`: share of bytes | 65.9% | 73.8% | 60.4% |
+| Rules Wizard's windows: branch sides | 3,973 of 4,568 | 4,345 of 4,998 | 3,147 of 3,862 |
+| Rule objects and storage, `0x6E404000`–`0x6E456000`: share of bytes | 30.7% | 31.4% | 29.6% |
+| Rule objects and storage: branch sides | 5,924 of 7,274 | 6,066 of 7,424 | 5,682 of 7,046 |
+
+The third round ran 4,565 blocks, 51,684 bytes, that the first two didn't.
+
+**What isn't known.**
+
+* `OP_OOF_REPLY` and `OP_BOUNCE` weren't converted in a run.
+* The Inbox Assistant window wasn't opened from Outlook 98's menu.
+* Exchange 5.5's own rules table wasn't checked, so it isn't known whether it drops a deleted row at once.
+* Export Rules to a file that another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no name before the semicolon. Whether Outlook 98 leaves the name out on every computer isn't known.
+* Outlook 98's junk filter wasn't run.
+
 ## 5. Outlook 2000
 
 The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `PFILES/MSOFFICE/OFFICE/OUTLLIB.DLL` holds the code. From Outlook 2000 on, the UI strings and dialogs are in a separate resource DLL (`1055/OUTLLIBR.DLL` for Turkish), with the same string IDs as before.
@@ -2482,7 +2571,7 @@ The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-by
 * **Server forms** (condition switch `0x3A525315`). The conditions with no server form are the same as in Outlook 98 and 2002: `0x00D1`, `0x00D7` ("assigned to *category* category"), `0x00DA` ("sent to *people or public group* as Cc"), `0x00DB` ("sent to *people or public group*"), `0x00DD`, `0x00DF` ("with *selected properties* of documents or forms"), `0x00E5` ("with *specific words* in the recipient's address") and everything from `0x00E9` ("from senders on my *Exception List*") on ([§4.1](#41-server-forms-of-elements)).
   * `0x00D6` and `0x00D8` share the handler of "from" (`0x00CB`); `0x00D9` now has its own.
   * The actions with a server form are those of Outlook 2002's table ([§6.3](#63-exchange-server-rules)): move (`0x012C`, and `0x0134`), copy, delete, forward (`0x012E`, and `0x0135`), redirect (`0x0144`), forward as attachment (`0x0147`), have server reply (`0x0146`) and stop processing (`0x0142`).
-* **Client conditions** (`0x3A873784`). The same design and tests as Outlook 98's and 2002's ([§4.4](#44-running-client-rules)), plus relevance (`0x00ED`).
+* **Client conditions** (`0x3A873784`). The same design and tests as Outlook 98's ([§4.4](#44-running-client-rules)), including `0x00E9` ("from senders on my *Exception List*"), which matches every message (`0x3A8739AF`), plus relevance (`0x00ED`).
 * **Client and server rules conflict** (`0x3A884321`). The same check as Outlook 98's ([§4.3](#43-client-and-server-rules-conflict)): the newest server timestamp (`0x3A87EF19`) against the footer Timestamp, then dialog 234 (`0x3A88F2D7`).
 ## 6. Outlook 2002
 

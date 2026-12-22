@@ -204,29 +204,29 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 |---|---|
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
-| [§8 Outlook 97 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
-| [§9 Outlook 97 loses a custom action's export number](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number) | Ran it |
+| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
+| [§9 Outlook 97 and 98 lose a custom action's export number](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number) | Ran it |
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§20 Outlook 97 saves a number it refuses](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
-| [§21 Outlook 97 loses an unfinished criterion it offers to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
-| [§22 Outlook 97 crashes modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 and 98 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 | [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
-| [§26 Outlook 97 starts with no rules when another program has its rules file open](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
-| [§27 Outlook 97's Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
-| [§28 Outlook 97 turns rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§26 Outlook 97 and 98 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
+| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 and 98 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
-| [§30 Outlook 97 stops converting and reading back server rules at one it can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§30 Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 loses a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-loses-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
 | [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
-| [§34 Outlook 97 doesn't save its rules file when it can't write its profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
-| [§35 Outlook 97 can split a double-byte character in its rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
+| [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
+| [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 and 98](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98) | Ran it |
 
 ## 2. Outlook 98
 
-Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Outlook 98, on the MAPI its setup installs and with an Exchange mailbox, to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The corpus's second round ran those rules on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). What these runs didn't reach is as read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
+Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Outlook 98, on the MAPI its setup installs and with an Exchange mailbox, to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). The corpus's second round ran those rules on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Its third round made and changed rules in the other ways the wizard offers, damaged the rules files, stopped the server, converted Inbox Assistant rules and made actions fail ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). What these runs didn't reach is as read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
 
 ### 2.1 Reading and writing
 
@@ -237,17 +237,25 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | Each rule's header: the template name dropped, Flags and RunError, and ServerRule after an upload | Ran it | [Rules §5.1](Rules.md#51-ruleheader) |
 | The footer: the template directory and the Timestamp before and after an upload | Ran it | [Rules §6](Rules.md#6-rulesfooter) |
 | Importing Outlook 97's export (G0) | Ran it | [Rules §3.2](Rules.md#32-identifying-the-format) |
-| Streams it can't read, and streams that end early | Not checked | |
+| Streams it can't read, streams that end early, wrong counts and extra bytes at the end, in Import Rules and as its own file | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| Elements it doesn't define, which it refuses to load | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
+| The order it writes a loaded rule's actions in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
 
 ### 2.2 Where the rules are kept
 
 | What | Checked | Where |
 |---|---|---|
-| The rules file in the application data folder, made when Outlook starts and read at the next start | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
-| How the file's name is made from the profile's | Read the code | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| The rules file in the application data folder, made when the Rules Wizard window opens and read at the next start | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| How the file's name is made from the profile's, and a second profile's file | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| A profile name with double-byte characters | Ran it | [Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) |
+| Outlook 97's file taken over when Outlook 98 has none | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The junk filter it keeps in memory | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| Saves that fail | Not checked | |
+| Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
+| The rules after a failed save | Ran it | [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it) |
+| A rules profile section that the user can read but not write | Ran it | [Outlook bugs §34](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) |
+| A rule the user names `#NET FOLDERS#` | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 
 ### 2.3 Making rules
 
@@ -255,11 +263,17 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 |---|---|---|
 | The elements each page offers, for received and for sent messages | Ran it | [Rules Wizard §12.1](RulesWizard.md#121-making-a-rule) |
 | The first page's two blank rules | Ran it | [Rules Wizard §12.1](RulesWizard.md#121-making-a-rule) |
-| The other types of rule on the first page | Not checked | |
+| The other nine types of rule on the first page, and what each selects | Ran it | [Rules Wizard §12.5](RulesWizard.md#125-the-types-of-rule-on-the-first-page) |
+| Changing the type, and the question it asks | Ran it | [Rules Wizard §12.5](RulesWizard.md#125-the-types-of-rule-on-the-first-page) |
 | A value for every element offered, through its dialog, the address book, Outlook 98's folder chooser and Choose Form, and Office's file dialog | Ran it | [Rules Wizard §12.1](RulesWizard.md#121-making-a-rule) |
 | A rule with no conditions, and the client-only warning | Ran it | [Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule) |
-| Unset values, the default name and the rest of finishing a rule | Not checked | |
-| Renaming, modifying and Create Rule | Not checked | |
+| Unset values, and a rule with no action | Ran it | [Rules Wizard §12.6](RulesWizard.md#126-values-that-arent-set-and-rules-with-no-action) |
+| The default name, and names that are empty, long, repeated or only spaces | Ran it | [Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule) |
+| Back, Cancel on each page, and "Turn on this rule" | Ran it | [Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule) |
+| The question about "stop processing more rules" | Ran it | [Rules Wizard §12.8](RulesWizard.md#128-the-question-about-stop-processing-more-rules) |
+| Renaming and modifying | Ran it | [Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule) |
+| Create Rule, from a message | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule) |
+| Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) |
 
 ### 2.4 The Rules Wizard window
 
@@ -268,9 +282,15 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | How the window describes a rule | Ran it | [Rules Wizard §12.4](RulesWizard.md#124-how-outlook-98-describes-a-rule) |
 | Options | Ran it | [Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options) |
 | Export Rules and Import Rules, and Delete | Ran it | [Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options) |
-| Copy, Move Up and Move Down, Cancel, and file errors in Export Rules and Import Rules | Not checked | |
+| Copy, Move Up and Move Down, the check boxes, the values in the description, and Cancel | Ran it | [Rules Wizard §12.11](RulesWizard.md#1211-the-rest-of-the-window) |
+| Export Rules: the name's extension, replacing a file, a read-only or open file, a missing folder and a full disk | Ran it | [Rules Wizard §12.12](RulesWizard.md#1212-what-export-rules-and-import-rules-say) |
+| Import Rules: a missing, read-only, locked or open file, damaged files, and Outlook 97's files | Ran it | [Rules Wizard §12.12](RulesWizard.md#1212-what-export-rules-and-import-rules-say), [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The client and server conflict when the window opens | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
-| The Inbox Assistant conversion | Read the code | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| The prompt to convert Inbox Assistant rules: Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead" | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Converting each kind of restriction and action, apart from the next row | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| Converting `OP_OOF_REPLY` and `OP_BOUNCE`, and `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` | Read the code | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| What is left on the server after the conversion, and Cancel after Yes | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
+| The Inbox Assistant window opened from Outlook 98's menu | Not checked |  |
 
 ### 2.5 Running rules
 
@@ -282,7 +302,13 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | Each action for received messages, in Personal Folders and from deferred action messages | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | The rules for sent mail: the actions and some conditions and exceptions | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
 | A move to a folder that was deleted, and a reply with a template that was deleted: Rules in Error, RunError and Enabled | Ran it | [Running §5](Running.md#5-errors) |
-| The conditions the wizard can't make, the date span, and other failing actions | Read the code | [Running §3](Running.md#3-condition-tests), [§5](Running.md#5-errors) |
+| Elements the wizard doesn't offer, loaded from a file: `0x00E7`, `0x00E9`, `0x0140`, `0x0141` and `0x0143` | Ran it | Each element's Running section ([Elements](Elements/README.md)) |
+| The conditions Outlook 98 doesn't define, which it refuses to load | Ran it | [Rules §7.6](Rules.md#76-identifiers-outside-the-tables) |
+| The edges of the date span, on the client and on the server | Ran it | [`0x00E1`](Elements/0x00E1.md#running) |
+| The bounds of the size range on the client | Read the code | [`0x00E0`](Elements/0x00E0.md#running) |
+| A copy and a move to a deleted folder, and the actions after one that failed | Ran it | [Running §5](Running.md#5-errors) |
+| A sound file or a custom action's DLL that is missing | Ran it | [Running §5](Running.md#5-errors) |
+| A forward to a deleted contact, and to an address the server doesn't have | Ran it | [Running §5](Running.md#5-errors) |
 
 ### 2.6 The Exchange server
 
@@ -295,14 +321,36 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | Client-only parts and deferred action messages, also for mail that arrived while Outlook wasn't running | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Reading the server's rules back when Outlook starts | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | A rule the server can't run: Rules in Error | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
-| The server unavailable, and rules another client wrote | Not checked | |
+| The Exchange server unavailable: when Outlook starts, when the window opens, at OK, during the upload, and as a client-only rule runs | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| Rules of another provider, left alone | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules) |
+| Rules another client wrote under Outlook's provider name, read back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 
 ### 2.7 Bugs
 
+Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section says what Outlook 98 did, except [§31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid), which is in the Exchange assistants. These are the ones Outlook 98 has, with §18 only when it imports a file whose count of rules is one too many:
+
 | Bug | Checked |
 |---|---|
+| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
+| [§9 Outlook 97 and 98 lose a custom action's export number](OutlookBugs.md#9-outlook-97-and-98-lose-a-custom-actions-export-number) | Ran it |
+| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Ran it |
+| [§13 Outlook 97 and 98 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) | Ran it |
+| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) | Ran it |
+| [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 and 98 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-and-98-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Ran it |
+| [§26 Outlook 97 and 98 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
+| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 and 98 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-and-98-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§30 Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§34 Outlook 97 and 98 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
+| [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§36 Outlook 98's client-only warning has mismatched quotes](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 and 98](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-and-98) | Ran it |
+| [§38 After a failed save, Outlook 98 gives each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 
 ## 3. Elements and parameters
 
@@ -322,11 +370,11 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x00D0`](Elements/0x00D0.md) flagged for *action* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
 | [`0x00D2`](Elements/0x00D2.md) marked as *importance* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2000, 2003–Microsoft 365 | — |
 | [`0x00D3`](Elements/0x00D3.md) marked as *sensitivity* | 2000–Microsoft 365 | 2007–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
-| [`0x00D4`](Elements/0x00D4.md) where my name is in the To box and it is a meeting | 98–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
-| [`0x00D5`](Elements/0x00D5.md) where my name is not in the To box and it is a meeting | 98–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
+| [`0x00D4`](Elements/0x00D4.md) where my name is in the To box and it is a meeting | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
+| [`0x00D5`](Elements/0x00D5.md) where my name is not in the To box and it is a meeting | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
 | [`0x00D7`](Elements/0x00D7.md) assigned to *category* category | 2000–2002, 2007–Microsoft 365 | — | 2000–Microsoft 365 |  |
-| [`0x00DA`](Elements/0x00DA.md) sent to *people or public group* as Cc | 98–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
-| [`0x00DB`](Elements/0x00DB.md) sent to *people or public group* | 98–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
+| [`0x00DA`](Elements/0x00DA.md) sent to *people or public group* as Cc | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
+| [`0x00DB`](Elements/0x00DB.md) sent to *people or public group* | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | Microsoft 365 |  |
 | [`0x00DC`](Elements/0x00DC.md) which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | 2000–2002, Microsoft 365 | — | 2000–2007, 2013–Microsoft 365 |  |
 | [`0x00DE`](Elements/0x00DE.md) which has an attachment | 2000–Microsoft 365 | 2007–Microsoft 365 | 2000–Microsoft 365 | — |
 | [`0x00DF`](Elements/0x00DF.md) with *selected properties* of documents or forms | Microsoft 365 | — | — |  |
@@ -337,7 +385,7 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x00E4`](Elements/0x00E4.md) uses the *form name* form | 2000–2013 | 2007–Microsoft 365 | 2000–Microsoft 365 |  |
 | [`0x00E5`](Elements/0x00E5.md) with *specific words* in the recipient's address | 2000–2002, 2007–Microsoft 365 | — | 2000, 2003–Microsoft 365 | — |
 | [`0x00E6`](Elements/0x00E6.md) with *specific words* in the sender's address | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2000, 2003–Microsoft 365 | — |
-| [`0x00E7`](Elements/0x00E7.md) *none* (Net Folders) | 98–2007 | 2007–Microsoft 365 | 2000–Microsoft 365 |  |
+| [`0x00E7`](Elements/0x00E7.md) *none* (Net Folders) | 2000–2007 | 2007–Microsoft 365 | 2000–Microsoft 365 |  |
 | [`0x00E8`](Elements/0x00E8.md) with *specific words* in the message header | 2000–2002, 2007–Microsoft 365 | 2007–Microsoft 365 | 2000, 2003–Microsoft 365 |  |
 | [`0x00E9`](Elements/0x00E9.md) from senders on my *Exception List* | — | — | 2000, 2003, Microsoft 365 |  |
 | [`0x00EA`](Elements/0x00EA.md) *older form of `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*")* | — | — | Microsoft 365 |  |
@@ -373,7 +421,7 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x0140`](Elements/0x0140.md) *none* | 2007, 2021–Microsoft 365 | 2003, 2010–Microsoft 365 | 2000–Microsoft 365 |  |
 | [`0x0141`](Elements/0x0141.md) *none* (Net Folders) | 2021–Microsoft 365 | 2010–Microsoft 365 | 2000–Microsoft 365 |  |
 | [`0x0142`](Elements/0x0142.md) stop processing more rules | 2000–2002, 2013–Microsoft 365 | 2021–Microsoft 365 | 2000–Microsoft 365 | — |
-| [`0x0143`](Elements/0x0143.md) do not search message for commercial or adult content | 98, 2021–Microsoft 365 | 2010–Microsoft 365 | 2000–2007, Microsoft 365 |  |
+| [`0x0143`](Elements/0x0143.md) do not search message for commercial or adult content | 2021–Microsoft 365 | 2010–Microsoft 365 | 2000–2007, Microsoft 365 |  |
 | [`0x0144`](Elements/0x0144.md) redirect it to *people or public group* | 2000–2002, 2007–Microsoft 365 | — | 2000, 2007 |  |
 | [`0x0145`](Elements/0x0145.md) add *number* to relevance | 2021–Microsoft 365 | 2010–Microsoft 365 | 2000–2007, Microsoft 365 |  |
 | [`0x0146`](Elements/0x0146.md) have server reply using *a specific message* | 2021–Microsoft 365 | Microsoft 365 | 2000, 2007 |  |

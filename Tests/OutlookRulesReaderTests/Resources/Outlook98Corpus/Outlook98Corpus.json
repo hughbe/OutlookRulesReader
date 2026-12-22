@@ -11642,7 +11642,7 @@
   "section": "Files"
  },
  "Outlook98_Files_Save_DiskFull_First": {
-  "covers": "a rule, and the first OK on a full disk: the file Outlook made as it started, with only `#NET FOLDERS#`, already has the one cluster the rule needs",
+  "covers": "a rule, and the first OK on a full disk: the file Outlook made when the Rules Wizard window opened, with only `#NET FOLDERS#`, already has the one cluster the rule needs",
   "descriptions": [
    [
     " Apply this rule after the message arrives",

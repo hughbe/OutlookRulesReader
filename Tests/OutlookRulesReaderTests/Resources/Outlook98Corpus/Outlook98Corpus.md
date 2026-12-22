@@ -556,7 +556,7 @@ Rules files: Export Rules and Import Rules with their file dialogs, damaged file
 | `Save_HeldOpen` | as Save_ReadOnly, with the file open for reading, sharing only reading in another program |
 | `Save_HeldOpen_Alone` | as Save_ReadOnly, with the file open, sharing nothing in another program |
 | `Save_HeldOpen_Shared` | as Save_ReadOnly, with the file open for reading, sharing reading and writing in another program |
-| `Save_DiskFull_First` | a rule, and the first OK on a full disk: the file Outlook made as it started, with only `#NET FOLDERS#`, already has the one cluster the rule needs |
+| `Save_DiskFull_First` | a rule, and the first OK on a full disk: the file Outlook made when the Rules Wizard window opened, with only `#NET FOLDERS#`, already has the one cluster the rule needs |
 | `Save_DiskFull_Rewrite` | a rule, OK; the rule renamed on a full disk, and OK: the new copy needs no more clusters than the old one |
 | `Save_DiskFull_Grows` | a rule, OK; copied 7 times (over 4096 bytes), the disk filled up, and OK: the file is cut short and the window stays open; room made, and the rules exported |
 | `Save_ReadOnly_Again` | two rules, the second turned off, OK; Outlook's rules file made read-only, the window opened again, the first rule renamed and OK, which can't save; the file made writable and the rules exported and saved |
