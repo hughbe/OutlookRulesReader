@@ -15,16 +15,16 @@ public struct SensitivityParameter: RuleParameter {
     /// The value of `rawSensitivity`, or nil if it isn't a known value. Setting nil leaves `rawSensitivity` unchanged.
     public var sensitivity: MessageSensitivity? {
         get {
-            return MessageSensitivity(rawValue: rawSensitivity)
+            return MessageSensitivity(rawValue: Int32(bitPattern: rawSensitivity))
         } set {
             if let newValue = newValue {
-                rawSensitivity = newValue.rawValue
+                rawSensitivity = UInt32(bitPattern: newValue.rawValue)
             }
         }
     }
     
     public init(sensitivity: MessageSensitivity) {
-        self.rawSensitivity = sensitivity.rawValue
+        self.rawSensitivity = UInt32(bitPattern: sensitivity.rawValue)
     }
     
     public init(dataStream: inout DataStream, version: OutlookRulesVersion) throws {

@@ -55,15 +55,13 @@ OutlookRulesReader is a Swift package. You can't import it from a single `.swift
    let package = Package(
        name: "RulesDump",
        dependencies: [
-           .package(name: "OutlookRulesReader", url: "https://github.com/hughbe/OutlookRulesReader", .branch("main")),
+           .package(name: "OutlookRulesReader", url: "https://github.com/hughbe/OutlookRulesReader", from: "1.0.1"),
        ],
        targets: [
            .target(name: "RulesDump", dependencies: ["OutlookRulesReader"]),
        ]
    )
    ```
-
-   (Once a release newer than `1.0.0` is tagged, use `from: "<version>"` instead of `.branch("main")`.)
 
 3. Replace the contents of `Sources/RulesDump/main.swift` with the example below.
 
