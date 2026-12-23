@@ -139,6 +139,8 @@ Outlook 2007 and 2010 compare the same way. Both handle `PT_I2`, `PT_LONG`, `PT_
 * DateMatch;
 * a missing property with MatchIfMissing.
 
+Rules that test strings, integers, booleans, dates and missing properties were run on messages in Outlook 2002–2024 and Microsoft 365, and gave the same results in each ([`0x00DF`](../Elements/0x00DF.md#run-on-messages)).
+
 ## Versions
 
 The layout is the same in every version. Its Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), and its String8 is ANSI in every format ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.

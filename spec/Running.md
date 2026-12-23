@@ -88,10 +88,26 @@ When the run finishes, Outlook saves the rules if any action failed and reported
 
 Outlook 2010 and 2013 run the same steps. Outlook 2016 makes the same checks in the same order as Outlook 2013, so all six steps are the same. In Outlook 2019–2024, steps 3, 4 and 5 were checked and are the same, and the rest of the run matches Outlook 2016's; so does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)).
 
+**Outlook 2002–2024 and Microsoft 365** were checked by calling the functions that run their rules on test messages, without starting Outlook ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). In each version:
+
+* a rule for received messages runs in modes `0` and `4`, and a rule for sent messages in modes `2` and `4`;
+* a rule that is turned off doesn't run;
+* an exception gives the opposite result to its condition;
+* "stop processing more rules", "delete it" and, in Outlook 2002–2007, the Net Folders action keep the rules below from running. "Permanently delete it" did so too in Outlook 2002 and 2003, the versions it was run in. After "stop processing more rules", the other actions of the same rule still run;
+* a rule whose action fails doesn't keep the rules below from running.
+
+**RSS items.** Outlook 2007–2024 and Microsoft 365 skip a message whose class starts with `IPM.Post.Rss` unless "Enable rules on all RSS Feeds" is on. No rule then runs on it, not even one without conditions. Outlook 2002 and 2003 don't have the setting, and run their rules on such a message as on any other.
+
 ## 3. Condition tests
 
 Each condition is a test on the message being processed. Exceptions are tested as their condition with the result inverted. Each condition's page gives its test in each version ([Elements](Elements/README.md)). How the versions compare:
 
+* **Outlook 2002–2024 and Microsoft 365** were run with rules for 38 of the conditions and 29 of their exceptions on 80 messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. The other results differed only where a version changed:
+  * the junk-mail conditions (`0x00E9`–`0x00EC`) match only in Outlook 2002;
+  * RSS items are skipped from Outlook 2007 on ([§2](#2-processing-the-rules));
+  * the Net Folders condition (`0x00E7`) matches in Outlook 2002–2007 only;
+  * the relevance range (`0x00ED`) works in Outlook 2002–2010 only;
+  * the InfoPath form type (`0x00F4`) matches in Outlook 2007–2013 only.
 * **Outlook 97** has a test for every element in its table, and for the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables), although it refuses to load a file that has one of those four.
   * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.
   * What each condition reads is on its page ([Elements](Elements/README.md)).
@@ -128,7 +144,7 @@ The actions collect their changes to the message and save them together. Each ac
 * **Outlook 2000** has a handler for each action from `0x012C` to `0x014A`, except that `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error, and "redirect it to" (`0x0144`) fails with a message.
   * Each action the wizard offers was run on mail that arrived or mail being sent ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). What each did is on its page. The server ran move, copy, delete, forward, redirect, forward as attachment and server reply, and Outlook ran the others from the deferred action message.
   * A failing action turns the rule off ([§5](#5-errors)).
-* **Outlook 2002**: `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error. "Redirect it to" (`0x0144`) and "have server reply using" (`0x0146`) fail with "This action is not available in the current mode.", because only the server can carry them out.
+* **Outlook 2002**: `0x0134`, `0x0135`, `0x013D`, `0x0140` and `0x0143` do nothing and report no error. "Redirect it to" (`0x0144`) and "have server reply using" (`0x0146`) fail with "This action is not available in the current mode.", because only the server can carry them out. "Add *number* to relevance" (`0x0145`) fails with the same message unless the registry has the `Relevance` key ([`0x0145`](Elements/0x0145.md#running)).
 * **Outlook 2003** adds `0x014F` and `0x0150`. Its actions without a handler do nothing and report no error. "Redirect it to" (`0x0144`) fails with "The redirect action is not currently supported with Run Rules Now.", and "have server reply using" (`0x0146`) runs like "reply using *a specific template*" (`0x012F`).
 * **Outlook 2007** adds `0x0151` and `0x0152`. Otherwise it is as Outlook 2003: its actions without a handler do nothing and report no error, and "redirect it to" (`0x0144`) fails with the same message. The flag actions leave the flag's status and its reminder alone on a meeting request or cancellation.
 * **Outlook 2010** adds `0x0153`. `0x0134`, `0x0135`, `0x013D`, `0x0140`, `0x014D` and `0x014E` have no handler, and do nothing without an error ([§5](#5-errors)). "Redirect it to" (`0x0144`) fails with Outlook 2007's message.
@@ -140,15 +156,31 @@ The actions collect their changes to the message and save them together. Each ac
   * A rule with `0x0134`, `0x0135`, `0x013D`, `0x014D` or `0x014E` doesn't load in Outlook 2010, 2013, 2016, 2019, 2021, 2024 or Microsoft 365 ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)).
 * **Outlook 2016–2024** run every action as Outlook 2013 does. Microsoft 365 sends every action to the same case as Outlook 2024.
 
+In Outlook 2002–2024 and Microsoft 365, the actions were also run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Each page says what was seen. These actions weren't seen to finish, so what they do on success is as read from the code:
+
+* "forward it to" and "print it", in every version;
+* "move a copy to" in Outlook 2010 and later, and "permanently delete it" in Outlook 2007 and later;
+* "reply using", "forward it to *people or public group* as an attachment" and "run *a script*", which need a running Outlook, so only failures were run.
+
 ## 5. Errors
 
 When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running.
 
 * Outlook 2010 and 2013 post the update to their main thread when needed.
-* An action that has no handler does nothing in Outlook 2003, 2007 and 2010, and reports no error. They have a message for this case, but give it only for an action they may not use, and no such action is without a handler. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 are the same except for "perform *a custom action*" (`0x013F`), which they may not use and have no handler for. That action fails with "This action is not available in the current mode.", so the rule is turned off and listed in "Rules in Error". Outlook 97 skips the action without an error ([`0x0140`](Elements/0x0140.md#running)).
+* An action that has no handler does nothing in Outlook 2003, 2007 and 2010, and reports no error. They have a message for this case, but give it only for an action they may not use, and no such action is without a handler. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 are the same except for "perform *a custom action*" (`0x013F`), which they may not use and have no handler for. That action fails with "This action is not available in the current mode.", so the rule is turned off and listed in "Rules in Error". Outlook 97 skips the action without an error ([`0x0140`](Elements/0x0140.md#running)). Running the actions showed the same ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)).
+* Outlook 2002–2024 and Microsoft 365 add these texts to "Rules in Error" when an action fails:
+
+  | Action | Text |
+  |---|---|
+  | "Play *a sound*", with no such file | `The sound file "C:\ding.wav" doesn't exist or is invalid.` |
+  | "Reply using", with no such template | "Unable to reply to message." in Outlook 2002 and 2003, "Cannot reply to message." in Outlook 2007 and later |
+  | "Redirect it to" | "This action is not available in the current mode." in Outlook 2002, "The redirect action is not currently supported with Run Rules Now." in Outlook 2003 and later |
+  | "Start *application*", with no such program | An empty text in Outlook 2002–2016 |
+  | "Run *a script*", with no VBA project | "The operation failed." in Outlook 2002–2016 |
+  | An unsafe action that is refused ([§6](#6-unsafe-actions)) | "This action is not available in the current mode." in Outlook 2019–2024 and Microsoft 365 |
 * In Outlook 2019, 2021, 2024 and Microsoft 365, a move or copy that times out (`0x800CCC19`) doesn't turn the rule off. Outlook puts it in a queue and tries it again later.
 * In Outlook 2019, 2021, 2024 and Microsoft 365 with Windows Information Protection on, a rule fails when it moves or copies a protected message to a store that belongs to another identity. The Rules in Error window gets a message for this case.
-* The last two points were read from the code ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+* The points on time-outs and Windows Information Protection were read from the code ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
 
 How RunError ([Rules §5.1](Rules.md#51-ruleheader)) is set has changed over time:
 

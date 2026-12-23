@@ -26,7 +26,7 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its prop
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | NumberOfEntries | 4 | `ADRLIST.cEntries`. |
 | Entries | variable | NumberOfEntries × AdrEntry. |
-| MatchAny | 4 | How the names are combined in the rule text: non-zero = " or ", `0` = " and ". Outlook 97 sets `1` for the conditions and exceptions (`0x00CB`, `0x00CC`, `0x01F7`, `0x01F8`) and `0` for the actions. All samples agree: 14 conditions with `1`, 11 actions with `0`. |
+| MatchAny | 4 | How the names are combined in the rule text: non-zero = " or ", `0` = " and ". Outlook 97 sets `1` for the conditions and exceptions (`0x00CB`, `0x00CC`, `0x01F7`, `0x01F8`) and `0` for the actions. All samples agree: 14 conditions with `1`, 11 actions with `0`. It changes only the text: in Outlook 2002–2024 and Microsoft 365, conditions `0x00CB` and `0x00CC` and their exceptions match when any one of the addresses does, with either value ([Decompilation §18](../Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). |
 | IsCc | 4 | Set to `1` only for the "Cc the message to" action (`0x013C`); `0` otherwise. Outlook 97 never reads it: the Cc action always sets `PR_RECIPIENT_TYPE` to `MAPI_CC` itself. |
 
 **AdrEntry**
