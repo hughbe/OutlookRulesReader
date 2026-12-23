@@ -206,7 +206,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Folder Assistant's actions, states and numbering, and the moderator rules in its list | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders), [§3](ExchangeAssistants.md#3-rule-properties) |
 | The Folder Assistant's rules on mail sent to a public folder: Delete, Return to Sender, Forward and Reply with | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | A post made in a moderated folder by Outlook 97 | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
-| Which posts a moderated folder's rules match | Not checked | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Which posts a moderated folder's rules match | Not run: taken from Microsoft's articles | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | The assistants on Windows 95 | Ran it | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
 
 ### 1.6 Making and editing rules
@@ -301,7 +301,8 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 | The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| The Organize pane's Junk E-mail page, and the colors it gives messages | Not checked | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The Organize pane's Junk E-mail page, and the colors it gives messages | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| Rules made on the Organize pane's Using Folders page | Read the code | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The rules after a failed save | Ran it | [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) |
@@ -391,8 +392,8 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97 and 98 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) | Ran it |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) | Ran it |
 | [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
@@ -621,8 +622,8 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
 | [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
 | [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
 | [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
@@ -663,8 +664,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
 | [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -707,8 +708,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -751,8 +752,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -794,8 +795,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -837,8 +838,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -880,8 +881,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
@@ -924,8 +925,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |

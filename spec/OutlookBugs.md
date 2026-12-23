@@ -16,8 +16,8 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [12. Modify in Outlook 97 and 98 reads an event choice it never set](#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set)
 * [13. Outlook 97 and 98 can't convert the Inbox Assistant's own rules](#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
-* [16. Outlook 97 and 98 read an address value from outside its block](#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)
-* [17. Outlook 97 and 98 can't save an address list with a property type MAPI refuses](#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses)
+* [16. Outlook 97, 98 and 2000 read an address value from outside its block](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)
+* [17. Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)
 * [18. Outlook 97 reads past the end of a rules file](#18-outlook-97-reads-past-the-end-of-a-rules-file)
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97 and 98 save a number they refuse](#20-outlook-97-and-98-save-a-number-they-refuse)
@@ -231,20 +231,27 @@ The access violation needs the error value not to be a readable address, as on W
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
 
-## 16. Outlook 97 and 98 read an address value from outside its block
+## 16. Outlook 97, 98 and 2000 read an address value from outside its block
 
-**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013 and 2016 stop loading when MAPI's `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block. They load a wrong offset with no error, and the next save writes other memory in the value's place. Outlook 2019, 2021, 2024 and Microsoft 365 compare them with a size that is too large, so only values a little outside the block still load. The other later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002, 2003, 2007, 2010, 2013 and 2016 stop loading when MAPI's `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block. They load a wrong offset with no error, and the next save writes other memory in the value's place. Outlook 2019, 2021, 2024 and Microsoft 365 compare them with a size that is too large, so only values a little outside the block still load.
 
-**What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
+**What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
 
 **Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. In `Outlook97_SentTo.rwz`, whose block is `0xF9` bytes, `PR_SEARCH_KEY` (`0x300B0102`)'s 27 bytes were moved from offset `0xC8` to `0xF0`. Outlook 97 loaded the rule with no message. The save wrote the key back at `0xC8`: its first 9 bytes were the end of the block, and the other 18 were the bytes after the block in memory. Offsets `0x7FFF` and `0x1000000` were saved as zeros, the emulator's empty memory.
 
 **In Outlook 98.** In a rule "from Bob Jones" with an address block of `0xEC` bytes, the offset of `PR_SEARCH_KEY` (`0x300B0102`), a value of 43 bytes, was changed. The rules loaded with no message, and the description still showed Bob Jones. After the rule was renamed, both the export and OK wrote 43 bytes of other memory in the key's place. With the offset `0xE0`, they were the last 12 bytes of the block, `ENTS/CN=BOB` and a NUL, and 31 bytes that weren't in the file. With the offset `0x1000000` they were zeros.
 
-**In Outlook 2007 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). In the same file, `PR_SEARCH_KEY` was moved to `0xF0`.
+**In Outlook 2000** (seen by running its own functions that load and save rules, without starting Outlook). The offset and the length of `PR_SEARCH_KEY` were changed in the same file, which was imported, and in a rules file of Outlook 2000's own whose block is `0x132` bytes with a key of 23 bytes.
 
-* Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
-* At offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, Outlook 2007 and 2016 also loaded and saved the value.
+* Both loaded with no error, with the offsets `0x7FFF` and `0x1000000` and the length `0x1000` too.
+* With the key moved to the last 9 bytes of the block, the save wrote those 9 bytes and 14 zeros in its place. With the two far offsets it wrote 23 zeros, and with the length `0x1000` a key of `0x1000` bytes.
+* `Bug_Outlook97_AddressPointsNowhere.rwz` loaded with no error, as in Outlook 97.
+
+**In Outlook 2002 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). In the same file, `PR_SEARCH_KEY` was moved to `0xF0`.
+
+* Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
+* At offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, Outlook 2002, 2003, 2007 and 2016 also loaded and saved the value.
+* Outlook 2002 and 2003 refused `Bug_Outlook97_AddressPointsNowhere.rwz`, whose string points at memory that isn't there: as an import with `0x80070057`, and as Outlook's own copy with `0x8007000E`.
 * Outlook 2019, 2021, 2024 and Microsoft 365 give MAPI the size of the block, and MAPI refuses a value that ends past it and a string that starts past it. Their code also refuses a string without its ending zero. But the 64-bit versions have by then made the block larger, by 8 bytes for each property, and the offsets still count from the smaller block. In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did a string at `0x140`.
 
 **Samples.** In `Bugs/`:
@@ -254,13 +261,13 @@ The access violation needs the error value not to be a readable address, as on W
 
 **For a reader or writer.** Readers SHOULD reject a value that doesn't lie inside its block. A rules file saved by Outlook 97 can hold values made of other memory, where the file it loaded had such a value.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
-## 17. Outlook 97 and 98 can't save an address list with a property type MAPI refuses
+## 17. Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses
 
-**Versions.** Outlook 97 and 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 a value of type `PT_UNSPECIFIED` stops the rules from loading, because Outlook checks the result of MAPI's relocation. With `PT_NULL`, Outlook 2007, 2010, 2013 and 2016 load the rules and can't save them, and Outlook 2019, 2021, 2024 and Microsoft 365 don't load them. The other later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000. In Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 a value of type `PT_UNSPECIFIED` stops the rules from loading, because Outlook checks the result of MAPI's relocation. With `PT_NULL`, Outlook 2002, 2003, 2007, 2010, 2013 and 2016 load the rules and can't save them, and Outlook 2019, 2021, 2024 and Microsoft 365 don't load them.
 
-**What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
+**What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
 
 **Checked.** This was seen by running Outlook 97's own code, with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`. With `PR_RECIPIENT_TYPE` (`0x0C150003`)'s type changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`, Outlook 97 loaded the rules with no message. In every save, the size left on the stack was `0x10004800` bytes (256 MB), and the pointer was an address in the stack. Outlook 97's buffer for the file grew to that size, and copying that many bytes from the stack ran off its end. Nothing caught the access violation, and the rules file was left as it was. Where the buffer can't grow that far, MFC throws `CMemoryException` instead. Saved on its own, nothing caught it. Saved by the Rules Wizard window's OK, OK caught it and showed "Out of memory.", and Outlook went on. **[Inferred]** On a real system the stack holds other values, so the save may instead write a block of the wrong size.
 
@@ -274,21 +281,27 @@ The access violation needs the error value not to be a readable address, as on W
 * Describing the rule ends Outlook 98 with an access violation, as in Outlook 97. Importing such a rule as the last one in the file does this at once.
 * When another rule is the one described, OK uploads the other rules and refuses this one, with the message Outlook 97 shows about the server's space. The save then fails with "The operation failed." The rules file is left cut short inside this rule, at 395 bytes in the run, and Outlook 98 goes on.
 
-**In Outlook 2007 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). The same property was given the types `0`, `1`, `9` and `0x1000`.
+**In Outlook 2000** (seen by running its own functions that load and save rules, without starting Outlook). The same property was given the types `0`, `1`, `9` and `0x1000`.
 
-* With `0`, `9` and `0x1000`, Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 refused to load the file, with `0x80070057`.
-* With `PT_NULL` (`1`), Outlook 2007, 2010, 2013 and 2016 loaded it, and the next save failed with the same error. Outlook 2019, 2021, 2024 and Microsoft 365 refused to load it.
-* A property with the tag `0x00000001`, which is `PT_NULL` with the property number 0, loaded and was saved in all seven.
+* The rules loaded with no error each time, from an import and from Outlook 2000's own rules file.
+* The next save failed with `0x80030057`, and left the rules file cut short where the address block starts: a file of 585 bytes became one of 241.
+* The next load found that file unreadable and deleted it ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). So all the rules in the file are lost.
+
+**In Outlook 2002 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). The same property was given the types `0`, `1`, `9` and `0x1000`.
+
+* With `0`, `9` and `0x1000`, Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 refused to load the file, with `0x80070057`.
+* With `PT_NULL` (`1`), Outlook 2002, 2003, 2007, 2010, 2013 and 2016 loaded it, and the next save failed with the same error. Outlook 2019, 2021, 2024 and Microsoft 365 refused to load it.
+* A property with the tag `0x00000001`, which is `PT_NULL` with the property number 0, loaded and was saved in all of them, and in Outlook 2000.
 
 **Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` (`0x0C150003`) made `PT_UNSPECIFIED`.
 
 **For a reader or writer.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
 ## 18. Outlook 97 reads past the end of a rules file
 
-**Versions.** Outlook 97. Outlook 98 does this in one case. Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't: a read that gives fewer bytes than it asked for ends the load with an error. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 and 2000 do this in one case. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't: a read that gives fewer bytes than it asked for ends the load with an error.
 
 **What happens.** Outlook 97 reads the rules file through MFC's archive, which fills its buffer from the file in blocks. When the file ends early, a fill copies nothing and reports no error, so the archive goes on reading the bytes it already had. Outlook 97 doesn't check for the end of the file either. So a file that ends early isn't always refused: according to where it ends, Outlook 97 refuses it with a message, loads it with values that aren't in the file, or ends with an access violation. A file it loads is then saved with those values. A count read from those bytes can be large: Outlook 97 then makes that many rules or values, which can take a long time and a lot of memory.
 
@@ -301,6 +314,13 @@ Two more files show how far this goes:
 
 **In Outlook 98.** Outlook 98 refused files that ended in the header, after the count of rules, inside a rule and inside a rule's name, both as its own rules file and with Import Rules. Import Rules accepted a file whose count of rules was one too many: it read the footer's bytes as another rule, with no name and turned off, and showed no message. As its own rules file, Outlook 98 refused the same file ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
+**In Outlook 2000, 2002 and 2003** (seen by running their own functions that load and save rules, without starting Outlook).
+
+* Outlook 2000 refused `Outlook97_BodyContains.rwz` cut at every length, as an import, with `0x800300FD`. Two rules files of its own, of 262 and 585 bytes, cut at every length, gave no rules, and each file was deleted ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
+* As an import, Outlook 2000 accepted a file whose count of rules was one too many, as Outlook 98 does, and had one rule more than the file holds. As its own rules file, it refused the same file.
+* Outlook 2002 and 2003 refused every cut length of that file with `0x800300FD`, as an import and as their own copy, and both refused the file with the wrong count.
+* All three refused the three samples below.
+
 **Samples.** In `Bugs/`, each in Outlook 97's own copy:
 
 * `Bug_Outlook97_CutShort.rwz`: `Outlook97_BodyContains.rwz`'s rules cut at 63 bytes.
@@ -309,7 +329,7 @@ Two more files show how far this goes:
 
 **For a reader or writer.** Readers SHOULD refuse a file that ends early. A rules file saved by Outlook 97 may have values that weren't in the file it loaded.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Streams that end early", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Streams that end early", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003).
 
 ## 19. Outlook 97 gives a document property's copy another property's tag
 
@@ -389,7 +409,7 @@ The check reads the box as a floating-point number, while the save reads only th
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which can't load a file stamped 970101. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. It can't happen in the same way in Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which can't load a file stamped 970101.
 
 **What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
 
@@ -397,9 +417,11 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **In Outlook 98.** Started with Outlook 97's own rules file at 970101, which holds a document property with no MatchIfMissing, Outlook 98 loaded the rule. It exported it at 970812, and imported that export with no message.
 
+**In Outlook 2000** (seen by running its own functions that load and save rules, without starting Outlook). It loaded Outlook 97's own rules file at 970101, which holds document properties with no MatchIfMissing. It saved it at 970812 with the field, and read that file back. Export Rules itself wasn't run.
+
 **For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003).
 
 ## 24. Outlook 97 and 98 crash uploading a converted person test with no people
 

@@ -54,7 +54,7 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its prop
 | `PT_UNICODE` (`0x001F`) | Bytes 0–3: offset to a NUL-terminated UTF-16 string in Data. |
 | `PT_STRING8` (`0x001E`) | Bytes 0–3: offset to a NUL-terminated ANSI string in Data. |
 | `PT_BINARY` (`0x0102`) | Bytes 0–3: `cb`. Bytes 4–7: offset to `cb` bytes in Data. |
-| Others | Never observed. Readers SHOULD reject them. MAPI's property helpers take no other type but `PT_I2`, `PT_R4`, `PT_DOUBLE`, `PT_CURRENCY`, `PT_APPTIME`, `PT_OBJECT`, `PT_I8`, `PT_SYSTIME`, `PT_CLSID` and the multi-valued forms of the numeric, string, time, `PT_CLSID` and binary types: they refuse `PT_UNSPECIFIED` and `PT_NULL` too. Outlook 97 loads an entry with a type they refuse with no message, but can't save it ([Outlook bugs §17](../OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses)). |
+| Others | Never observed. Readers SHOULD reject them. MAPI's property helpers take no other type but `PT_I2`, `PT_R4`, `PT_DOUBLE`, `PT_CURRENCY`, `PT_APPTIME`, `PT_OBJECT`, `PT_I8`, `PT_SYSTIME`, `PT_CLSID` and the multi-valued forms of the numeric, string, time, `PT_CLSID` and binary types: they refuse `PT_UNSPECIFIED` and `PT_NULL` too. Outlook 97 loads an entry with a type they refuse with no message, but can't save it ([Outlook bugs §17](../OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)). |
 
 Observed property tags:
 
@@ -73,7 +73,7 @@ Observed property tags:
 
 Even G2 files may use `PT_STRING8` properties. The property types are independent of the format generation.
 
-Outlook 97 and 98 don't check the offsets or lengths. A string or binary that runs past the end of the block makes them read whatever memory follows, and save those bytes in its place ([Outlook bugs §16](../OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)). Readers SHOULD reject a value that doesn't lie inside its block.
+Outlook 97 and 98 don't check the offsets or lengths. A string or binary that runs past the end of the block makes them read whatever memory follows, and save those bytes in its place ([Outlook bugs §16](../OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)). Readers SHOULD reject a value that doesn't lie inside its block.
 
 An entry with NumberOfValues `0` is allowed. Outlook 97 loads it and writes it back. When it uploads the rule to an Exchange server, it builds the server's restriction from the other entries alone, so a list whose first entry is empty uploads the same restriction as the list without it ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)).
 

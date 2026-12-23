@@ -36,6 +36,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [12.12 What Export Rules and Import Rules say](#1212-what-export-rules-and-import-rules-say)
   * [12.13 The junk filter's rules](#1213-the-junk-filters-rules)
   * [12.14 The limits Microsoft lists](#1214-the-limits-microsoft-lists)
+  * [12.15 Rules made on the Organize pane](#1215-rules-made-on-the-organize-pane)
 * [13. The Rules Wizard in Outlook 2000](#13-the-rules-wizard-in-outlook-2000)
   * [13.1 Making a rule](#131-making-a-rule)
   * [13.2 Questions and warnings](#132-questions-and-warnings)
@@ -947,6 +948,15 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 | §7.6 | "Uses the *form name* form" doesn't work with the Report form. The Inbox Assistant is the way to make such a rule. | Not run |
 | §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | Not run |
 | §7.8 | Words in the body aren't found in mail signed with S/MIME. | Not run |
+
+### 12.15 Rules made on the Organize pane
+
+The Organize pane's "Using Folders" page can make a rule without the Rules Wizard. This was read from the page and the code. The page is a web page that needs Internet Explorer 4, and it wasn't shown in the runs.
+
+* The sentence is "**Create a rule** to move new messages *from* / *sent to* [name] into [folder]", with a Create button. "Rules Wizard..." on the same page opens the Rules Wizard.
+* The rule has the condition [`0x00CB`](Elements/0x00CB.md) for "from" or [`0x00CC`](Elements/0x00CC.md) for "sent to", with the name, and the action [`0x012C`](Elements/0x012C.md) with the folder.
+* Its name is "Move messages sent from *name* to *folder*" or "Move messages sent to *name* to *folder*".
+* When such a rule already exists for the name, Outlook asks "There is already a rule to move messages sent from *name*. Would you like to have them moved to *folder* instead?", or the same with "sent to".
 
 ## 13. The Rules Wizard in Outlook 2000
 

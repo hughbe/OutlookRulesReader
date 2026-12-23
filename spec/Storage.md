@@ -105,7 +105,7 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 ### 2.3 Outlook 98's junk filter
 
-Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move". What follows was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says it was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown in the runs: Outlook was given the commands that the page's links send. The colors that "color" gives the messages weren't seen either.
+Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move". What follows was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says it was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown in the runs: Outlook was given the commands that the page's links send. The page itself was read from the CD.
 
 **The rules it makes.** Turning the feature on adds these rules to Outlook's own, turned on, with the Flags of [Rules §5.2](Rules.md#52-rule-flags):
 
@@ -124,6 +124,23 @@ Outlook 98 can look for junk e-mail and adult content in the mail that arrives, 
 * With an Exchange mailbox, they are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` is `0`, and the Flags are in the copy of the rule in the provider data.
 
 What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules).
+
+**The Junk E-mail page** (read from the page and the code). It has one sentence for each kind, with a Turn on button that becomes Turn off:
+
+* "Automatically *color* **Junk** messages *Gray*", and "Automatically *color* **Adult Content** messages *Maroon*". These are the values the page starts with.
+* The first list has "move" and "color". With "move", the sentence ends in a list of folders: "Junk E-Mail", "Deleted Items" and "Other Folder...". "Junk E-Mail" is the value it starts with.
+* The colors are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text color. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
+* When a kind is on, the page says "New **Junk** messages will appear *Gray*." or "New **Junk** messages will be moved to *'Junk E-Mail'*."
+* "For more options click here" leads to the links "Edit Junk Senders", "Edit Adult Content Senders" and "Outlook Web Site".
+
+**What "color" does** (read from the code). Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen color. It isn't one of the user's rules, and the rules file doesn't hold it. The two are:
+
+| Name | Condition |
+|---|---|
+| Commercial e-mail | "Junk E-mail Type" equals "Junk E-mail" |
+| Adult Content | "Junk E-mail Type" equals "Adult Content" |
+
+"Junk E-mail Type" is the field for the junk-mail property (`0x10830003`), which the filter sets.
 
 **What it marks.** The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
 
