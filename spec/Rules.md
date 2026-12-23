@@ -1,6 +1,6 @@
 # Outlook Rules Wizard (.rwz) File Format
 
-This document specifies the binary format Microsoft Outlook uses to store its rules: the `.rwz` files that Outlook's Export Rules writes, and the copy of the rules Outlook keeps in the mailbox. It is written for anyone who wants to read or write these files, and it records which version of Outlook introduced each part of the format. Microsoft doesn't publish the format. It was worked out from 330 sample files written by Outlook and from Outlook's own code.
+This document specifies the binary format Microsoft Outlook uses to store its rules: the `.rwz` files that Outlook's Export Rules writes, and the copy of the rules Outlook keeps in the mailbox. It is written for anyone who wants to read or write these files, and it records which version of Outlook introduced each part of the format. Microsoft doesn't publish the format. It was worked out from files written by Outlook, from Outlook's own code, and by running that code ([§1.5](#15-conventions)).
 
 **How to read it.**
 
@@ -12,9 +12,7 @@ This document specifies the binary format Microsoft Outlook uses to store its ru
 * [§10](#10-reading-and-writing) sums up what readers and writers must do.
 * [§1.4](#14-outlook-versions-at-a-glance) summarises what each version of Outlook changed.
 
-#### Companion documents
-
-This document covers what is needed to read and write rules files. What Outlook does with rules is described separately:
+**Companion documents.** This document covers what is needed to read and write rules files. What Outlook does with rules is described separately:
 
 * [Running rules](Running.md): when Outlook runs rules, how each condition is tested and what each action does.
 * [Exchange server rules](ServerRules.md): which rules Outlook uploads to the server, what the server copy holds, and how Outlook reads server rules back.
@@ -68,7 +66,6 @@ This document covers what is needed to read and write rules files. What Outlook 
   * [7.5 Exceptions](#75-exceptions)
   * [7.6 Identifiers outside the tables](#76-identifiers-outside-the-tables)
   * [7.7 Element definitions](#77-element-definitions)
-  * [7.8 Element names and server support](#78-element-names-and-server-support)
 * [8. Parameters](#8-parameters)
 * [9. Versions and compatibility](#9-versions-and-compatibility)
   * [9.1 Version words](#91-version-words)
@@ -80,7 +77,6 @@ This document covers what is needed to read and write rules files. What Outlook 
   * [10.1 Reading](#101-reading)
   * [10.2 Writing](#102-writing)
 * [Appendix A. Open questions](#appendix-a-open-questions)
-* [Appendix B. Corrections to earlier notes](#appendix-b-corrections-to-earlier-notes)
 
 ## 1. Introduction
 
@@ -119,7 +115,7 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
 
 * **Outlook 2002 and later** store rules in the mailbox or PST. The rules are the [`PidTagRwRulesStream`](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxprops/f1fbd19a-9b2c-4c16-a07b-2242b2c0dece) (`PR_RW_RULES_STREAM`, `0x68020102`) property of a [message](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule/950a82ff-acde-40b3-8f2f-fc46ceb7a182) named `Outlook Rules Organizer`, whose message class is `IPM.RuleOrganizer`. The message is in the [associated contents table](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/contents-tables) of the Inbox ([Storage §1](Storage.md#1-the-rules-message)).
 
-  Outlook 2019–2024 can also keep a second message of class `IPM.RuleOrganizer.ClientRules`, with the same subject and the same format, when two Office feature flags are on:
+  Outlook 2019–2024 and Microsoft 365 can also keep a second message of class `IPM.RuleOrganizer.ClientRules`, with the same subject and the same format, when two Office feature flags are on:
   * in Outlook 2019 one of them is off by default, so by default it doesn't use the message;
   * in Outlook 2021 both are on by default, so it does;
   * in Outlook 2024 and Microsoft 365 both are always on ([Storage §1.1](Storage.md#11-the-clientrules-message)).
@@ -128,7 +124,7 @@ Where Outlook stores rules [depends on its version](https://www.itprotoday.com/e
 
 * **Outlook 2000 and earlier** store rules on disk, at `%APPDATA%\Microsoft\Outlook\<ProfileName>.rwz`.
   * Outlook 97 keeps the file in the Windows directory instead, at `<Windows directory>\<ProfileName>.rwz`, and makes the profile name a safe file name first ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-  * Outlook 98 was run, and kept its file at `%APPDATA%\Microsoft\Outlook\<ProfileName>.RWZ`. Its own copy has the layout of its exports, with a turned-off rule named `#NET FOLDERS#` first, except in a copy saved with "Update Exchange server" set to Manually ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
+  * Outlook 98 keeps the file at `%APPDATA%\Microsoft\Outlook\<ProfileName>.RWZ`. Its own copy has the layout of its exports, with a turned-off rule named `#NET FOLDERS#` first, except in a copy saved with "Update Exchange server" set to Manually ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
   * Outlook 97's own copy, called its *profile copy* in this document, uses a different layout from the files it exports ([§3.1](#31-generations)).
   * When a store has no rules message yet, Outlook 2002, 2003 and 2007 import this file once and save the rules into the store. Outlook 2010–2024 and Microsoft 365 don't: a store without a rules message starts with no rules of its own ([Storage §1](Storage.md#1-the-rules-message)).
 
@@ -196,8 +192,8 @@ The oldest layout, Outlook 97's exports, has no header or footer: only the rule 
 | Version | Version stamp written | Changes to the format |
 |---|---|---|
 | Outlook 97 | `970102` for its own copy; exports have none | The first version. Its own copy uses the G1 layout and its exports the bare G0 layout ([§3.1](#31-generations)). One word or phrase per word condition ([§5.3](#53-element)), and rule names carry the wizard template ([§5.1](#51-ruleheader)). |
-| Outlook 98 | `970812` | Adds the rule Flags field and the folder's SecondaryStore ([§3.4](#34-version-dependent-fields)), and elements for the message header, junk mail, Net Folders and "stop processing more rules" ([§7.1](#71-identifiers)). Drops the template from rule names, and, read from the code, sets RunError after every action ([§5.1](#51-ruleheader)). |
-| Outlook 2000 | `970812`, or `980413` once a rule needs it | Writes 980413 only once a rule needs it ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Several words per word condition ([§5.3](#53-element)). Adds the account, relevance, redirect, server reply, forward as attachment, print, start application and permanently delete elements ([§7.1](#71-identifiers)). Marks the rules it creates itself with Flags ([§5.2](#52-rule-flags)). |
+| Outlook 98 | `970812` | Adds the rule Flags field and the folder's SecondaryStore ([§3.4](#34-version-dependent-fields)), and elements for the message header, junk mail, Net Folders and "stop processing more rules" ([§7.1](#71-identifiers)). Drops the template from rule names, and sets RunError after every action ([§5.1](#51-ruleheader)). |
+| Outlook 2000 | `970812`, or `980413` once a rule needs it ([§9.5](#95-how-outlook-2000-chooses-the-stamp)) | Several words per word condition ([§5.3](#53-element)). Adds the account, relevance, redirect, server reply, forward as attachment, print, start application and permanently delete elements ([§7.1](#71-identifiers)). Marks the rules it creates itself with Flags ([§5.2](#52-rule-flags)). |
 | Outlook 2002 | `1000000` | The G2 layout: UTF-16 strings, a version word and extra data in the header, and a version, server ID and size in each rule ([§3.1](#31-generations)). Keeps rules from newer versions unparsed ([§5.5](#55-rules-from-newer-versions)). Adds "on this computer only", the address book, scripts and "mark it as read" ([§7.1](#71-identifiers)). Adds rules upgrades and three export file types ([§9.3](#93-upgrading-rules), [§9.4](#94-exporting-to-older-formats)). |
 | Outlook 2003 | `1100000` | Adds meeting invitations, Alert E-mail, Desktop Alerts and coloured flags ([§7.1](#71-identifiers)). Reads and writes each rule at its own version ([§9.2](#92-a-rules-own-version)). Four export file types, one of which can write a version-0 stream by accident ([§3.5](#35-version-0-streams-g0s)). Writes MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)). |
 | Outlook 2007 | `1200000` | Adds InfoPath forms, RSS feeds, "any category", follow-up flags and "clear message's categories" ([§7.1](#71-identifiers)). Sets ClearCategoriesRuleCreated ([§4.3](#43-clearcategoriesrulecreated)). Starts new rules at 1000000 ([§9.2](#92-a-rules-own-version)). |
@@ -208,7 +204,6 @@ The oldest layout, Outlook 97's exports, has no header or footer: only the rule 
 | Outlook 2021 | `0x140000` (1310720) | No new stamp, and the same format and behaviour as Outlook 2019, except that the `ClientRules` message is used by default: both feature flags are on by default ([Storage §1.1](Storage.md#11-the-clientrules-message)). |
 | Outlook 2024 | `0x140000` (1310720) | No new stamp, and the same format and behaviour as Outlook 2021, except that the `ClientRules` features can no longer be turned off ([Storage §1.1](Storage.md#11-the-clientrules-message)). |
 | Microsoft 365 (16.0.20625.20142, November 2026) | `0x140000` (1310720) | No new stamp. It writes the same bytes as Outlook 2024. Outlook can now refuse rules that forward or redirect messages, a feature that is off by default ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)). It also passes over a server rule of version 1000000 or later whose first action isn't an `OP_DEFER_ACTION` ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The `ClientRules` features are still always on ([Decompilation §15](Decompilation.md#15-microsoft-365)). |
-| Later versions | `0x140000` (1310720) | Not disassembled. Still the Outlook 2010 format. |
 
 A version stamp is a 24-bit number that identifies the format version. Up to Outlook 2000 it is a build date (`970812` is 12 August 1997), and Outlook 2002–2007 use the major version × 100000 (`1000000` is version 10). Outlook 2010 switched to the major version written as hex digits, so its stamp is `0x140000` for version 14 ([§3.3](#33-version-stamps)).
 
@@ -226,17 +221,18 @@ A version stamp is a 24-bit number that identifies the format version. Up to Out
 
 | Marker | Meaning |
 |---|---|
-| *(none)* | **Verified.** Checked against every one of the 330 sample files, written by Outlook 97, 98, 2000, 2003, 2007 and 2019. |
-| An Outlook version | **Traced.** Read from that version's code. A statement such as "Outlook 2002–2016 discard Unknown1" means that the code of every version studied in that range was checked and behaves the same way. The addresses are in [Decompilation notes](Decompilation.md). |
+| *(none)* | **Verified.** Checked against every sample file (below). |
+| An Outlook version | Read from that version's code, or seen by running it. A statement such as "Outlook 2002–2016 discard Unknown1" means that every version studied in that range was checked and behaves the same way. The evidence is in the [Decompilation notes](Decompilation.md). |
 | **[Inferred]** | Consistent with all samples and code, but the *meaning* comes from interpretation (for example, a match with an MFC or MAPI structure), not observation. |
 | **[Unknown]** | The field's layout is known but its meaning is not. Observed values are listed. |
 
-The versions studied are Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 ([Decompilation §1.1](Decompilation.md#11-binaries)).
+**The samples.** The *samples* are the 350 files in `Tests/OutlookRulesReaderTests/Resources` outside its corpora and its `Bugs` folder. Outlook 97, 98, 2000, 2003, 2007 and 2019 wrote most of them, and Outlook 2002, 2003, 2007 and 2010 wrote the ones in `OwnCopy`. Outlook 97, 98 and 2000 were also run to make three *corpora*, 3,847 files in `Outlook97Corpus`, `Outlook98Corpus` and `Outlook2000Corpus`. Counts such as "in 3 rules" are of the samples, unless the text names a corpus.
+
+**The versions studied** are Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024, and Microsoft 365 (Current Channel, November 2026) ([Decompilation §1.1](Decompilation.md#11-binaries)).
 
 * A range such as "Outlook 2010–2024" means every studied version in it: here 2010, 2013, 2016, 2019, 2021 and 2024.
+* A range that ends at 2024 doesn't include Microsoft 365, which is named separately. It was studied mostly by comparing it with Outlook 2024 ([Decompilation §15](Decompilation.md#15-microsoft-365)).
 * Where the text says a version was **not traced**, that version reads and writes the same bytes, but the behaviour described wasn't looked for in its code.
-* The Outlook 2019 samples show that Outlook 2019 writes the Outlook 2010 format, which its code confirms.
-* Microsoft 365 (Current Channel, November 2026) was studied too, mostly by comparing it with Outlook 2024. Statements name it separately, and a range that ends at 2024 doesn't include it ([Decompilation §15](Decompilation.md#15-microsoft-365)).
 
 **The Checked column.** The element and parameter pages, and [What has been checked](Coverage.md), give each version a row with one of these words:
 
@@ -265,7 +261,10 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2000 and later write the same bytes, seen by running each version's own save function. **[Inferred]** So does Outlook 98. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. No sample has a count of 65535 or more.
+
+* **Outlook 97** writes all three with `WriteCount`, and reads both forms. It writes the 6-byte form only for 65535 or more: when it was run, a list of 65534 document properties got Count16 `0xFFFE`, and a list of 65535 got Count16 `0xFFFF` and Count32 `65535`. It writes a small count that it read in the 6-byte form back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+* **Outlook 2000 and later** write the same bytes, which was seen by running each version's own save function. **[Inferred]** So does Outlook 98.
 
 ### 2.2 String
 
@@ -302,7 +301,7 @@ MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. No version writes t
 
 A String8 is in the ANSI code page of the computer that wrote it, and nothing in the file names that code page, so a reader has to know it from elsewhere. English Outlook 97 on Japanese Windows NT 4.0 (code page 932) writes Japanese text as its 932 bytes, and the length counts bytes, not characters. 予算会議 (four characters) is written as `08 97 5C 8E 5A 89 EF 8B 63`. The trail byte `5C` of 予, which has the value of a backslash, is written unchanged. Lengths and offsets that depend on a string's size, such as those in an address block ([AddressParameter](Parameters/AddressParameter.md)), change with it. A rule with only Latin text was written byte for byte the same on code pages 932 and 1252 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-In this document, **String** means "String8 in the ANSI generations and StringW in the Unicode generation" ([§3.1](#31-generations)). Outlook 2002–2013 decide this per version: a String is UTF-16 from version 1000000 and ANSI below it. StringW and String8 mean that encoding in every generation.
+In this document, **String** means "String8 in the ANSI generations and StringW in the Unicode generation" ([§3.1](#31-generations)). Outlook 2002–2024 and Microsoft 365 decide this per version: a String is UTF-16 from version 1000000 and ANSI below it. StringW and String8 mean that encoding in every generation.
 
 ### 2.3 Counted entry ID
 
@@ -343,7 +342,7 @@ How Outlook handles tags:
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking any of them, and they treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` as its first tag. Outlook 98 was read from the code.
-* **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
+* **Writing.** Outlook 2000–2024 and Microsoft 365 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
 * **Empty slots.** Files from Outlook 2002–2024 and Microsoft 365 have no empty slot. Saving a rule whose element list has one ends Outlook before anything is written. When they read a file with the null tag `0x0000` between two elements, they refuse it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)). No sample contains one.
 
 ### 2.6 GUID
@@ -388,7 +387,7 @@ Field presence by generation:
 
 The first four bytes identify the generation. A G0 stream can only begin with four zero bytes if it has no rules, and then it is only 2 bytes long (`00 00`). Readers MUST therefore treat a stream shorter than 4 bytes as G0.
 
-Readers SHOULD identify the format by **range** rather than by exact stamp, as Outlook does. Later builds of a version may then write slightly different stamps, and Outlook 2010–2024 already know `0x150000`. A G0 stream's first four bytes are its rule count, then the first rule name's length and first character (or the Enabled field when the name is empty). They are therefore either below 960706 or at least `0x01000000`, never inside a stamp range:
+Readers SHOULD identify the format by **range** rather than by exact stamp, as Outlook does. Later builds of a version may then write slightly different stamps, and Outlook 2010–2024 and Microsoft 365 already know `0x150000`. A G0 stream's first four bytes are its rule count, then the first rule name's length and first character (or the Enabled field when the name is empty). They are therefore either below 960706 or at least `0x01000000`, never inside a stamp range:
 
 | First u32 | Format |
 |---|---|
@@ -407,12 +406,12 @@ Stamps 960706–970811 also cover pre-release builds whose footer or folder fiel
 How each version of Outlook recognises a stream:
 
 * **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-* **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102. Run, it imported Outlook 97's export of every element with every value, including the document properties' MatchIfMissing, which only streams of version 970102 or later have ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
+* **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102. When it was run, it imported Outlook 97's export of every element with every value, including the document properties' MatchIfMissing, which only streams of version 970102 or later have ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
 * **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Some G0 files start with a lower value, and it can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)). Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
 * **Outlook 2003** does the same with 1100000 in place of 1000000: any stamp above 1100000 is read with the Outlook 2003 layout and kept as 1100000. It can't load the same G0 files.
 * **Outlook 2007** does the same with 1200000. It can't load the same G0 files.
-* **Outlook 2010–2024** do the same with `0x140000`: a G0 stream is read as 970102, and any stamp above `0x140000` is read with the Outlook 2010 layout, which is the Outlook 2002 layout. So Outlook 2013–2024 read a stream stamped `0x150000` with that layout too.
+* **Outlook 2010–2024 and Microsoft 365** do the same with `0x140000`: a G0 stream is read as 970102, and any stamp above `0x140000` is read with the Outlook 2010 layout, which is the Outlook 2002 layout. So Outlook 2013–2024 and Microsoft 365 read a stream stamped `0x150000` with that layout too.
 
 ### 3.3 Version stamps
 
@@ -433,7 +432,7 @@ Outlook identifies format versions with 24-bit *version stamps*. Up to Outlook 2
 | 4 | 1100000 | `0x10C8E0` | **Outlook 2003** (v11). Adds no fields: the layout is the same as 1000000. Outlook 2003 writes at most this stamp. It adds elements that need it ([§9.4](#94-exporting-to-older-formats)) and the rule without an element list ([§5.5](#55-rules-from-newer-versions)). |
 | 5 | 1200000 | `0x124F80` | **Outlook 2007** (v12). Adds no fields. Outlook 2007 writes at most this stamp, and adds elements that need it. |
 | 6 | 1310720 | `0x140000` | **Outlook 2010** (v14) and later. Adds no fields: the layout is the same as 1000000. Outlook 2010–2024 and Microsoft 365 write at most this stamp, and Outlook 2010 adds the element that needs it, `0x0153` ("apply retention policy: *retention policy*"). |
-| 7 | 1376256 | `0x150000` | v15 (Outlook 2013). Never written and never observed in a file. Outlook 2010's, 2013's, 2016's, 2019's, 2021's and 2024's tables of stamps have it, and so does Microsoft 365's, but Outlook 2013–2024 and Microsoft 365 still write `0x140000`, and read this stamp with the Outlook 2002 layout ([§3.2](#32-identifying-the-format), [§5.5](#55-rules-from-newer-versions)). No version studied gives it a layout of its own, so readers can treat it as G2. |
+| 7 | 1376256 | `0x150000` | v15 (Outlook 2013). Never written and never observed in a file. The tables of stamps of Outlook 2010–2024 and Microsoft 365 have it, but Outlook 2013–2024 and Microsoft 365 still write `0x140000`, and read this stamp with the Outlook 2002 layout ([§3.2](#32-identifying-the-format), [§5.5](#55-rules-from-newer-versions)). No version studied gives it a layout of its own, so readers can treat it as G2. |
 
 **Outlook's table of stamps.** From Outlook 2002 on, Outlook keeps a table of the stamps it knows, and records a stamp's position in that table next to the stamp in its version words ([§9.1](#91-version-words)). The Index column is that position. The tables differ by version:
 
@@ -493,20 +492,20 @@ The rest of the G0s header fits too. Outlook 2003 writes both server settings as
 | ClearCategoriesRuleCreated | 4 | not G0 | Flags, of which only bit `0x1` is known: Outlook 2007 has created its "Clear categories on mail (recommended)" rule ([§4.3](#43-clearcategoriesrulecreated)). Readers MUST accept any value. |
 | ServerRulesOutOfDate | 4 | not G0 | `1` when the copy of the rules on the Exchange server needs updating ([§4.4](#44-server-settings)). |
 | ServerUpdateMode | 4 | not G0 | The "Update server" option of the Rules Wizard's Options dialog: `1` = Manually, `2` = Automatically, `0` = not set ([§4.4](#44-server-settings)). |
-| PromptToConvertInboxAssistantRules | 4 | not G0 | The "Prompt to convert Inbox Assistant rules" option: `1` = ask whether to convert the old Exchange Inbox Assistant rules found on the server ([§4.5](#45-inbox-assistant-settings)). Always `1` observed. |
-| ConvertInboxAssistantRules | 4 | not G0 | The last answer to that prompt: `1` = Yes (convert), `0` = No ([§4.5](#45-inbox-assistant-settings)). Always `1` observed, but `0` is valid. Readers MUST accept both. |
+| PromptToConvertInboxAssistantRules | 4 | not G0 | The "Prompt to convert Inbox Assistant rules" option: `1` = ask whether to convert the old Exchange Inbox Assistant rules found on the server ([§4.5](#45-inbox-assistant-settings)). It is `1` in every sample. Outlook 97 and 98 also wrote `0` when they were run. |
+| ConvertInboxAssistantRules | 4 | not G0 | The last answer to that prompt: `1` = Yes (convert), `0` = No ([§4.5](#45-inbox-assistant-settings)). It is `1` in every sample. Outlook 97 and 98 also wrote `0` when they were run. Readers MUST accept both. |
 | ExtraDataSize | 4 | G2 | Number of bytes of ExtraData. Always `0` observed. |
 | ExtraData | ExtraDataSize | G2 | Readers MUST skip it and SHOULD preserve it ([§4.6](#46-extradata)). |
 | NumberOfRules | 2 (or 6) | all | Number of Rule structures that follow, as a Count ([§2.1](#21-count)). |
 
-The header is 38 bytes in G0s and G1, 46 bytes plus ExtraDataSize in G2, and 2 bytes in G0. Outlook 2000–2024 read and write the fields in this order.
+The header is 38 bytes in G0s and G1, 46 bytes plus ExtraDataSize in G2, and 2 bytes in G0. Outlook 2000–2024 and Microsoft 365 read and write the fields in this order.
 
 ### 4.2 Unknown1–3
 
 Always `0` in the samples, but values of `1` have been seen in the copy of the rules stored in the mailbox. No version studied gives them a meaning:
 
 * **Outlook 97–2000** load and save Unknown1–3 unchanged. Nothing else reads or writes them, and new profiles start with `0`.
-* **Outlook 2002–2024** discard Unknown1 when loading and always write `0`. They still load and save Unknown2 and Unknown3 unchanged.
+* **Outlook 2002–2024 and Microsoft 365** discard Unknown1 when loading and always write `0`. They still load and save Unknown2 and Unknown3 unchanged.
 * **Outlook 2007–2024 and Microsoft 365** only load, save and copy Unknown2 and Unknown3, and a new profile starts them at `0`. So they only preserve them ([Decompilation §2.4](Decompilation.md#24-rulesheader)).
 
 Outlook 2019–2024 and Microsoft 365 don't write them either. What wrote the `1`s in the mailbox is still unknown; a version after the Microsoft 365 build studied is the most likely source ([Appendix A](#appendix-a-open-questions)).
@@ -515,7 +514,7 @@ Outlook 2019–2024 and Microsoft 365 don't write them either. What wrote the `1
 
 Outlook 97–2003 only preserve it, and new profiles get `0`. The field was called Unknown4 until Outlook 2007's use of it explained it.
 
-Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, or found that they shouldn't, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013, 2016, 2019, 2021 and 2024 no longer make the rule, so they only keep a `1` they find.
+Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, or found that they shouldn't, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013–2024 and Microsoft 365 no longer make the rule, so they only keep a `1` they find.
 
 Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 2010 or later over rules that had been through Outlook 2007, or by Outlook 2003 exporting such rules (the G0s samples).
 
@@ -523,7 +522,7 @@ Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 20
 
 * **ServerRulesOutOfDate** is `1` when the copy of the rules on the Exchange server needs updating ([Server rules §2](ServerRules.md#2-uploading-rules)).
 * **ServerUpdateMode** records the "Update server" setting of Outlook 97–2000: `1` = Manually, `2` = Automatically, `0` = not set. With `0`, Outlook 97's Rules Wizard window never updates the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
-* **Outlook 2002–2024** discard both fields when loading and write `0` for both. No "Update server" option was found in Outlook 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's or 2024's resources.
+* **Outlook 2002–2024 and Microsoft 365** discard both fields when loading and write `0` for both. No "Update server" option was found in the resources of Outlook 2003–2024.
 
 ### 4.5 Inbox Assistant settings
 
@@ -531,8 +530,8 @@ Before Outlook, Exchange users kept server rules with the Exchange client's *Inb
 
 * **PromptToConvertInboxAssistantRules** is the option "Prompt to convert Inbox Assistant rules" of Outlook 97 and 98: `1` = ask whether to convert the Inbox Assistant rules found on the server. With `0`, Outlook 97 never converts them.
 * **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No. Outlook 97 starts the prompt on that answer.
-* **Outlook 2002–2016** only keep both fields: they load, save and copy them unchanged. No such option was found in Outlook 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's or 2024's resources.
-* **Outlook 2019–2024** keep each field as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. So a value other than `0` or `1` doesn't survive a save.
+* **Outlook 2002–2016** only keep both fields: they load, save and copy them unchanged. No such option was found in the resources of Outlook 2003–2024.
+* **Outlook 2019–2024 and Microsoft 365** keep each field as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. So a value other than `0` or `1` doesn't survive a save.
 
 ### 4.6 ExtraData
 
@@ -554,17 +553,11 @@ What a new profile starts with:
 | Outlook 2002 | 1000000, WriterVersion `0x000F4240` (index 0) | `0` (Unknown1 always written as `0`) | always written as `0` | `1`, `1` |
 | Outlook 2003 | 1100000, WriterVersion `0x0010C8E0` | `0` | always written as `0` | `1`, `1` |
 | Outlook 2007 | 1200000 | `0` | always written as `0` | `1`, `1` |
-| Outlook 2010 | `0x140000`, WriterVersion `0x00140000` (index 0, [§9.1](#91-version-words)) | `0` | always written as `0` | `1`, `1` |
-| Outlook 2013 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
-| Outlook 2016 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
-| Outlook 2019 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
-| Outlook 2021 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
-| Outlook 2024 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
-| Microsoft 365 | `0x140000`, WriterVersion `0x00140000` (index 0) | `0` | always written as `0` | `1`, `1` |
+| Outlook 2010–2024 and Microsoft 365 | `0x140000`, WriterVersion `0x00140000` (index 0, [§9.1](#91-version-words)) | `0` | always written as `0` | `1`, `1` |
 
-Outlook 98's row was seen by running it: in a new profile with an Exchange mailbox, every file it wrote, its own copy and its exports, had these values ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With "Update Exchange server" set to Manually, the files it wrote had ServerRulesOutOfDate `1` and ServerUpdateMode `1`. After Update Now in that state, its own copy had `0` and `2`, and an export made afterwards `1` and `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
+The rows for Outlook 98 and 2000 were seen by running them. In a new profile with an Exchange mailbox, the files Outlook 98 wrote, its own copy and its exports, had these values until the user's settings or the server changed them ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With "Update Exchange server" set to Manually, the files it wrote had ServerRulesOutOfDate `1` and ServerUpdateMode `1`. After Update Now in that state, its own copy had `0` and `2`, and an export made afterwards `1` and `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 
-Outlook 2000's row was seen by running it too: in a new profile with an Exchange mailbox and automatic updates, every file it wrote had these values, apart from the VersionStamp of rules that need a higher one ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
+In a new profile with an Exchange mailbox and automatic updates, every file Outlook 2000 wrote had these values, apart from the VersionStamp of rules that need a higher one ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
 
 ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode in the samples depend on the writer, not the target format:
 
@@ -574,7 +567,7 @@ ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode in the sam
 | Outlook 2002 | (kept, 0, 0) |
 | Outlook 2003 | (kept, 0, 0) |
 | Outlook 2007 | (1 once it has made its Clear categories rule, 0, 0) |
-| Outlook 2010 and later | (0 or kept `1`, 0, 0). Outlook 2010 sets `1` once it has made the Clear categories rule, as Outlook 2007 does. Outlook 2013–2024 no longer make the rule, so they only keep a `1` they find. |
+| Outlook 2010 and later | (0 or kept `1`, 0, 0). Outlook 2010 sets `1` once it has made the Clear categories rule, as Outlook 2007 does. Outlook 2013–2024 and Microsoft 365 no longer make the rule, so they only keep a `1` they find. |
 
 ---
 
@@ -595,7 +588,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 | ServerRule | 4 | all | `1` once the rule has been saved to the Exchange server's rules table (below). Usually `0`; `1` in 3 rules written by Outlook 2010 or later. |
 | Flags | 4 | G1 (970812+), G2 | `0` for rules the user creates. Outlook sets bits on rules it creates itself ([§5.2](#52-rule-flags)). |
 | ServerRuleId | 4 | G2 | The ID of the rule's copy on the Exchange server. `0` for rules never saved to the server (below). Observed `0`, `1` and `2`, non-zero exactly when ServerRule is `1`. |
-| DataSize | 4 | G2 | Number of bytes from the end of this field to the end of the rule: NumberOfElements, every object tag, and every element. Matched exactly in all 116 G2 rules. `0` means the rule has **no element list** ([§5.5](#55-rules-from-newer-versions)). Readers MUST accept a DataSize of `0`. |
+| DataSize | 4 | G2 | Number of bytes from the end of this field to the end of the rule: NumberOfElements, every object tag, and every element. It matches in every sample. `0` means the rule has **no element list** ([§5.5](#55-rules-from-newer-versions)). Readers MUST accept a DataSize of `0`. |
 | NumberOfElements | 2 (or 6) | all | Number of elements in this rule, as a Count ([§2.1](#21-count)). Absent when DataSize is `0`. |
 
 **Name and template.** Outlook 97 writes `<rule name>` TAB `<template name>`, where the template is the wizard template the rule was made from, for example `Forward within 20 days\tBuild as I go`.
@@ -604,11 +597,11 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it.
 * Outlook 97's wizard and its Rename accept names of up to 256 characters, before the template is added, and Rename keeps a tab typed into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
 * Outlook 98's wizard keeps the first 256 characters of a name ([Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule)).
-* Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. (Outlook 98 still keeps the template name in memory.) Outlook 98 did this when run: Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
+* Outlook 98–2024 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. Outlook 98 still keeps the template name in memory. When it was run, Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
 **Enabled, RunError and ServerRule in Outlook 97.** Outlook 97 keeps any value of these three fields, for example `2` or `0xFFFFFFFF`, and writes it back unchanged.
 
-**RunError.** Outlook 97 stores `1` here when an action fails. So did Outlook 98 when a move to a deleted folder failed while running; its code sets the field after every action ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Outlook 2000–2007 store `1`, and Outlook 2010 and later write `0` or `1` whatever they read. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
+**RunError.** Outlook 97 stores `1` here when an action fails. Outlook 98 sets the field after every action, and stored `1` when a move to a deleted folder failed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Outlook 2000–2007 store `1`, and Outlook 2010 and later write `0` or `1` whatever they read. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
 
 **ServerRule.** Outlook sets it to `1` once it has written the rule to the Exchange server's rules table, and back to `0` when that fails or the server rules are rebuilt ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
@@ -621,12 +614,12 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 
 * Outlook 98–2024 read and write it only for streams of version 970812 or later, which is why Outlook 97's formats don't have it ([§3.4](#34-version-dependent-fields)).
 * Outlook 98–2024 clear Flags to `0` when the user edits a rule that has bit `0x1` or `0x2` set, so those bits **[Inferred]** mark errors that editing fixes ([§5.2](#52-rule-flags)).
-* Outlook 98 and 2000 copy it to and from offset `0x18` of the rule's server copy (`PR_RULE_PROVIDER_DATA`, [Server rules §2](ServerRules.md#2-uploading-rules)). From Outlook 2002 the provider data embeds the whole rule instead.
+* Outlook 98 and 2000 copy it to and from offset `0x18` of the rule's server copy (`PR_RULE_PROVIDER_DATA`, [Server rules §2](ServerRules.md#2-uploading-rules)). From Outlook 2002, the provider data of a rule below version 1000000 holds the whole rule instead, and a later rule is in the data of its deferred action ([Server rules §2.1](ServerRules.md#21-provider-data)).
 
 **ServerRuleId.** A number Outlook 2002 and later give a rule when they first save it to the server. They store it at offset 4 of the server rule's provider data, and use it to match local rules with server rules. Importing a rules file clears it ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
 * Up to Outlook 2016 a new server rule gets the number after the highest ID on the server.
-* Outlook 2019–2024 first reuse the lowest number that no server rule has, so a deleted rule's number can come back ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
+* Outlook 2019–2024 and Microsoft 365 first reuse the lowest number that no server rule has, so a deleted rule's number can come back ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
 
 **VersionStamp and DataSize.** A rule's version decides the layout of the rest of the rule ([§9.2](#92-a-rules-own-version)). DataSize lets a reader skip a rule whose version or elements it doesn't know ([§5.5](#55-rules-from-newer-versions)).
 
@@ -647,7 +640,7 @@ The elements are those Outlook 2000 creates, from a built-in table. When run, Ou
 **Bits `0x01` and `0x02`.**
 
 * Outlook 98 and 2000 only clear all the flags when the user edits a rule with either bit set, and carry the bits unchanged to and from the server copy of the rule, where they keep Flags at offset `0x18` of the provider data.
-* Outlook 2003–2024 tolerate bad rules that have them: if reading the elements of a rule with either bit set fails, Outlook moves back to where the elements began and carries on instead of failing the load.
+* Outlook 2003–2024 and Microsoft 365 tolerate bad rules that have them: if reading the elements of a rule with either bit set fails, Outlook moves back to where the elements began and carries on instead of failing the load.
   * It doesn't then skip DataSize bytes, so this only works when the rule is the last thing in the stream, as when Outlook reads one rule from a server rule's provider data.
   * In a rules stream, the next rule would be read from the wrong place.
 * Outlook 2010–2024 and Microsoft 365 can also take Flags from a server rule, in one case of rebuilding a rule from it: they copy `PR_RULE_PROVIDER_DATA` from offset `0x18` on into the Flags value, `cb` − `0x18` bytes into 4 bytes (Outlook 2019–2024 and Microsoft 365 copy at most 4 bytes).
@@ -679,19 +672,19 @@ Parameter counts:
 * Outlook 97 and 98 write `1` if the element has a parameter and `0` if not, and read any non-zero value as "has a parameter"; Outlook 98's word parameter holds a single string.
 * Outlook 97 saves a non-zero value as `1`. Given `0` on an element that has a parameter, it reads the parameter's first bytes as the next element's object tag, so writers MUST NOT write `0` there ([§2.5](#25-object-tag)).
 * From Outlook 2000 on, Outlook **reads the field as a count** and reads that many parameters.
-* Outlook 2000–2024 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
+* Outlook 2000–2024 and Microsoft 365 write the number of parameters, except that at version 970812 exactly they write at most `1` and only the first parameter ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
 
-Files that store several words as several parameters, as Outlook 2007 does even when exporting "for Outlook 98", therefore need Outlook 2000 or later. Outlook 2000 says the same when the user gives a condition several words ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
+Files that store several words as several parameters therefore need Outlook 2000 or later. Outlook 2000 says the same when the user gives a condition several words ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
 
 **Elements Outlook doesn't know.**
 
 * Outlook 97 refuses the whole stream when an identifier isn't in its tables ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-* In Outlook 98–2024, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)).
-* Outlook 2010–2024 no longer define `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), so a stream containing either fails to load in them.
+* In Outlook 98–2024 and Microsoft 365, an identifier that isn't in Outlook's tables makes the whole load fail, except `0x00EA` (older form of junk senders), which is read as `0x00EB` ([§7.6](#76-identifiers-outside-the-tables)).
+* Outlook 2010–2024 and Microsoft 365 no longer define `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification"), so a stream containing either fails to load in them.
 
 A reader can't skip an unknown element on its own, because its parameter layout is unknown. In G2 it can skip the whole rule using DataSize ([§5.5](#55-rules-from-newer-versions)).
 
-**Elements Outlook drops.** Outlook 2003 and 2007 also drop some elements they know when loading: those whose rule-set mask lacks bit `0x2`, which are only `0x014D` ("have server reply using *a specific message*") and `0x014E` ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Outlook 2010 and 2013 drop none.
+**Elements Outlook drops.** Outlook 2003 and 2007 also drop some elements they know when loading: those whose rule-set mask lacks bit `0x2`, which are only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Outlook 2010–2024 and Microsoft 365 don't have the mask, so they drop none.
 
 ### 5.4 Element order
 
@@ -706,9 +699,16 @@ These are followed by conditions, then actions, then exceptions. Outlook 97 keep
 * **Actions:** the client-only actions first, then the ones the server can run, ending with the folder and delete actions: `0x0136`, `0x0130`, `0x012F`, `0x0131`, `0x0132`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x0140`.
 * **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
 
-Every sample rule, from every version, has Outlook 97's elements in this order. Outlook 98 also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions wasn't checked, and neither was whether Outlook 2000 sorts. Outlook 2002, 2003, 2007, 2010, 2013 and 2016 keep the order of the file they load. Outlook 2019, 2021, 2024 and Microsoft 365 sort, as described below. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
+Every sample rule, from every version, has Outlook 97's elements in this order. What later versions do with a rule in another order differs:
 
-**Outlook 2019, 2021, 2024 and Microsoft 365** sort the elements of every rule they load, in an import and in their own copy ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)). They write them in this order, after `0x0190` and `0x0064`:
+* **Outlook 98** also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions wasn't checked.
+* **Outlook 2000** wasn't checked.
+* **Outlook 2002–2016** keep the order of the file they load.
+* **Outlook 2019–2024 and Microsoft 365** sort, in the longer order below.
+
+Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST write `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version studied defines both elements, and every rule it writes starts with them.
+
+**Outlook 2019–2024 and Microsoft 365** sort the elements of every rule they load, in an import and in their own copy ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)). They write them in this order, after `0x0190` and `0x0064`:
 
 * **Conditions:** `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00EE`, `0x00CB`, `0x00CC`, `0x00E5`, `0x00E6`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00E8`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00F6`, `0x00DC`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E1`, `0x00E4`, `0x00F5`, `0x00F7`, `0x00F4`, `0x00E7`, `0x00E9`, `0x00EB`, `0x00EC`, `0x00ED`, `0x00F0`, `0x00F1`, `0x00F3`, `0x00EF`.
 * **Actions:** `0x0136`, `0x0130`, `0x0149`, `0x0148`, `0x012F`, `0x0146`, `0x0131`, `0x0150`, `0x0151`, `0x0132`, `0x0152`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x0144`, `0x0147`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x014A`, `0x0140`, `0x0141`, `0x0143`, `0x0145`, `0x014B`, `0x014C`, `0x014F`, `0x0153`.
@@ -734,7 +734,7 @@ Readers SHOULD do the same: keep a rule whose version is newer than they support
 **No element list.** When DataSize is `0`, NumberOfElements and the elements are absent and the next rule follows at once:
 
 * **Outlook 2003** writes the Download Options rule (Flags `0x40`, [§5.2](#52-rule-flags)) this way at version 1100000, and skips that rule's element list when reading it at that version.
-* **Outlook 2007–2024** do this only at exactly 1100000. At later versions they write the rule's elements.
+* **Outlook 2007–2024 and Microsoft 365** do this only at exactly 1100000. At later versions they write the rule's elements.
 
 ---
 
@@ -745,13 +745,13 @@ Readers SHOULD do the same: keep a rule whose version is newer than they support
 | TemplateDirectoryLength | 4 | Number of characters in TemplateDirectory. Outlook keeps it ≤ 260 (`MAX_PATH`). |
 | TemplateDirectory | variable | The directory used most recently in the "reply using template" browse dialog, for example `C:\Users\<user>\AppData\Roaming\Microsoft\Templates`. Outlook 97 stores the chosen template's folder with no final backslash, and starts the next dialog there; while it is empty, the dialog starts in `..\templates\outlook` ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)). ANSI bytes in G0s and G1; UTF-16 code units in G2. No length prefix (unlike [§2.2](#22-string)) and no NUL terminator. Often empty. Writers MUST keep it under 260 characters (below). |
 | Timestamp | 12 | An OleDateTime ([§2.4](#24-oledatetime)): when the rules were last synchronized with the Exchange server. Null if they never have been (below). |
-| Unknown | 4 | Writers MUST write `0`; it is `0` in all 291 footers. Outlook 97–2016 load and save it unchanged, and nothing else reads or writes it. Outlook 2019–2024 keep it as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. |
+| Unknown | 4 | Writers MUST write `0`; it is `0` in every sample. Outlook 97–2016 load and save it unchanged, and nothing else reads or writes it. Outlook 2019–2024 and Microsoft 365 keep it as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. |
 
 The footer is absent in G0. After the footer the stream MUST end: no sample has trailing bytes.
 
-Outlook 97 reads each footer field only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). Every stream with a version stamp is newer than that, so all three are always present. Outlook 98–2024 apply the same three checks. G0s streams (version 0) are the one case where they matter: Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
+Outlook 97 reads each footer field only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). Every stream with a version stamp is newer than that, so all three are always present. Outlook 98–2024 and Microsoft 365 apply the same three checks. G0s streams (version 0) are the one case where they matter: Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
-**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Its read also stops at a line break. A directory ending in CR LF or LF, `C:\TEMPLATES\r\n` (length 14) or `C:\TEMPLATES\n` (13), loads with the fields after it in place, and the next save writes `C:\TEMPLATES` with length 12. Outlook 2000–2024 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
+**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Its read also stops at a line break. A directory ending in CR LF or LF, `C:\TEMPLATES\r\n` (length 14) or `C:\TEMPLATES\n` (13), loads with the fields after it in place, and the next save writes `C:\TEMPLATES` with length 12. Outlook 2000–2024 and Microsoft 365 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
 
 **Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
@@ -760,11 +760,11 @@ Outlook 97 reads each footer field only if the stream's version is new enough: T
 
 Observed values:
 
-* Status is null in 231 of 291 samples: those rules were never synchronized with an Exchange server.
+* Status is null in 233 of the 304 samples that have a footer: those rules were never synchronized with an Exchange server.
 * A valid timestamp of `-109205.0` is 1601-01-01 00:00, the `FILETIME` epoch. It is a zero `FILETIME` converted to an OLE date, and means "never saved".
 * When Outlook 98 was run, its exports made before the first upload had `-109205.0`, and its own copy, written at the upload, had the time of the upload. An export made after an upload had the own copy's Timestamp ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 * Outlook 98's own copies saved with "Update Exchange server" set to Manually, which uploaded none of the user's rules, also had a valid Timestamp, the time of that session. After the client and server conflict at start-up, the export kept the Timestamp of the own copy Outlook had started with, and the own copy written afterwards had the second session's time ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
-* Several Outlook 2000 samples hold `-649728.2264`, about the year 120 AD. **[Inferred]** This is garbage: an uninitialised value or a conversion bug.
+* Twelve samples hold `-649728.2264`, about the year 120 AD. **[Inferred]** This is garbage: an uninitialised value or a conversion bug.
 
 ---
 
@@ -786,18 +786,14 @@ Which elements each version knows:
 | Version | Conditions | Actions | Exceptions |
 |---|---|---|---|
 | Outlook 97 | `0x00C8`–`0x00E6` | `0x012C`–`0x0140` | `0x01F4`–`0x0212` |
-| Outlook 98 | to `0x00EC` ("containing adult content or from *Adult Content Senders*") | to `0x0143` ("do not search message for commercial or adult content") | to `0x0213` ("except if the message header contains *specific words*") |
+| Outlook 98 | to `0x00EC` ("containing adult content or from *Adult Content Senders*") | to `0x0143` ("Do not search message for commercial or adult content") | to `0x0213` ("except if the message header contains *specific words*") |
 | Outlook 2000 | to `0x00EE` ("through the *specified* account") | to `0x014A` ("permanently delete it") | adds `0x0214` ("except through the *specified* account") |
 | Outlook 2002 | to `0x00F0` ("sender is in *specified* Address Book") | to `0x014C` ("mark it as read") | to `0x0215` ("except if sender is in *specified* Address Book") |
 | Outlook 2003 | adds `0x00F1` ("which is a meeting invitation or update"), `0x00F3` ("which is an *Alert E-mail*") | adds `0x014D`–`0x0150` | adds `0x0216` ("except if it is a meeting invitation or update") |
 | Outlook 2007 | adds `0x00F4`–`0x00F7` | adds `0x0151` ("flag message for *follow up at this time*"), `0x0152` ("clear message's categories") | adds `0x0218`–`0x021B` |
 | Outlook 2010 | no change | adds `0x0153` ("apply retention policy: *retention policy*"); drops `0x014D` ("have server reply using *a specific message*"), `0x014E` ("notify me using a .NET notification") | no change |
 | Outlook 2013 | no change, but `0x00ED` ("with a relevance *in a specific range*") is switched off | no change, but `0x0145` ("add *number* to relevance") is switched off | no change |
-| Outlook 2016 | no change | no change | no change |
-| Outlook 2019 | no change | no change | no change |
-| Outlook 2021 | no change | no change | no change |
-| Outlook 2024 | no change | no change | no change |
-| Microsoft 365 | no change | no change | no change |
+| Outlook 2016–2024 and Microsoft 365 | no change | no change | no change |
 
 Outlook 97 also defines `0x0064` ("for each *message*") and `0x0190` ("apply this rule *after the message arrives*"), as does every later version. The definition tables of each version are in [Decompilation notes](Decompilation.md#3-outlook-97-ruleswizdll).
 
@@ -817,7 +813,7 @@ Each element has a page of its own ([Elements](Elements/README.md)): its UI text
 | [`0x0064`](Elements/0x0064.md) | "For each *message*": which kinds of item the rule applies to. | [ItemTypeParameter](Parameters/ItemTypeParameter.md) |
 | [`0x0190`](Elements/0x0190.md) | "Apply this rule *after the message arrives*": when the rule runs. | [EventParameter](Parameters/EventParameter.md) |
 
-Every version from Outlook 97 to 2024 defines both, and every rule it writes starts with them ([§5.4](#54-element-order)).
+Every version studied defines both, and every rule it writes starts with them ([§5.4](#54-element-order)).
 
 ### 7.3 Conditions
 
@@ -862,9 +858,9 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x00F1`](Elements/0x00F1.md) | which is a meeting invitation or update | — |
 | [`0x00F3`](Elements/0x00F3.md) | which is an *Alert E-mail* | [AlertParameter](Parameters/AlertParameter.md) |
 | [`0x00F4`](Elements/0x00F4.md) | of the *specific* form type (InfoPath) | [FormTypeParameter](Parameters/FormTypeParameter.md) |
-| [`0x00F5`](Elements/0x00F5.md) | from RSS feeds with *specified text* in the title | [StringParameter](Parameters/StringParameter.md) |
+| [`0x00F5`](Elements/0x00F5.md) | from RSS Feeds with *specified text* in the title | [StringParameter](Parameters/StringParameter.md) |
 | [`0x00F6`](Elements/0x00F6.md) | assigned to any category | — |
-| [`0x00F7`](Elements/0x00F7.md) | from any RSS feed | — |
+| [`0x00F7`](Elements/0x00F7.md) | from any RSS Feed | — |
 
 ### 7.4 Actions
 
@@ -876,7 +872,7 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x012F`](Elements/0x012F.md) | reply using *a specific template* | [TemplateParameter](Parameters/TemplateParameter.md) |
 | [`0x0130`](Elements/0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | [MessageParameter](Parameters/MessageParameter.md) |
 | [`0x0131`](Elements/0x0131.md) | flag message for *action in a number of days* | [FlagParameter](Parameters/FlagParameter.md) |
-| [`0x0132`](Elements/0x0132.md) | clear the Message flag | — |
+| [`0x0132`](Elements/0x0132.md) | clear the Message Flag | — |
 | [`0x0133`](Elements/0x0133.md) | assign it to the *category* category | [CategoryParameter](Parameters/CategoryParameter.md) |
 | [`0x0136`](Elements/0x0136.md) | play *a sound* | [SoundParameter](Parameters/SoundParameter.md) |
 | [`0x0137`](Elements/0x0137.md) | mark it as *importance* | [ImportanceParameter](Parameters/ImportanceParameter.md) |
@@ -890,7 +886,7 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x0140`](Elements/0x0140.md) | *none* | — |
 | [`0x0141`](Elements/0x0141.md) | *none* (Net Folders) | — |
 | [`0x0142`](Elements/0x0142.md) | stop processing more rules | — |
-| [`0x0143`](Elements/0x0143.md) | do not search message for commercial or adult content | — |
+| [`0x0143`](Elements/0x0143.md) | Do not search message for commercial or adult content | — |
 | [`0x0144`](Elements/0x0144.md) | redirect it to *people or public group* | [AddressParameter](Parameters/AddressParameter.md) |
 | [`0x0145`](Elements/0x0145.md) | add *number* to relevance | [RelevanceParameter](Parameters/RelevanceParameter.md) |
 | [`0x0146`](Elements/0x0146.md) | have server reply using *a specific message* | [ServerReplyParameter](Parameters/ServerReplyParameter.md) |
@@ -903,24 +899,25 @@ Every version from Outlook 97 to 2024 defines both, and every rule it writes sta
 | [`0x014D`](Elements/0x014D.md) | have server reply using *a specific message* | [StringParameter](Parameters/StringParameter.md) |
 | [`0x014E`](Elements/0x014E.md) | notify me using a .NET notification | — |
 | [`0x014F`](Elements/0x014F.md) | display a Desktop Alert | — |
-| [`0x0150`](Elements/0x0150.md) | flag message with *a colored flag* (`RuleElementFlagColorAction`) | [FlagColorParameter](Parameters/FlagColorParameter.md) |
+| [`0x0150`](Elements/0x0150.md) | flag message with *a colored flag* | [FlagColorParameter](Parameters/FlagColorParameter.md) |
 | [`0x0151`](Elements/0x0151.md) | flag message for *follow up at this time* | [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) |
 | [`0x0152`](Elements/0x0152.md) | clear message's categories | — |
 | [`0x0153`](Elements/0x0153.md) | apply retention policy: *retention policy* | [RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md) |
 
 ### 7.5 Exceptions
 
-Every exception has the same parameter layout as its condition, and is defined in exactly the same versions (Outlook 97–2024). The conditions without an exception are:
+Every exception has the same parameter layout as its condition, and is defined in exactly the same versions. The conditions without an exception are:
 
 * `0x00E7` (Net Folders);
 * `0x00E9` ("from senders on my *Exception List*");
+* `0x00EA` (older form of junk senders), which no version defines ([§7.6](#76-identifiers-outside-the-tables));
 * `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*");
 * `0x00EC` ("containing adult content or from *Adult Content Senders*");
 * `0x00ED` ("with a relevance *in a specific range*");
 * `0x00EF` ("on this computer only");
 * `0x00F3` ("which is an *Alert E-mail*").
 
-Outlook shows an exception as its condition preceded by "except", for example "except if sent directly to me".
+Outlook words an exception as its condition after "except", for example "except if sent only to me" and "except if the subject contains *specific words*".
 
 | Exception | UI text | Condition |
 |---|---|---|
@@ -935,37 +932,37 @@ Outlook shows an exception as its condition preceded by "except", for example "e
 | `0x01FC` | except if it is flagged for *action* | [`0x00D0`](Elements/0x00D0.md) |
 | `0x01FE` | except if it is marked as *importance* | [`0x00D2`](Elements/0x00D2.md) |
 | `0x01FF` | except if it is marked as *sensitivity* | [`0x00D3`](Elements/0x00D3.md) |
-| `0x0203` | except if it is assigned to *category* category | [`0x00D7`](Elements/0x00D7.md) |
+| `0x0203` | except if assigned to *category* category | [`0x00D7`](Elements/0x00D7.md) |
 | `0x0208` | except if it is an automatic reply | [`0x00DC`](Elements/0x00DC.md) |
 | `0x020A` | except if it has an attachment | [`0x00DE`](Elements/0x00DE.md) |
-| `0x020B` | except if it has *selected properties* of documents or forms | [`0x00DF`](Elements/0x00DF.md) |
-| `0x020C` | except if it has a size *in a specific range* | [`0x00E0`](Elements/0x00E0.md) |
-| `0x020D` | except if it was received *in a specific date span* | [`0x00E1`](Elements/0x00E1.md) |
+| `0x020B` | except with *selected properties* of documents or forms | [`0x00DF`](Elements/0x00DF.md) |
+| `0x020C` | except with a size *in a specific range* | [`0x00E0`](Elements/0x00E0.md) |
+| `0x020D` | except if received *in a specific date span* | [`0x00E1`](Elements/0x00E1.md) |
 | `0x020E` | except where my name is in the Cc box | [`0x00E2`](Elements/0x00E2.md) |
-| `0x020F` | except where my name is in the To or Cc box | [`0x00E3`](Elements/0x00E3.md) |
+| `0x020F` | except if my name is in the To or Cc box | [`0x00E3`](Elements/0x00E3.md) |
 | `0x0210` | except if it uses the *form name* form | [`0x00E4`](Elements/0x00E4.md) |
-| `0x0211` | except if the recipient's address contains *specific words* | [`0x00E5`](Elements/0x00E5.md) |
-| `0x0212` | except if the sender's address contains *specific words* | [`0x00E6`](Elements/0x00E6.md) |
+| `0x0211` | except with *specific words* in the recipient's address | [`0x00E5`](Elements/0x00E5.md) |
+| `0x0212` | except with *specific words* in the sender's address | [`0x00E6`](Elements/0x00E6.md) |
 | `0x0213` | except if the message header contains *specific words* | [`0x00E8`](Elements/0x00E8.md) |
 | `0x0214` | except through the *specified* account | [`0x00EE`](Elements/0x00EE.md) |
 | `0x0215` | except if sender is in *specified* Address Book | [`0x00F0`](Elements/0x00F0.md) |
 | `0x0216` | except if it is a meeting invitation or update | [`0x00F1`](Elements/0x00F1.md) |
 | `0x0218` | except if it is of the *specific* form type (InfoPath) | [`0x00F4`](Elements/0x00F4.md) |
-| `0x0219` | except if from RSS feeds with *specified text* in the title | [`0x00F5`](Elements/0x00F5.md) |
-| `0x021A` | except if it is assigned to any category | [`0x00F6`](Elements/0x00F6.md) |
-| `0x021B` | except if from any RSS feed | [`0x00F7`](Elements/0x00F7.md) |
+| `0x0219` | except if it is from RSS Feeds with *specified text* in the title | [`0x00F5`](Elements/0x00F5.md) |
+| `0x021A` | except if assigned to any category | [`0x00F6`](Elements/0x00F6.md) |
+| `0x021B` | except if from any RSS Feed | [`0x00F7`](Elements/0x00F7.md) |
 
 ### 7.6 Identifiers outside the tables
 
 Some identifiers are handled by Outlook but aren't in any version's definition table, so no version can load a rule that contains them.
 
-**What Outlook 97's evaluator tests.** Outlook 97's rule evaluator has tests for four conditions, and their exceptions, that the wizard can't create: [`0x00D4`](Elements/0x00D4.md) (exception `0x0200`), [`0x00D5`](Elements/0x00D5.md) (exception `0x0201`), [`0x00DA`](Elements/0x00DA.md) (exception `0x0206`), [`0x00DB`](Elements/0x00DB.md) (exception `0x0207`). Their pages give the tests. A rule with one of them can't be loaded, so the tests never run.
+**Conditions without a definition.** The code that runs rules in Outlook 97 and in Outlook 2000–2003 tests four conditions, and their exceptions, that the wizard can't create: [`0x00D4`](Elements/0x00D4.md) (exception `0x0200`), [`0x00D5`](Elements/0x00D5.md) (exception `0x0201`), [`0x00DA`](Elements/0x00DA.md) (exception `0x0206`), [`0x00DB`](Elements/0x00DB.md) (exception `0x0207`). Outlook 2007–2024 and Microsoft 365 still test the last two. The conditions' pages give the tests. A rule with one of them can't be loaded, so the tests never run.
 
-None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them: it refuses the rules file with "has a bad format." ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and refuses to import such a file. Outlook 98 doesn't define them either. Run on files with `0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`, `0x00DD`, `0x0200`, `0x0201`, `0x0206`, `0x0207`, `0x0209` and `0x013D`, its Import Rules said "The file you are trying to import has an improper format. No rules were added." for each. It refused its own rules file with `0x00D4` too ([Storage §4](Storage.md#4-outlook-98s-rules-file)). Readers SHOULD still accept them.
+None of these IDs is in Outlook 97's definition table, so Outlook 97 can't load a file that contains them: it refuses the rules file with "has a bad format." ([Storage §3](Storage.md#3-outlook-97s-rules-file)) and refuses to import such a file. Outlook 98 doesn't define them either. Given files with `0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`, `0x00DD`, `0x0200`, `0x0201`, `0x0206`, `0x0207`, `0x0209` and `0x013D`, its Import Rules said "The file you are trying to import has an improper format. No rules were added." for each. It refused its own rules file with `0x00D4` too ([Storage §4](Storage.md#4-outlook-98s-rules-file)). Readers SHOULD still accept them.
 
 **Server rules and running.** When it builds server rules and runs rules, Outlook also handles a few identifiers that no definition table has, such as `0x0134` and `0x0135`. None of them can appear in a file Outlook loads ([Server rules §3](ServerRules.md#3-server-forms-of-elements)).
 
-**`0x00EA` (older form of junk senders)** is read as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") by Outlook 98–2024 ([§7.3](#73-conditions)). Any other unknown identifier makes the load fail ([§5.3](#53-element)).
+**`0x00EA` (older form of junk senders)** is read as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") by Outlook 98–2024 and Microsoft 365 ([§7.3](#73-conditions)). Any other unknown identifier makes the load fail ([§5.3](#53-element)).
 
 ### 7.7 Element definitions
 
@@ -976,29 +973,17 @@ Outlook keeps a *definition* for each element: its group, the layout of its para
 
 The rest is described in [Rules Wizard §1](RulesWizard.md#1-element-definitions).
 
-### 7.8 Element names and server support
-
-An earlier analysis of the format recorded, for each element in Outlook's definition tables, a name and whether the element makes a rule client-only.
-
-* The names are listed in [Decompilation §2.7](Decompilation.md#27-elements).
-* The client-only flags agree with the client-only entry on every element's page, and with the client-only flag of every Outlook 97 definition ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
-* The names are that analysis's own labels: `RuleElementUnknown0x64`, `0E7h` and `140h` are placeholders, and none of the 104 names is in the binaries of Outlook 97 (`RULESWIZ.DLL`), Outlook 2013–2024 or Microsoft 365. Outlook 98–2010 weren't searched.
-* The only Outlook Object Model name it recorded is `MarkAsTaskRuleAction` for `0x00D0` ("flagged for *action*").
-* Its names for the parameter classes and dialogs are in [Decompilation §2.9](Decompilation.md#29-parameters).
-
-The record covers every element in Outlook 2007's definition tables except `0x0190` ("apply this rule *after the message arrives*"). It has no row for `0x0153` ("apply retention policy: *retention policy*", added in Outlook 2010) or for the identifiers outside the tables ([§7.6](#76-identifiers-outside-the-tables)).
-
 ---
 
 ## 8. Parameters
 
 An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). The element's identifier alone decides their layout, so nothing in the file says which layout follows ([§1.3](#13-the-format-at-a-glance)). The parameter names are this document's.
 
-**Reserved.** Every parameter starts with a 4-byte **Reserved** field. Writers MUST write `0`; it is `0` in all 791 parameters observed. Every version from Outlook 97 to Microsoft 365 writes it as `0` and only reads it back, so no version studied gives it a meaning: it is reserved ([Decompilation §2.9](Decompilation.md#29-parameters)).
+**Reserved.** Every parameter starts with a 4-byte **Reserved** field. Writers MUST write `0`; it is `0` in every parameter read from the samples and the corpora. Every version from Outlook 97 to Microsoft 365 writes it as `0` and only reads it back, so no version studied gives it a meaning ([Decompilation §2.9](Decompilation.md#29-parameters)).
 
-**Strings.** A String parameter is UTF-16 from version 1000000 and ANSI below it, whatever the element (Outlook 2002–2013). String8 parameters are ANSI in every generation.
+**Strings.** A String parameter is UTF-16 from version 1000000 and ANSI below it, whatever the element (Outlook 2002–2024 and Microsoft 365). String8 parameters are ANSI in every generation.
 
-**Checked versions.** Outlook 2000 and 2002 read and write every parameter with these layouts. So do Outlook 2010, 2013, 2016, 2019, 2021 and 2024, checked field by field. Where a version changed which layout an element uses, the parameter's page says so.
+**Checked versions.** Every version studied reads and writes the parameters it defines with these layouts. Outlook 97 wrote its own samples back byte for byte, and the files that Outlook 98 and 2000 wrote when they were run have these layouts. The functions of Outlook 2002–2024 and Microsoft 365 that load and save rules were run on the samples ([Coverage](Coverage.md)). Where a version changed which layout an element uses, the parameter's page says so.
 
 **At a glance.** Each parameter has a page of its own ([Parameters](Parameters/README.md)), and each element's row in [§7](#7-elements) names its parameter.
 
@@ -1025,7 +1010,7 @@ An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). Th
 | [TemplateParameter](Parameters/TemplateParameter.md) | String | reply template |
 | [SoundParameter](Parameters/SoundParameter.md) | String | sound |
 | [ApplicationParameter](Parameters/ApplicationParameter.md) | String | application |
-| [StringParameter](Parameters/StringParameter.md) | String | RSS feed title, hidden server reply |
+| [StringParameter](Parameters/StringParameter.md) | String | RSS feed name, hidden server reply |
 | [MessageParameter](Parameters/MessageParameter.md) | String | alert message |
 | [FlagParameter](Parameters/FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" and "flagged for *action*" |
 | [DeferParameter](Parameters/DeferParameter.md) | `u32` | defer delivery |
@@ -1054,8 +1039,8 @@ The index lets versions with different stamp schemes compare versions. A stamp m
 
 * **Outlook 2002**, when loading, raises the index until its table entry is at least the low 24 bits. It raises both parts when it upgrades the rules ([§9.3](#93-upgrading-rules)), and uses the stamp at the index as the default format for Export Rules ([§9.4](#94-exporting-to-older-formats)). A store with no rules message yet starts with WriterVersion `0x000F4240` (stamp 1000000, index 0), so until Outlook has loaded a saved rules message, Export Rules writes the format of 970102 by default. That load raises the index in WriterVersion, but not in the rules' own VersionStamps ([§9.2](#92-a-rules-own-version)).
 * **Outlook 2003** does the same. A stamp it doesn't know, such as Outlook 2010's `0x140000`, gets index 7, whose table entry is `0`, so its default export then writes a G0s stream ([§3.5](#35-version-0-streams-g0s)). A new profile starts with WriterVersion `0x0010C8E0` (index 0) until the index is next set.
-* **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6. Otherwise it handles the word as Outlook 2003 does: when loading, it recomputes the index when the table entry is below the low 24 bits, the index is the position of an exact match or the table's length, 7, for an unknown stamp, and the entry at index 7 is `0`.
-* **Outlook 2010–2024** handle the word the same way, with a table that is one entry longer: an unknown stamp gets index 8, whose entry is `0`. Like Outlook 2003, they start a new profile at index 0, with WriterVersion `0x00140000`, and raise the index to 6 the next time they read the rules.
+* **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6. Otherwise it handles the word as Outlook 2003 does. When loading, it works out the index again if the table entry is below the low 24 bits. The new index is the position of an exact match, or 7, the table's length, for an unknown stamp. The entry at index 7 is `0`.
+* **Outlook 2010–2024 and Microsoft 365** handle the word the same way, with a table that is one entry longer: an unknown stamp gets index 8, whose entry is `0`. Like Outlook 2003, they start a new profile at index 0, with WriterVersion `0x00140000`, and raise the index to 6 the next time they read the rules.
 
 Observed WriterVersion values:
 
@@ -1074,15 +1059,15 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 **Which version a rule is read and written at.**
 
 * **Outlook 2002** uses the rule's stamp as it is when reading. When writing, it uses the older of the stream's version and the rule's.
-* **Outlook 2003–2024** use the rule's stamp for both reading and writing, except when exporting, which uses the target version. Rules newer than their own version stay unparsed ([§5.5](#55-rules-from-newer-versions)).
+* **Outlook 2003–2024 and Microsoft 365** use the rule's stamp for both reading and writing, except when exporting, which uses the target version. Rules newer than their own version stay unparsed ([§5.5](#55-rules-from-newer-versions)).
 
 **Which version a rule starts at.**
 
 * **Outlook 2002** gives a new rule the store's WriterVersion word ([§9.1](#91-version-words)). In a store with no rules message yet that word has index 0, so the rule counts as 970102, and still does after Outlook has saved and loaded it. Adding an element that needs 980413 or 1000000 to such a rule asks about earlier versions of Outlook, though the rule is already stamped 1000000. Outlook 2002 raises a rule's version when the user accepts a prompt that the rule needs a newer one, and when it upgrades all the rules ([§9.3](#93-upgrading-rules)).
 * **Outlook 2003** starts new rules at 970812 and raises them as Outlook 2002 does.
 * **Outlook 2007** starts new rules at 1000000 instead. The rule it creates itself gets 1200000 ([§4.3](#43-clearcategoriesrulecreated)). A rule below 980413 whose word condition has more than one word is raised to 980413.
-* **Outlook 2010** still starts new rules at 1000000. The Clear categories rule still gets 1200000. A rule rebuilt from a server rule gets the version its actions need: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
-* **Outlook 2013–2024** are the same as Outlook 2010, except that they no longer make the Clear categories rule.
+* **Outlook 2010** also starts new rules at 1000000, and gives the Clear categories rule 1200000. A rule rebuilt from a server rule gets the version its actions need: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
+* **Outlook 2013–2024 and Microsoft 365** are the same as Outlook 2010, except that they no longer make the Clear categories rule.
 
 **Outlook's own copy and exports.** The rules in the mailbox are loaded and saved in a different mode from Export Rules and Import Rules (Outlook 2002–2024 and Microsoft 365):
 
@@ -1090,7 +1075,7 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 * **Export Rules** writes those two fields only from version 1000000, and writes the target version as each rule's VersionStamp. It leaves out the rules the target version can't hold ([§9.4](#94-exporting-to-older-formats)).
 * **Import Rules** reads those two fields only from 1000000, and clears ServerRuleId. Outlook 2002's also puts the importing computer's ID in every "on this computer only" (`0x00EF`).
 * **An imported rule keeps its stamp** in Outlook 2002. A rule from an Outlook 97 file keeps 970102, and is written without the Flags field even in an export with a later stamp ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
-* **The `ClientRules` message of Outlook 2019, 2021, 2024 and Microsoft 365** ([Storage §1.1](Storage.md#11-the-clientrules-message)) uses a fourth mode. It writes like Outlook's own copy. When loading, it clears ServerRuleId, as Import Rules does, and keeps only the rules the Exchange server can't hold, in practice rules on sent messages.
+* **The `ClientRules` message of Outlook 2019–2024 and Microsoft 365** ([Storage §1.1](Storage.md#11-the-clientrules-message)) uses a fourth mode. It writes like Outlook's own copy. When loading, it clears ServerRuleId, as Import Rules does, and keeps only the rules the Exchange server can't hold, in practice rules on sent messages.
 
 So at the same G2 version, the mailbox copy and an export differ only in the rules' VersionStamps. The mailbox copy keeps each rule's own stamp (for example 1000000 for a new rule until it is upgraded), and an export writes the target stamp. So every exported sample has rule stamps equal to the header's, and the samples of the mailbox copy (`OwnCopy/`) also hold older ones: rules that Outlook 2007 took over from an Outlook 98 file are stamped 970812 under a header of 1200000.
 
@@ -1101,9 +1086,9 @@ Outlook doesn't move rules to its own version by itself.
 * **Outlook 2002** writes at most stamp 1000000. The Rules Wizard's Options dialog has a "Rules upgrade" section: "We recommend that you upgrade your rules for better performance, unless you also use a previous version of Outlook". Its "Upgrade Now" button is enabled only while the rules are older. After the user confirms, Outlook sets WriterVersion and every rule's VersionStamp to 1000000. Opening the Rules Wizard window on rules whose WriterVersion is below 1000000 also offers the upgrade: Yes upgrades, No keeps the rules as they are, and Cancel stops. A store with no rules is upgraded without asking. Both go by the stamp and not its index, so they leave rules stamped 1000000 with index 0 as they are ([§9.1](#91-version-words)).
 * **Outlook 2003**'s "Upgrade Now" raises WriterVersion and every rule's VersionStamp to 1100000, and **Outlook 2007**'s raises them in the same way.
 * **Outlook 2010**'s raises them to `0x140000`, and the button is enabled only while WriterVersion is below `0x140000`. The Options dialog's advice now reads "unless you also use Outlook 2002 or earlier".
-* **Outlook 2013–2024** are the same as Outlook 2010, so they never raise rules to `0x150000`.
+* **Outlook 2013–2024 and Microsoft 365** are the same as Outlook 2010, so they never raise rules to `0x150000`.
 
-**Rules below 1000000.** When the rules are below 1000000 and there are rules, Outlook 2007–2024 ask before going on, and on Yes raise them to their own stamp: Outlook 2007 to 1200000, and Outlook 2010–2016 to `0x140000`. Cancel fails the operation.
+**Rules below 1000000.** When there are rules and they are below 1000000, Outlook 2007–2024 and Microsoft 365 ask before going on. Yes raises them, to 1200000 in Outlook 2007 and to `0x140000` in later versions. Cancel fails the operation.
 
 * With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule named `#NET FOLDERS#`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
 * Outlook asks after loading the rules in three places:
@@ -1116,7 +1101,7 @@ Outlook doesn't move rules to its own version by itself.
 
 When Outlook exports to an older format, it omits every rule that contains an element the older format cannot represent. Rules are dropped whole, never partially. For example, `Outlook2007_RunScript_98.rwz`, `…_FlagForFollowUp_2000.rwz` and `…_DisplayDesktopAlert_98.rwz` all contain zero rules. As a result, parameters that only exist in G2 are always written as UTF-16 in practice.
 
-Outlook 2003 decides with a table of the version each element needs; every other element fits any version:
+Outlook decides with a table of the version each element needs. These are Outlook 2003's rows, with the ones Outlook 2007 and 2010 added. An element that isn't listed fits any version:
 
 | Version needed | Elements |
 |---|---|
@@ -1124,24 +1109,26 @@ Outlook 2003 decides with a table of the version each element needs; every other
 | 1000000 | `0x00EE`–`0x00F0`, `0x014B` ("run *a script*"), `0x014C` ("mark it as read"), `0x0214` ("except through the *specified* account") |
 | 1100000 | `0x00F1` ("which is a meeting invitation or update"), `0x00F3` ("which is an *Alert E-mail*"), `0x014F` ("display a Desktop Alert"), `0x0150` ("flag message with *a colored flag*"), `0x0216` ("except if it is a meeting invitation or update") |
 | 1200000 | `0x00F4`–`0x00F7`, `0x0151` ("flag message for *follow up at this time*"), `0x0152` ("clear message's categories"), `0x0218`–`0x021B` (Outlook 2007) |
-| `0x140000` | `0x0153` (Outlook 2010; otherwise the same as Outlook 2007's table). Outlook 2013's, 2016's, 2019's, 2021's and 2024's tables are the same as Outlook 2010's, except that they no longer list `0x00ED` and `0x0145` at 980413, so those two fit any version. |
+| `0x140000` | `0x0153` ("apply retention policy: *retention policy*") (Outlook 2010) |
+
+The tables of Outlook 2013–2024 and Microsoft 365 are the same as Outlook 2010's, except that they no longer list `0x00ED` and `0x0145` ("add *number* to relevance") at 980413, so those two fit any version.
 
 The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2003 only exports it for Outlook 2002 and later. Outlook 2000 itself decides differently ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). Outlook 2002 has the same table up to 1000000. It leaves out more than the table says, because of a bug: a rule at 1000000 with an element of the 980413 row isn't written to the Outlook 2000 format either ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). When saving at a lower version than a rule's own, Outlook 2003 leaves the rule out unless all its elements fit that version.
 
 **File types.**
 
 * **Outlook 2002**'s Export Rules offers three: "Rules Wizard rules (\*.rwz)" writes the stamp at WriterVersion's index ([§9.1](#91-version-words)), "Outlook 2000 Compatible Rules Wizard rules" writes 980413, and "Outlook 98 Compatible Rules Wizard rules" writes 970812.
-* **Outlook 2003–2024** offer four: "Rules Wizard rules (\*.rwz)", and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812). With an unknown WriterVersion, the first gives stamp 0, the G0s layout ([§3.5](#35-version-0-streams-g0s)).
-* **Outlook 2010–2024** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. Outlook 2010 still has the file-type names in its own `OUTLLIBR.DLL`. Where later versions keep them wasn't checked.
+* **Outlook 2003–2024 and Microsoft 365** offer four: "Rules Wizard rules (\*.rwz)", and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812). With an unknown WriterVersion, the first gives stamp 0, the G0s layout ([§3.5](#35-version-0-streams-g0s)).
+* **Outlook 2010–2024 and Microsoft 365** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. Outlook 2010 still has the file-type names in its own `OUTLLIBR.DLL`. Where later versions keep them wasn't checked.
 
-**Checking descriptions first.** In Outlook 2007–2024, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
+**Checking descriptions first.** In Outlook 2007–2024 and Microsoft 365, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
 
 ### 9.5 How Outlook 2000 chooses the stamp
 
 Outlook 2000 keeps a "save version" with its rules and writes that stamp, not its own. What follows was seen by running Outlook 2000 ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)), except where it says it was read from the code.
 
-* A new profile starts at 970812. Read from the code: when Outlook loads its own rules file, the save version becomes the file's stamp, or 970102 if that is lower.
-* Some rules need 980413: rules using an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. The runs made rules with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was read from the code.
+* A new profile starts at 970812. When Outlook loads its own rules file, the save version becomes the file's stamp, or 970102 if that is lower (read from the code).
+* Some rules need 980413: rules using an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was read from the code.
   * While the save version is below 980413, Outlook asks before the user makes one. For an element, it asks as soon as the action is ticked: "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions. … Are you sure you want to create this rule?". For several words, it asks when OK closes the dialog where they are typed: "You are creating a rule that searches for multiple words or phrases. If you create this rule you cannot use your rules with previous versions of Outlook. … Are you sure you want to create this rule?".
   * Yes makes the save version 980413 for good. It stays there when the rule is deleted. No to several words leaves the condition without a value.
 * Importing a file never lowers the save version. Importing one with a higher stamp asks first. For a file stamped 980413 it says "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions. … Do you want to import this rule?". For one stamped 980412 or 980414 it says "The Rules Wizard is trying to import a rule that will update your rules. If you import this rule, you may not be able use your rules with previous versions of Outlook. … Do you want to import this rule?". No imports nothing. A stamp of 1000000 is refused: "Could not import rules.  The rules were created with a later version."
@@ -1153,7 +1140,7 @@ That is why most streams written by Outlook 2000 carry 970812. In the samples, t
 
 Outlook 2002 and later replace the save version with WriterVersion ([§9.1](#91-version-words)) and each rule's own VersionStamp ([§9.2](#92-a-rules-own-version)). They keep the per-element version check: a rule is left out of an export to a version that can't hold its elements ([§9.4](#94-exporting-to-older-formats)), and an export at exactly 970812 writes at most one parameter per element.
 
-Outlook 2007 doesn't follow these rules when exporting: its exports "for Outlook 98" keep every word of a word condition as a separate parameter. Writers that target Outlook 97 or 98 SHOULD write at most one parameter per element, because those versions read only one ([§5.3](#53-element)).
+Outlook 2007's samples exported "for Outlook 98" have one word for a condition that has two words in the exports for later versions. Writers that target Outlook 97 or 98 SHOULD write at most one parameter per element, because those versions read only one ([§5.3](#53-element)).
 
 ---
 
@@ -1202,7 +1189,7 @@ if not G0:                                                          // §6
 
 String means String8 when `unicode` is false and StringW when it is true ([§2.2](#22-string)). Parameters check the version too: DocumentProperty's MatchIfMissing needs 970102 and FolderParameter's SecondaryStore needs 970718 ([§3.4](#34-version-dependent-fields)). Every stamped stream has the whole footer, including G0s, though Outlook's own reader only reads footer fields from 960723 on ([§6](#6-rulesfooter)). Outlook's own copy in the mailbox can give each rule a different version ([§9.2](#92-a-rules-own-version)).
 
-Readers SHOULD be lenient where Outlook is: treat any non-zero Enabled as enabled and any non-zero RunError as an error, accept any value in the [Unknown] fields, ignore `SPropValue.AlignPad` and `AdrEntry.Reserved1`, accept zero or one Reserved parameter on `0x00F7` ("from any RSS feed") and `0x021B` ("except if from any RSS feed"), and read `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*").
+Readers SHOULD be lenient where Outlook is: treat any non-zero Enabled as enabled and any non-zero RunError as an error, accept any value in the [Unknown] fields, ignore `SPropValue.AlignPad` and `AdrEntry.Reserved1`, accept zero or one Reserved parameter on `0x00F7` ("from any RSS Feed") and `0x021B` ("except if from any RSS Feed"), and read `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*").
 
 ### 10.2 Writing
 
@@ -1221,42 +1208,26 @@ To produce a stream that Outlook accepts:
 
 ## Appendix A. Open questions
 
-The details of each search are in [Decompilation notes](Decompilation.md#appendix-open-questions). None of these can be answered from the versions studied, and each says why.
+The details of each search are in [Decompilation notes](Decompilation.md#appendix-open-questions). None of these can be answered from the versions studied. Each item says why.
 
-1. **RulesHeader Unknown1–3 and the footer's Unknown.** Not answerable from the versions studied.
+1. **RulesHeader Unknown1–3 and the footer's Unknown.**
    * Outlook 97–2016 only preserve them (Outlook 2002 and later discard Unknown1).
    * Outlook 2007–2016 only load, save and copy them ([§4.2](#42-unknown13)).
    * Outlook 2019–2024 also only preserve Unknown2 and Unknown3, and keep the footer's Unknown as `0` or `1` ([§6](#6-rulesfooter)). Microsoft 365 is the same.
    * So no version studied writes a `1` it didn't read, and what wrote the `1`s reported in the mailbox copy is outside them: **[Inferred]** most likely a version after the Microsoft 365 build studied.
-2. **DocumentProperty Unknown1.** Not answerable from the versions studied. It is always `1`. Outlook 97–2016 write `1` in every record they create, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([FormParameter](Parameters/FormParameter.md)).
-3. **Rule Flags bits `0x1` and `0x2`.** Not answerable from the versions studied. Outlook 97–2024 and Microsoft 365 never set them.
-   * Outlook 2010–2024 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data;
-   * Outlook 2003–2024 forgive errors in single rules that have them;
-   * every version from 98 to 2024 clears all the flags when the user edits such a rule ([§5.2](#52-rule-flags)).
+2. **DocumentProperty Unknown1.** It is always `1`. Outlook 97–2016 write `1` in every record they create, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([FormParameter](Parameters/FormParameter.md)).
+3. **Rule Flags bits `0x1` and `0x2`.** Outlook 97–2024 and Microsoft 365 never set them.
+   * Outlook 2010–2024 and Microsoft 365 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data;
+   * Outlook 2003–2024 and Microsoft 365 forgive errors in single rules that have them;
+   * every version from Outlook 98 to Microsoft 365 clears all the flags when the user edits such a rule ([§5.2](#52-rule-flags)).
    * That supports the guess that they mark errors. But nothing studied writes them, so whatever sets them is outside the versions studied: **[Inferred]** a later Outlook or an Exchange client.
-4. **The second extra flag in each element definition.** Not answerable from the versions studied.
+4. **The second extra flag in each element definition.**
    * Outlook 97's definitions have two flags that Outlook 97, 98 and 2000 never use ([Decompilation §3.1](Decompilation.md#31-element-definitions)).
    * Outlook 97–2003 never read the second, and Outlook 2003 and later no longer keep it, so later versions can't use it either.
    * Outlook 2010 changes it for 41 elements, but that still has no effect, and Microsoft 365's records are the same as Outlook 2024's.
    * The first means "the wizard may offer this element" ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
-5. **Bit `0x1` of the rule-set mask** that Outlook 2003 added ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). Not answerable from the versions studied.
+5. **Bit `0x1` of the rule-set mask** that Outlook 2003 added ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
    * Outlook 2003 and 2007 never use it, and the Out of Office rules don't explain it ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
    * Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them.
-   * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, and Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't have them either.
+   * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, and Outlook 2013–2024 and Microsoft 365 don't have them either.
    * So the only versions that have the bit never use it.
-
-## Appendix B. Corrections to earlier notes
-
-`docs/RWZ Format.docx` contains earlier experimental notes on the format. Where they disagree with this document, this document has been checked against the samples and takes precedence.
-
-* **0x0064 "unknown element".** It is "For each *message*" ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
-
-These items in `docs/RWZ Format.docx` contradict the sample corpus:
-
-* **"Extended" field.** This is NumberOfParameters ([§5.3](#53-element)). It can be 2 or more for word lists.
-* **"Separator" / "Padding" / "Class Name" in the rule header.** These are the MFC object tag and the class schema of the next element ([§2.5](#25-object-tag)). They are part of each element's encoding.
-* **"Unknown3 MUST NOT be present in Outlook 2000 and earlier."** That field is the rule's Flags, which G1 (Outlook 98/2000) has.
-* **"Unknown8 always one … Unknown4–6 unknown."** Unknown7 (PromptToConvertInboxAssistantRules) is also always `1`, and Unknown4–6 are ClearCategoriesRuleCreated, ServerRulesOutOfDate and ServerUpdateMode, which follow the writer ([§4.7](#47-values-written-by-each-version)).
-* **Fixed property IDs `0x8222`–`0x823A` for document properties.** Observed IDs differ because they are named-property mappings ([FormParameter](Parameters/FormParameter.md)).
-* **PropertyValueArray "Unknown, always zero".** It is `ADRENTRY.ulReserved1`, and is usually non-zero garbage ([AddressParameter](Parameters/AddressParameter.md)).
-* **Signature (VersionStamp) format "major × 100000 + minor/build".** Only true for stamps 1000000–1200000 ([§3.3](#33-version-stamps)).

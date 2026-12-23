@@ -1,6 +1,6 @@
 # Parameters
 
-One page for each kind of parameter Outlook keeps apart. A parameter can serve several elements, so each page lists the elements that use it. Some share a layout: WordParameter, CategoryParameter, TemplateParameter, MessageParameter, SoundParameter, ApplicationParameter and StringParameter are each one String. Every page has the same sections, in this order:
+There is one page for each kind of parameter that Outlook keeps apart. Several elements can use the same kind, so each page lists the elements that use it. Some kinds have the same layout. WordParameter, CategoryParameter, SendersListParameter, AlertParameter, TemplateParameter, MessageParameter, SoundParameter, ApplicationParameter and StringParameter are each one String. Every page has the same sections, in this order:
 
 1. **A summary table:** the elements that use it, its fields after Reserved, and its name in this library.
 2. **Layout:** its fields after the Reserved field ([Rules §8](../Rules.md#8-parameters)), and what the values mean.
@@ -33,7 +33,7 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [TemplateParameter](TemplateParameter.md) | String | reply template |
 | [SoundParameter](SoundParameter.md) | String | sound |
 | [ApplicationParameter](ApplicationParameter.md) | String | application |
-| [StringParameter](StringParameter.md) | String | RSS feed title, hidden server reply |
+| [StringParameter](StringParameter.md) | String | RSS feed name, hidden server reply |
 | [MessageParameter](MessageParameter.md) | String | alert message |
 | [FlagParameter](FlagParameter.md) | Days, String, IsCondition | "flag message for *action in a number of days*" and "flagged for *action*" |
 | [DeferParameter](DeferParameter.md) | `u32` | defer delivery |

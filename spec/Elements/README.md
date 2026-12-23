@@ -72,9 +72,9 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x00F1`](0x00F1.md) | which is a meeting invitation or update | `0x0216` | — |
 | [`0x00F3`](0x00F3.md) | which is an *Alert E-mail* | — | [AlertParameter](../Parameters/AlertParameter.md) |
 | [`0x00F4`](0x00F4.md) | of the *specific* form type (InfoPath) | `0x0218` | [FormTypeParameter](../Parameters/FormTypeParameter.md) |
-| [`0x00F5`](0x00F5.md) | from RSS feeds with *specified text* in the title | `0x0219` | [StringParameter](../Parameters/StringParameter.md) |
+| [`0x00F5`](0x00F5.md) | from RSS Feeds with *specified text* in the title | `0x0219` | [StringParameter](../Parameters/StringParameter.md) |
 | [`0x00F6`](0x00F6.md) | assigned to any category | `0x021A` | — |
-| [`0x00F7`](0x00F7.md) | from any RSS feed | `0x021B` | — |
+| [`0x00F7`](0x00F7.md) | from any RSS Feed | `0x021B` | — |
 
 ## Actions
 
@@ -86,7 +86,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x012F`](0x012F.md) | reply using *a specific template* | — | [TemplateParameter](../Parameters/TemplateParameter.md) |
 | [`0x0130`](0x0130.md) | display *a specific message* in the New Item Alert window ("notify me using …" in Outlook 97–2002) | — | [MessageParameter](../Parameters/MessageParameter.md) |
 | [`0x0131`](0x0131.md) | flag message for *action in a number of days* | — | [FlagParameter](../Parameters/FlagParameter.md) |
-| [`0x0132`](0x0132.md) | clear the Message flag | — | — |
+| [`0x0132`](0x0132.md) | clear the Message Flag | — | — |
 | [`0x0133`](0x0133.md) | assign it to the *category* category | — | [CategoryParameter](../Parameters/CategoryParameter.md) |
 | [`0x0136`](0x0136.md) | play *a sound* | — | [SoundParameter](../Parameters/SoundParameter.md) |
 | [`0x0137`](0x0137.md) | mark it as *importance* | — | [ImportanceParameter](../Parameters/ImportanceParameter.md) |
@@ -100,7 +100,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x0140`](0x0140.md) | *none* | — | — |
 | [`0x0141`](0x0141.md) | *none* (Net Folders) | — | — |
 | [`0x0142`](0x0142.md) | stop processing more rules | — | — |
-| [`0x0143`](0x0143.md) | do not search message for commercial or adult content | — | — |
+| [`0x0143`](0x0143.md) | Do not search message for commercial or adult content | — | — |
 | [`0x0144`](0x0144.md) | redirect it to *people or public group* | — | [AddressParameter](../Parameters/AddressParameter.md) |
 | [`0x0145`](0x0145.md) | add *number* to relevance | — | [RelevanceParameter](../Parameters/RelevanceParameter.md) |
 | [`0x0146`](0x0146.md) | have server reply using *a specific message* | — | [ServerReplyParameter](../Parameters/ServerReplyParameter.md) |
@@ -113,7 +113,7 @@ Statements read from Outlook's code give no addresses; those are in the decompil
 | [`0x014D`](0x014D.md) | have server reply using *a specific message* | — | [StringParameter](../Parameters/StringParameter.md) |
 | [`0x014E`](0x014E.md) | notify me using a .NET notification | — | — |
 | [`0x014F`](0x014F.md) | display a Desktop Alert | — | — |
-| [`0x0150`](0x0150.md) | flag message with *a colored flag* (`RuleElementFlagColorAction`) | — | [FlagColorParameter](../Parameters/FlagColorParameter.md) |
+| [`0x0150`](0x0150.md) | flag message with *a colored flag* | — | [FlagColorParameter](../Parameters/FlagColorParameter.md) |
 | [`0x0151`](0x0151.md) | flag message for *follow up at this time* | — | [FlagForFollowUpParameter](../Parameters/FlagForFollowUpParameter.md) |
 | [`0x0152`](0x0152.md) | clear message's categories | — | — |
 | [`0x0153`](0x0153.md) | apply retention policy: *retention policy* | — | [RetentionPolicyParameter](../Parameters/RetentionPolicyParameter.md) |

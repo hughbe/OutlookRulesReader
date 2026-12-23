@@ -2,7 +2,7 @@
 
 This document describes how Outlook shares rules with an Exchange server: which rules it uploads, what the server copy looks like, how the server hands work back to Outlook, and how Outlook reads server rules back into its own rules. It is a companion to the [file format specification](Rules.md). How Outlook runs rules itself is in [Running rules](Running.md).
 
-As in the format specification, a statement about an Outlook version was read from that version's code, and the addresses are in [Decompilation notes](Decompilation.md).
+Unless the text says that a version was run, a statement about it was read from its code. The addresses and the tests are in [Decompilation notes](Decompilation.md).
 
 ## Contents
 
@@ -16,6 +16,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [2.6 When the server can't be reached](#26-when-the-server-cant-be-reached)
 * [3. Server forms of elements](#3-server-forms-of-elements)
 * [4. Client-only parts and deferred actions](#4-client-only-parts-and-deferred-actions)
+  * [Running deferred actions](#running-deferred-actions)
 * [5. Reading server rules back](#5-reading-server-rules-back)
 * [6. Client and server rules conflict](#6-client-and-server-rules-conflict)
 * [7. Inbox Assistant and Out of Office rules](#7-inbox-assistant-and-out-of-office-rules)
@@ -29,36 +30,52 @@ A rule can run on the Exchange server only if all three of these hold (Outlook 9
 * none of its elements is client-only ([Rules Wizard §1](RulesWizard.md#1-element-definitions)); and
 * it doesn't run "after I send the message" (event flag `0x4`).
 
-Otherwise Outlook 97 warns that the rule "is a client-only rule, and will process only when Outlook is running". Such a rule still goes to the server, which hands each message it matches back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 already does this, and so does every later version. Outlook 97 doesn't upload a rule that is turned off, or one that runs "after I send the message" ([§2](#2-uploading-rules)). Outlook 2003 and later use the same three tests to decide which rules the server can run entirely by itself ([Running §2](Running.md#2-processing-the-rules)).
+Otherwise Outlook 97 warns that the rule "is a client-only rule, and will process only when Outlook is running".
 
-Outlook 98's wizard, when run, gave a shorter warning: "This rule, "*name*,' is a client-only rule, and will process only when Outlook is running." It warned for every rule for sent messages, and for a rule for received messages with an element that its definitions mark client-only ([Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule)). A rule with no action got the warning too ([Rules Wizard §12.6](RulesWizard.md#126-values-that-arent-set-and-rules-with-no-action)). The text closes the quote around the name with a single quote ([Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)). With Personal Folders as the profile's default store, it also warned for every rule that moves or copies to a folder in Personal Folders, whatever its conditions, and not for a rule whose only actions were "delete it", "forward it to" or "stop processing more rules". With the mailbox as the default store, a move or copy to a folder in the mailbox got no warning ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+In Outlook 97 and every later version, such a rule still goes to the server, which hands each message it matches back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 doesn't upload a rule that is turned off, or one that runs "after I send the message" ([§2](#2-uploading-rules)).
+
+Outlook 2003 and later use the same three tests to decide which rules the server can run entirely by itself ([Running §2](Running.md#2-processing-the-rules)).
+
+Running Outlook 98 showed that its wizard gives a shorter warning: "This rule, "*name*,' is a client-only rule, and will process only when Outlook is running." The text closes the quote around the name with a single quote ([Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)). The wizard warned for:
+
+* every rule for sent messages;
+* a rule for received messages with an element that its definitions mark client-only ([Rules Wizard §12.2](RulesWizard.md#122-finishing-a-rule));
+* a rule with no action ([Rules Wizard §12.6](RulesWizard.md#126-values-that-arent-set-and-rules-with-no-action));
+* with Personal Folders as the profile's default store, every rule that moves or copies to a folder in Personal Folders, whatever its conditions.
+
+With Personal Folders as the default store, a rule whose only actions were "delete it", "forward it to" or "stop processing more rules" got no warning. With the mailbox as the default store, a move or copy to a folder in the mailbox got none ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 
 ## 2. Uploading rules
 
 Outlook writes each rule to the Inbox's server rules table as a MAPI rule ([MS-OXORULE](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule)) with these properties (Outlook 98):
 
-* `PR_RULE_SEQUENCE`, from a running counter;
-* `PR_RULE_STATE`, with `ST_EXIT_LEVEL` added when the rule stops processing;
-* `PR_RULE_CONDITION` and `PR_RULE_ACTIONS` ([§3](#3-server-forms-of-elements));
-* `PR_RULE_PROVIDER`, `PR_RULE_LEVEL` and `PR_RULE_NAME`;
-* `PR_RULE_PROVIDER_DATA`, laid out as in [§2.1](#21-provider-data).
+* `PR_RULE_SEQUENCE` (`0x66760003`), from a running counter;
+* `PR_RULE_STATE` (`0x66770003`), with `ST_EXIT_LEVEL` added when the rule stops processing;
+* `PR_RULE_CONDITION` (`0x667900FD`) and `PR_RULE_ACTIONS` (`0x668000FE`) ([§3](#3-server-forms-of-elements));
+* `PR_RULE_PROVIDER` (`0x6681001E`), `PR_RULE_LEVEL` (`0x66830003`) and `PR_RULE_NAME` (`0x6682001E`);
+* `PR_RULE_PROVIDER_DATA` (`0x66840102`), laid out as in [§2.1](#21-provider-data).
 
 Running Outlook 97's Rules Wizard showed how it uploads:
 
-* **Where.** Only to an Exchange mailbox: the first message store in the profile whose `PR_MDB_PROVIDER` is Exchange's private store (`{5494A1C0-297F-101B-A587-08002B2A2517}`). The mailbox must also have a Deferred Action Folder (`PR_IPM_DAF_ENTRYID`).
+* **Where.** Only to an Exchange mailbox: the first message store in the profile whose `PR_MDB_PROVIDER` (`0x34140102`) is Exchange's private store (`{5494A1C0-297F-101B-A587-08002B2A2517}`). The mailbox must also have a Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`).
 * **When.** Only the Rules Wizard window and Create Rule upload, and only if ServerUpdateMode isn't `0`:
   * when the window opens, if ServerRulesOutOfDate is set and updates are automatic;
-  * when the user clicks OK after changing the rules and updates are automatic (the rules are uploaded, then saved). Outlook doesn't compare a rule with the server's copy: any change in the window, such as an import that changes only a rule's date flags, uploads every rule again;
+  * when the user clicks OK after changing the rules and updates are automatic. The rules are uploaded, then saved. Outlook doesn't compare a rule with the server's copy, so any change in the window, such as an import that changes only a rule's date flags, uploads every rule again;
   * when the user clicks Update Now;
   * after Create Rule makes a rule, if updates are automatic ([§2.4](#24-keeping-the-server-up-to-date), [Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)).
 
   Nothing in the Rules Wizard uploads when Outlook starts.
-* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone. It removes them by position: row 0, then row 1, and so on, until the position reaches the number of rows, with the table opened once. So it removes them all only if the table keeps its rows while it is open, which it did when run against such a table. MS-OXCTABL says tables are dynamic; whether Exchange 5.0's rules table dropped a removed row at once wasn't checked.
-* **Code page.** The Exchange client sends the rule's strings, such as `PR_RULE_NAME` and the words of a condition, as `PtypString8` in the computer's ANSI code page, and tells the server that code page when it connects. On Japanese Windows (code page 932), a rule named 経理報告 with 「経理報告書」 in the subject reached the server as 932 bytes. A server reading them as 932 kept the name and words and ran the rule on mail with 「経理報告書」について in the subject.
+* **Old rules.** It first removes every server rule whose `PR_RULE_PROVIDER` is `RuleOrganizer` (the whole name, ignoring case), one at a time. Other providers' rules, including the Inbox Assistant's, are left alone.
+  * It opens the table once and removes the rules by position: row 0, then row 1, and so on, until the position reaches the number of rows. So it removes them all only if the table keeps its rows while it is open. It did so when run against such a table. Against a table that dropped each removed row at once, it removed the first and third of three rules ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+  * MS-OXCTABL says tables are dynamic. Whether Exchange 5.0's rules table dropped a removed row at once wasn't checked.
+* **Code page.** The Exchange client sends the rule's strings, such as `PR_RULE_NAME` and the words of a condition, as `PtypString8` in the computer's ANSI code page, and tells the server that code page when it connects. This was run with Japanese Windows' code page, 932, and a rule named 経理報告 that looks for 「経理報告書」 in the subject. The name and the words reached the server as bytes of code page 932. A server that read them as 932 kept the name and words, and ran the rule on mail with 「経理報告書」について in the subject.
 * **Which rules.** It skips rules that are turned off and rules that run "after I send the message": rules whose `0x0190` flags have `0x4` without `0x1`. Each other rule is added with a change of its own.
-* **Properties.** `PR_RULE_SEQUENCE` numbers the uploaded rules in their order in the file, from a count that starts at `0` when Outlook starts and is never reset. So the first upload of a session numbers them from `0`, and each later upload carries on where the last stopped, whether from the same window or after the window was closed and opened again. `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it". `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
-* **Its condition and actions** are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
-* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it in the profile section that holds its rules, as the profile GUID (`0x60020048`), with "show rules for all profiles" (`0x6001000B`) set to true; later uploads read it back. It keeps the GUID, as 32 uppercase hex digits of its 16 bytes in order, in the part of Outlook 97 that handles deferred action messages, which uses it to tell this profile's messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 never adds it to a provider name itself.
+* **Properties.**
+  * `PR_RULE_SEQUENCE` numbers the uploaded rules in their order in the file. The count starts at `0` when Outlook starts and is never reset. So the first upload of a session numbers the rules from `0`, and each later upload carries on where the last one stopped, whether it comes from the same window or from one opened later.
+  * `PR_RULE_STATE` is `ST_ENABLED`, with `ST_EXIT_LEVEL` for a rule with "delete it".
+  * `PR_RULE_PROVIDER` is `RuleOrganizer`, `PR_RULE_LEVEL` is `0` and `PR_RULE_NAME` is the rule's name.
+* **Condition and actions.** Their server forms are in [§3](#3-server-forms-of-elements). A rule with a client-only element, or with no action the server can take, is handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)).
+* **The profile.** On its first upload, Outlook 97 creates a GUID and stores it as the profile GUID (`0x60020048`) in the profile section that holds its rules. It also sets "show rules for all profiles" (`0x6001000B`) there to true. Later uploads read the GUID back. Outlook 97 uses the GUID, as 32 uppercase hex digits of its 16 bytes in order, to tell this profile's deferred action messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). It never adds the GUID to a provider name itself.
 
 Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
 
@@ -67,42 +84,63 @@ Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rul
 * **Other providers.** The rules of the providers `Example Client` and `MSFT:TDX OOF Rules` stayed on the server as they were.
 * **Properties.** `PR_RULE_PROVIDER` was `RuleOrganizer`. `PR_RULE_STATE` was `ST_ENABLED`, with `ST_EXIT_LEVEL` added for "delete it" and for "stop processing more rules".
 * **Provider data.** Version `1` with no rule after it, for a rule the server runs by itself, and `970812` followed by the rule, for a rule handed back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). The timestamp at offset 8 was the time of the upload, the same as the own copy's footer Timestamp.
-* **Old rules.** Outlook 98 removes them by position, as Outlook 97 does. Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice. Against a server whose table kept its rows while it was open, it removed them all, and each rule was there once ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). Which of the two Exchange 5.5 did isn't known ([§7](#7-inbox-assistant-and-out-of-office-rules)).
-* **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). It was there also when nothing else had been uploaded, with Manually. Its `PR_RULE_STATE` was `ST_EXIT_LEVEL` without `ST_ENABLED`, its restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, and its one action `OP_DEFER_ACTION` with the byte `"1"`. Its provider data was version `970812` with the rule after it. Which step writes it wasn't found.
+* **Old rules.** Outlook 98 removes them by position, as Outlook 97 does ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
+  * Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice.
+  * Against a server whose table kept its rows while it was open, it removed them all, and each rule was there once.
+  * Which of the two Exchange 5.5 did isn't known ([§7](#7-inbox-assistant-and-out-of-office-rules)).
+* **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With Manually, it was there even when nothing else had been uploaded. Which step writes it wasn't found. The row had:
+  * the state `ST_EXIT_LEVEL` without `ST_ENABLED`;
+  * the restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` (`0x0037001E`) for `#NET FOLDERS#`;
+  * one action, `OP_DEFER_ACTION` with the byte `"1"`;
+  * provider data of version `970812` with the rule after it.
 
-Running the functions of Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 that write the rules to the server showed ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)):
+Outlook 2000 uploads its rules with the same function as Outlook 98 ([§2.6](#26-when-the-server-cant-be-reached)). The elements it adds are in [§3](#3-server-forms-of-elements).
+
+Running the functions of Outlook 2002–2024 and Microsoft 365 that write the rules to the server showed ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)):
 
 * **Which rules.** A rule that runs only on sent messages isn't uploaded. A rule that is turned off isn't uploaded by Outlook 2002 to 2019. Outlook 2021, 2024 and Microsoft 365 upload it with `PR_RULE_STATE` `0`.
 * **A rule the server can run by itself** has provider `RuleOrganizer` and provider data version `1`. The row holds no copy of Outlook's rule, only its restriction and actions.
 * **Any other rule** has provider `RuleOrganizer2` for a rule of version 1000000 or later, and its own version in the provider data. Its one action is `OP_DEFER_ACTION`, whose data is the whole rule. The restriction still has every condition with a server form.
 * **`PR_RULE_STATE`** is `ST_ENABLED`, with `ST_EXIT_LEVEL` for "delete it", "stop processing more rules" and, in Outlook 2002 to 2007, the Net Folders condition (`0x00E7`).
-* In Outlook 2019 and later, the rule in the deferred action has ServerRule `0`. Outlook 2002 to 2016 write `1`.
+* **ServerRule** in the deferred action's copy of the rule is `1` in Outlook 2002 to 2016, and `0` in Outlook 2019 and later.
 
-In Outlook 2007 and 2010, a rule the server refuses gets a second try (read from the code). Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one, and then sends the refused rule again ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). If it is refused again, Outlook turns it off. Outlook 2013 and 2016, which no longer make that rule, turn a refused rule off at once and go on with the next one ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element), [§11.10](Decompilation.md#1110-evidence-for-each-element)). Outlook 2019, 2021, 2024 and Microsoft 365 have no second try either ([§2.5](#25-writing-the-rules-in-one-batch)).
+**When the server refuses a rule:**
+
+* **Outlook 2007 and 2010** try a second time. Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one, and then sends the refused rule again. If the server refuses it again, Outlook turns it off. This was read from the code ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)).
+* **Outlook 2013 and 2016** no longer make the "Clear categories on mail" rule. They turn a refused rule off at once and go on with the next one ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element), [§11.10](Decompilation.md#1110-evidence-for-each-element)).
+* **Outlook 2019–2024 and Microsoft 365** have no second try either ([§2.5](#25-writing-the-rules-in-one-batch)).
+
+What Outlook 97 and 98 do is in [§2.3](#23-recording-the-upload).
 
 ### 2.1 Provider data
 
 | Offset | Size | Field |
 |---|---|---|
-| `0x00` | 4 | Version: `1` when no rule follows. Otherwise `2` from Outlook 97, or the version the serialized rule that follows was written with: `970812` from Outlook 98, the rule's own stamp (for example `1000000`) from Outlook 2002. |
+| `0x00` | 4 | Version. `1` when the server rule holds no copy of Outlook's rule. Otherwise the version the copy was written with: `2` from Outlook 97, `970812` from Outlook 98, and from Outlook 2002 the rule's own version stamp (for example `1000000`). |
 | `0x04` | 4 | `0` before Outlook 2002. From Outlook 2002, the rule's ServerRuleId ([Rules §5.1](Rules.md#51-ruleheader)). |
 | `0x08` | 8 | A timestamp (OLE date). When Outlook 97's Rules Wizard window uploads on OK, it writes the time of that save, the same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)). |
-| `0x10` | variable | Versions other than 1 only: the whole rule serialized in this file format (a RuleHeader and its elements, [Rules §5](Rules.md#5-rule)), in the layout of that version. Outlook 97, 98 and 2000 embed it when the rule has parts the server can't run. Outlook 2002 does so only for a rule below version 1000000; for later ones the whole rule is in the deferred action's data ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97's is the rule as in its exports, starting with its RuleHeader, with the class descriptor before the first element ([Rules §2.5](Rules.md#25-object-tag)). The property's size is `0x18` + the rule's length, so 8 zero bytes follow the rule. |
-| `0x18` | 4 | Version 1 only, when the rule's Flags are non-zero: the Flags. The property is then `0x1C` bytes; otherwise `0x18`. |
+| `0x10` | variable | Versions other than `1` only: the whole rule serialized in this file format (a RuleHeader and its elements, [Rules §5](Rules.md#5-rule)), in the layout of that version. Which rules have it is below. |
+| `0x18` | 4 | The rule's Flags, only when they are non-zero and no rule is embedded at `0x10`. The property is then `0x1C` bytes. |
 
-From Outlook 2002, offset 0 holds the rule's own version stamp. Outlook 2002's provider data for a rule of version 1000000 or later ends after the timestamp (`0x10` bytes), or is `0x1C` bytes with the rule's Flags at `0x18` when they are non-zero. Outlook 2002 sends `PR_RULE_ID` when it knows it.
+* **Version `1`.** The property is `0x18` bytes, or `0x1C` with the Flags.
+* **Outlook 97, 98 and 2000** embed the rule at `0x10` when it has parts the server can't run. Outlook 97's is the rule as in its exports, starting with its RuleHeader, with the class descriptor before the first element ([Rules §2.5](Rules.md#25-object-tag)). The property's size is `0x18` + the rule's length, so 8 zero bytes follow the rule.
+* **Outlook 2002** embeds only a rule below version 1000000. For a rule of a later version, the whole rule is in the deferred action's data ([§4](#4-client-only-parts-and-deferred-actions)). The provider data then ends after the timestamp (`0x10` bytes), or is `0x1C` bytes with the Flags. Outlook 2002 also sends `PR_RULE_ID` (`0x66740014`) when it knows it.
 
 ### 2.2 Provider name
 
-`PR_RULE_PROVIDER` is `RuleOrganizer`, followed by `2` when the rule's version is 1000000 or later (Outlook 2002–2024). For "on this computer only" (`0x00EF`), the GUID of that condition follows as 32 uppercase hex digits ([ProfileStampParameter](Parameters/ProfileStampParameter.md)). When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID. The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
+`PR_RULE_PROVIDER` is `RuleOrganizer`. From Outlook 2002, `2` follows when the rule's version is 1000000 or later. When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID.
 
-A rule with "on this computer only" ([ProfileStampParameter](Parameters/ProfileStampParameter.md)) carries the computer's ID to the server:
+The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 
-* **Outlook 2002**: when it uploads such a rule to Exchange, it appends this GUID to the rule's `PR_RULE_PROVIDER` as 32 uppercase hex digits. A deferred action from that rule is then handled only on the machine whose ID matches ([§4](#4-client-only-parts-and-deferred-actions)).
-* **Outlook 2003**: the Exchange store provider uses this computer's ID to pick out its rules in Cached Exchange Mode ([Running §1.1](Running.md#11-cached-exchange-mode)).
-* **Outlook 2007–2024** build the provider name in the same way: `RuleOrganizer`, then `2` if the rule's version is 1000000 or later, then the GUID as 32 hex digits. Outlook 2010's rules list marks a rule whose GUID isn't this computer's.
-* In a run of Outlook 2002 to Microsoft 365, a rule with "on this computer only" had `RuleOrganizer2` and the 32 digits. When the condition's GUID was all zeros, as in a rule imported before Outlook had made the computer's ID, the provider was `RuleOrganizer2` alone ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
-* Outlook 2007 still exports `HrGetRulesMachineID`, which gives this computer's ID to other components. Outlook 2010 no longer does (its only rules export is `HrImportRules`), and Outlook 2013–2024 and Microsoft 365 export no rules functions at all.
+A rule with "on this computer only" (`0x00EF`) carries the computer's ID to the server. From Outlook 2002, the GUID of that condition ([ProfileStampParameter](Parameters/ProfileStampParameter.md)) follows the name as 32 uppercase hex digits. In a run of Outlook 2002 to Microsoft 365, such a rule had `RuleOrganizer2` and the 32 digits. When the condition's GUID was all zeros, as in a rule imported before Outlook had made the computer's ID, the provider was `RuleOrganizer2` alone ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+What each version uses the ID for:
+
+* **Outlook 2002** handles a deferred action from such a rule only on the machine whose ID matches ([§4](#4-client-only-parts-and-deferred-actions)).
+* **Outlook 2003**'s Exchange store provider uses this computer's ID to pick out its rules in Cached Exchange Mode ([Running §1.1](Running.md#11-cached-exchange-mode)).
+* **Outlook 2007** still exports `HrGetRulesMachineID`, which gives this computer's ID to other components.
+* **Outlook 2010** no longer exports it. Its only rules export is `HrImportRules`. Its rules list marks a rule whose GUID isn't this computer's.
+* **Outlook 2013–2024 and Microsoft 365** export no rules functions at all.
 
 ### 2.3 Recording the upload
 
@@ -112,30 +150,37 @@ After writing a rule, Outlook sets its ServerRule field, and its ServerRuleId wh
 * The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). In the run, the mailbox and Personal Folders were both in the profile and neither was the default store. Outlook opened on Public Folders, the first store, and OK with "sent directly to me, delete it" failed to upload. Both rules in the rules file were saved turned off, with ServerRulesOutOfDate `0`.
 * Outlook 98 also deactivates the rules that failed to upload, and shows the same message as Outlook 97. A rule with only the hidden action `0x0140`, loaded from a file, can't be uploaded, so it gets this message and is turned off ([`0x0140`](Elements/0x0140.md)).
 
-**ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 writes the rule into `PR_RULE_PROVIDER_DATA` and writes `PR_RULE_STATE` and the other server-rule properties through MAPI, then sets this field to `1`. It is cleared again if saving fails or the server rules are reset. Every later version, up to Outlook 2013, reads and writes the field in the same place, and changes it only in the code for server rules:
+**ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 writes the rule into `PR_RULE_PROVIDER_DATA`, writes `PR_RULE_STATE` and the other server-rule properties through MAPI, and then sets this field to `1`. It clears the field again if saving fails or the server rules are reset. Every later version, up to Outlook 2024, reads and writes the field in the same place, and changes it only in the code for server rules:
 
 * it sets `1` once a rule's server copy has been written;
 * it sets `0` when that fails, or when the rule isn't uploaded, for example because its version is newer than Outlook's own;
 * it resets every rule to `0` before the server rules are rebuilt;
 * from Outlook 2000, it sets `1` on a rule it rebuilds from a server rule ([§5](#5-reading-server-rules-back)). Outlook 2000 also enables the rule there when the server rule is enabled, and Outlook 2002 does so for rules it didn't create.
 
-Outlook 2003 also reads the field in one other place. When the junk-mail options or the Download Options dialog save their own special rule, Outlook keeps the stored rule unchanged if its ServerRule and Enabled match the new one. Otherwise it replaces the rule and marks the rules as changed.
+Outlook 2003 also reads the field in one other place. When the junk-mail options or the Download Options dialog save their own special rule, Outlook keeps the stored rule unchanged if its ServerRule and Enabled match the new rule's. Otherwise it replaces the rule and marks the rules as changed.
 
 **ServerRuleId** ([Rules §5.1](Rules.md#51-ruleheader)).
 
-* When Outlook 2002 first saves a rule to the server, it gives it the next number from a counter. The counter isn't stored anywhere: when Outlook reads the server's rules, it sets the counter to the highest ID found at offset 4 of their provider data ([§2](#2-uploading-rules)). Outlook stores the number at that offset of the rule's own `PR_RULE_PROVIDER_DATA` too, and uses it to match local rules with server rules. Importing a rules file clears it.
-* Outlook 2003–2013 work the same way: a rule with ServerRuleId `0` gets the next number when its server rule is built, importing clears the field, and reading the server's rules resets the counter to `0` and raises it to the highest ID.
-* Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
+* When Outlook 2002 first saves a rule to the server, it gives the rule the next number from a counter.
+  * It stores the number at offset 4 of the rule's `PR_RULE_PROVIDER_DATA` too, and uses it to match local rules with server rules.
+  * The counter isn't stored anywhere. When Outlook reads the server's rules, it sets the counter to the highest ID found in their provider data ([§2.1](#21-provider-data)).
+  * Importing a rules file clears the field.
+* Outlook 2003–2016 work the same way: a rule with ServerRuleId `0` gets the next number when its server rule is built, importing clears the field, and reading the server's rules resets the counter to `0` and raises it to the highest ID ([Decompilation §2.5](Decompilation.md#25-ruleheader)).
+* Outlook 2002, Outlook 2010–2024 and Microsoft 365 also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently.
 
 * When it reads the server's rules, it notes every ID in use, and a new server rule gets the lowest number that no server rule has. Only when there is no gap does it take the number after the highest. So the ID of a deleted rule goes to the next new rule.
-* A rule without a ServerRuleId (`0`) is matched to its server rule by the server's `PR_RULE_SEQUENCE` instead: Outlook keeps the sequence in memory after saving the rule, or when it rebuilds the rule from the server, and never writes it to the file.
+* A rule without a ServerRuleId (`0`) is matched to its server rule by the server's `PR_RULE_SEQUENCE` instead. Outlook keeps the sequence in memory after saving the rule, or when it rebuilds the rule from the server, and never writes it to the file.
 * Importing still clears ServerRuleId, and so does loading the `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)).
 
-**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds a step when it writes the rules to the server. A rule can match a server rule whose provider data has no ServerRuleId. This happens when the two were matched only by `PR_RULE_SEQUENCE` or, for a rule below version 1000000, by name. Outlook then removes that server rule and writes the rule again as a new server rule with a new ServerRuleId, so the next match is by ServerRuleId. The step also logs a diagnostic event. An Office setting named "Rules conflict server bug fix" can turn it off, and it is on by default ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)).
+**ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds a step when it writes the rules to the server ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)).
 
-**ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, but the repair no longer depends on that setting: it always runs. So does Microsoft 365 (November 2026), where two of the repair's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
+* A rule can match a server rule whose provider data has no ServerRuleId. This happens when the two were matched only by `PR_RULE_SEQUENCE` or, for a rule below version 1000000, by name.
+* Outlook then removes that server rule and writes the rule again as a new server rule with a new ServerRuleId, so the next match is by ServerRuleId.
+* The step also logs a diagnostic event. An Office setting named "Rules conflict server bug fix" can turn the step off, and it is on by default.
+
+**ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, except that this step no longer depends on the setting and always runs. So does Microsoft 365 (November 2026), where two of the step's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
 
 **Timestamp.** In Outlook 2002, each upload sets the provider-data timestamp to the current local time and then stores that same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)). Outlook compares the two to notice changes made elsewhere ([§6](#6-client-and-server-rules-conflict)).
 
@@ -148,8 +193,15 @@ The rules header records how Outlook 97–2000 keep the server up to date ([Rule
   * it is cleared after an update that reaches the mailbox, even if rules failed to upload;
   * it is read only when the Rules Wizard window opens: if it is set and updates are automatic, the window updates the server then.
 
-  Closing the window after changing the rules doesn't set it, even with updates set to Manually. After Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)), Outlook 97 updates the server if updates are automatic and the profile has an Exchange mailbox, and then saves the rules. If that upload fails, it shows the longer message of [§7](#7-inbox-assistant-and-out-of-office-rules) and sets ServerRulesOutOfDate, and the new rule stays on. Without an Exchange mailbox it does nothing more, and ServerRulesOutOfDate stays as it was.
-* **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button: `1` = Manually (only when the user clicks "Update Now"), `2` = Automatically. In Outlook 97, switching from Manually to Automatically doesn't upload at once: OK in the Options dialog sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change. Update Now uploads at once. `0` means not set, as written by Outlook 2002 and later.
+  Closing the window after changing the rules doesn't set it, even with updates set to Manually.
+
+  After Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)), Outlook 97 updates the server if updates are automatic and the profile has an Exchange mailbox, and then saves the rules. If that upload fails, Outlook 97 shows the longer message of [§7](#7-inbox-assistant-and-out-of-office-rules) and sets ServerRulesOutOfDate, and the new rule stays on. Without an Exchange mailbox it uploads nothing, and ServerRulesOutOfDate stays as it was.
+* **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button:
+  * `1` = Manually (only when the user clicks "Update Now");
+  * `2` = Automatically;
+  * `0` = not set, as written by Outlook 2002 and later.
+
+  In Outlook 97, Update Now uploads at once. Switching from Manually to Automatically doesn't. OK in the Options dialog then sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change.
 * **Outlook 98**, run with the mailbox as the default store ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
   * With Manually chosen in the Options dialog, the window's OK uploaded none of the user's rules. The files had ServerRulesOutOfDate `1` and ServerUpdateMode `1`, and every rule ServerRule `0`.
   * Update Now, clicked after choosing Manually, uploaded the rules at once. Outlook's own copy then had ServerRulesOutOfDate `0` and ServerUpdateMode `2`, and an export made afterwards had `1` and `1`. Both had ServerRule `1` on the rule.
@@ -161,9 +213,9 @@ The rules header records how Outlook 97–2000 keep the server up to date ([Rule
 
 ### 2.5 Writing the rules in one batch
 
-Outlook 2019 has a second way of writing its rules to the server. It uses it when the first of the two `ClientRules` feature flags, `RulesWizard.BatchedUpdate`, is on, which is the default ([Storage §1.1](Storage.md#11-the-clientrules-message)). Outlook 2021, 2024 and Microsoft 365 have the same steps, and Outlook 2021 changed the timestamps (below).
+Outlook 2019 added a second way of writing the rules to the server, which sends all the changes in one call. Outlook uses it when the first of the two `ClientRules` feature flags, `RulesWizard.BatchedUpdate`, is on, which is the default ([Storage §1.1](Storage.md#11-the-clientrules-message)). Outlook 2021, 2024 and Microsoft 365 have the same steps. Outlook 2021 changed the timestamps (below).
 
-**The older way**, which Outlook 2019 keeps for when the flag is off. Outlook 2024 and Microsoft 365 still have it but never use it, because the flag is always on ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)):
+**The older way.** Outlook 2019 and 2021 keep it for when the flag is off. Outlook 2024 and Microsoft 365 still have it but never use it, because the flag is always on ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)):
 
 * After "Client" or "Server" was chosen in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook first removes every rule in the server's rules table.
 * Otherwise it removes the server copy of each deleted or disabled rule that has a ServerRuleId, and clears that rule's ServerRuleId.
@@ -182,30 +234,56 @@ Outlook 2019 has a second way of writing its rules to the server. It uses it whe
 7. Outlook's own rules are written in two passes: enabled rules first, then, only when both flags are on, disabled ones.
    * A rule whose version is at most `0x140000` is built again in full when the user has edited it, or when it has no server copy. Otherwise Outlook updates only the server copy's sequence, ServerRuleId and timestamp.
    * A newer rule with a server copy only gets its new sequence. One without a server copy isn't sent.
-8. All of these changes go to the server together, in one call. Outlook 2019, 2021, 2024 and Microsoft 365 don't look at the result of that call. Then Outlook reads the server's rules once more. A rule that should be on the server but isn't is turned off, its ServerRule is set to `0`, and Outlook shows the same error message as the older way.
+8. All of these changes go to the server together, in one call. Outlook doesn't look at the result of that call.
+9. Outlook reads the server's rules once more. A rule that should be on the server but isn't is turned off, its ServerRule is set to `0`, and Outlook shows the same error message as the older way.
 
 So with the batch way, rules that only the server has keep their place in the order, and every rule on the server is numbered again from 10.
 
-**Which rules count as edited.** Outlook keeps a mark in memory for each rule, and never writes it to the file. In Outlook 2019, a rule gets the mark when it is changed with the wizard, when it is renamed, when its check box is used and when an action is added to it in the Rules and Alerts window. Loading the rules doesn't set it ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element)). Outlook 2021, 2024 and Microsoft 365 also set it whenever the user clicks an underlined value in the description box. Outlook 2019 does that only when one of Office's own feature settings is on ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+**Which rules count as edited.** Outlook keeps a mark in memory for each rule, and never writes it to the file. Loading the rules doesn't set it. A rule gets the mark:
 
-**Timestamps in the batch way.** Outlook 2019 puts the current time in the provider data of every rule it writes, even when only the rule's order changes. Outlook 2021 does so only for a rule it builds again in full, and a rule that only gets its new order has the time at which the upload began. After the upload, Outlook 2021 takes the newest timestamp from the rules it has read back, and uses it in place of its own. Both changes are on by default, and an Office setting can turn each off ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)). Outlook 2024 and Microsoft 365 do the same as Outlook 2021, but have no setting to turn either off ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+* when it is changed with the wizard, when it is renamed, when its check box is used and when an action is added to it in the Rules and Alerts window ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element));
+* in Outlook 2021, 2024 and Microsoft 365, also whenever the user clicks an underlined value in the description box. Outlook 2019 does that only when one of Office's own feature settings is on ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
 
-If the write fails, neither way tries again. In the batch way, a server that can't be reached makes the next step fail too, which ends the upload and turns no rule off. If the write alone fails, the rules it should have added aren't in the table when Outlook reads it back, and those with a ServerRuleId are turned off. When its caller asks for it, an upload that fails returns an error instead of showing the message.
+**Timestamps in the batch way:**
+
+* **Outlook 2019** puts the current time in the provider data of every rule it writes, even when only the rule's order changes.
+* **Outlook 2021** does so only for a rule it builds again in full. A rule that only gets its new order has the time at which the upload began. After the upload, Outlook 2021 takes the newest timestamp from the rules it has read back, and uses it in place of its own. Both changes are on by default, and an Office setting can turn each off ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)).
+* **Outlook 2024 and Microsoft 365** do the same as Outlook 2021, but have no setting to turn either change off ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+
+**When the write fails**, neither way tries again. In the batch way:
+
+* When the server can't be reached, the next step fails too. That ends the upload and turns no rule off.
+* When only the write fails, the rules it should have added aren't in the table when Outlook reads it back, and those with a ServerRuleId are turned off.
+
+An upload that fails can return an error instead of showing the message. The part of Outlook that starts the upload chooses which.
 
 ### 2.6 When the server can't be reached
 
 Running Outlook 97 with the CD's Exchange client, with the Exchange server stopped at different moments, showed what happens when the server can't be reached. The Exchange client handles the server's absence at logon. After logon it shows no message when a call to the server fails, and it connects again by itself when the server is back.
 
-**When Outlook starts.** The Exchange client shows a dialog titled "Microsoft Exchange Server", with the texts "Your Microsoft Exchange Server is unavailable.", "You can retry connecting to the server using the network, or work offline and connect using dial-up networking." and "Network problems are preventing connection to the Microsoft Exchange Server computer. Contact your system administrator if this condition persists.", and the buttons Retry, Work Offline and Help.
+**When Outlook starts.** The Exchange client shows a dialog titled "Microsoft Exchange Server", with the buttons Retry, Work Offline and Help and these texts:
+
+* "Your Microsoft Exchange Server is unavailable."
+* "You can retry connecting to the server using the network, or work offline and connect using dial-up networking."
+* "Network problems are preventing connection to the Microsoft Exchange Server computer. Contact your system administrator if this condition persists."
+
+What each choice does:
 
 * Retry while the server is still down shows the dialog again. Retry once the server is back connects, and Outlook starts as usual, with its handling of deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)).
 * Work Offline opens Outlook on Personal Folders, titled "Personal Folders - Microsoft Outlook". The Rules Wizard finds no Exchange mailbox, sets up no handling of deferred action messages, and shows no message. Its window opens as usual.
-* The Rules Wizard keeps the answer that there is no mailbox until Outlook is started again. So after the server comes back, a change saved with OK still can't update the server. The update fails with no message, ServerRulesOutOfDate is set to `1`, and the new rule's ServerRule stays `0`. Each later opening of the window tries the update again and fails in the same way, and the server keeps the rules it had. Opening a second Outlook window doesn't clear the answer either. It is cleared when Outlook exits.
+* After Work Offline, the Rules Wizard keeps the answer that there is no mailbox until Outlook exits. Opening a second Outlook window doesn't clear it. So after the server comes back, a change saved with OK still can't update the server:
+  * The update fails with no message, ServerRulesOutOfDate is set to `1`, and the new rule's ServerRule stays `0`.
+  * Each later opening of the window tries the update again and fails in the same way, and the server keeps the rules it had.
 
-**Starting Outlook again after Work Offline.** When Outlook is started again with the server up, the Rules Wizard finds the mailbox and sets up its handling of deferred action messages. Nothing is uploaded as Outlook starts, because ServerRulesOutOfDate is read only when the Rules Wizard window opens. The window's offline save wrote a new footer Timestamp while the update failed, so the Timestamp no longer equals the server's newest, and opening the window asks about the conflict ([§6](#6-client-and-server-rules-conflict)). In the run, the rules file held "Two exceptions", uploaded before the server went down, with ServerRule `1`, and "First", made while it was down, with ServerRule `0`, and ServerRulesOutOfDate was `1`.
+**Starting Outlook again after Work Offline.** When Outlook is started again with the server up, the Rules Wizard finds the mailbox and sets up its handling of deferred action messages. Nothing is uploaded as Outlook starts, because ServerRulesOutOfDate is read only when the Rules Wizard window opens. The window's offline save wrote a new footer Timestamp while the update failed. So the Timestamp no longer equals the server's newest, and opening the window asks about the conflict ([§6](#6-client-and-server-rules-conflict)).
+
+In the run, the rules file held two rules, and ServerRulesOutOfDate was `1`. "Two exceptions" had been uploaded before the server went down and had ServerRule `1`. "First" was made while the server was down and had ServerRule `0`.
 
 * **Client** uploads both rules, and the server then holds both. That upload clears ServerRulesOutOfDate in memory, so the window doesn't upload again for it. OK with nothing changed writes no file ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)), so the rules file keeps ServerRulesOutOfDate `1`.
-* **Server** deletes "Two exceptions" and reads the server's copy back, with no reply template; "First" stays. The answer itself uploads nothing, so ServerRulesOutOfDate is still `1`, and the window, set to update the server automatically, uploads the rules it has just read back. OK, after that change, uploads them again and saves ServerRulesOutOfDate `0`. Each upload removes Outlook's old rules by their position in the table ([§2](#2-uploading-rules)). Against a server whose rules table drops a removed row at once, the server ended with three `RuleOrganizer` rules: "Two exceptions", "First" and "Two exceptions".
+* **Server** deletes "Two exceptions" and reads the server's copy back, with no reply template. "First" stays.
+  * The answer itself uploads nothing, so ServerRulesOutOfDate is still `1`. The window, set to update the server automatically, then uploads the rules it has just read back.
+  * OK, after that change, uploads them again and saves ServerRulesOutOfDate `0`.
+  * Each upload removes Outlook's old rules by their position in the table ([§2](#2-uploading-rules)). Against a server whose rules table drops a removed row at once, the server ended with three `RuleOrganizer` rules: "Two exceptions", "First" and "Two exceptions".
 
 **Down when OK is clicked.** With the server down when the user clicks OK in the Rules Wizard window, Outlook saves the rules file, the update can't open the mailbox, and no message is shown. ServerRulesOutOfDate is set to `1`, and ServerRule stays `0` ([§2.4](#24-keeping-the-server-up-to-date)). Once the server is back, opening the window uploads the rules. The window's OK saves only when its rules have changed, so Outlook 97's own copy still has ServerRulesOutOfDate `1` and ServerRule `0` after that upload.
 
@@ -213,7 +291,7 @@ Running Outlook 97 with the CD's Exchange client, with the Exchange server stopp
 
 * It shows "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", although the server's space had nothing to do with it.
 * A rule the server would have run by itself is saved turned off, with ServerRule `0`. A client-only rule stays on, with ServerRule `0`.
-* ServerRulesOutOfDate is saved as `0`, as after any update that reached the mailbox, although the server now has none of Outlook's rules: the upload had removed the old ones before the server went down.
+* ServerRulesOutOfDate is saved as `0`, as after any update that reached the mailbox. But the server now has none of Outlook's rules, because the upload had removed the old ones before the server went down.
 
 Once the server is back, opening the window uploads nothing. The rule the outage turned off stays off, and stays off the server, until the user turns it on again ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
 
@@ -223,7 +301,7 @@ The same happens when the server goes down as the upload looks up the named prop
 
 * **Down when Outlook starts.** Outlook 98 showed no message and started on the mailbox's offline folder file. It stayed offline until it was closed, even when the server came back before the Rules Wizard opened. A rule made then was saved and not uploaded, with no message. Outlook's rules file had ServerRulesOutOfDate `1`, and the new rule had ServerRule `0`.
 * **Down when the window opens, or when OK is clicked.** No message was shown. OK saved the rules file with ServerRulesOutOfDate `1` and ServerRule `0`. The next time the window opened with the server up, it uploaded the rules. An export made then had ServerRulesOutOfDate `0` and ServerRule `1`. The rules file wasn't written again, because OK with nothing changed doesn't write it.
-* **Down during the upload.** Outlook 98 did what Outlook 97 does: the message about the server's space, the rule the server could run saved turned off, the client-only rule left on, ServerRule `0` on both, and ServerRulesOutOfDate `0`. Once the server was back, opening the window uploaded nothing ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
+* **Down during the upload.** Outlook 98 did what Outlook 97 does. It showed the message about the server's space, saved the rule the server could run turned off, and left the client-only rule on. Both rules had ServerRule `0`, and ServerRulesOutOfDate was `0`. Once the server was back, opening the window uploaded nothing ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
 * **Down as a client-only rule runs.** Whether the server went down as Outlook started on the rule's actions, or after the mail was delivered and before Outlook was told of it, Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category in both cases ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
 
 **Outlook 2000.** The function that uploads the rules is the same as Outlook 98's. Its upload was run by itself ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)), and the rest was read from the code ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)). When the server goes down during the upload, each rule whose upload fails is turned off, and the message about the server's space follows ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
@@ -233,41 +311,50 @@ The same happens when the server goes down as the upload looks up the named prop
 * **Down when Outlook starts.** Outlook 2000 uses the server's rules as it starts only when the rule `#NET FOLDERS#` has to be turned on or off. If they can't be opened then, it shows no message, sets ServerRulesOutOfDate to `0` and saves the file. A `1` left by an earlier OK would be lost, and the window wouldn't upload the rules. Outlook 98 has the same code. This wasn't run in either version.
 * **Down as a client-only rule runs.** The deferred action message stays, and the rule runs again when Outlook next reads that folder ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
 
-**Outlook 2002 to Microsoft 365.** Only the upload was run, without starting Outlook. When the server fails during it, Outlook 2002 to 2016 turn off every rule they were uploading. Outlook 2019 to 2024 and Microsoft 365 do so only when they can read the server's rules afterwards and a rule isn't there ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
+**Outlook 2002 to Microsoft 365.** Only the upload was run, without starting Outlook. When the server fails during it, Outlook 2002 to 2016 turn off every rule they were uploading. Outlook 2019–2024 and Microsoft 365 do so only when they can read the server's rules afterwards and a rule isn't there ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
 
 **Deferred action messages and rules that run** while the server is down are described in [§4](#4-client-only-parts-and-deferred-actions) and [Running §5](Running.md#5-errors).
 
 ## 3. Server forms of elements
 
-Each condition becomes a MAPI restriction and each server action a MAPI action (Outlook 2002). Exceptions use the restriction of their matching condition ([Rules §7.5](Rules.md#75-exceptions)), wrapped in `RES_NOT`. The rule's restriction is `RES_AND` of every condition and negated exception; a rule with just one becomes that restriction alone. In Outlook 97 and 98, a rule with no condition gets a restriction that matches every message: `PR_MESSAGE_CLASS` exists.
+Each condition becomes a MAPI restriction and each server action a MAPI action (Outlook 2002):
+
+* An exception uses the restriction of its matching condition ([Rules §7.5](Rules.md#75-exceptions)), wrapped in `RES_NOT`.
+* The rule's restriction is `RES_AND` of every condition and negated exception. A rule with just one becomes that restriction alone.
+* In Outlook 97 and 98, a rule with no condition gets a restriction that matches every message: `RES_EXIST` on `PR_MESSAGE_CLASS` (`0x001A001E`).
 
 Elements without a server form say so on their pages ([Elements](Elements/README.md)).
 
 **By version.**
 
-* Outlook 97 sends move (`0x012C`), copy (`0x0139`), delete (`0x012D`, as a move to Deleted Items) and forward (`0x012E`) as actions.
-  * It builds a restriction for every condition it can create except the client-only `0x00D7` (category), `0x00DF` (document properties) and `0x00E5` (words in the recipient's address), and every exception becomes `RES_NOT` around its condition's, except that the size range's exception negates a strict range ([Outlook bugs §6](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds)).
+* **Outlook 97** sends move (`0x012C`), copy (`0x0139`), delete (`0x012D`, as a move to Deleted Items) and forward (`0x012E`) as actions. This was seen by running it, and each element's page gives the form.
+  * It builds a restriction for every condition it can create except the client-only `0x00D7` ("assigned to *category* category"), `0x00DF` ("with *selected properties* of documents or forms") and `0x00E5` ("with *specific words* in the recipient's address").
+  * Every exception becomes `RES_NOT` around its condition's restriction, except that the size range's exception negates a strict range ([Outlook bugs §6](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds)).
   * The hidden action `0x0140` becomes `OP_DEFER_ACTION` with the one byte `"0"`, and the rule isn't embedded.
-  * This was seen by running it; each element's page gives the form.
-* Outlook 98 already has the same conditions without a server form as Outlook 2002, and sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions.
-  * Running it showed this for every condition and action its wizard offers for received messages ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). The conditions without a server form were `0x00D7`, `0x00DF`, `0x00E5`, `0x00EB` and `0x00EC`. Move became `OP_MOVE`, delete `OP_MOVE` to Deleted Items with `ST_EXIT_LEVEL`, forward `OP_FORWARD` with flavor `0`, and copy `OP_COPY`. Each element's page gives the form.
-  * Its forms differ from Outlook 97's in a few places. The size range (`0x00E0`) has strict bounds, and its exception negates the same strict range. The date span (`0x00E1`) compares with 23:59 on the After day, where Outlook 97 uses 23:59:59. A flag condition (`0x00D0`) with "Any" tests only `PR_FLAG_STATUS`.
-* Outlook 2000 and 2002 add redirect, server reply and forward as attachment.
+* **Outlook 98** has no server form for the same conditions as Outlook 2002. It sends only move (`0x012C`), delete (`0x012D`), forward (`0x012E`), copy (`0x0139`) and stop processing (`0x0142`) as actions.
+  * Running it showed the form of every condition and action its wizard offers for received messages, and each element's page gives it ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+  * The conditions without a server form were `0x00D7`, `0x00DF`, `0x00E5`, `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") and `0x00EC` ("containing adult content or from *Adult Content Senders*").
+  * Move became `OP_MOVE`, delete `OP_MOVE` to Deleted Items with `ST_EXIT_LEVEL`, forward `OP_FORWARD` with flavor `0`, and copy `OP_COPY`.
+  * Its forms differ from Outlook 97's in a few places. The size range (`0x00E0`) has strict bounds, and its exception negates the same strict range. The date span (`0x00E1`) compares with 23:59 on the After day, where Outlook 97 uses 23:59:59. A flag condition (`0x00D0`) with "Any" tests only `PR_FLAG_STATUS` (`0x10900003`).
+* **Outlook 2000 and 2002** add redirect, server reply and forward as attachment.
   * Running Outlook 2000 showed the server form of every condition and action its wizard offers for received messages ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Redirect (`0x0144`) became `OP_FORWARD` with flavor `3`, forward as attachment (`0x0147`) `OP_FORWARD` with flavor `4`, and server reply (`0x0146`) `OP_REPLY` with flavor `0`.
-  * The other forms are Outlook 98's, except for the form condition (`0x00E4`), which is now a prefix test of the class.
-  * A condition with several words becomes `RES_OR` of the test for each word.
-* Running Outlook 2002 to Microsoft 365 showed the server form of every condition and action that a rules file for that version can hold, apart from `0x014D` and `0x014E` ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+  * Outlook 2000's other forms are Outlook 98's, except for the form condition (`0x00E4`, "uses the *form name* form"), which is now a prefix test of the class.
+  * A condition with several words becomes `RES_OR` of the test for each word. Later versions do the same.
+* **Outlook 2003** adds the meeting and Alert E-mail conditions, **Outlook 2007** the category and RSS conditions and "clear message's categories", and **Outlook 2010** the retention policy.
+* **Outlook 2002 to Microsoft 365** were run on every condition and action that a rules file for each version can hold, apart from `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
   * Each version gave the same forms for the elements it has, and each element's page gives the form. The one exception is the Net Folders condition (`0x00E7`), which has a server form only up to Outlook 2007.
   * The actions with a server form are move, copy, delete, forward, redirect, forward as attachment and server reply, with "clear message's categories" from Outlook 2007 and the retention policy from Outlook 2010. "Stop processing more rules" sets `ST_EXIT_LEVEL`, and a rule with no other server action is still handed back to Outlook.
   * `0x013C` ("Cc the message to *people or public group*") and the hidden `0x0140` become an action whose type is `0` and that has no data. MS-OXORULE defines no such action.
-* Outlook 2003 adds the meeting and Alert E-mail conditions, Outlook 2007 the category and RSS conditions and "clear message's categories", and Outlook 2010 the retention policy.
 
-**Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also handles identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)):
+**Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also recognises identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). None of them has a text:
 
-* the conditions `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`. Outlook 98, 2000 and 2003 send `0x00D6` and `0x00D8` to the server as "from", and Outlook 98 and 2003 send `0x00D9` as "words in the body" (Outlook 2000 has a separate case for it). Outlook 98, 2002 and 2003 have no client test for any of the five ([Running §3](Running.md#3-condition-tests));
+* the conditions `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`.
+  * Outlook 97, 98, 2000 and 2003–2013 send `0x00D6` and `0x00D8` to the server as "from".
+  * Outlook 97, 98 and 2003–2013 send `0x00D9` as "words in the body". Outlook 2000 treats it separately.
+  * Outlook 98, 2002 and 2003 have no client test for any of the five ([Running §3](Running.md#3-condition-tests));
 * the exceptions `0x0202`, `0x0204` and `0x0205` (when Outlook 2003 builds server rules);
-* the actions `0x0134`, which Outlook 98–2024 build on the server as a move, and `0x0135`, treated as forward. Neither has a client handler;
-* the action `0x013D`, which Outlook 98 makes when it converts an Inbox Assistant rule whose action it can't express ([§7](#7-inbox-assistant-and-out-of-office-rules)). It has no handler either.
+* the actions `0x0134`, which Outlook 98–2024 build on the server as a move, and `0x0135`, treated as forward. Outlook does nothing for either when it runs a rule itself;
+* the action `0x013D`, which Outlook 98 makes when it converts an Inbox Assistant rule whose action it can't express ([§7](#7-inbox-assistant-and-out-of-office-rules)). Outlook does nothing for it when it runs a rule.
 
 Rebuilding a rule from a server rule can also ask for `0x00DD` ([§5](#5-reading-server-rules-back)), which then fails.
 
@@ -277,84 +364,101 @@ A rule with client-only parts still goes to the server, which hands each message
 
 * **Outlook 97** gives such a rule one action, `OP_DEFER_ACTION` with the one byte `"1"`, in place of all its actions, even those the server could take, such as "delete it".
   * It puts the whole rule in its provider data, at version `2` ([§2.1](#21-provider-data)).
-  * The rule's condition is the server form of its conditions, leaving out the client-only ones, and a rule left with no condition gets `RES_EXIST` on `PR_MESSAGE_CLASS`, which every message passes.
-  * `PR_RULE_STATE` still has `ST_EXIT_LEVEL` when the rule deletes.
+  * The rule's condition is the server form of its conditions, leaving out the client-only ones. A rule left with no condition gets `RES_EXIST` on `PR_MESSAGE_CLASS` (`0x001A001E`), which every message passes.
+  * `PR_RULE_STATE` (`0x66770003`) still has `ST_EXIT_LEVEL` when the rule deletes.
   * A rule with no client-only part and at least one action gets the server forms of its actions, and provider data version `1`. A rule with no action counts as one with client-only parts.
 * **Outlook 98** marks a rule as needing the client when it has a client-only element, or no action the server can carry out.
-  * Client-only conditions are `0x00D7` ("assigned to *category* category"), `0x00DD`, `0x00DF` ("with *selected properties* of documents or forms"), `0x00E5` ("with *specific words* in the recipient's address") and `0x00E9`–`0x00EC` (and the exceptions `0x0203`, `0x020B` and `0x0211`).
-  * Client-only actions are `0x012F` ("reply using *a specific template*"), `0x0130` ("display *a specific message* in the New Item Alert window"), `0x0132` ("clear the Message flag"), `0x0133` ("assign it to the *category* category"), `0x0136` ("play *a sound*"), `0x013A` ("notify me when it is read"), `0x013B` ("notify me when it is delivered"), `0x013F` ("perform *a custom action*"), `0x0141` (Net Folders) and `0x0143` ("do not search message for commercial or adult content").
+  * Client-only conditions are `0x00D7` ("assigned to *category* category"), `0x00DD`, which no definition table has, `0x00DF` ("with *selected properties* of documents or forms"), `0x00E5` ("with *specific words* in the recipient's address") and the junk-mail conditions `0x00E9`–`0x00EC`. The exceptions `0x0203`, `0x020B` and `0x0211` of `0x00D7`, `0x00DF` and `0x00E5` are client-only too.
+  * Client-only actions are:
+    * `0x012F` ("reply using *a specific template*");
+    * `0x0130` ("display *a specific message* in the New Item Alert window");
+    * `0x0131` ("flag message for *action in a number of days*");
+    * `0x0132` ("clear the Message Flag");
+    * `0x0133` ("assign it to the *category* category");
+    * `0x0136` ("play *a sound*");
+    * `0x0137` ("mark it as *importance*") and `0x0138` ("mark it as *sensitivity*");
+    * `0x013A` ("notify me when it is read");
+    * `0x013B` ("notify me when it is delivered");
+    * `0x013E` ("defer delivery by *a number of* minutes");
+    * `0x013F` ("perform *a custom action*");
+    * `0x0141` (Net Folders);
+    * `0x0143` ("Do not search message for commercial or adult content").
   * Outlook leaves the client-only elements out of the server rule.
   * A rule that needs the client then gets its whole action list replaced by a single deferred action: its server actions are dropped, and Outlook runs the rule itself when the deferred action arrives.
-  * Running it showed this ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Each rule with a client-only element, and each rule whose only actions were "flag message", "mark it as" or "stop processing more rules", had one `OP_DEFER_ACTION` with the byte `"1"` and provider data version `970812` with the rule after it. A client-only condition added nothing to the restriction, so a rule left with no condition got `RES_EXIST` on `PR_MESSAGE_CLASS`. `ST_EXIT_LEVEL` stayed when the rule stopped processing.
-  * Outlook ran the rule's actions on the message from each deferred action message that arrived while it was running. It also ran one that was waiting when it started, after which the Deferred Action Folder was empty.
-  * A deferred error for a "move it to" rule whose folder had been deleted ("Folder to move/copy to doesn't exist") was listed in Rules in Error under the rule's name, and the server's row for the rule then had `PR_RULE_STATE` `3` (`ST_ENABLED` and `ST_ERROR`) ([Running §5](Running.md#5-errors)).
+  * Running it showed this ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
+    * Each rule with a client-only element, and each rule whose only action was "stop processing more rules", had one `OP_DEFER_ACTION` with the byte `"1"` and provider data version `970812` with the rule after it.
+    * A client-only condition added nothing to the restriction, so a rule left with no condition got `RES_EXIST` on `PR_MESSAGE_CLASS`. `ST_EXIT_LEVEL` stayed when the rule stopped processing.
+    * Outlook ran the rule's actions on the message from each deferred action message that arrived while it was running. It also ran one that was waiting when it started, after which the Deferred Action Folder was empty.
+    * A deferred error for a "move it to" rule whose folder had been deleted ("Folder to move/copy to doesn't exist") was listed in Rules in Error under the rule's name. The server's row for the rule then had `PR_RULE_STATE` `3` (`ST_ENABLED` and `ST_ERROR`) ([Running §5](Running.md#5-errors)).
 * **Outlook 2002** also replaces the rule's whole action list with a single deferred action. Only its own Download Options rule (Flags `0x40`, [Rules §5.2](Rules.md#52-rule-flags)) keeps its other actions.
   * For a rule of version 1000000 or later, the deferred action's data is the whole rule, and the provider data holds no rule ([§2.1](#21-provider-data)). For a rule of an earlier version, the data is the one byte `"1"` and the whole rule is in the provider data.
-  * A deferred action whose data is a whole rule runs that rule alone. If the rule has a client-only condition or exception other than "on this computer only", Outlook tests all its conditions again, and otherwise it runs the actions directly. A deferred action whose data is one byte runs all the rules once.
-  * When the rule fires, Exchange delivers a *deferred action message* (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` and runs the client-only parts from the copy of the rule.
-  * Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
+  * When the rule fires, Exchange delivers a *deferred action message* (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` (`0x6681001E`) and runs the client-only parts from the copy of the rule.
+  * A deferred action whose data is a whole rule runs that rule alone ([Running deferred actions](#running-deferred-actions)). One whose data is one byte runs all the rules once.
   * A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([ProfileStampParameter](Parameters/ProfileStampParameter.md)).
+  * Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
 * **Outlook 2003** matches deferred action messages to rules as Outlook 2002 does. A message whose provider is `MSFT:TDX OOF Rules` or `MSFT:TDX Rules` comes from an Exchange assistant's rule rather than one of Outlook's.
-* **Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once ([Running deferred actions](#running-deferred-actions)).
+* **Outlook 2010–2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once ([Running deferred actions](#running-deferred-actions)).
   * When the rule rebuilt from the message ends up disabled, Outlook turns off the first enabled local rule with the same ServerRuleId and marks its RunError.
   * In Outlook 2019–2024 and Microsoft 365 this still uses only ServerRuleId, not the server sequence ([§2.3](#23-recording-the-upload)), so it can't tell apart rules whose ServerRuleId is `0`.
 
-**Deferred action messages in Outlook 97.** Running Outlook 97 showed how it handles the messages Exchange puts in the mailbox's Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, class `IPC.Microsoft Exchange 4.0.Deferred Action`):
+**Deferred action messages in Outlook 97.** Running Outlook 97 showed how it handles the messages Exchange puts in the mailbox's Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`), whose class is `IPC.Microsoft Exchange 4.0.Deferred Action`:
 
-* **When.** When Outlook's main window opens, or at the first server update if that comes first, it handles the deferred action messages already waiting. Then it watches the folder, and deletes a deferred action message that arrives while Outlook is running without running any rules. It has already run its rules on the message itself, as new mail, before it deletes the deferred action message.
-* **Whose.** It handles only messages whose `PR_RULE_PROVIDER` is `RuleOrganizer`, or `RuleOrganizer` followed by this profile's GUID ([§2](#2-uploading-rules)) as 32 uppercase hex digits. Both are compared with case, so the GUID's digits in lower case don't match. Other messages stay in the folder, including `RuleOrganizer` with any other suffix.
-* **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`), then runs all its rules on the original, testing their conditions again, as for new mail. It doesn't look at which rule the message is for (`PR_RULE_ID`, `PR_RULE_IDS`) or at the deferred action's data, but the message must have `PR_RULE_IDS` (`0x66750102`).
-  * A deferred action message without `PR_RULE_IDS`, or without `PR_CLIENT_ACTIONS` (`0x66450102`), as another client could leave it, is deleted without running any rules, and nothing is shown. In the runs, the mail stayed in the Inbox without the category the rule would have given it.
-  * The same happens to a deferred action message that another client deletes before Outlook handles it: Outlook can't read its `PR_CLIENT_ACTIONS`, shows nothing, and deletes it. Outlook was running when that mail arrived, so it had already run its rules on the mail as new mail, and the mail got its category.
-  * The Exchange client reads the server's own properties in place of `PR_DAM_ORIGINAL_ENTRYID` and `PR_RULE_FOLDER_ENTRYID`, so another client that deletes those two documented properties from the message doesn't change what Outlook 97 sees.
-  * The Exchange client refuses a `PR_RULE_IDS` that doesn't have 8 bytes for each action in `PR_CLIENT_ACTIONS`, and Outlook then can't read the actions. MS-OXORULE 2.2.6.7 has the rule ID repeated once for each rule that contributed actions, which gives the same length only when each rule contributed one action. **[Inferred]** A server that writes it once per rule, for a rule with two actions, makes Outlook 97 delete the message without running its rules.
-  * It leaves out a rule that the server can run by itself and that has been uploaded (ServerRule set), when the message's store is an Exchange mailbox or the message's `PR_RECEIVED_BY_ADDRTYPE` is `EX`.
+* **When.** When Outlook's main window opens, or at the first server update if that comes first, it handles the deferred action messages already waiting. Then it watches the folder. When a deferred action message arrives while Outlook is running, Outlook deletes it without running any rules. By then it has already run its rules on the message itself, as new mail.
+* **Whose.** It handles only messages whose `PR_RULE_PROVIDER` is `RuleOrganizer`, or `RuleOrganizer` followed by this profile's GUID ([§2](#2-uploading-rules)) as 32 uppercase hex digits. Both are compared with case, so the GUID's digits in lower case don't match. Other messages stay in the folder, including those with `RuleOrganizer` and any other suffix.
+* **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` (`0x66450102`) and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`, `0x66460102`). Then it runs all its rules on the original, testing their conditions again, as for new mail. It doesn't look at the deferred action's data, or at which rule the message is for (`PR_RULE_ID`, `0x66740014`, and `PR_RULE_IDS`, `0x66750102`).
+  * It leaves out a rule that the server can run by itself and that has been uploaded (ServerRule set), when the message's store is an Exchange mailbox or the message's `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is `EX`.
   * Other rules the server could run by itself run again. When such a rule's ServerRule is `0`, a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
-  * It opens the original with `MAPI_DEFERRED_ERRORS`, so an original that another client has deleted still opens, and the failure comes when an action uses it. For a move to Personal Folders, Rules in Error listed "Server-Requested Client Action" with "  MoveCopy, Unable to create dest msg." (two leading spaces). The folder stayed empty, and the deferred action message was deleted.
+  * Afterwards it deletes the deferred action message.
+* **A deferred action message it can't read.** Outlook deletes it without running any rules, and shows nothing.
+  * This happens to a message without `PR_RULE_IDS` or `PR_CLIENT_ACTIONS`, as another client could leave it. In the runs, the mail stayed in the Inbox without the category the rule would have given it.
+  * It also happens to a message that another client deletes before Outlook handles it, because Outlook can't read its `PR_CLIENT_ACTIONS`. Outlook was running when that mail arrived, so it had already run its rules on the mail as new mail, and the mail got its category.
+  * The Exchange client refuses a `PR_RULE_IDS` that doesn't have 8 bytes for each action in `PR_CLIENT_ACTIONS`, and Outlook then can't read the actions. MS-OXORULE 2.2.6.7 has the rule ID repeated once for each rule that contributed actions, which gives the same length only when each rule contributed one action. **[Inferred]** A server that writes it once per rule, for a rule with two actions, makes Outlook 97 delete the message without running its rules.
+  * The Exchange client reads the server's own properties in place of `PR_DAM_ORIGINAL_ENTRYID` and `PR_RULE_FOLDER_ENTRYID` (`0x66510102`), so another client that deletes those two documented properties from the message doesn't change what Outlook 97 sees.
+* **An original that is gone.** Outlook opens the original with `MAPI_DEFERRED_ERRORS`, so an original that another client has deleted still opens, and the failure comes when an action uses it.
+  * For a move to Personal Folders, Rules in Error listed "Server-Requested Client Action" with "  MoveCopy, Unable to create dest msg." (two leading spaces). The folder stayed empty, and the deferred action message was deleted.
   * An original that another client moved to another folder, such as Deleted Items, before Outlook handles the message gives the same result, because `PR_DAM_ORIGINAL_ENTRYID` still names the copy that was in the Inbox. The same row is listed, the mail stays where the other client put it, and the deferred action message is deleted.
 * **While the server can't be reached.** Outlook 97 handles deferred action messages only while the Exchange server answers ([§2.6](#26-when-the-server-cant-be-reached)):
   * With the server down when Outlook starts and a deferred action message waiting, Outlook can't read the message's `PR_CLIENT_ACTIONS`. It doesn't run its rules, and the deferred action message stays on the server.
-  * When the server goes down after mail is delivered but before Outlook has been told of it, Outlook never runs its rules on that mail. When the server comes back, the Exchange client connects again and the folder is read again (Rescans, below), and that rescan deletes the deferred action message without running any rules. A client-only action is then lost: in the run, the mail stayed in the Inbox and the New Item Alert window was never shown ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
-* **Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` of the global profile section) and its default store isn't the mailbox, only messages whose `PR_DAM_BACK_PATCHED` is true are handled.
-  * The others stay in the folder. A message whose row changes (`TABLE_ROW_MODIFIED`) is then handled too, so a message is handled once it has been back-patched; it is deleted without running any rules, like one that arrives.
+  * When the server goes down after mail is delivered but before Outlook has been told of it, Outlook never runs its rules on that mail. When the server comes back, the Exchange client connects again and the folder is read again (Rescans, below), and that rescan deletes the deferred action message without running any rules. A client-only action is then lost. In the run, the mail stayed in the Inbox and the New Item Alert window was never shown ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
+* **Only back-patched messages.** When the profile downloads mail (`TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` (`0x66050003`) of the global profile section) and its default store isn't the mailbox, Outlook handles only messages whose `PR_DAM_BACK_PATCHED` (`0x6647000B`) is true.
+  * The others stay in the folder. Outlook then also handles a message whose row changes (`TABLE_ROW_MODIFIED`), so it handles each message once it has been back-patched. It deletes such a message without running any rules, like one that arrives.
   * In any other profile `PR_DAM_BACK_PATCHED` makes no difference, and a changed row does nothing.
-  * **Back-patching.** Running it showed where back-patching starts. The Exchange transport in the spooler copies new mail to the default store. When the message has `PR_HAS_DAMS` set, it doesn't delete the server's copy. Instead it sends `RopUpdateDeferredActionMessages`, with the message's server ID and the new copy's entry ID.
+  * **Back-patching.** Running it showed where back-patching starts. The Exchange transport in the spooler copies new mail to the default store. When the message has `PR_HAS_DAMS` (`0x3FEA000B`) set, the transport doesn't delete the server's copy. Instead it sends `RopUpdateDeferredActionMessages`, with the message's server ID and the new copy's entry ID.
   * MS-OXORULE says the server then puts the new entry ID in `PR_DAM_ORIGINAL_ENTRYID` and sets `PR_DAM_BACK_PATCHED`. Outlook then ran the rule on the new copy, as new mail, and deleted the deferred action message without running any rules.
   * **[Inferred]** Exchange also removes its own copy of the message, since the transport never deletes it.
-* **Forwarding from a deferred action message** with Personal Folders as the default store and no `PR_PROFILE_TRANSPORT_FLAGS`: Outlook made the forward in the mailbox's Outbox, and the Exchange client submitted it for the client's spooler to send. With no spooler for that mailbox running, the forward stayed in the spooler queue (MS-OXOMSG 3.3.5.1.2).
-* **Afterwards** it deletes the deferred action message.
-* **Deferred errors.** Outlook 97 deletes a `IPC.Microsoft Exchange 4.0.Deferred Error` message too, and doesn't change its rules or its rules file.
-  * One that arrives while Outlook is running is deleted and nothing else is done. With an uploaded rule that moved mail to a folder that doesn't exist, Outlook deleted the error message and showed nothing, no Rules in Error and no message.
-  * One already waiting when Outlook starts is listed in Rules in Error first: the `PR_RULE_NAME` of the server rule with the message's `PR_RULE_ID`, and the error, such as "Folder to move/copy to doesn't exist".
+* **Forwarding from a deferred action message** was run with Personal Folders as the default store and no `PR_PROFILE_TRANSPORT_FLAGS`. Outlook made the forward in the mailbox's Outbox, and the Exchange client submitted it for the client's spooler to send. With no spooler for that mailbox running, the forward stayed in the spooler queue (MS-OXOMSG 3.3.5.1.2).
+* **Deferred errors.** Outlook 97 deletes an `IPC.Microsoft Exchange 4.0.Deferred Error` message too, and doesn't change its rules or its rules file.
+  * One that arrives while Outlook is running is deleted and nothing else is done. With an uploaded rule that moved mail to a folder that doesn't exist, Outlook deleted the error message, and showed no Rules in Error and no message.
+  * One already waiting when Outlook starts is listed in Rules in Error first. The row has the `PR_RULE_NAME` (`0x6682001E`) of the server rule with the message's `PR_RULE_ID`, and the error, such as "Folder to move/copy to doesn't exist".
   * When no server rule has that `PR_RULE_ID`, as after another client removed the rule and added it again, the row's name is empty.
 * **Another user's mailbox.** Only the profile's own mailbox is watched. With another user's Inbox open (File, Open, Exchange Server Folder) and Outlook's uploaded rules on it, mail reaching that user left a deferred action message in that user's Deferred Action Folder. Outlook left it there and didn't run its rules on the mail.
-* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again.
+* **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. Other table notifications, apart from a new row and the changed row above, do nothing.
   * An Exchange server sends `TABLE_CHANGED` only when it can't send the changed row itself (MS-OXCNOTIF 3.1.4.3). Outlook sets the table's columns, so the server sends the rows instead.
   * MS-OXCNOTIF has no table event for a reload. The Exchange client raises `TABLE_RELOAD` itself when it connects again after the server lost its session, as when the information store restarts (MS-OXCRPC 3.2.4.5). So Outlook 97 reads the folder again when the information store restarts while it runs. In the run, no message was shown.
-  * It deletes its own deferred action and error messages without running any rules.
-  * It also deletes messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID, when their `PR_CREATION_TIME` is no later than 1,440 hours (60 days) before the handler started, in local time. Later messages and other providers stay.
-  * In a profile with an Exchange mailbox, Exchange's Inbox Assistant is there too, and it deletes a `MSFT:TDX Rules` message on the same rescan, as its own ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
-  * Other table notifications, apart from a new row and the changed row above, do nothing.
-  * Exchange's assistants work out the same 60-day limit with the same code, and use it to turn off another profile's rules ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
+  * On a rescan, Outlook deletes its own deferred action and error messages without running any rules.
+  * It also deletes old messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID. A message is old when its `PR_CREATION_TIME` (`0x30070040`) is no later than 1,440 hours (60 days), in local time, before Outlook set up its handling of deferred action messages. Later messages and other providers stay. Exchange's assistants work out the same 60-day limit with the same code, and use it to turn off another profile's rules ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
+  * In a profile with an Exchange mailbox, Exchange's Inbox Assistant is there too. It deletes a `MSFT:TDX Rules` message on the same rescan, as its own ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
 
-#### Running deferred actions
+### Running deferred actions
 
-This is what Outlook 2002 to 2024 and Microsoft 365 do with a rule that the server matched and handed back. It was seen by running each version's own functions, without starting Outlook, with a deferred action message made from the row that the same version had uploaded ([Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365)).
+This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the server matched and handed back. It was seen by running each version's own functions, without starting Outlook, with a deferred action message made from the row that the same version had uploaded ([Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365)).
 
 * **What is tested again.** The server has already matched the parts it can test.
   * When the rule has no client-only condition or exception, Outlook runs its actions without testing anything. "On this computer only" (`0x00EF`) doesn't count as client-only here.
   * When it has one, Outlook tests all the rule's conditions and exceptions again, also those the server has tested. A rule with "with *specific words* in the subject" and "assigned to *category* category" didn't run on a message that had the category and not the words.
-  * From Outlook 2007 on, the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed") count as client-only here (read from the code).
+  * From Outlook 2007 on, the RSS conditions `0x00F5` ("from RSS Feeds with *specified text* in the title") and `0x00F7` ("from any RSS Feed") and their exceptions `0x0219` ("except if from RSS Feeds with *specified text* in the title") and `0x021B` ("except if from any RSS Feed") count as client-only here (read from the code).
 * **Actions.** "Assign it to the *category* category", "mark it as read", "display *a specific message* in the New Item Alert window", "stop processing more rules" and a move followed by another action ran on the original message. An action that failed, such as "play *a sound*" with a missing file, was listed in Rules in Error.
 * **A rule that is off** isn't run.
 * **Afterwards** Outlook deletes the deferred action message, also when an action failed or nothing ran.
-* **A provider that isn't Outlook's.** A message whose provider is neither `RuleOrganizer` nor `RuleOrganizer2` stays in the folder. The name is compared with case. For Outlook 2007 this was read from the code.
+* **A provider that isn't Outlook's.** Outlook doesn't run the rule of a message whose provider is neither `RuleOrganizer` nor `RuleOrganizer2`. The name is compared with case. For Outlook 2007 this was read from the code.
+  * Messages with the providers `Other` and `ruleorganizer2` stayed in the folder.
+  * A message with `MSFT:TDX Rules`, whose data was one of Outlook's own rules, stayed in the folder in Outlook 2002 and 2003. Outlook 2010–2024 and Microsoft 365 deleted it without running the rule.
 * **The server's own actions.** Outlook 2002 to 2013 also carry out an `OP_MOVE` or `OP_COPY` in a deferred action message. No version did anything for an `OP_FORWARD`. All of them deleted the message. In Outlook 2016 and later, `OP_MOVE` and `OP_COPY` weren't seen to finish, because the runs didn't start Outlook.
 
-**Cleaning up** (Outlook 2007–2024). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
+**Cleaning up** (Outlook 2007–2024 and Microsoft 365, read from the code). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
 
-* If the message can't be found, it deletes the deferred action message.
-* Otherwise it reads the message's stale flags (`0x0E2E0003`).
+* If the message can't be found, Outlook deletes the deferred action message.
+* Otherwise Outlook reads the message's stale flags (`0x0E2E0003`).
   * When bit `0x1` of those flags is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)).
   * When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
 
@@ -362,68 +466,79 @@ This is what Outlook 2002 to 2024 and Microsoft 365 do with a rule that the serv
 
 When Outlook reads the server's rules, it turns them back into its own rules:
 
-* **Outlook 97** rebuilds its own rules from the server when the user picks Server in the conflict dialog ([§6](#6-client-and-server-rules-conflict)), with the code it uses to convert the Inbox Assistant's rules ([§7](#7-inbox-assistant-and-out-of-office-rules)). A rule whose provider data holds the rule (version 2) comes back whole. Any other is rebuilt from its restriction and actions, named from `PR_RULE_NAME`, with an empty template name and ServerRule `1`. Checked by running it on rules it had uploaded:
-  * These came back as they went: `0x00C8`, `0x00C9`, `0x00CA`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00DE`, `0x00E0`, `0x00E2`, `0x00E3`, `0x00E4` and `0x00E6`, "sent to" two people, the exceptions `0x01F4`, `0x01F5`, `0x01F8`, `0x01FE`, `0x01FF`, `0x020C`, `0x020E`, `0x0210` and `0x0212`, and the actions "move it to", "move a copy to" and "forward it to". `0x00E4` comes back with its form's name, which its server form carries as a second test.
+* **Outlook 97** rebuilds its own rules from the server when the user picks Server in the conflict dialog ([§6](#6-client-and-server-rules-conflict)). It converts them as it converts the Inbox Assistant's rules ([§7](#7-inbox-assistant-and-out-of-office-rules)). A rule whose provider data holds the rule (version `2`) comes back whole. Any other is rebuilt from its restriction and actions, named from `PR_RULE_NAME` (`0x6682001E`), with an empty template name and ServerRule `1`. Running it on rules it had uploaded showed:
+  * These came back as they went:
+    * the conditions `0x00C8` ("where my name is in the To box"), `0x00C9` ("sent only to me"), `0x00CA` ("where my name is not in the To box"), `0x00CD` ("with *specific words* in the subject"), `0x00CE` ("with *specific words* in the body"), `0x00CF` ("with *specific words* in the subject or body"), `0x00D0` ("flagged for *action*"), `0x00D2` ("marked as *importance*"), `0x00D3` ("marked as *sensitivity*"), `0x00DE` ("which has an attachment"), `0x00E0` ("with a size *in a specific range*"), `0x00E2` ("where my name is in the Cc box"), `0x00E3` ("where my name is in the To or Cc box"), `0x00E4` ("uses the *form name* form") and `0x00E6` ("with *specific words* in the sender's address"), and "sent to" two people;
+    * the exceptions `0x01F4`, `0x01F5`, `0x01F8`, `0x01FE`, `0x01FF`, `0x020C`, `0x020E`, `0x0210` and `0x0212`, which belong to `0x00C8`, `0x00C9`, `0x00CC` ("sent to *people or public group*"), `0x00D2`, `0x00D3`, `0x00E0`, `0x00E2`, `0x00E4` and `0x00E6`;
+    * the actions "move it to", "move a copy to" and "forward it to".
+  * `0x00E4` comes back with its form's name, which its server form carries as a second test.
   * "Received *in a specific date span*" (`0x00E1`) comes back with After at 23:59:59 on the chosen day, where Outlook 97's dialog wrote midnight ([TimeParameter](Parameters/TimeParameter.md)).
   * "Delete it", which Outlook 97 uploads as a move to Deleted Items, comes back as "move it to the Deleted Items folder".
-  * "Forward it to" comes back with each recipient's properties as uploaded. The upload adds `PR_TRANSMITABLE_DISPLAY_NAME` and `PR_SEND_RICH_INFO` (`TRUE`) to those in the rule, so the rebuilt rule has those two as well.
-  * "From" and "sent to" come back with the address their server form's comment carries when it tests the search key: the entry ID, the display name, the search key and the display type, with `PR_RECIPIENT_TYPE` `MAPI_TO`. `PR_ADDRTYPE` gets the display name too, and there is no `PR_EMAIL_ADDRESS`. When the server form tests the display name, they come back with only the display name, also as `PR_ADDRTYPE`, and an empty entry ID ([`0x00CB`](Elements/0x00CB.md#on-the-exchange-server), [`0x00CC`](Elements/0x00CC.md#on-the-exchange-server)).
-  * A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7](#7-inbox-assistant-and-out-of-office-rules)); here it is dropped without a message.
-  * A rule Outlook 97 can't copy stops the read-back, with no message ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Outlook keeps the rules it read before that one and drops the rest. Which rules stop it is listed in [§7](#7-inbox-assistant-and-out-of-office-rules). The next upload removes Outlook's old rules from the server by their position in the table ([§2](#2-uploading-rules)), so the rule that stopped the read-back can stay on the server beside the rules Outlook uploads again, while one of the rules after it is removed. In the run, with the server holding "Bob Jones" (Outlook's own), "Empty or" (a `RuleOrganizer` rule with an empty `RES_OR`) and "Beta" in that order, Server kept "Bob Jones", and OK's upload removed "Bob Jones" and "Beta" and added "Bob Jones" again. The server was left with "Empty or" and "Bob Jones".
-  * On code page 932, a rule's name and words come back as the same 932 bytes, and Outlook writes them unchanged. The uploaded rule's Name held the name, a tab and its wizard template, "Build as I go" ([Rules §5.1](Rules.md#51-ruleheader)); the read-back rule's held the name and a tab, with no template.
-  * A test of `PR_MESSAGE_TO_ME` gives `0x00CA` when it looks for `0` and `0x00C8` otherwise, whatever the relation, so "not equal to `1`" becomes `0x00C8`. An Inbox Assistant rule's test gives `0x00C8` even for `0` ([§7](#7-inbox-assistant-and-out-of-office-rules)): the converter is told which kind of rule it is converting, and for the Inbox Assistant's it ignores the value.
-* **Outlook 98** maps `PR_RULE_STATE`'s `ST_ENABLED` (`0x1`) and `ST_EXIT_LEVEL` (`0x10`) to Enabled and a "stop processing more rules" action, and restores the rule's Flags from offset `0x18` of the provider data. Its reader for other rules' restrictions recognises the same properties as Outlook 2003's (below), except `PR_NEWSGROUP_NAME`.
-  * Run, it took the server's rule when the user picked Server in the conflict dialog ([§6](#6-client-and-server-rules-conflict)): "move a copy to Projects" came back with its name, and was uploaded again ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+  * "Forward it to" comes back with each recipient's properties as uploaded. The upload adds `PR_TRANSMITABLE_DISPLAY_NAME` (`0x3A20001E`) and `PR_SEND_RICH_INFO` (`0x3A40000B`, `TRUE`) to those in the rule, so the rebuilt rule has those two as well.
+  * "From" and "sent to" come back in one of two ways ([`0x00CB`](Elements/0x00CB.md#on-the-exchange-server), [`0x00CC`](Elements/0x00CC.md#on-the-exchange-server)):
+    * When their server form tests the search key, they come back with the address that the form's comment carries: the entry ID, the display name, the search key and the display type, with `PR_RECIPIENT_TYPE` (`0x0C150003`) `MAPI_TO`. `PR_ADDRTYPE` (`0x3002001E`) gets the display name too, and there is no `PR_EMAIL_ADDRESS` (`0x3003001E`).
+    * When the server form tests the display name, they come back with only the display name, also as `PR_ADDRTYPE`, and an empty entry ID.
+  * A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7](#7-inbox-assistant-and-out-of-office-rules)). Here Outlook drops it without a message.
+  * A rule Outlook 97 can't copy stops the read-back, with no message ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Outlook keeps the rules it read before that one and drops the rest. Which rules stop it is listed in [§7](#7-inbox-assistant-and-out-of-office-rules).
+    * The next upload removes Outlook's old rules from the server by their position in the table ([§2](#2-uploading-rules)). So the rule that stopped the read-back can stay on the server beside the rules Outlook uploads again, while one of the rules after it is removed.
+    * In the run, the server held "Bob Jones" (Outlook's own), "Empty or" (a `RuleOrganizer` rule with an empty `RES_OR`) and "Beta" in that order. Server kept "Bob Jones", and OK's upload removed "Bob Jones" and "Beta" and added "Bob Jones" again. The server was left with "Empty or" and "Bob Jones".
+  * On code page 932, a rule's name and words come back as the same 932 bytes, and Outlook writes them unchanged. The uploaded rule's Name held the name, a tab and its wizard template, "Build as I go" ([Rules §5.1](Rules.md#51-ruleheader)). The read-back rule's held the name and a tab, with no template.
+  * A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0` and `0x00C8` otherwise, whatever the relation, so "not equal to `1`" becomes `0x00C8`. In an Inbox Assistant's rule Outlook ignores the value, so the test gives `0x00C8` even for `0` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
+* **Outlook 98** maps `PR_RULE_STATE`'s (`0x66770003`) `ST_ENABLED` (`0x1`) and `ST_EXIT_LEVEL` (`0x10`) to Enabled and a "stop processing more rules" action, and restores the rule's Flags from offset `0x18` of the provider data. In other rules' restrictions it recognises the same properties as Outlook 2003 (below), except `PR_NEWSGROUP_NAME` (`0x0E24001F`). Running it showed:
+  * It took the server's rule when the user picked Server in the conflict dialog ([§6](#6-client-and-server-rules-conflict)). "Move a copy to Projects" came back with its name, and was uploaded again ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
   * Started again with its own copy and the same rules on the server, it showed no dialog and uploaded nothing.
   * It reads back rules whose provider is `RuleOrganizer` in any case: a rule another client wrote under `ruleorganizer` came back too ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
   * "Delete it", uploaded as a move to Deleted Items with `ST_EXIT_LEVEL`, comes back as "move it to the Deleted Items folder" and "stop processing more rules" (`0x012C`, `0x0142`).
-  * A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`) is left out with no message, and the rules after it are read.
-  * An empty `RES_OR` or `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COUNT`, or a `RES_EXIST` (on `PR_BODY`) stops the read-back with no message. Outlook 98 keeps the rules before that one and drops it and the rules after it ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
-  * A rule that tests `MSGFLAG_READ` in `PR_MESSAGE_FLAGS`, or has the action `OP_MARK_AS_READ`, becomes an element that Outlook 98 doesn't define (`0x00DD` and `0x013D`). After Server in the conflict dialog, Outlook 98 ends with an access violation while the window is opening. It ends in the same way for the actions `OP_OOF_REPLY` and `OP_BOUNCE`, which become `0x013D` too. Its rules file isn't changed.
+  * A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`, `0x0070001E`) is left out with no message, and the rules after it are read.
+  * An empty `RES_OR` or `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COUNT`, or a `RES_EXIST` (on `PR_BODY`, `0x1000001E`) stops the read-back with no message. Outlook 98 keeps the rules before that one and drops it and the rules after it ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+  * A rule that tests `MSGFLAG_READ` in `PR_MESSAGE_FLAGS` (`0x0E070003`) becomes the condition `0x00DD`, and a rule with the action `OP_MARK_AS_READ`, `OP_OOF_REPLY` or `OP_BOUNCE` becomes the action `0x013D`. Outlook 98 doesn't define either element. After Server in the conflict dialog, it ends with an access violation while the window is opening. Its rules file isn't changed.
   * What the next upload leaves on the server depends on whether the server's table drops a removed row at once ([§2](#2-uploading-rules)). Against a table that does, one of the old rules stayed beside the uploaded ones in each of these runs. Against one that keeps its rows, each rule was there once.
-* **Outlook 2000** builds local rules from the rows of the server's rules table in one of two ways.
+* **Outlook 2000** builds local rules from the rows of the server's rules table in one of two ways (read from the code).
   * One copies Flags from offset `0x18` of the provider data, turns the rule on when `PR_RULE_STATE` has `ST_ENABLED`, sets ServerRule, and adds "stop processing more rules" for `ST_EXIT_LEVEL`.
-  * The other puts the provider data into a memory stream and builds a new rule object from it before setting ServerRule. The stream holds the rule embedded at offset `0x10` of the provider data ([§2.1](#21-provider-data)), and Outlook reads it at the version given at offset 0, after checking that version as it checks a rules file's.
-  * Outlook takes this way only when offset 0 holds a version rather than `1`, and only when its caller asks for it: the code that resolves a conflict with the server's rules does, and the other caller always takes the first way.
-* **Outlook 2002** reads a rule it created from the copy embedded in its provider data, Flags included. Any other server rule, such as an Inbox Assistant rule, is rebuilt from its restriction and actions, named from `PR_RULE_NAME` (or a generated name), and enabled if its `ST_ENABLED` bit is set:
+  * The other reads the rule embedded at offset `0x10` of the provider data ([§2.1](#21-provider-data)), at the version given at offset 0, and then sets ServerRule. It first checks that version as it checks a rules file's.
+  * Outlook takes the second way only when offset 0 holds a version rather than `1`, and only when it is resolving a conflict with the server's rules. The other read of the server's rules that was found always takes the first way.
+* **Outlook 2002** reads a rule it created from the copy that the server rule holds, Flags included ([§2.1](#21-provider-data)). Any other server rule, such as an Inbox Assistant rule, is rebuilt from its restriction and actions, named from `PR_RULE_NAME` (or a generated name), and enabled if its `ST_ENABLED` bit is set:
   * `OP_MOVE` and `OP_COPY` become move or copy to folder, also when the folder is Deleted Items;
   * `OP_REPLY` becomes "have server reply using";
   * `OP_FORWARD` becomes forward, redirect or forward as attachment, depending on its flags;
-  * `OP_TAG` on `PR_IMPORTANCE` or `PR_SENSITIVITY` becomes "mark it as", and any other tag nothing;
+  * `OP_TAG` on `PR_IMPORTANCE` (`0x00170003`) or `PR_SENSITIVITY` (`0x00360003`) becomes "mark it as", and any other tag nothing;
   * `OP_DELETE` becomes "delete it";
   * the Inbox Assistant's `OP_DEFER_ACTION`, whose data starts with `n`, becomes an alert or sound action;
   * `ST_ENABLED` becomes Enabled, and `ST_EXIT_LEVEL` adds "stop processing more rules";
   * `OP_OOF_REPLY`, `OP_BOUNCE` and `OP_DELEGATE` have no element.
-* **Outlook 2003** rebuilds the conditions of a foreign rule by the property each restriction tests; each element's page says which property gives it.
+* **Outlook 2002 to Microsoft 365** turn a `RES_OR` with as many tests of the subject as of the body, and no others, into `0x00CF` ("with *specific words* in the subject or body").
+  * For rules of provider `RuleOrganizer` they asked nothing.
+  * Converting an Inbox Assistant rule, Outlook 2002, 2003 and 2007 first ask whether to import a rule that searches for several words or phrases, because it can't be used with earlier versions of Outlook. With No, the condition isn't made. Later versions still hold the question, but don't convert Inbox Assistant rules (below).
+* **Outlook 2003** rebuilds the conditions of a foreign rule by the property each restriction tests. Each element's page says which property gives it.
   * A restriction inside `RES_NOT` becomes the matching exception ([Rules §7.5](Rules.md#75-exceptions)).
-  * A test of `PR_SENDER_NAME` becomes `0x00CB` ("from *people or public group*"), and one of `PR_DISPLAY_NAME` in a recipient subrestriction `0x00CC` ("sent to *people or public group*"). `PR_RECIPIENT_TYPE` restrictions are skipped (read from the code).
-  * Other `PR_MESSAGE_FLAGS` tests ask for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
+  * A test of `PR_SENDER_NAME` (`0x0C1A001F`) becomes `0x00CB` ("from *people or public group*"), and one of `PR_DISPLAY_NAME` (`0x3001001F`) in a recipient subrestriction `0x00CC` ("sent to *people or public group*"). `PR_RECIPIENT_TYPE` restrictions are skipped (read from the code).
+  * A content test of `PR_SEARCH_KEY` (`0x300B0102`) in a recipient subrestriction becomes `0x00E5` ("with *specific words* in the recipient's address").
+  * A test of `PR_MESSAGE_FLAGS` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
   * Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`), which leaves the test out and turns the rule off.
   * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back.
-  * A content test of `PR_SEARCH_KEY` (`0x300B0102`) in a recipient subrestriction becomes `0x00E5` ("with *specific words* in the recipient's address").
-* **Outlook 2007** makes `0x00E5` from the same test. Each element's page says what gives it.
-* **Outlook 2002, 2003, 2007 and 2010** turn a `RES_OR` with as many tests of the subject as of the body, and no others, into `0x00CF` ("with *specific words* in the subject or body"). Converting an Inbox Assistant rule, they first ask whether to import a rule that searches for several words or phrases, because it can't be used with earlier versions of Outlook. With No, the condition isn't made. For rules of provider `RuleOrganizer` they asked nothing, and later versions do the same.
-* **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole, and put "(changed): " before its name when the condition was too complex, or "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
-* **Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365** read back only rules whose `PR_RULE_PROVIDER` starts with `RuleOrganizer`, so they don't convert Inbox Assistant rules.
-  * It converts a rule from its restriction and actions when the provider data starts with `1` ([§2.1](#21-provider-data)).
-  * It turns off a rule it can't convert whole, goes on with the other rules and shows the same message as Outlook 2007. The code that puts "(changed): " or "(failed): " before the name is still there, but the one use found of the read-back doesn't ask for it.
-* **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and the Keywords tag into `0x0152` ("clear message's categories"). Only the Keywords tag raises the rule, to 1200000.
-  * An `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`.
+* **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole. They put "(changed): " before its name when the condition was too complex, and "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
+* **Outlook 2007** makes `0x00E5` from the same test as Outlook 2003. Each element's page says what gives it.
+* **Outlook 2010–2024 and Microsoft 365** read back only rules whose `PR_RULE_PROVIDER` (`0x6681001E`) starts with `RuleOrganizer`, so they don't convert Inbox Assistant rules.
+  * They convert a rule from its restriction and actions when the provider data starts with `1` ([§2.1](#21-provider-data)).
+  * They turn off a rule they can't convert whole, go on with the other rules and show the same message as Outlook 2007. They can still put "(changed): " or "(failed): " before the name, but the one use of the read-back that was found doesn't ask for it.
+  * When they read the server's rules, they remove every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#`, the server copies of the old Net Folders rule.
+* **Outlook 2010 and 2013** still turn an `OP_TAG` on `PR_SENSITIVITY` into `0x0138` ("mark it as *sensitivity*"), and one on the Keywords property into `0x0152` ("clear message's categories"). Of the two, only the Keywords tag raises the rule, to 1200000.
+  * An `OP_TAG` on `PR_POLICY_TAG` (`0x30190102`) now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`.
   * In one case they also take Flags from offset `0x18` of the provider data ([Rules §5.2](Rules.md#52-rule-flags)).
-  * When asked to, they can also turn any `OP_TAG` straight into `0x0131` ("flag message for *action in a number of days*"). In Outlook 2013 the caller that was found doesn't ask for it.
-  * When they read the server's rules, they remove every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#`, the server copies of the old Net Folders rule. The same pass resets the ServerRuleId counter ([Rules §5.1](Rules.md#51-ruleheader)) and finds the newest provider-data timestamp ([§6](#6-client-and-server-rules-conflict)).
-* **Outlook 2016–2024 and Microsoft 365** still turn an `OP_TAG` on `PR_POLICY_TAG` into `0x0153`, raising the rule to `0x140000`, and the Keywords tag into `0x0152`, raising it to 1200000. They still remove every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#` when they read the server's rules. Outlook 2016's routine handles every action type the same way as Outlook 2013's, case by case:
+  * When asked to, they can also turn any `OP_TAG` straight into `0x0131` ("flag message for *action in a number of days*"). The one use that was found in each doesn't ask for it ([Decompilation §11.3](Decompilation.md#113-exchange-server-rules)).
+  * The pass that removes the `#NET FOLDERS#` rules also resets the ServerRuleId counter ([Rules §5.1](Rules.md#51-ruleheader)) and finds the newest provider-data timestamp ([§6](#6-client-and-server-rules-conflict)).
+* **Outlook 2016–2024 and Microsoft 365** make the same element from each type of action as Outlook 2013:
   * `OP_MOVE` and `OP_COPY` become move or copy to a folder, given by the action's store and folder entry IDs;
   * `OP_REPLY` becomes "have server reply using", with the template's subject;
   * `OP_FORWARD` becomes "redirect it" when both `FWD_PRESERVE_SENDER` and `FWD_DO_NOT_MUNGE_MSG` are set, otherwise forward as attachment when `FWD_AS_ATTACHMENT` is set, otherwise forward;
-  * `OP_TAG` on `PR_IMPORTANCE` or `PR_SENSITIVITY` becomes "mark it as"; on the Keywords tag with no values, "clear message's categories"; on `PR_POLICY_TAG`, "apply retention policy"; on any other tag, nothing;
+  * `OP_TAG` on `PR_IMPORTANCE` or `PR_SENSITIVITY` becomes "mark it as". On the Keywords property with no values, it becomes "clear message's categories", and raises the rule to 1200000. On `PR_POLICY_TAG`, it becomes "apply retention policy", and raises the rule to `0x140000`. On any other property it becomes nothing;
   * `OP_DELETE` becomes "delete it";
   * an `OP_DEFER_ACTION` whose data starts with `n` becomes "play *a sound*" when the number that starts at its fourth character isn't `0`, and "display *a specific message* in the New Item Alert window" when its second character is `T` (it can become both);
   * `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE` and `OP_MARK_AS_READ` still have no element.
 
-  Outlook 2016 never turns an `OP_TAG` straight into `0x0131`, and Outlook 2019–2024 can't ([Decompilation §12.4](Decompilation.md#124-exchange-server-rules)). Otherwise Outlook 2019–2024 use the same element IDs and property tags as Outlook 2016. Outlook 2019–2024 also read the server's `PR_RULE_SEQUENCE` for a rule without a ServerRuleId ([§2.3](#23-recording-the-upload)), and copy at most 4 bytes of provider data into Flags.
+  Outlook 2016 never turns an `OP_TAG` straight into `0x0131`, and Outlook 2019–2024 can't ([Decompilation §12.4](Decompilation.md#124-exchange-server-rules)). Otherwise Outlook 2019–2024 use the same element IDs and property tags as Outlook 2016. They also read the server's `PR_RULE_SEQUENCE` (`0x66760003`) for a rule without a ServerRuleId ([§2.3](#23-recording-the-upload)), and copy at most 4 bytes of provider data into Flags.
 * **Outlook 2002 to Microsoft 365, run on the same server rules** ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)):
-  * **A rule that is whole in its deferred action** comes back with every element. The junk-mail condition `0x00EA` comes back as `0x00EB`.
+  * **A rule that is whole in its deferred action** comes back with every element. The junk-mail condition `0x00EA` comes back as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"), the newer identifier for the same condition.
   * **A rule Outlook uploaded without a copy** is rebuilt from its restriction and actions, so some elements change:
 
     | Rule | Comes back as |
@@ -431,7 +546,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
     | "delete it" (`0x012D`) | "move it to the Deleted Items folder" and "stop processing more rules" (`0x012C`, `0x0142`) |
     | "which is an automatic reply" (`0x00DC`) | "uses the *form name* form" (`0x00E4`) |
     | "which is a meeting invitation or update" (`0x00F1`) | "uses the *form name* form" (`0x00E4`) |
-    | "from any RSS feed" (`0x00F7`), "from RSS feeds with *specified text* in the title" (`0x00F5`) | `0x00E4` in Outlook 2007 to 2021 ([Outlook bugs §50](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)), and `0x00F7` in Outlook 2024 and Microsoft 365 |
+    | "from any RSS Feed" (`0x00F7`), "from RSS Feeds with *specified text* in the title" (`0x00F5`) | `0x00E4` in Outlook 2007 to 2021 ([Outlook bugs §50](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)), and `0x00F7` in Outlook 2024 and Microsoft 365 |
     | Net Folders (`0x00E7`), Outlook 2002 to 2007 | "with *specific words* in the subject" (`0x00CD`) |
     | "Cc the message to" (`0x013C`), `0x0140` | no action |
 
@@ -439,24 +554,27 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * **A test Outlook has no element for** (`PR_CONVERSATION_TOPIC`, or a `RES_OR` with two tests of the subject and one of the body) is left out and the rule is turned off. `RES_EXIST`, `RES_SIZE` and an empty `RES_OR` are left out too, but the rule stays on ([Outlook bugs §51](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
   * **Actions.** `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE`, `OP_MARK_AS_READ`, an action of type `0`, and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"` give no action, and the rule stays on. `OP_REPLY` with a template Outlook can't open gives no action either, and Outlook 2003 and later turn the rule off.
   * **`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
-  * **A `RuleOrganizer2` rule whose first action isn't a deferred action** gives a rule with no elements in Outlook 2002 to 2024, and Microsoft 365 passes over it.
-* **Microsoft 365** otherwise converts a server rule as Outlook 2024 does. For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. A change gate can turn the test off. Outlook 2024 takes the first action's data without this test, and stops reading the server's rules with an error when there is none ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)).
+  * **A `RuleOrganizer2` rule whose first action isn't a deferred action** gives a rule with no elements in Outlook 2002 to 2024, and Microsoft 365 passes over it. With a rule that had no actions at all, Outlook 2002 to 2024 read the memory that followed, and the result varied.
+* **Microsoft 365** otherwise converts a server rule as Outlook 2024 does ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. An Office setting can turn the test off. Outlook 2024 takes the first action's data without this test, and stops reading the server's rules with an error when there is no action data (read from the code).
 
 ## 6. Client and server rules conflict
 
 From Outlook 97, Outlook compares the rules it has with the rules on the server, using the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)) and the newest timestamp in the server rules' provider data.
 
-* **Outlook 97** checks when the Rules Wizard window opens with an Exchange mailbox. The server's side is its Rules Wizard rules (provider "RuleOrganizer"). The local side is whether any local rule has ServerRule set ([Rules §5.1](Rules.md#51-ruleheader)), that is, has been uploaded. If neither side has rules, nothing happens. If both do and the footer Timestamp equals the server's newest, nothing happens either. Otherwise it shows dialog 234: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved.  Which rules do you want to save?" (two spaces before "Which") with Client, Server and Cancel.
+* **Outlook 97** checks when the Rules Wizard window opens with an Exchange mailbox.
+  * The server's side is its Rules Wizard rules (provider `RuleOrganizer`). The local side is whether any local rule has ServerRule set ([Rules §5.1](Rules.md#51-ruleheader)), that is, has been uploaded.
+  * Nothing happens when neither side has rules, or when both do and the footer Timestamp equals the server's newest.
+  * Otherwise Outlook shows dialog 234: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved.  Which rules do you want to save?" (two spaces before "Which") with Client, Server and Cancel.
   * **Client** keeps the local rules and their Timestamp, and uploads them at once, replacing the server's. The rules file is written only if the user then changes something in the window, so otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
   * **Server** takes the server's timestamp, deletes the local rules with ServerRule set, and reads the server's rules back ([§5](#5-reading-server-rules-back)). Other local rules stay. When the server has no rules, its timestamp is invalid, so OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
   * If the chosen side has no rules, Outlook first asks "There are no rules in your current selection. Do you wish to proceed?" and shows the dialog again on No.
-  * **Cancel**: the Rules Wizard window doesn't open.
+  * **Cancel** keeps the Rules Wizard window from opening.
   * So when the server doesn't have the rules a file holds, for example after the file is copied to another profile, Outlook 97 asks whenever a local rule has been uploaded.
-  * The check is made only when the window opens. When two computers edit the same mailbox's rules in the Rules Wizard at once, each OK removes every `RuleOrganizer` rule on the server and uploads its own rules ([§2](#2-uploading-rules)), with no question. In the run, the other computer's OK uploaded "Beta", and this computer's OK then removed "Beta" and uploaded "First", so the server held only "First". The last OK keeps its rules on the server. MS-OXORULE defines no lock on a folder's rules (MS-OXORULE 3.2.5.2).
+  * The check is made only when the window opens. When two computers edit the same mailbox's rules in the Rules Wizard at once, each OK removes every `RuleOrganizer` rule on the server and uploads its own rules ([§2](#2-uploading-rules)), with no question. So the last OK keeps its rules on the server. In the run, the other computer's OK uploaded "Beta", and this computer's OK then removed "Beta" and uploaded "First", so the server held only "First". MS-OXORULE defines no lock on a folder's rules (MS-OXORULE 3.2.5.2).
   * When the user can't write the Rules Wizard's profile section, the window asks every time it opens ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 * **Outlook 98** makes the same check, with the same dialog and answers, when it reads the server's rules. Its resources still hold the message "Your client rules have been modified more recently than your Exchange Server rules", which nothing uses. Running it showed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
   * Started again with its own copy and a server that held none of its rules, it showed dialog 234 when the Rules Wizard window opened. Client kept the local rule and uploaded it again, with the new session's time in its provider data.
-  * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `0` on that rule and the Timestamp of the copy Outlook had started with; the own copy written afterwards had ServerRule `1` and the new session's time.
+  * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `0` on that rule and the Timestamp of the copy Outlook had started with. The own copy written afterwards had ServerRule `1` and the new session's time.
   * Started with the rules the server held, it showed no dialog.
   * Client with no local rules, as after the rules file was lost, first asks "There are no rules in your current selection. Do you wish to proceed?" ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
   * After Client and OK with nothing changed, opening the window again asked nothing. Outlook 97 asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
@@ -467,20 +585,23 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
   * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `1` on that rule, where Outlook 98's has `0`. The server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)).
   * After either answer, the next start asked nothing.
 * **Outlook 2002** asks: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" (Client / Server).
-* **Outlook 2003 and 2007** keep that prompt. Outlook 2007 rewords it: "The rules on this computer do not match the rules on Microsoft Exchange. …".
+* **Outlook 2003 and 2007** ask the same question. Outlook 2007 words it differently: "The rules on this computer do not match the rules on Microsoft Exchange. …".
   * Outlook counts the local rules that can go to the server and compares the footer Timestamp with the newest server timestamp. Any difference counts, whichever side is newer. If neither side has anything, nothing happens.
-  * If the two differ, Outlook shows the prompt, but only on its main thread; elsewhere it gives up. The prompt's buttons are Client (keep the local rules and this timestamp), Server (take the server's rules and timestamp) and Cancel (give up).
-  * The comparison can skip the check, can be part of saving, and can change what happens when a side is empty. Loading a store's rules always uses that last setting, and saving doesn't (Outlook 2003–2024 and Microsoft 365). What it changes, traced in Outlook 2007:
-    * Without it (when saving): if the server has rules, Outlook asks when the timestamps differ; if only the local side has rules, it keeps them without asking.
-    * With it (when loading): if some local rules can go to the server, Outlook asks when the server has none or when the timestamps differ. If none can but the server has rules, Outlook asks when there are other local rules, and takes the server's rules without asking when there are no local rules at all.
-* **Outlook 2010 and 2013** keep the reworded prompt and the same logic. A further flag, also tested by Outlook 2007, makes the comparison give up instead of asking. If the first load of the rules fails, they load them again with the flag that skips the comparison cleared. Outlook 2013 also skips the comparison in a store without Exchange server rules, such as a PST. Outlook 2016's comparison has the same branches as Outlook 2013's.
-* **Outlook 2019**'s, **Outlook 2021**'s and **Outlook 2024**'s comparisons have the same branches too, and so does Microsoft 365's. What Outlook does with the answer can involve its `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)), which is on by default in Outlook 2021 and always on in Outlook 2024 and Microsoft 365.
+  * If the two differ, Outlook shows the prompt, but only on its main thread. On another thread it gives up. The prompt's buttons are Client (keep the local rules and this timestamp), Server (take the server's rules and timestamp) and Cancel (give up).
+  * The comparison has three settings: skip the check, compare as part of saving, and treat an empty side differently. Loading a store's rules always uses the last one, and saving doesn't (Outlook 2003–2024 and Microsoft 365). What it changes, traced in Outlook 2007:
+    * Without it (when saving), Outlook asks when the server has rules and the timestamps differ. If only the local side has rules, it keeps them without asking.
+    * With it (when loading), if some local rules can go to the server, Outlook asks when the server has none or when the timestamps differ. If no local rule can go to the server but the server has rules, Outlook asks when there are other local rules, and takes the server's rules without asking when there are no local rules at all.
+* **Outlook 2010 and 2013** keep the reworded prompt and the same logic.
+  * A further setting, which Outlook 2007 also has, makes the comparison give up instead of asking.
+  * If the first load of the rules fails, they load them again without skipping the comparison.
+  * Outlook 2013 also skips the comparison in a store without Exchange server rules, such as a PST.
+* **Outlook 2016–2024 and Microsoft 365** compare in the same way as Outlook 2013. From Outlook 2019, what Outlook does with the answer can involve its `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)), which is on by default in Outlook 2021 and always on in Outlook 2024 and Microsoft 365.
   * When the server's rules are taken, Outlook first loads the rules from that message that the server can't hold.
   * When the local rules are kept but there are none, it loads that message.
 
 **How Outlook keeps the footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)):
 
-* **Outlook 97**: when the Rules Wizard window saves, it supplies this timestamp; other saves write the stored value again. The window compares it with the server's when it opens (above). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which no code uses.
+* **Outlook 97** takes this timestamp from the Rules Wizard window when the window saves. Other saves write the stored value again. The window compares it with the server's when it opens (above). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which it never shows.
 * **Outlook 2002** keeps it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200). It uses `0x5AE980E0` for "none", and writes that value as a null OleDateTime. Each upload sets it to the provider-data timestamp ([§2.3](#23-recording-the-upload)).
 * **Outlook 2003–2024** keep the "none" value `0x5AE980E0`.
 
@@ -488,39 +609,43 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
 
 **The header's Inbox Assistant settings** ([Rules §4.5](Rules.md#45-inbox-assistant-settings)):
 
-* **PromptToConvertInboxAssistantRules** is Outlook 97's option "Prompt to convert Inbox Assistant rules": `1` = ask whether to convert the Inbox Assistant rules found on the server.
-  * "Do not prompt me again" clears it. With it cleared, Outlook 97 never converts, whatever ConvertInboxAssistantRules says.
-  * Outlook 98 has the same option and prompt. "Do not prompt me again" clears the field at the next save.
-  * Outlook 2000's Options dialog no longer has the option, and the prompt is no longer used: each time the Rules Wizard window opens, it converts the Inbox Assistant's rules without asking (read from the code). When at least one was converted, OK deletes the Inbox Assistant's rules from the server, where Outlook 98 turns them off.
-* **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No. Outlook 97 sets the prompt's choice from it, and keeps the choice when the user clicks OK; closing the prompt changes neither field. The choice reaches the file with the next save: after No, the window's OK with nothing else changed doesn't save the file. Until Outlook closes, the Rules Wizard asks again with the last choice, or not at all after "Do not prompt me again". Outlook 98 still shows the prompt, with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead". In Outlook 98, No clears the field at the next save.
+* **PromptToConvertInboxAssistantRules** is the option "Prompt to convert Inbox Assistant rules" of Outlook 97 and 98: `1` = ask whether to convert the Inbox Assistant rules found on the server.
+  * "Do not prompt me again" clears it. Outlook 98 clears the field at the next save.
+  * With it cleared, Outlook 97 never converts, whatever ConvertInboxAssistantRules says.
+  * Outlook 2000's Options dialog no longer has the option, and the prompt is no longer used. Each time the Rules Wizard window opens, Outlook 2000 converts the Inbox Assistant's rules without asking (read from the code). When at least one was converted, OK deletes the Inbox Assistant's rules from the server. Outlook 98 deletes each rule as it converts it, and OK turns off the ones that are left.
+* **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No.
+  * Outlook 97 sets the prompt's choice from it, and keeps the choice when the user clicks OK. Closing the prompt changes neither field.
+  * In Outlook 97, the choice reaches the file with the next save. After No, the window's OK with nothing else changed doesn't save the file. Until Outlook closes, the Rules Wizard asks again with the last choice, or not at all after "Do not prompt me again".
+  * Outlook 98 still shows the prompt, with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead". No clears the field at the next save.
 
 **The Exchange assistants' rules**, and the actions each of their check boxes makes, are in [Exchange assistants](ExchangeAssistants.md).
 
 **Converting Inbox Assistant rules** (Outlook 97). What follows was seen by running Outlook 97's Rules Wizard inside Outlook 97, on Windows Messaging's own MAPI and the CD's Exchange client ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§16.7](Decompilation.md#167-outlook-97-converting-these-rules)).
 
-When the Rules Wizard window opens, Outlook 97 counts the server rules whose `PR_RULE_PROVIDER` starts with `MSFT:TDX Rules` and that are turned on (`ST_ENABLED`). The count ignores case in the table's filter, then checks the provider again with case, so a rule whose provider is `msft:tdx rules` isn't counted.
+When the Rules Wizard window opens, Outlook 97 counts the server rules whose `PR_RULE_PROVIDER` (`0x6681001E`) starts with `MSFT:TDX Rules` and that are turned on (`ST_ENABLED`). The table's filter ignores case, but Outlook then checks the provider again with case, so a rule whose provider is `msft:tdx rules` isn't counted.
 
 If there are any, and PromptToConvertInboxAssistantRules is set, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" The prompt has Yes and No, "Do not prompt me again" and OK. With 10 rules or more, a window "Importing Inbox Rules" shows the progress. On Yes:
 
-* Outlook reads each rule's `PR_RULE_PROVIDER_DATA` first. Provider data starting with `2` is a rule Outlook 97 uploaded itself ([§2.1](#21-provider-data)), and the rule is read from it. Any other rule is converted from its condition and actions, as below.
-* Outlook doesn't check that the rule has provider data, or a `PR_RULE_NAME`. The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), so Outlook 97 can't convert the rules it makes ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)):
-  * With no provider data, Outlook stops converting at that rule, with no message, and the rule stays on.
-  * With provider data but no name, Outlook ends with an access violation if the server gives an error for the name. With an empty name, as Exchange 5.0 gave, the rule is converted as "Inbox Assistant rule #1".
+* Outlook reads each rule's `PR_RULE_PROVIDER_DATA` (`0x66840102`) first. Provider data starting with `2` is a rule Outlook 97 uploaded itself ([§2.1](#21-provider-data)), and the rule is read from it. Any other rule is converted from its condition and actions, as below.
+* Outlook doesn't check that the rule has provider data, or a `PR_RULE_NAME` (`0x6682001E`). The Inbox Assistant writes neither ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), so what happens to the rules it makes depends on what the server gives for a property with no value ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)):
+  * When the server gives an error for the provider data, Outlook stops converting at that rule, with no message, and the rule stays on.
+  * When the server gives an empty value for the provider data, the rule is converted as "Inbox Assistant rule #1".
+  * With provider data but no name, Outlook ends with an access violation if the server gives an error for the name. If the server gives an empty name, the rule is converted as "Inbox Assistant rule #1". **[Inferred]** Exchange 5.0 gave an empty name ([Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule)).
   * The rest of this section was seen with rules that have both, given to the server by hand. No program described in this specification writes an Inbox Assistant rule with provider data.
-* Outlook 97 rebuilds rules with the same code when the user picks Server in the conflict dialog ([§5](#5-reading-server-rules-back)), for rules other versions uploaded as `RuleOrganizer` (Outlook 98 and 2000, and Outlook 2002 and 2003 rules below version 1000000). That path never turns a rule off. Of the cases below that lose a test or end Outlook, none is in those versions' server forms ([§3](#3-server-forms-of-elements)), except that how Outlook 2002 and 2003 upload a condition with several words wasn't checked. Outlook 2000 uploads it as `RES_OR` of `RES_CONTENT`.
+* Outlook 97 rebuilds rules in the same way when the user picks Server in the conflict dialog ([§5](#5-reading-server-rules-back)), for rules other versions uploaded as `RuleOrganizer` (Outlook 98 and 2000, and Outlook 2002 and 2003 rules below version 1000000). It never turns a rule off then. Some of the cases below lose a test or end Outlook. Only one of them is in those versions' server forms ([§3](#3-server-forms-of-elements)): Outlook 2000 and later upload a condition with several words as `RES_OR` of a `RES_CONTENT` for each word ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
 * The converted rules are added after the window's own rules, turned on.
-* Each Inbox Assistant rule it has read is turned off on the server, even one it couldn't convert: `ST_ENABLED` is cleared in `PR_RULE_STATE`, as a `ROW_MODIFY` change, and the other bits stay. This happens before the next rule is read. A rule whose provider doesn't start with `MSFT` in capitals is converted but stays on. The rules aren't deleted.
-* A rule whose condition holds a `RES_COMMENT` with no properties (tried around a subject test) stops the conversion. Outlook can't copy the comment, so reading the rule fails, and Outlook stops converting there, with no message, as for a rule with no provider data. The rules before it are converted and turned off; it and the rules after it stay on.
-* Other rules that MS-OXCDATA and MS-OXORULE allow, and that another client or server could write, stop the conversion in the same way, with no message ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Outlook 97 can't copy them, so it can't read the rule. Each was run as the second of three rules: the first was converted and turned off, and the second and third stayed on the server, turned on, and weren't converted.
+* Each Inbox Assistant rule it has read is turned off on the server, even one it couldn't convert. Outlook clears `ST_ENABLED` in `PR_RULE_STATE` (`0x66770003`), as a `ROW_MODIFY` change, and the other bits stay. This happens before the next rule is read. A rule whose provider doesn't start with `MSFT` in capitals is converted but stays on. The rules aren't deleted.
+* A rule whose condition holds a `RES_COMMENT` with no properties (tried around a subject test) stops the conversion, with no message. Outlook can't copy the comment, so reading the rule fails, as for a rule with no provider data. The rules before it are converted and turned off. It and the rules after it stay on.
+* Other rules that MS-OXCDATA and MS-OXORULE allow, and that another client or server could write, stop the conversion in the same way ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Each was run as the second of three rules: the first was converted and turned off, and the second and third stayed on the server, turned on, and weren't converted. These rules stop it:
   * a `RES_OR` with no restrictions in it (RestrictCount `0`), at any depth: alone, inside a `RES_AND`, inside a `RES_OR`, or inside a `RES_NOT`. From the code, a `RES_AND` with no restrictions, and a `RES_SUBRESTRICTION` around one of these, stop it too;
   * a `RES_COMMENT` with no restriction in it (RestrictionPresent `0`), which MS-OXCDATA 2.12.11 says matches every message;
   * a `RES_PROPERTY` or `RES_CONTENT` whose value is of type `PtypServerId` (`0x00FB`), run with `PidTagSentMailSvrEid` (`0x674000FB`). From the code, values of the types `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x00FD` and `0x00FE` aren't copied either;
   * an `OP_DEFER_ACTION` with no data;
   * an `OP_MOVE` or `OP_COPY` whose FolderEID is empty, which MS-OXORULE 2.2.5.1.2.1 allows when FolderInThisStore is `0`;
   * a `RES_COUNT` (MS-OXCDATA 2.12.12). The CD's Exchange client can't read a rule that holds one, so reading the rules table fails at that rule.
-* A rule with no condition is converted with only its actions. The run had a rule whose `PR_RULE_CONDITION` held no restriction, which the Exchange client gives Outlook as a null restriction, and the action `OP_DELETE`. It became a rule with only "delete it" (`0x012D`), the rule after it was converted too, and all three were turned off on the server.
+* A rule with no condition is converted with only its actions. The run had a rule whose `PR_RULE_CONDITION` (`0x667900FD`) held no restriction, which the Exchange client gives Outlook as a null restriction, and the action `OP_DELETE`. It became a rule with only "delete it" (`0x012D`). The rule after it was converted too, and all three were turned off on the server.
 * An Inbox Assistant rule named `__%FIRE%DAM__` isn't converted. With it second of two, Outlook 97 converted the first and showed "Inbox Assistant rule #2 failed to import due to a limitation of the import process."
-* A rule that can't be converted is reported with a reason, as in Outlook 98 below. For example, a test of `PR_MESSAGE_CLASS` gives "Inbox Assistant rule #1 failed to import; it contains form conditions whose import is not yet supported", and two `RES_NOT` parts give "…its type is not supported".
+* A rule that can't be converted is reported with a reason, as in Outlook 98 below. For example, a test of `PR_MESSAGE_CLASS` (`0x001A001E`) gives "Inbox Assistant rule #1 failed to import; it contains form conditions whose import is not yet supported", and two `RES_NOT` parts give "…its type is not supported".
 * A rule with a test of a `PtypGuid` property, such as `PidLidContactLinkGlobalAddressListLinkId`, gives "Inbox Assistant rule #2 failed to import; its type is not supported." In the run it was the second of three rules. Outlook 97 converted the first and third, and turned all three off on the server.
 * If the next server update fails, Outlook 97 shows "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant…" instead of the message in [§2.3](#23-recording-the-upload).
 
@@ -528,27 +653,27 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 
 | Restriction | Becomes |
 |---|---|
-| `RES_CONTENT` on `PR_SUBJECT` | `0x00CD` ("with *specific words* in the subject") |
-| `RES_CONTENT` on `PR_BODY` | `0x00CE` ("with *specific words* in the body") |
+| `RES_CONTENT` on `PR_SUBJECT` (`0x0037001E`) | `0x00CD` ("with *specific words* in the subject") |
+| `RES_CONTENT` on `PR_BODY` (`0x1000001E`) | `0x00CE` ("with *specific words* in the body") |
 | `RES_OR` of those two, with the same words | `0x00CF` ("with *specific words* in the subject or body") |
 | `RES_OR` of several tests of the same property, as the Inbox Assistant writes `hello; world`, or a form property with several values ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) | nothing: the test is dropped without a message, and the rule is converted without it |
-| A person's `RES_COMMENT` ([Exchange assistants §4](ExchangeAssistants.md#the-comments)) around a test of `PR_SENDER_SEARCH_KEY`, alone or with a `RELOP_MEMBER_OF_DL` test | `0x00CB` ("from *people or public group*") with the person's address: the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE`. Several people give one `0x00CB` with all of them. |
-| `RES_CONTENT` on `PR_SENDER_NAME` | `0x00CB`, with the display name only. Several, in a `RES_OR`, give one `0x00CB` with all of them. |
+| A person's `RES_COMMENT` ([Exchange assistants §4](ExchangeAssistants.md#the-comments)) around a test of `PR_SENDER_SEARCH_KEY` (`0x0C1D0102`), alone or with a `RELOP_MEMBER_OF_DL` test | `0x00CB` ("from *people or public group*") with the person's address: the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE` (`0x3002001E`). Several people give one `0x00CB` with all of them. |
+| `RES_CONTENT` on `PR_SENDER_NAME` (`0x0C1A001E`) | `0x00CB`, with the display name only. Several, in a `RES_OR`, give one `0x00CB` with all of them. |
 | `RES_PROPERTY` on `PR_SENDER_NAME` | nothing: the test is dropped without a message. A rule with only this test is converted with no condition, so with "delete it" it would delete every message. |
 | `RES_OR` of people's `RES_COMMENT`s around tests of `PR_SENDER_NAME` | not converted, so the rule isn't either: "…failed to import due to a limitation of the import process." |
 | `RES_CONTENT` on `PR_SENDER_SEARCH_KEY` | `0x00E6` ("with *specific words* in the sender's address"), with the words lower-cased. Words longer than 254 bytes are cut to 254. |
-| `RES_PROPERTY` on `PR_SENDER_SEARCH_KEY` outside a person's `RES_COMMENT`, or on `PR_SEARCH_KEY` outside a `RES_SUBRESTRICTION` on the recipients | `0x00CB` or `0x00CC` with no people. When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). Deleting the converted rule in the window first avoids it. |
-| `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*"), with the address built in the same way. Several people, a `RES_OR` of such tests, give one `0x00CC` with only the first person, with no message. A `PR_RECIPIENT_TYPE` test inside it is dropped: "sent to Bob as Cc" gives "sent to Bob", and a test of `PR_RECIPIENT_TYPE` alone gives no condition. |
+| `RES_PROPERTY` on `PR_SENDER_SEARCH_KEY` outside a person's `RES_COMMENT`, or on `PR_SEARCH_KEY` (`0x300B0102`) outside a `RES_SUBRESTRICTION` on the recipients | `0x00CB` or `0x00CC` with no people. When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). Deleting the converted rule in the window first avoids it. |
+| `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` (`0x0E12000D`) | `0x00CC` ("sent to *people or public group*"), with the address built in the same way. Several people, a `RES_OR` of such tests, give one `0x00CC` with only the first person, with no message. A `PR_RECIPIENT_TYPE` (`0x0C150003`) test inside it is dropped: "sent to Bob as Cc" gives "sent to Bob", and a test of `PR_RECIPIENT_TYPE` alone gives no condition. |
 | `RES_OR` of a person's `RES_SUBRESTRICTION` and `PR_MESSAGE_TO_ME`, as for "sent to Bob" or "sent directly to me" | `0x00CC` and `0x00C8`. A rule needs all its conditions, so the rule now needs both. |
-| `PR_MESSAGE_TO_ME` | `0x00C8` ("where my name is in the To box"), whatever the value, so a test for `0` ("not sent to me") becomes its opposite |
-| `PR_MESSAGE_CC_ME` | `0x00E2` ("where my name is in the Cc box") |
-| `PR_MESSAGE_RECIP_ME`, or a `RES_OR` of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_TO_ME` | `0x00E3` ("where my name is in the To or Cc box") |
-| `PR_IMPORTANCE`, `PR_SENSITIVITY` | `0x00D2`, `0x00D3` |
-| `PR_FLAG_STATUS` `2`, the flag text (`PidLidFlagRequest`), or both | one `0x00D0` ("flagged for *action*"), with the flag text, or `Any` when there is only `PR_FLAG_STATUS`. Two tests of `PR_FLAG_STATUS` in a `RES_AND` also give one `0x00D0`. The Inbox Assistant writes no such test. |
-| `RES_BITMASK` on `PR_MESSAGE_FLAGS` with `MSGFLAG_HASATTACH` | `0x00DE` ("which has an attachment") for `BMR_NEZ`, and its exception `0x020A` for `BMR_EQZ` |
-| `RES_BITMASK` with any other mask, such as `MSGFLAG_READ` | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, nothing catches the error, and Outlook 97 closes before saving anything. |
-| `PR_MESSAGE_SIZE` | `0x00E0`, in KB rounded up: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there. So the Inbox Assistant's "At least 5 KB" (`≥ 4097`) comes back as 5. |
-| `PR_MESSAGE_DELIVERY_TIME` | `0x00E1` ("received *in a specific date span*") |
+| `PR_MESSAGE_TO_ME` (`0x0057000B`) | `0x00C8` ("where my name is in the To box"), whatever the value, so a test for `0` ("not sent to me") becomes its opposite |
+| `PR_MESSAGE_CC_ME` (`0x0058000B`) | `0x00E2` ("where my name is in the Cc box") |
+| `PR_MESSAGE_RECIP_ME` (`0x0059000B`), or a `RES_OR` of `PR_MESSAGE_CC_ME` and `PR_MESSAGE_TO_ME` | `0x00E3` ("where my name is in the To or Cc box") |
+| `PR_IMPORTANCE` (`0x00170003`), `PR_SENSITIVITY` (`0x00360003`) | `0x00D2` ("marked as *importance*"), `0x00D3` ("marked as *sensitivity*") |
+| `PR_FLAG_STATUS` (`0x10900003`) `2`, the flag text (`PidLidFlagRequest`, `0x8530`), or both | one `0x00D0` ("flagged for *action*"), with the flag text, or `Any` when there is only `PR_FLAG_STATUS`. Two tests of `PR_FLAG_STATUS` in a `RES_AND` also give one `0x00D0`. The Inbox Assistant writes no such test. |
+| `RES_BITMASK` on `PR_MESSAGE_FLAGS` (`0x0E070003`) with `MSGFLAG_HASATTACH` | `0x00DE` ("which has an attachment") for `BMR_NEZ`, and its exception `0x020A` for `BMR_EQZ` |
+| `RES_BITMASK` with any other mask, such as `MSGFLAG_READ` | `0x00DD`, or `0x0209` inside `RES_NOT`. Outlook 97's table has neither. When Outlook 97 adds the element to the rule, it reads the missing definition through a null pointer. Nothing catches the error, and Outlook 97 closes before saving anything. |
+| `PR_MESSAGE_SIZE` (`0x0E080003`) | `0x00E0` ("with a size *in a specific range*"), in KB rounded up: the minimum from a `≥` test, the maximum from a `≤` test, and `0` for a bound that isn't there. So the Inbox Assistant's "At least 5 KB" (`≥ 4097`) comes back as 5. |
+| `PR_MESSAGE_DELIVERY_TIME` (`0x0E060040`) | `0x00E1` ("received *in a specific date span*") |
 | `RES_NOT` | the exception of the condition inside. For an Inbox Assistant rule, only around a person in `PR_SENDER_SEARCH_KEY`, `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or a `RES_OR` of the last two, which give `0x01F7`, `0x01F4`, `0x020E` and `0x020F`. Around anything else, such as a person in `PR_MESSAGE_RECIPIENTS` or an Advanced condition, the rule isn't converted: "…its type is not supported". |
 | `RES_AND` | each part becomes an element of its own |
 | The Advanced dialog's `RES_COMMENT` | the restriction inside it is converted |
@@ -561,7 +686,7 @@ How it converts an action:
 
 | Action | Becomes |
 |---|---|
-| `OP_MOVE`, `OP_COPY` | `0x012C`, `0x0139`, with the action's folder. A move to Deleted Items stays a move, so the Inbox Assistant's Delete becomes a move to Deleted Items. |
+| `OP_MOVE`, `OP_COPY` | `0x012C` ("move it to the *specified* folder"), `0x0139` ("move a copy to the *specified* folder"), with the action's folder. A move to Deleted Items stays a move, so the Inbox Assistant's Delete becomes a move to Deleted Items. |
 | `OP_DELETE` | `0x012D` ("delete it") |
 | `OP_FORWARD` | `0x012E` ("forward it to"), whatever its flags, so forwarding as an attachment and redirecting become a plain forward |
 | `OP_REPLY` | `0x012F` ("reply using *a specific template*") with an empty path |
@@ -570,7 +695,7 @@ How it converts an action:
 | `OP_DEFER_ACTION` `"1"` | nothing |
 | `OP_TAG` | `0x0131` ("flag message"), with no parameter, whatever property it tags |
 | `OP_DELEGATE` | nothing |
-| `OP_OOF_REPLY`, `OP_BOUNCE`, and any type above `OP_DELETE` such as `OP_MARK_AS_READ` | `0x013D`, which Outlook 97's definition table doesn't have. Adding it to the rule, Outlook 97 reads the missing definition through a null pointer, nothing catches the error, and Outlook 97 closes before saving anything. |
+| `OP_OOF_REPLY`, `OP_BOUNCE`, and any type above `OP_DELETE` such as `OP_MARK_AS_READ` | `0x013D`, which Outlook 97's definition table doesn't have. When Outlook 97 adds it to the rule, it closes before saving anything, as for the bitmask above. |
 
 **Converting Inbox Assistant rules** (Outlook 98). When Outlook 98 finds active Inbox Assistant rules on the server, and the option in [Rules §4.5](Rules.md#45-inbox-assistant-settings) is on, it asks: "Rules Wizard has detected active Inbox Assistant rules located on the Microsoft Exchange Server. Would you like to convert these to Rules Wizard rules?" with Yes, No, "Do not prompt me again" and "I want to use the Inbox Assistant instead". What follows was seen by running it ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)), except where it says it was read from the code.
 
@@ -580,7 +705,9 @@ How it converts an action:
 * **The Add-In Manager** (Tools, Options, Other, Advanced Options, Add-In Manager) shows the same setting as the box "Rules Wizard". It is empty after "I want to use the Inbox Assistant instead". Ticking it brings "Rules Wizard..." back to the Tools menu at once, and clearing it puts "Inbox Assistant..." there. The rules made in the Rules Wizard stay in Outlook's file, and its client-only rules still ran while the Inbox Assistant was chosen. The Inbox Assistant doesn't list them.
 * **A server rule edited in the Inbox Assistant** keeps its name and provider data, and Outlook 98 converted it afterwards. The Inbox Assistant asked "This rule contains invalid actions. Do you wish to clear the actions?" when it opened a rule with `OP_DELETE`, which it doesn't offer.
 * **What happens on the server.** Each converted rule is deleted from the server during the conversion, before the user clicks OK. OK then turns off the Inbox Assistant rules that are left by clearing `ST_ENABLED`. It stops at a rule with a `RES_COUNT`, or with an `OP_MOVE` whose FolderEID is empty, so that rule and the ones after it stay on.
-* **Which rules are converted** depends on how the server's table handles a deleted row. Outlook 98 deletes the row it has converted and goes on to the next position. Against a table that drops a deleted row at once, as MS-OXCTABL describes, it passed over the rule after each one it converted: 5 of 10 rules were converted, and 26 of 51. OK turned the others off, so they no longer run anywhere. Against a table that keeps its rows while it is open, all 10 were converted and deleted. Of three rules, the second of which was too complex, the first and third were converted, and the second was left on the server, turned off.
+* **Which rules are converted** depends on how the server's table handles a deleted row. Outlook 98 deletes the row it has converted and goes on to the next position.
+  * Against a table that drops a deleted row at once, as MS-OXCTABL describes, it passed over the rule after each one it converted: 5 of 10 rules were converted, and 26 of 51. OK turned the others off, so they no longer run anywhere.
+  * Against a table that keeps its rows while it is open, all 10 were converted and deleted. Of three rules, the second of which was too complex, the first and third were converted, and the second was left on the server, turned off.
   * Which of the two Exchange 5.5's rules table did isn't known. [MS-OXCTABL 1.3.1](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxctabl/d21900c6-1fc5-4fbd-b9a7-9d1b1b915349) says that rows can be deleted while a client is using a table, but it describes Exchange 2003 and later. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) (§7.2) and a [support article](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/181/005.HTM) (181005) describe every rule that can be converted being converted. Outlook 98 does that only against a table that keeps its rows.
   * The support article says that the old rules are turned off and kept on the server. The readme says that converted rules are deleted, which is what Outlook 98 did.
 * **Progress.** With 10 rules a window titled "Importing Inbox Rules" was shown.
@@ -591,14 +718,25 @@ How it converts an action:
 * **No provider data.** When the server gives an error for a missing `PR_RULE_PROVIDER_DATA`, nothing is converted, nothing is shown and the rule stays on ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 * **When the server has no room** for the converted rules, Outlook shows "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant. Re-enable the Rules Wizard and activate the rules you wish to keep. The new rules will be added provided there is enough space on the server. For more information about deleting inactive rules, see Outlook Help." The converted rule is saved turned off.
 
-**A rule that stops the conversion.** The conversion ends at the rule, with no message, at each of these: an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` or inside a `RES_NOT`; a `RES_COMMENT` with no restriction or with no properties; a `RES_COUNT`; a `RES_PROPERTY` or `RES_CONTENT` with a `PtypServerId` value; an `OP_DEFER_ACTION` with no data; and an `OP_MOVE` with an empty FolderEID. The rules before it have been converted and deleted from the server. It and the rules after it aren't converted, and OK turns them off as above ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+**A rule that stops the conversion.** The conversion ends, with no message, at a rule with any of these ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)):
+
+* an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` or inside a `RES_NOT`;
+* a `RES_COMMENT` with no restriction or with no properties;
+* a `RES_COUNT`;
+* a `RES_PROPERTY` or `RES_CONTENT` with a `PtypServerId` value;
+* an `OP_DEFER_ACTION` with no data;
+* an `OP_MOVE` with an empty FolderEID.
+
+The rules before it have been converted and deleted from the server. It and the rules after it aren't converted, and OK turns them off as above.
 
 **Rules that end Outlook 98:**
 
-* A test of `MSGFLAG_READ` in `PR_MESSAGE_FLAGS`, as the Inbox Assistant's "Only unread items" writes, and the actions `OP_MARK_AS_READ`, `OP_OOF_REPLY` and `OP_BOUNCE` each become an element that Outlook 98 doesn't define. Outlook 98 ends with an access violation during the conversion. Rules converted before that one have been deleted from the server and were never saved.
+* A rule that becomes an element Outlook 98 doesn't define ends Outlook 98 with an access violation during the conversion. Rules converted before that one have been deleted from the server and were never saved.
+  * A test of `MSGFLAG_READ` in `PR_MESSAGE_FLAGS` does this. The Inbox Assistant's "Only unread items" stands for that test, but the box is greyed out in the version on the Outlook 97 CD ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)).
+  * The actions `OP_MARK_AS_READ`, `OP_OOF_REPLY` and `OP_BOUNCE` become `0x013D`, an action no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). `OP_BOUNCE` was run with each code MS-OXORULE gives it (`0x0D`, `0x1F` and `0x26`).
 * A test of `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` or recipient subrestriction around it is converted to "from" or "sent to" with no people. OK then ends Outlook 98 ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
 
-**What each rule becomes.** The conditions and actions the Inbox Assistant's dialogs write became the same elements as in Outlook 97's tables above, with one difference: a rule with `hello; world` in its Subject box isn't converted, and is reported as too complex. A rule with a null condition became a rule with only its actions. Of several "Sent To" people only the first was kept, and a `PR_RECIPIENT_TYPE` test was dropped, as in Outlook 97.
+**What each rule becomes.** The conditions and actions the Inbox Assistant's dialogs write became the same elements as in Outlook 97's tables above, with one difference. A rule with `hello; world` in its Subject box isn't converted, and is reported as too complex. A rule with a null condition became a rule with only its actions. Of several "Sent To" people only the first was kept, and a `PR_RECIPIENT_TYPE` test was dropped, as in Outlook 97.
 
 Rules that can't be converted are reported one by one, with a reason: "Inbox Assistant rule #2 failed to import; it is too complex.", "…; its type is not supported.", "…; it contains form conditions whose import is not yet supported." or "… failed to import due to a limitation of the import process."
 
@@ -610,18 +748,23 @@ Rules that can't be converted are reported one by one, with a reason: "Inbox Ass
 | Reply template | A server reply whose template can't be imported. |
 | A limitation of the import | Anything else. |
 
-The conversion leaves out `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions with no message, also inside a `RES_NOT`, and converts the rest of the rule ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). A `RES_EXIST` on `PR_BODY` stops the read-back of Outlook's own rules ([§5](#5-reading-server-rules-back)). Read from the code, it also skips a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97. Actions are converted by MAPI action type:
+The conversion leaves out some tests with no message, and converts the rest of the rule:
+
+* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). In the read-back of Outlook's own rules, a `RES_EXIST` on `PR_BODY` stops the reading instead ([§5](#5-reading-server-rules-back)).
+* A `RES_OR` of tests of a form property's several values, as in Outlook 97 (read from the code).
+
+Actions are converted by MAPI action type:
 
 * `OP_MOVE` and `OP_COPY` to move or copy;
 * `OP_REPLY` to a reply;
 * `OP_DEFER_ACTION` to an alert or sound;
 * `OP_FORWARD` to forward;
-* `OP_TAG` to a tag action;
-* `OP_DELETE` to "delete it" (`0x012D`).
+* `OP_TAG` to `0x0131` ("flag message for *action in a number of days*"), whatever property it tags, as in Outlook 97;
+* `OP_DELETE` to "delete it" (`0x012D`);
+* `OP_DELEGATE` to nothing;
+* `OP_OOF_REPLY`, `OP_BOUNCE` and any unknown type to `0x013D`, which ends Outlook 98, as above.
 
-`OP_OOF_REPLY`, `OP_BOUNCE` and any unknown type become `0x013D`, an action no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Adding it to the rule ends Outlook 98, as above. That was run with `OP_MARK_AS_READ`, with `OP_OOF_REPLY`, and with `OP_BOUNCE` with each code MS-OXORULE gives it (`0x0D`, `0x1F` and `0x26`). `OP_DELEGATE` adds no element.
-
-**Out of Office rules** are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. They are created by Exchange's Out of Office Assistant, not by Outlook's rules, and are never stored in it:
+**Out of Office rules** are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. Exchange's Out of Office Assistant makes them, not Outlook's rules, and Outlook never stores them in its rules file:
 
 * **Outlook 97** leaves them alone. Its count and conversion of the Inbox Assistant's rules filter on `MSFT:TDX Rules`, which `MSFT:TDX OOF Rules` doesn't start with, so they never bring up the prompt, aren't converted and stay on. A server update replaces only rules whose provider is `RuleOrganizer`, ignoring case ([§2](#2-uploading-rules)), and reading the server's rules back ([§5](#5-reading-server-rules-back)) skips them.
   * Running it with the CD's Exchange client showed this. With the Rules Wizard installed, Tools still has Out of Office Assistant. Its AutoReply rule and the Rules Wizard's uploaded rules were both kept, whichever was saved first.
@@ -634,8 +777,10 @@ The conversion leaves out `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restric
   * `OUTLOOK.EXE` still uses the provider names only in the deferred-action test.
 * **Outlook 2013–2024** are the same as Outlook 2010: the same "Automatic Replies" dialog, the same four Exchange assistant dialogs in `MAPIR.DLL`, and the provider names used only in the deferred-action test. Microsoft 365's dialogs are the same as Outlook 2024's.
 
-Outlook 2003 and 2007 never create an element with ID `0x014D` ("have server reply using *a specific message*") or `0x014E` ("notify me using a .NET notification"), or a rule with rule-set mask `1`, and Outlook 2010 and 2013 no longer define those elements or the mask ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). So the guess that mask bit `0x1` marks Out of Office or other server-only rules is not supported by anything in Outlook 2003 or 2007. If those elements were meant for Out of Office rules, nothing that would use them shipped in these versions.
+Outlook 2003 and 2007 never create an element with ID `0x014D` ("have server reply using *a specific message*") or `0x014E` ("notify me using a .NET notification"), or a rule with rule-set mask `1`. Outlook 2010 and 2013 no longer define those elements or the mask ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)). So nothing in Outlook 2003 or 2007 shows that mask bit `0x1` marks Out of Office or other server-only rules. If those elements were meant for Out of Office rules, nothing that would use them shipped in these versions.
 
 ## 8. Rules Outlook can't show
 
-On an Exchange server of version 14 or later, Outlook 2010's rules window asks the server's `ExchangeMailboxRules14` interface whether the mailbox has rules Outlook can't show. If so, it shows "There are rules created with a different version of Outlook or Outlook Web Access that are not shown". **[Inferred]** These are rules created by Outlook Web Access or Exchange 2010 that this format can't express. Outlook 2013–2024 ask the same interface; there is no `ExchangeMailboxRules15` or `ExchangeMailboxRules16`.
+On an Exchange server of version 14 or later, Outlook 2010's rules window asks the server's `ExchangeMailboxRules14` interface whether the mailbox has rules Outlook can't show. If so, it shows "There are rules created with a different version of Outlook or Outlook Web Access that are not shown". **[Inferred]** These are rules created by Outlook Web Access or Exchange 2010 that this format can't express.
+
+Outlook 2013–2024 ask the same interface, and Microsoft 365 still holds its name ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)). There is no `ExchangeMailboxRules15` or `ExchangeMailboxRules16`.

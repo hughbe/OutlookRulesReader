@@ -5,10 +5,10 @@ OutlookRulesReader reads and writes Outlook rules (.rwz) files, the files made b
 ## Features
 
 - **Every format:** Outlook 97 through Outlook 2024 and Microsoft 365. Outlook 2013 and later still write the Outlook 2010 format. Files can be converted between formats; like Outlook, converting to an older format leaves out rules that format can't store.
-- **Every condition, action and exception** Outlook defines (115 kinds), with typed parameters.
+- **Every condition, action and exception** Outlook has, including the few that its Rules Wizard never offers, with typed parameters.
 - **Readable rules:** `rule.text` describes a rule in the Rules Wizard's own words.
 - **Exact round trips:** every file that reads is written back byte for byte, so rules can be edited without disturbing anything else.
-- **Safe on any input:** malformed files throw a specific error and never crash. This is checked by fuzzing every sample file. Rules from newer versions of Outlook that the library can't read are kept rather than failing the file.
+- **Safe on any input:** malformed files throw a specific error and never crash. The tests check this by changing every byte of several sample files and by cutting a file short. Rules from newer versions of Outlook that the library can't read are kept rather than failing the file.
 - **Tested** on macOS and Linux against more than 300 sample files exported from Outlook, and more than 3,800 that Outlook 97, 98 and 2000 wrote while running in an emulator.
 
 ## Outlook Rules Wizard File (.rwz) Specification
@@ -33,7 +33,7 @@ The specification for Outlook rules (.rwz) files is in [spec/](spec). It was wor
 2. [spec/RulesWizard.md](spec/RulesWizard.md) describes Outlook 97's Import Rules and Export Rules, along with the rest of the Rules Wizard.
 3. [spec/Import.md](spec/Import.md) covers importing from Outlook Express, and [Server rules §7](spec/ServerRules.md#7-inbox-assistant-and-out-of-office-rules) converting the Exchange Inbox Assistant's rules. [spec/ExchangeAssistants.md](spec/ExchangeAssistants.md) describes the rules Exchange's Inbox Assistant and Out of Office Assistant write, and what they do on the client when a rule needs it.
 
-**See how much has been checked.** [spec/Coverage.md](spec/Coverage.md) lists, version by version, what has been checked and how. The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). Earlier experimental notes are in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf).
+**See how much has been checked.** [spec/Coverage.md](spec/Coverage.md) lists, version by version, what has been checked and how. The evidence from Outlook's own code, with the address of every function cited, is in [spec/Decompilation.md](spec/Decompilation.md). The experimental notes in [docs/RWZ Format.pdf](docs/RWZ%20Format.pdf) are older than the specification; where the two disagree, the specification is right.
 
 ## Installation
 
@@ -55,15 +55,15 @@ OutlookRulesReader is a Swift package. You can't import it from a single `.swift
    let package = Package(
        name: "RulesDump",
        dependencies: [
-           .package(name: "OutlookRulesReader", url: "https://github.com/hughbe/OutlookRulesReader", from: "1.0.1"),
+           .package(url: "https://github.com/hughbe/OutlookRulesReader", from: "1.1.0"),
        ],
        targets: [
-           .target(name: "RulesDump", dependencies: ["OutlookRulesReader"]),
+           .executableTarget(name: "RulesDump", dependencies: ["OutlookRulesReader"]),
        ]
    )
    ```
 
-3. Replace the contents of `Sources/RulesDump/main.swift` with the example below.
+3. Delete the Swift file that `swift package init` made in `Sources`, and save the example below as `Sources/RulesDump/main.swift`.
 
 4. Run it, passing the path to your rules file:
 
@@ -124,7 +124,7 @@ for rule in rules.rules {
 }
 ```
 
-Each rule has a `name`, an `enabled` flag, and `conditions`, `actions` and `exceptions`. Rules made with the Outlook 97 Rules Wizard also record the wizard template they came from in `templateName`. Each of those is a `RuleElement` with an `identifier` (what the element is) and `parameters` (its details). Cast `element.parameter` to the matching type, such as `WordParameter`, `FolderParameter` or `AddressParameter`, to read them. See the [tests](Tests/OutlookRulesReaderTests) for an example of every kind of condition, action and exception. `identifier.parameterType` says which parameter type an element takes, and `print(rules)` prints every rule with its elements and parameters.
+Each rule has a `name`, an `enabled` flag, and `conditions`, `actions` and `exceptions`. Each condition, action or exception is a `RuleElement` with an `identifier` (what the element is) and `parameters` (its details). Rules made with the Outlook 97 Rules Wizard also record the wizard template they came from in `templateName`. See the [tests](Tests/OutlookRulesReaderTests) for an example of every kind of condition, action and exception. `identifier.parameterType` says which parameter type an element takes, and `print(rules)` prints every rule with its elements and parameters.
 
 People and public groups (`AddressParameter`) are lists of MAPI properties. `recipients` decodes the common ones: `displayName`, `addressType`, `emailAddress`, `smtpAddress`, `entryId` and `recipientType`.
 
@@ -151,7 +151,7 @@ Like Outlook's own Export Rules, writing to an older format leaves out every rul
 
 ### Errors
 
-A file that can't be read throws an `OutlookRulesReadError` saying why, such as `unknownElement(identifier:)` or `lengthOutOfRange`, or `DataStreamError.noSpace` if it ends early. Malformed input throws; it never crashes.
+A file that can't be read throws an `OutlookRulesReadError` saying why, such as `unknownElement(identifier:)` or `lengthOutOfRange`, or `DataStreamError.noSpace` if it ends early. Malformed input never crashes the library.
 
 In the Outlook 2002 and later formats, each rule records its size, so a rule whose elements this library can't read (for example, one using an element from a later version of Outlook) is kept rather than failing the whole file. Its `unparsedReason` says why, and it is written back unchanged.
 
