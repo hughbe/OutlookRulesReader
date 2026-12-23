@@ -6563,7 +6563,34 @@ Everything in [§12](#12-outlook-2019) was checked again and is the same in Outl
 | `0x14155CEAC` / `0x14155F5AC` / `0x14155E098` | `0x141562EDC` / `0x141567490` / `0x141566174` | Retest / deferred actions / `HrCleanupDAM` |
 | `0x1415AAAD0` / `0x141576E84` / `0x1415C2AB8` | `0x141596E90` / `0x141591568` / `0x1415AFC2C` | Export / upgrade / below-1000000 prompt |
 
-@@139@@
+### 13.9 Running its load and save functions
+
+Outlook 2021's own functions that load and save rules were called without starting Outlook, as Outlook 2019's were ([§12.9](#129-running-its-load-and-save-functions)). `OUTLOOK.EXE` 16.0.14334.21048 was loaded with the libraries it uses, and the run-time library's set-up and the program's static constructors were run. The same three steps of Outlook's start-up were then run. They tell Office's shared code where Outlook's resources are (`0x1403EFA40`), load `OUTLLIBR.DLL` (`0x1403CA650`) and set up the shared code (`0x1402F3270`). A collection of rules was created (`0x1402D14EC`), loaded (`0x14158E8F0`) and saved (`0x14158F60C`) on streams in memory. This shows what the two functions do with a file, and not what Outlook asks or shows around them.
+
+The files were the 4,195 samples that Outlook 2019 was given, and they were loaded and saved in the same way. 4,147 files loaded, and all 20,735 saves of them reported success.
+
+**Loading.** The files that load and those that don't are the same as for Outlook 2019. Outlook 2021 reads each file to the same place, and the files that fail give the same errors.
+
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
+
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file. The three `Outlook2007_AddToRelevance` samples with the action load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`. Outlook 2019 does the same.
+
+**Saving.** The saved files are the same as Outlook 2019's, byte for byte, for 4,146 of the 4,147 files. The other is `Bug_Outlook97_SearchKeyPastItsBlock.rwz`, which has an address value outside its block, so 5 of its saved bytes are whatever the memory there held.
+
+**The questions put to Outlook 2019.** These were put to both versions again, on the same files, and Outlook 2021 gave Outlook 2019's answer to each.
+
+* **Unknown elements.** With one element's identifier changed in a file of version 1000000, 168 identifiers were tried. 105 loaded, and the other 63 made loading fail right after the identifier.
+* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)).
+* **Unsafe actions** ([Running §6](Running.md#6-unsafe-actions)). Without the registry value `EnableUnsafeClientMailRules`, a rule with `0x013F`, `0x0149` or `0x014B` was saved with Enabled `1` and RunError `1`. With the value set to `1`, `0x0149` and `0x014B` were saved with RunError `0`, and `0x013F` still with `1`. A rule with "delete it" was saved with `0` in both cases.
+* **Element order** ([Rules §5.4](Rules.md#54-element-order)). A rule of elements without values was loaded in the order of the file, with each group reversed, with every element reversed, and with exceptions, actions and conditions in that order. Each was saved with the conditions first, then the actions and then the exceptions, each group in its own order. So was a version 1000000 file with the identifiers reversed, loaded as Outlook's own copy.
+* **Address values outside their block** ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)). In the block of `0xF9` bytes and 8 properties of `Outlook97_SentTo.rwz`, values of `PR_SEARCH_KEY` (`0x300B0102`) that ended at `0xFA`, `0x10B`, `0x13F` and `0x140` loaded and were saved. Values that ended at `0x141`, `0x15A`, `0x15B`, `0x801A` and `0x100001B` failed with `0x8004011B`. The string `PR_EMAIL_ADDRESS` (`0x3003001E`) loaded from `0xF0`, `0xF8`, `0xF9`, `0x100` and `0x13F`, and failed from `0x140` and `0x7FFF`.
+* **Property types MAPI refuses** ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses)). `PR_RECIPIENT_TYPE` (`0x0C150003`) with the type `0x0000`, `0x0001`, `0x0009` or `0x1000` failed with `0x80070057`. For `PT_NULL` (`0x0001`) the load had read the whole file. The tag `0x00000001` loaded and was saved.
+
+**Exporting to older formats.** Outlook 2021 read back every export at 970812, 980413, 1000000 and `0x140000`. The exports are the same as Outlook 2019's, apart from that one file's ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
+
+**Files stamped 0.** 64 samples were exported at version 0. None of the 8 with document properties could be imported again, and all of the other 56 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)). Seven of the 8 failed with `0x800300FD`. For the last, `Outlook97_FormFieldsNotTested.rwz`, the load ended in a processor exception instead of an error, in Outlook 2019 as well. What it misread wasn't traced.
+
 ### 13.10 Evidence for each element
 
 Where the code for the Outlook 2021 rows is, for the pages whose rows link here. Texts and other strings are given by their number in `OUTLLIBR.DLL`, and addresses are in `OUTLOOK.EXE` 16.0.14334.21048 unless another file is named.
