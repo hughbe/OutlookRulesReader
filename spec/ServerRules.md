@@ -552,7 +552,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `RES_NOT` | the exception of the condition inside. For an Inbox Assistant rule, only around a person in `PR_SENDER_SEARCH_KEY`, `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or a `RES_OR` of the last two, which give `0x01F7`, `0x01F4`, `0x020E` and `0x020F`. Around anything else, such as a person in `PR_MESSAGE_RECIPIENTS` or an Advanced condition, the rule isn't converted: "…its type is not supported". |
 | `RES_AND` | each part becomes an element of its own |
 | The Advanced dialog's `RES_COMMENT` | the restriction inside it is converted |
-| `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out |
+| `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out without a message ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)) |
 | `PR_MESSAGE_CLASS` | not converted, so the rule isn't either: "…it contains form conditions whose import is not yet supported" |
 | The Advanced dialog's selected forms: a `RES_OR` of `RES_CONTENT` tests of `PR_MESSAGE_CLASS` | not converted, so the rule isn't either: "…it is too complex" |
 | A form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)), with or without its `RES_COMMENT` | not converted, so the rule isn't either: "its type is not supported" |
@@ -610,7 +610,7 @@ Rules that can't be converted are reported one by one, with a reason: "Inbox Ass
 | Reply template | A server reply whose template can't be imported. |
 | A limitation of the import | Anything else. |
 
-Read from the code, the conversion skips `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions. None of them was run in a conversion, and a `RES_EXIST` on `PR_BODY` stops the read-back of Outlook's own rules ([§5](#5-reading-server-rules-back)). The code also skips a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97. Actions are converted by MAPI action type:
+The conversion leaves out `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions with no message, also inside a `RES_NOT`, and converts the rest of the rule ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). A `RES_EXIST` on `PR_BODY` stops the read-back of Outlook's own rules ([§5](#5-reading-server-rules-back)). Read from the code, it also skips a `RES_OR` of tests of a form property's several values: it gives no element and no reason, and the rule is converted without it, as in Outlook 97. Actions are converted by MAPI action type:
 
 * `OP_MOVE` and `OP_COPY` to move or copy;
 * `OP_REPLY` to a reply;
@@ -626,7 +626,7 @@ Read from the code, the conversion skips `RES_COMPAREPROPS`, `RES_SIZE` and `RES
 * **Outlook 97** leaves them alone. Its count and conversion of the Inbox Assistant's rules filter on `MSFT:TDX Rules`, which `MSFT:TDX OOF Rules` doesn't start with, so they never bring up the prompt, aren't converted and stay on. A server update replaces only rules whose provider is `RuleOrganizer`, ignoring case ([§2](#2-uploading-rules)), and reading the server's rules back ([§5](#5-reading-server-rules-back)) skips them.
   * Running it with the CD's Exchange client showed this. With the Rules Wizard installed, Tools still has Out of Office Assistant. Its AutoReply rule and the Rules Wizard's uploaded rules were both kept, whichever was saved first.
 * **Outlook 98** leaves them alone too. "Out of Office Assistant..." is on its Tools menu whether the Rules Wizard or the Inbox Assistant is chosen. With only the Out of Office Assistant's rules on the server, the Rules Wizard asked nothing, and its OK left them there ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
-* **Outlook 2003** has no Out of Office Assistant: neither `OUTLLIB.DLL` nor its resources have its dialogs. Outlook only recognises the provider name on deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)), and through the Exchange store provider's cached-mode query ([Storage §1](Storage.md#1-the-rules-message)).
+* **Outlook 2003** has no Out of Office Assistant: neither `OUTLLIB.DLL` nor its resources have its dialogs. Outlook only recognises the provider name on deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)), and through the Exchange store provider's cached-mode query ([Running §1.1](Running.md#11-cached-exchange-mode)).
 * **Outlook 2007**'s "Out of Office Assistant" dialog is Exchange 2007's: on or off, a time range, and the reply text. It has no rule editor. Its only use of the provider name is the same deferred-action test.
 * **Outlook 2010**'s Out of Office dialog is "Automatic Replies", which has a "Rules..." button. `OUTLOOK.EXE` has no rule editor for it.
   * The Exchange assistants' dialogs are in `MAPIR.DLL`, the resources of Office 2010's MAPI: an older "Automatic Replies" dialog with a rule list, "Inbox Assistant" and two "Edit Rule" dialogs. Their conditions are From, Sent To, Sent directly to me, Copied (Cc) to me, Subject and Message body. Their actions include Alert, Delete, Move, Copy, Forward, Reply with template and Return to Sender.
