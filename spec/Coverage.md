@@ -412,7 +412,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 
 ## 3. Outlook 2000
 
-Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English build was run inside Outlook 2000, with Corporate or Workgroup mail support and an Exchange mailbox, to make the first round of the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The second round ran its rules on mail that arrived, on mail it sent and on the Exchange server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
+Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English build was run inside Outlook 2000, with Corporate or Workgroup mail support and an Exchange mailbox, to make the first round of the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The second round ran its rules on mail that arrived, on mail it sent and on the Exchange server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Its functions that run rules and upload them were also called by themselves, for what the wizard doesn't offer ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
 
 ### 3.1 Reading and writing
 
@@ -436,7 +436,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | The `#NET FOLDERS#` rule it puts first in its own copy | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | Its own file stamped 980412 or 980414 when Outlook starts again | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | Its file missing or damaged, and saves that fail | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
-| The junk filter | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The junk filter | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 
 ### 3.3 Making rules
 
@@ -447,7 +447,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | A value for every element offered | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | Offering "through the *specified* account" (`0x00EE`, `0x0214`) with Internet Only mail support | Read the code | [Decompilation §5.1](Decompilation.md#51-the-english-build) |
 | Importing a rule with it, when no such account is found | Ran it | [AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard) |
-| The relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
+| Offering the relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |
 | Unset values, a rule with no action, names, Cancel, renaming and modifying | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
 | Create Rule, and what Back keeps | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
@@ -468,17 +468,18 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | Each condition and exception offered, on a message that matches and one that doesn't | Ran it | [Running §3](Running.md#3-condition-tests) |
 | Each action offered, for received and for sent messages | Ran it | [Running §4](Running.md#4-actions) |
 | "stop processing more rules" | Ran it | [Running §2](Running.md#2-processing-the-rules) |
+| The conditions and actions the wizard doesn't offer | Ran it | [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
-| A file saved after an action failed | Read the code | [Running §5](Running.md#5-errors) |
+| A file saved after an action failed | Ran it | [Running §5](Running.md#5-errors) |
 | Rules on mail sent from Outlook's own message form | Read the code | [Running §1](Running.md#1-when-rules-run) |
-| Rules run on the messages already in a folder | Read the code | [Running §1](Running.md#1-when-rules-run) |
+| Rules run on the messages already in a folder | Ran it | [Running §1](Running.md#1-when-rules-run) |
 | "Update Exchange server": Manually, Update Now and Automatically | Ran it | [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date) |
 | The server form of each condition and action the wizard offers for received messages | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
-| The size conditions, tested by the server | Read the code | [`0x00E0`](Elements/0x00E0.md) |
+| The size conditions, tested by the server | Ran it | [`0x00E0`](Elements/0x00E0.md) |
 | Client-only parts and deferred action messages, also for mail that arrived while Outlook wasn't running | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Starting with the same rules on the server, with none, and with others: the client and server conflict | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
-| Building local rules from another client's server rules | Read the code | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
-| The Exchange server going down during an upload | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| Building local rules from another client's server rules | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
+| The Exchange server going down during an upload | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | The Exchange server unavailable at other times | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 
 ### 3.6 Bugs
@@ -488,20 +489,20 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | Bug | Checked |
 |---|---|
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
-| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
-| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Read the code |
+| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) (in part) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Read the code |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
-| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Read the code |

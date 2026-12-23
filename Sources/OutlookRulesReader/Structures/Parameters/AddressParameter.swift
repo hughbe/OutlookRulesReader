@@ -80,7 +80,7 @@ public struct AddressParameter: RuleParameter, CustomDebugStringConvertible {
         /// The count comes from the file, so don't reserve more than it could hold: every entry is at least 12 bytes.
         lists.reserveCapacity(min(Int(numberOfValues), dataStream.remainingCount / 12))
         for _ in 0..<numberOfValues {
-            lists.append(try AdrEntry(dataStream: &dataStream))
+            lists.append(try AdrEntry(dataStream: &dataStream, version: version))
         }
         
         self.lists = lists
@@ -101,7 +101,7 @@ public struct AddressParameter: RuleParameter, CustomDebugStringConvertible {
         
         /// Values (variable)
         for list in lists {
-            list.write(to: &dataStream)
+            list.write(to: &dataStream, version: version)
         }
         
         /// Match Any (4 bytes)

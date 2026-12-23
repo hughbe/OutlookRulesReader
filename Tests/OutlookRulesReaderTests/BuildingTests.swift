@@ -113,6 +113,39 @@ final class BuildingTests: XCTestCase {
         }
     }
 
+    /// Outlook 2000 and earlier read only ANSI strings, so an address from a later format is converted, as Outlook 2002
+    /// and later do when they export to an older format (spec §8.4, §8.9). An address read from an older format is kept.
+    func testAddressesAndPropertiesAreAnsiUpToOutlook2000() throws {
+        func bytes(_ parameter: RuleParameter, _ version: OutlookRulesVersion) -> [UInt8] {
+            var stream = OutputDataStream()
+            parameter.write(to: &stream, version: version)
+            return [UInt8](stream.data)
+        }
+        let address = AddressParameter(values: [[0x3001: "Bob"]])
+        let unicode: [UInt8] = [0x1F, 0x00, 0x01, 0x30, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0x42, 0, 0x6F, 0, 0x62, 0, 0, 0]
+        let ansi: [UInt8] = [0x1E, 0x00, 0x01, 0x30, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0x42, 0x6F, 0x62, 0]
+        XCTAssertEqual(unicode, Array(bytes(address, .outlook2002).dropFirst(20).prefix(24)))
+        for version in [OutlookRulesVersion.outlook97, .outlook97Profile, .outlook98, .outlook2000] {
+            let written = bytes(address, version)
+            XCTAssertEqual(ansi, Array(written.dropFirst(20).prefix(20)), "\(version)")
+            var stream = DataStream(written)
+            XCTAssertEqual("Bob", try AddressParameter(dataStream: &stream, version: version).recipients[0].displayName)
+        }
+
+        // A UTF-16 string that an older file already holds stays as it is.
+        let stored = bytes(address, .outlook2002)
+        var stream = DataStream(stored)
+        XCTAssertEqual(stored, bytes(try AddressParameter(dataStream: &stream, version: .outlook2000), .outlook2000))
+
+        for (version, type) in [(OutlookRulesVersion.outlook2000, UInt8(0x1E)), (.outlook2002, 0x1F)] {
+            let property = DocumentProperty(field: "A", propTag: try tag([0x1F, 0x00, 0x00, 0x80]), matchType: .contains, stringValue: "b")
+            var output = OutputDataStream()
+            property.write(to: &output, version: version)
+            let field = version < .outlook2002 ? 2 : 3
+            XCTAssertEqual([type, 0x00, 0x00, 0x80], Array([UInt8](output.data)[field..<field + 4]), "\(version)")
+        }
+    }
+
     /// Strings of 255 characters or more have the longer length prefixes (spec Rules §2.2). Outlook 97's formats have the
     /// 7-byte form from 65534 characters, because a Length16 of `0xFFFE` is MFC's Unicode marker. Later formats have no
     /// such form: Outlook 2000 to Microsoft 365 read `0xFFFE` and `0xFFFF` as lengths, and refuse a file that has it.

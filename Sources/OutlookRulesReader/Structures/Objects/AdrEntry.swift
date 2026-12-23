@@ -53,12 +53,6 @@ internal struct AdrEntry {
         }
     }
     
-    var dataSize: UInt32 {
-        var stream = OutputDataStream()
-        write(to: &stream)
-        return UInt32(stream.data.count)
-    }
-    
     /// `ADRENTRY.ulReserved1`. Often uninitialised memory; preserved when round-tripping.
     var reserved1: UInt32 = 0
     var propertyValues: [Property]
@@ -67,6 +61,10 @@ internal struct AdrEntry {
     /// the properties still produce that block, the original is written back, so padding and the layout Outlook chose
     /// are kept exactly.
     private var original: (block: [UInt8], canonicalBlock: [UInt8])?
+
+    /// Whether the entry was read from a format older than Outlook 2002's. Its strings are then written back with the
+    /// types they had in the file.
+    private var isFromAnsiFormat = false
 
     /// The values of the properties, keyed by property ID.
     var properties: [UInt16: Any] {
@@ -113,9 +111,10 @@ internal struct AdrEntry {
         
         self.init(propertyValues: propertyValues, reserved1: previous?.reserved1 ?? 0)
         self.original = previous?.original
+        self.isFromAnsiFormat = previous?.isFromAnsiFormat ?? false
     }
     
-    init(dataStream: inout DataStream) throws {
+    init(dataStream: inout DataStream, version: OutlookRulesVersion) throws {
         /// Reserved1 (4 bytes)
         self.reserved1 = try dataStream.read(endianess: .littleEndian)
         
@@ -170,6 +169,7 @@ internal struct AdrEntry {
         
         self.propertyValues = propertyValues
         self.original = (block, canonicalBlock())
+        self.isFromAnsiFormat = version < .outlook2002
     }
 
     /// The bytes of a null-terminated string at `offset` in the property block, without the terminator.
@@ -188,7 +188,26 @@ internal struct AdrEntry {
         }
     }
     
-    func write(to dataStream: inout OutputDataStream) {
+    /// The entry as Outlook 2002 and later write it to an older format: Outlook 2000 and earlier read only ANSI strings,
+    /// so every UTF-16 string becomes one (spec §8.4).
+    private func withAnsiStrings() -> AdrEntry {
+        let values = propertyValues.map { property -> Property in
+            var property = property
+            if property.type == .string { property.type = .string8 }
+            return property
+        }
+        return AdrEntry(propertyValues: values, reserved1: reserved1)
+    }
+
+    func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
+        if version < .outlook2002, !isFromAnsiFormat, propertyValues.contains(where: { $0.type == .string }) {
+            withAnsiStrings().writeEntry(to: &dataStream)
+        } else {
+            writeEntry(to: &dataStream)
+        }
+    }
+
+    private func writeEntry(to dataStream: inout OutputDataStream) {
         let canonical = canonicalBlock()
         let block = original.map { $0.canonicalBlock == canonical ? $0.block : canonical } ?? canonical
 

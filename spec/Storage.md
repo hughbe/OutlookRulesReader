@@ -177,11 +177,19 @@ The feature's switch is a true or false property (`0x0371000B`) in the profile s
 
 The file `filters.txt` on the CD describes the same lists in prose.
 
-**Outlook 2000 and 2002.** This was read from the code ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)). Both build the same hidden rule and run it before the user's rules, with the same tests of whether to run it. These things are different:
+**Outlook 2000 and 2002.** Outlook 2000's filter was run by itself ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)). Outlook 2002's was read from the code. Both build the same hidden rule and run it before the user's rules, with the same tests of whether to run it. These things are different:
 
 * The DLL is `OUTLAS9.DLL` in Outlook 2000 and `OUTLAS.DLL` in Outlook 2002.
 * The keyword lists are strings in `OUTLLIBR.DLL`. They have 97 entries where Outlook 98's have 98: `BODY:Dear friend` is gone. Outlook 2002's entries are the same as Outlook 2000's.
-* Outlook 2002 reads `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\10.0\Outlook\JunkEmail`.
+* Outlook 2000 reads `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\9.0\Outlook\JunkEmail`, and Outlook 2002 under `...\Office\10.0\Outlook\JunkEmail`.
+
+What Outlook 2000's filter does differently from Outlook 98's, on the same kinds of message:
+
+* It tests both lists of senders before any words. So a sender in Adult Content Senders whose message has junk words is marked `2`, where Outlook 98 marks it `1`. A sender in Junk Senders whose message has adult words is marked `1`.
+* A message with no sender's address, or an empty one, is marked `1` whatever it says.
+* A sender's address that starts with eight or nine digits isn't marked for that.
+
+The rest was the same: the marks, the test of Exception List first, matching part of an address in any case, a property that is already set, and when the filter runs.
 
 The files with the lists of senders have the same names.
 

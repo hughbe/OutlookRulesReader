@@ -52,6 +52,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [49. Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)
 * [50. Outlook 2007 to 2021 read their RSS conditions back as a form condition](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)
 * [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
+* [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -152,7 +153,7 @@ Reading can't make an empty slot. Outlook takes any tag other than `0xFFFF` as t
 
 ## 9. Outlook 97 to 2010 lose a custom action's export number
 
-**Versions.** Outlook 97, 98, 2002, 2003, 2007 and 2010. Outlook 2000 has the same fault (read from the code; an action with a number other than 1 wasn't run). It can't happen in Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't run a custom action.
+**Versions.** Outlook 97, 98, 2000, 2002, 2003, 2007 and 2010. It can't happen in Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't run a custom action.
 
 **What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
 
@@ -175,7 +176,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 * With a rule whose Location named export `2`, which AdContac doesn't have, mail arriving made Outlook look for export `2`. The action was skipped without a message. The export made afterwards had lost the number, so the next session looks for export `1`.
 * With the same rule saved as Outlook 97 saves it, with a NUL before the `2`, Outlook 98 ran export `1`.
 
-**In Outlook 2000** (read from the code). It writes the NUL over the second `;`. It has Outlook 98's code.
+**In Outlook 2000.** This was seen by running its own functions, without starting Outlook, with a rule whose Location is `4.0;C:\actions.dll;2`. Running it on a message asked the DLL for export `2`. The Location was then saved with a NUL and the `2`, as in Outlook 97, whether or not the rules had been saved before the run. Loaded again, the rule asked for export `1`.
 
 **In Outlook 2002, 2003, 2007 and 2010.** This was seen by running each version's own functions, without starting Outlook, with a rule whose Location is `4.0;C:\actions.dll;2`. Running it on a message asked the DLL for export `2`. The rules were then saved, loaded again and run again, and that run asked for export `1`.
 
@@ -183,7 +184,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 * When the rules had also been saved before that run, the Location was saved with a NUL and the `2`, as in Outlook 97. By then Outlook had counted the string's length.
 * An export and Outlook's own copy had the same Location.
 
-**For a reader or writer.** A Location from Outlook 97, 2002, 2003, 2007 or 2010 can contain a NUL. The part after it is the export number that was lost. A Location from Outlook 98 or any of Outlook 2002 to 2010 can have no export number.
+**For a reader or writer.** A Location from Outlook 97, 2000, 2002, 2003, 2007 or 2010 can contain a NUL. The part after it is the export number that was lost. A Location from Outlook 98 or any of Outlook 2002 to 2010 can have no export number.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2003 and 2007), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365).
 
@@ -236,7 +237,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 13. Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules
 
-**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2002 has a different fault, below. Outlook 2003 has neither: it skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others. Outlook 2007 and 2010 have neither: they check that the server gave the provider data, and a conversion doesn't need it. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 have neither: they make the same check and don't convert Inbox Assistant rules.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002 has a different fault, below. Outlook 2003 has neither: it skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others. Outlook 2007 and 2010 have neither: they check that the server gave the provider data, and a conversion doesn't need it. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 have neither: they make the same check and don't convert Inbox Assistant rules.
 
 **What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
@@ -253,7 +254,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 **In Outlook 98.** With a server that gave an error for the missing `PR_RULE_PROVIDER_DATA`, Yes converted nothing, Outlook showed no message, and the rule stayed on the server, turned on. The window had no rules to export. The same happened with a rule made in Outlook 98's own Inbox Assistant, which doesn't write the property either. An empty value wasn't tried. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) describes Outlook 98 converting the Inbox Assistant's rules, which it can't do on a server that gives an error. What Exchange 5.5 gave for the missing property isn't known.
 
-**In Outlook 2000** (read from the code). As in Outlook 98: it reads the provider data without testing whether the server gave an error in its place. The conversion ends there with no message, and the rules stay on the server, turned on. Outlook 2000 converts the rules each time the window opens, and doesn't ask first.
+**In Outlook 2000.** Its conversion was run by itself on three of the Inbox Assistant's rules, with an error in place of the second one's provider data. It converted the first and ended there with no message. The server's rules weren't changed. With an empty value, or 4 bytes of data, all three were converted. Read from the code: Outlook 2000 converts the rules each time the window opens, and doesn't ask first.
 
 **In Outlook 2002** (read from the code). Outlook still uses the provider data without testing whether the server gave an error in its place. It takes the error code as the length of a copy into a 4-byte variable, which has to end in a fault. If the server gives an empty value, the conversion goes on.
 
@@ -487,7 +488,7 @@ The check reads the box as a floating-point number, while the save reads only th
 
 ## 24. Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people
 
-**Versions.** Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 (Outlook 2000 read from the code). Outlook 2003's Rules and Alerts window turns such a rule off before it can be uploaded. From Outlook 2010 on, only a rule that another program wrote under Outlook's provider name can cause it.
+**Versions.** Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 2003's Rules and Alerts window turns such a rule off before it can be uploaded. From Outlook 2010 on, only a rule that another program wrote under Outlook's provider name can cause it.
 
 **What happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A `RES_PROPERTY` test with neither around it still gives the element, but with no address list. The Rules Wizard window shows the rule, and OK then uploads it. Building the element's server form, Outlook counts the entries of the missing address list, reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
 
@@ -499,7 +500,7 @@ The paragraphs below say how each version's windows lead to that upload, or prev
 
 **In Outlook 98.** The same two rows, each on its own, were converted to rules with no people. OK then ended Outlook 98 with an access violation as it uploaded them. With both rules deleted in the window before OK, Outlook went on.
 
-**In Outlook 2000** (read from the code). As in Outlook 98. OK looks for values that aren't set only after the user has clicked an underlined value in the window. Unlike Outlook 98, it deletes the Inbox Assistant's rules from the server before it uploads, so those rules are lost when Outlook ends.
+**In Outlook 2000.** Its functions were run by themselves on the same two kinds of row. Both the conversion and the read-back gave a rule that is on and has no people, and uploading it ended with an access violation that nothing caught. A row that had been read back was already gone from the server by then. A converted one was still there. Read from the code: OK looks for values that aren't set only after the user has clicked an underlined value in the window. Unlike Outlook 98, it deletes the Inbox Assistant's rules from the server before it uploads, so those rules are lost when Outlook ends.
 
 **In Outlook 2002** (read from the code). As in Outlook 2000: the rules are converted as the window opens, OK looks for missing values only when the user has edited a value, and the upload then reads the missing list. When the user has edited one, OK says "A value in the 'Rule description' box has not been set" and doesn't save.
 
@@ -611,7 +612,7 @@ Either way, the rules that were in the file are lost if the window saves after t
 
 ## 28. Outlook 97 to 2016 turn rules off when the server goes down during an upload
 
-**Versions.** Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013 and 2016 (Outlook 2000 read from the code). Outlook 2019, 2021, 2024 and Microsoft 365 do it only when they can read the server's rules after the write has failed. The older way of writing that Outlook 2019 and 2021 keep does as Outlook 2016 does (read from the code). Outlook 2024 and Microsoft 365 never use it.
+**Versions.** Outlook 97, 98, 2000, 2002, 2003, 2007, 2010, 2013 and 2016. Outlook 2019, 2021, 2024 and Microsoft 365 do it only when they can read the server's rules after the write has failed. The older way of writing that Outlook 2019 and 2021 keep does as Outlook 2016 does (read from the code). Outlook 2024 and Microsoft 365 never use it.
 
 **What happens.** When the Exchange server can't be reached while the Rules Wizard window's OK uploads the rules, every rule's write fails. Outlook 97 treats this as the server refusing the rules for lack of space ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)):
 
@@ -625,7 +626,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **In Outlook 98.** With the server stopped as OK uploaded a rule the server could run and a client-only rule, Outlook 98 showed the same message. The first rule was saved turned off and the second stayed on, both with ServerRule `0`, and ServerRulesOutOfDate was `0`. After the server came back, opening the window uploaded nothing.
 
-**In Outlook 2000** (read from the code). The function that uploads the rules is the same as Outlook 98's: it turns off each rule whose upload fails, whatever the error was. The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads.
+**In Outlook 2000.** Its upload was run by itself, with a rule the server can run and a client-only rule. When each write failed, the first was turned off and the second stayed on, as in Outlook 98, and the server had neither. This was the same for a network error and for a refusal, and the upload returned the error. When the server's rules couldn't be read at all, no rule was turned off. When a second upload failed after a first had worked, the first rule was turned off although the server still had both. Read from the code: the message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads.
 
 **In Outlook 2002 to 2016.** This was seen by running each version's own functions, without starting Outlook, with a rule the server can run and a client-only rule, both on. They turn a rule off after any error while uploading it, without telling a lost connection from a refusal.
 
@@ -677,7 +678,7 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 ## 30. Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy
 
-**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
 
 **What happens.** Outlook 97 reads a server rule's condition and actions by copying them, with code that refuses some restrictions and actions that MS-OXCDATA and MS-OXORULE allow: an empty `RES_OR` or `RES_AND`, a `RES_COMMENT` with no restriction, a value of type `PtypServerId`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The CD's Exchange client also can't read a rule with a `RES_COUNT`. When one rule fails in this way, Outlook stops reading rules there, with no message:
 
@@ -691,7 +692,7 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 * Converting, it stopped at an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` and inside a `RES_NOT`; a `RES_COMMENT` with no restriction, and one with no properties; a `RES_COUNT`; a `RES_PROPERTY` and a `RES_CONTENT` on `PidTagSentMailSvrEid`; an `OP_DEFER_ACTION` with no data; and an `OP_MOVE` with an empty FolderEID. The rule before it was converted and deleted from the server. OK then turned off the rule that stopped the conversion and the one after it, except for the `RES_COUNT` and the `OP_MOVE`, where both stayed on.
 * Reading back, it stopped at an empty `RES_OR`, an empty `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COUNT`, and a `RES_EXIST` on `PR_BODY`. The rules before it were kept, and it and the rules after it weren't read.
 
-**In Outlook 2000** (read from the code). It stops at the same rules as Outlook 98, with no message. When at least one rule was converted, OK deletes the Inbox Assistant's rules from the server, including the one that stopped the conversion and those after it, which weren't converted. Those rules are lost. How many are deleted depends on whether the server's table drops a deleted row at once.
+**In Outlook 2000.** Its conversion and its read-back were run by themselves on three rules. Both kept only the first, with no message, when the second had an empty `RES_OR`, an empty `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COMMENT` with no restriction, an `OP_DEFER_ACTION` with no data, or an `OP_MOVE` with an empty FolderEID. A `RES_EXIST` on `PR_BODY` didn't stop either of them. The server's rules weren't changed by the reading. Read from the code: when at least one rule was converted, OK deletes the Inbox Assistant's rules from the server, including the one that stopped the conversion and those after it, which weren't converted. Those rules are lost. How many are deleted depends on whether the server's table drops a deleted row at once.
 
 **In Outlook 2002 and 2003** (read from the code). A rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name. Outlook then goes on with the next rule. Two things still end the reading, and the rules after it aren't read: an ordinary error, such as running out of memory, and a rule of Outlook's own whose embedded copy can't be read.
 
@@ -1099,3 +1100,19 @@ Outlook writes none of these itself, so the rule has to come from another client
 **For a reader or writer.** A client that writes rules with provider `RuleOrganizer` SHOULD use only the restrictions listed on the elements' pages. A reader SHOULD turn off a rule when it leaves out part of its condition.
 
 **Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
+
+## 52. Outlook 2002 to 2007 change some Outlook Express rules as they import them
+
+**Versions.** Outlook 2002, 2003 and 2007. Outlook 2010 has the same fault in its own part, but it can't import these rules, and neither can later versions ([Import §5](Import.md#5-later-versions-of-outlook)).
+
+**What happens.** Three kinds of Outlook Express 5 rule come in wrong ([Import §4](Import.md#4-outlook-express-5)). The import still leaves every rule turned off, so nothing happens until the user turns one on.
+
+* **A reversed "from".** A rule whose "from" criterion has the flag `0x1`, **[Inferred]** "is not from", becomes a rule for messages that are from that person. For a word criterion with the flag, Outlook leaves the rule out instead.
+* **"All messages" with another criterion.** The rule comes in with no conditions, so it applies to every message. A rule that deletes messages with a word in the subject becomes one that deletes everything.
+* **An importance other than low or high.** The import ends there with "Rules and Filters were not successfully imported.", and no rule is saved, not even those read before it.
+
+**Checked.** Seen by running Outlook 2002's own import, and Outlook 2002's `IMPMAIL.DLL` with the functions of Outlook 2003 and 2007 that make the rules, without starting Outlook. The Outlook Express rules came from a model of its rules manager. Whether Outlook Express itself makes rules like these wasn't checked.
+
+**For a reader or writer.** Nothing in the file shows that a condition was lost.
+
+**Evidence.** [Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import).
