@@ -265,7 +265,7 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 write the same bytes. **[Inferred]** So do the other later versions. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2000 and later write the same bytes, seen by running each version's own save function. **[Inferred]** So does Outlook 98. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ### 2.2 String
 
@@ -463,13 +463,15 @@ Unsigned (G0) streams count as version 970102. G0s streams are version 0, so the
 
 Two samples (`Versions/Outlook2003/*`) start with a version stamp of 0. The layout is G1 with VersionStamp 0 and without the rule's Flags. The missing field follows from the stamp: rule Flags are only read and written from version 970812, and 0 is below that.
 
-Outlook 2003's Export Rules writes this layout by accident. Its default file type, "Rules Wizard rules", uses the stamp at WriterVersion's index in Outlook 2003's table of stamps ([§9.1](#91-version-words)). When WriterVersion holds a stamp that table doesn't have, such as Outlook 2010's `0x140000`, the index is the table's length, 7, and the entry there is the table's terminating `0`. Outlook then writes the whole file at version 0:
+Outlook 2003's Export Rules writes this layout by accident. Its default file type, "Rules Wizard rules", uses the stamp at WriterVersion's index in Outlook 2003's table of stamps ([§9.1](#91-version-words)). When Outlook 2003 loads rules whose WriterVersion holds a stamp that table doesn't have, such as Outlook 2010's `0x140000`, the index is the table's length, 7, and the entry there is the table's terminating `0`. Outlook then writes the whole file at version 0:
 
 * no WriterVersion or ExtraData;
 * no rule VersionStamp, Flags, ServerRuleId or DataSize;
 * no folder SecondaryStore or DocumentProperty MatchIfMissing ([§3.4](#34-version-dependent-fields));
 * ANSI strings;
 * and the footer, which its writer always adds.
+
+This was seen by running Outlook 2003's Export Rules command, without starting Outlook, on rules last written by Outlook 2010: the default file type gave a file stamped 0, and the other three types gave 1000000, 980413 and 970812. With a WriterVersion of 1200000 or 1300000, which the table has, the default type used that stamp ([Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)).
 
 Neither G0s sample has a folder or a document property. Outlook 2003's own save function, run on rules that have them, left out both fields ([Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions)).
 
@@ -513,7 +515,7 @@ Outlook 2019–2024 and Microsoft 365 don't write them either. What wrote the `1
 
 Outlook 97–2003 only preserve it, and new profiles get `0`. The field was called Unknown4 until Outlook 2007's use of it explained it.
 
-Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013, 2016, 2019, 2021 and 2024 no longer make the rule, so they only keep a `1` they find.
+Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, or found that they shouldn't, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013, 2016, 2019, 2021 and 2024 no longer make the rule, so they only keep a `1` they find.
 
 Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 2010 or later over rules that had been through Outlook 2007, or by Outlook 2003 exporting such rules (the G0s samples).
 
@@ -1067,7 +1069,7 @@ Observed WriterVersion values:
 
 ### 9.2 A rule's own version
 
-In G2, each rule carries its own version, and the rest of the rule is laid out for that version. A rule with an older stamp keeps that version's layout: for example, ANSI strings and no ServerRuleId or DataSize below 1000000. So one stream can mix layouts.
+In G2, each rule carries its own version, and the rest of the rule is laid out for that version. A rule with an older stamp keeps that version's layout: for example, ANSI strings below 1000000. So one stream can mix layouts. In an export, a rule below 1000000 has no ServerRuleId or DataSize either. In Outlook's own copy it has a VersionStamp and a ServerRuleId, and no DataSize.
 
 **Which version a rule is read and written at.**
 
@@ -1090,7 +1092,7 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 * **An imported rule keeps its stamp** in Outlook 2002. A rule from an Outlook 97 file keeps 970102, and is written without the Flags field even in an export with a later stamp ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 * **The `ClientRules` message of Outlook 2019, 2021, 2024 and Microsoft 365** ([Storage §1.1](Storage.md#11-the-clientrules-message)) uses a fourth mode. It writes like Outlook's own copy. When loading, it clears ServerRuleId, as Import Rules does, and keeps only the rules the Exchange server can't hold, in practice rules on sent messages.
 
-So at the same G2 version, the mailbox copy and an export differ only in the rules' VersionStamps. The mailbox copy keeps each rule's own stamp (for example 1000000 for a new rule until it is upgraded), and an export writes the target stamp. **[Inferred]** That is why every sample, all of them exports, has rule stamps equal to the header's.
+So at the same G2 version, the mailbox copy and an export differ only in the rules' VersionStamps. The mailbox copy keeps each rule's own stamp (for example 1000000 for a new rule until it is upgraded), and an export writes the target stamp. So every exported sample has rule stamps equal to the header's, and the samples of the mailbox copy (`OwnCopy/`) also hold older ones: rules that Outlook 2007 took over from an Outlook 98 file are stamped 970812 under a header of 1200000.
 
 ### 9.3 Upgrading rules
 

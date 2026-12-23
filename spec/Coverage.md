@@ -532,10 +532,10 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 
 | What | Checked | Where |
 |---|---|---|
-| Finding, creating and saving the rules message | Read the code | [Storage §1](Storage.md#1-the-rules-message) |
-| Taking over an older version's rules file | Read the code | [Storage §1](Storage.md#1-the-rules-message) |
-| Saves that fail | Read the code | [Storage §1](Storage.md#1-the-rules-message) |
-| The junk filter | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| Finding, creating and saving the rules message | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
+| Taking over an older version's rules file | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
+| Saves that fail | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
+| The junk filter | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 
 ### 4.3 Making and running rules
 
@@ -576,6 +576,8 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
+| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -588,7 +590,7 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 | Loading files from Outlook 97 to 2003 | Ran it | [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) |
 | Saving at its own version, and exporting for Outlook 98, 2000 and 2002 | Ran it | [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) |
 | Loading and saving files stamped 0 | Ran it | [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) |
-| How Outlook 2003 comes to write a file stamped 0 | Read the code | [Rules §3.5](Rules.md#35-version-0-streams-g0s) |
+| How Outlook 2003 comes to write a file stamped 0 | Ran it | [Rules §3.5](Rules.md#35-version-0-streams-g0s), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Damaged files, and a file with an element that isn't in its tables | Ran it | [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
 | Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
@@ -602,7 +604,8 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Read the code | [Running §5](Running.md#5-errors) |
-| Cached Exchange Mode | Read the code | [Running §1.1](Running.md#11-cached-exchange-mode) |
+| Cached Exchange Mode: the waiting messages and the computer's ID | Ran it | [Running §1.1](Running.md#11-cached-exchange-mode), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
+| Cached Exchange Mode: the store provider's calls | Read the code | [Running §1.1](Running.md#11-cached-exchange-mode) |
 | The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -632,6 +635,8 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
+| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -645,7 +650,7 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 | Saving at its own version, and exporting for Outlook 98, 2000 and 2002 | Ran it | [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions) |
 | Loading and saving files stamped 0 | Ran it | [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions) |
 | Damaged files, and a file with an element that isn't in its tables | Ran it | [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions) |
-| The "Clear categories on mail" rule | Read the code | [Decompilation §8.2](Decompilation.md#82-the-clear-categories-on-mail-rule) |
+| The "Clear categories on mail" rule | Ran it | [Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
 | Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
@@ -686,6 +691,8 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 | [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
+| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -699,7 +706,7 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 | Saving at its own version, and exporting for Outlook 98, 2000 and 2002 | Ran it | [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions) |
 | Loading and saving files stamped 0 | Ran it | [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions) |
 | Damaged files, a file with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions) |
-| The "Clear categories on mail" rule | Read the code | [Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule) |
+| The "Clear categories on mail" rule | Ran it | [Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
 | Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 

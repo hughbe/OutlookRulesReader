@@ -180,6 +180,14 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [20.1 Method](#201-method)
   * [20.2 Handed-back rules](#202-handed-back-rules)
   * [20.3 The bugs](#203-the-bugs)
+* [21. The rules message, older rules and the junk filter in Outlook 2002 to 2010](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)
+  * [21.1 Method](#211-method)
+  * [21.2 The rules message](#212-the-rules-message)
+  * [21.3 An older version's rules](#213-an-older-versions-rules)
+  * [21.4 Saves that fail](#214-saves-that-fail)
+  * [21.5 The "Clear categories on mail" rule](#215-the-clear-categories-on-mail-rule)
+  * [21.6 Outlook 2002's junk filter](#216-outlook-2002s-junk-filter)
+  * [21.7 Outlook 2003's version 0 files and Cached Exchange Mode](#217-outlook-2003s-version-0-files-and-cached-exchange-mode)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -938,7 +946,7 @@ This is a serialized MAPI `ADRLIST` **[O97]**. For each `ADRENTRY`, Outlook 97 w
 
 **[O2000]** Outlook 2000 writes an entry with no values as BlockSize `0` and no block, and an empty address list as NumberOfEntries `0`. When showing the rule, it lists at most 10 names, and takes each name from a `PT_STRING8` PR_DISPLAY_NAME.
 
-* **[O2002]** Outlook 2002 copies each entry's properties with `ScDupPropset` and relocates them with `ScRelocProps`, giving the same layout as Outlook 97. When writing a format older than 1000000 it first converts the properties with `HrConvertSPropValues`, **[Inferred]** to ANSI, so that older versions can read them.
+* **[O2002]** Outlook 2002 copies each entry's properties with `ScDupPropset` and relocates them with `ScRelocProps`, giving the same layout as Outlook 97. When writing a format older than 1000000 it first converts the properties with `HrConvertSPropValues` to ANSI, so that older versions can read them. Run on a "from" rule with `PT_UNICODE` properties, Outlook 2002 and 2003 wrote `PT_STRING8` ones at 970812 and 980413, and `PT_UNICODE` ones at 1000000.
 * **[O2003–2010]** Outlook 2003 (`0x305FAAD9`, through function pointers it loads by name), Outlook 2007 (`0x307E5DF4`, MAPI ordinals 174 and 172) and Outlook 2010 (`0x309E0DC5`, `OLMAPI32.DLL` ordinals 174 and 172, and `HrConvertSPropValues` below 1000000 at `0x309E0EB9`) do the same.
 * **[O2013]** Outlook 2013's serializer (`0xEFB573`) writes the same fields; it makes the same MAPI calls (`OLMAPI32.DLL` ordinals 174 and 172, and `HrConvertSPropValues` below 1000000, check at `0xEFB650`).
 * **[O2016]** So does Outlook 2016's (`0x141028340`): `HrConvertSPropValues` below 1000000 (check at `0x141028467`, call at `0x1410284AA`), then `OLMAPI32.DLL` ordinals 174 (`0x1410284D9`) and 172 (`0x141028506`).
@@ -1261,7 +1269,7 @@ Supports [Rules §9](Rules.md#9-versions-and-compatibility).
   * The rules in the mailbox are loaded and saved in mode `0` (Outlook 2010: `0x3015BD11`, `0x3015DEAE`; Outlook 2013: `0x7ED170`, `0xEF1785`), which writes every rule's VersionStamp and ServerRuleId whatever the version, as Outlook 2003's own-copy mode does.
   * Export Rules uses mode `4` (Outlook 2010: `0x30A081DE`; Outlook 2013: `0xF12230`): it writes those two fields only from 1000000, and writes the target version as each rule's VersionStamp (Outlook 2013: `0xEF079C`).
   * Import uses mode `2` (Outlook 2010: `0x30A09957`; Outlook 2013: `0xF12456`), which reads them only from 1000000 and clears ServerRuleId (Outlook 2013: `0xEF0988`).
-* So at the same G2 version the two differ only in the rules' VersionStamps: the mailbox copy keeps each rule's own stamp (1000000 for a new rule until it is upgraded), and an export writes the target stamp. **[Inferred]** That is why every sample, all of them exports, has rule stamps equal to the header's.
+* So at the same G2 version the two differ only in the rules' VersionStamps: the mailbox copy keeps each rule's own stamp (1000000 for a new rule until it is upgraded), and an export writes the target stamp. So every exported sample has rule stamps equal to the header's, and the own copies in `OwnCopy/` also hold older ones ([§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)).
 * Outlook 2016 uses the same modes: the mailbox copy is loaded in mode `0` (`0x14051CAD2`), Import Rules uses mode `2` (`0x14104A4B5`) and Export Rules mode `4` (`0x14104A1AB`).
 * So does Outlook 2019 (`0x1407CFC45`, `0x1415AB17A`, `0x1415AAE6B`), which adds mode `8` for its `ClientRules` message: it writes like mode `0` and, when loading, clears ServerRuleIds and keeps only the rules the server can't hold ([§12.2](#122-the-clientrules-message)).
 * **[O365]** Microsoft 365 uses the same modes ([§15.1](#151-format)).
@@ -3115,6 +3123,10 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 * The other 5 at 980413 are rules with `0x00ED`, `0x0145`, `0x0147`, `0x0148` or `0x014A`, which Outlook 2002 left out and Outlook 2007 keeps ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). The cause is the version check described in [§6.1](#61-format).
 * 216 of the Outlook 97 files with rules were exported at 970812 and at 980413 with rules that lack the Flags field. Outlook 2002's own load function read none of them back as they were: 155 returned `0x800300FD`, 33 stopped early and reported success, and 28 failed in another way. All of them, exported at 1000000, were read back ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 
+**Large counts.** Files with one rule of 65,534, 65,535 and 65,536 elements were loaded and exported at 1000000. The first came back with the count `0xFFFE`, and the others with `0xFFFF` and a 4-byte count. Outlook 2003 and 2007 gave the same results. Outlook 2000's own load and save functions ([§5.6](#56-running-its-functions-without-starting-outlook)) did the same with 65,533 and 65,535 elements.
+
+**A `PT_BOOLEAN` property.** One property of a "from" rule was changed to `PT_BOOLEAN`, with different bytes after the value. Exported at 1000000 and 980413 by Outlook 2002 and 2003, its eight value bytes were unchanged.
+
 **Damaged files.** A 169-byte file at version 1000000 was damaged and loaded, as Outlook's own copy and as an import, with the same results. The whole file, the file with 11 more bytes, and the file restamped 1000001, 1100000 or 1200000 loaded. An empty file, a text file, the file cut after 20 bytes, cut in half, or cut by 1, 4 or 20 bytes at the end gave `0x800300FD`. Restamped `0`, 970812, 980413, 980414 or 999999, it gave `0x80004005`. Outlook 98's damaged files (`Outlook98Corpus/Damaged`) were loaded as an import: those with a footer missing or cut, or a wrong RuleCount, gave `0x800300FD`, where Outlook 98 and 2000 import them. Those stamped 970813 and those with 11 more bytes loaded.
 
 **Outlook 97's bugs in the file.** `Outlook97_SentTo.rwz` with a changed offset, length or property type, and `Outlook97_BodyContains.rwz` cut at every length, were loaded as an import (377 and 106 bytes) and as Outlook 2002's own copy (435 and 164 bytes), and saved when they loaded. [Outlook bugs §16](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) and [§18](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) have the results. Import and own copy gave the same ones.
@@ -3123,7 +3135,7 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 
 ### 6.8 Where the rules are kept
 
-[Storage §1](Storage.md#1-the-rules-message) describes the rules message.
+[Storage §1](Storage.md#1-the-rules-message) describes the rules message. [§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) lists what was seen by running these functions.
 
 * Each store has its own rules object, found by comparing store entry IDs (`0x3463DE28` → `0x3463DE5D`).
 * **Loading.** Outlook lists the associated messages of the Inbox with class `IPM.RuleOrganizer` and takes the first (`0x3463EA84`, `0x3463EB84`). It asks for no sort order. It uses `PR_LONGTERM_ENTRYID_FROM_TABLE` (`0x66700102`) when there is one, else `PR_ENTRYID`, and reads `PR_RW_RULES_STREAM` (`0x68020102`).
@@ -3439,7 +3451,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
     * mode `0` or `4` for deferred action messages (`0x309E888F`; `4` when bit `0x2` of the message object's flags at `+0x30` is set, `0x309E887C`);
     * mode `4` for messages already in a folder (`0x30A1C24F`, 500 rows at a time).
   * That folder run starts at `0x30A1C985`. It goes through the folder and its subfolders (`0x30A1C7AC`, which calls itself for each subfolder).
-  * It has four callers, among them code next to the Run Rules Now dialog (`0x30A0264D`; dialog 2330 at `0x30A02005`) and code next to the Rules Wizard's last page (`0x309EC646`; dialog 2306 at `0x309EBEE7`). **[Inferred]** These are Run Rules Now and "Run this rule now on messages already in the current folder".
+  * It has four callers. One (`0x30A0264D`) is in the function that the Run Rules Now dialog's message table names for its Run Now button (control `0x925`, `0x3041159C` → `0x30A02584`; dialog 2330 at `0x30A02005`). Another (`0x309EC646`) is in the code of the Rules Wizard's last page (dialog 2306 at `0x309EBEE7`), and is reached when the box "Run this rule on messages already in the current folder." is ticked (control `0x644`, kept at `+0x148`, read at `0x309EC589`).
 * **[O2013]** Outlook 2013's run (`0xEDDEFD`) is reached through `0xEDF6C1`, after the context is built (`0xEDF5AD`).
   * Its deferred-action path is `0xEDE1A9`, and its folder run `0xF25BFD` (500 rows at a time, `0xF25F91`).
   * Its event test is `0xEEA58A`, with the mode at message `+0x164` ([EventParameter](Parameters/EventParameter.md)).
@@ -3470,7 +3482,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
 2. Rules Outlook can't run are skipped: rules newer than 1100000, which are kept unparsed, and rules with internal state bit `0x20` or `0x40` set (rule method `+0x8`, `0x30617F09`; these bits are in memory, not in the file's Flags).
 3. A rule that can run entirely on the server is normally left to it.
    * Rule method `+0x18` (`0x3061849F`) says whether it can: the rule has an action, doesn't run on sent mail (event bit `0x4`), and every element can run on the server, as in Outlook 97 ([§3.3](#33-server-rules)).
-   * Such a rule is skipped when a global state bit (`0x2`, read by `0x3009596E`) is set; **[Inferred]** that bit means Outlook is connected to the server.
+   * Such a rule is skipped when a global state bit (`0x2`, read by `0x3009596E`) is set. The bit is `MAPIOFFLINE_STATE_ONLINE`: `0x3005F45E` gets an offline object from `HrCreateOfflineObj` (pointer `0x306FF578`), asking for the same interface as Outlook 2010 (`{FBEFFD93-B11F-4094-842B-96DCD31E63D1}`, `0x3005F510`), calls its method `+0x14` and keeps the low two bits.
    * **[O2010–2016]** In Outlook 2010–2016 the bit comes from the MAPI offline state: the helper gets an object through `HrCreateOfflineObj`, calls its method `+0x14` (`IMAPIOffline::GetCurrentState`; `+0x28` in the 64-bit Outlook 2016) and keeps the low two bits (Outlook 2010: `0x300793D1`; Outlook 2013: `0x448C31`, thunk `0x436A16`; Outlook 2016: `0x1400596D0`, `& 3` at `0x140059723`, tested by `0x1400596AC`). Bit `0x2` there is `MAPIOFFLINE_STATE_ONLINE`, so in these versions it does mean that Outlook is online.
    * When the bit is clear, the rule runs on the client only if it moves or copies the message (`0x0139` or `0x012C`, checked at `0x306186BC`).
 4. Disabled rules are skipped (rule method `+0x14`).
@@ -3556,7 +3568,7 @@ Resources in `OUTLLIBR.DLL`, compared with Outlook 2002's:
 1. It reads the profile name (`PR_PROFILE_NAME`) from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep ([Rules §1.2](Rules.md#12-where-rules-are-stored)).
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
-It loads what it found in import mode, which clears every ServerRuleId, and raises the stream's stamp to at least 1100000 (`0x302AF4A3`). It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
+It loads what it found in import mode, which clears every ServerRuleId, and raises the stream's stamp to at least 1100000 (`0x302AF4A3`). It then sets the "migrated" setting and saves the rules into the store's rules message, as part of the same load ([§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)).
 
 * **[O2007]** Outlook 2007 still migrates. Its routine that loads a store's rules (`0x309EBC50`) looks for the rules message (`0x309BB031`). When that fails with `MAPI_E_NOT_FOUND` and field `+0x18` of the rules object is `0`, it calls the migration (`0x309BB332`). The migration opens the profile section (`IMAPISession::OpenProfileSection`, `0x309BB3C2`) and builds the file name from `PR_PROFILE_NAME` (`0x3D12001E`) and `.RWZ` (`0x309BB463`, string at `0x309BB55C`). It then opens the file with `OpenStreamOnFile` (`0x309BB40C`).
 * **[O2010–2016]** Outlook 2010–2016 no longer migrate.
@@ -3865,9 +3877,11 @@ Outlook 2007 reads and writes the same layout as Outlook 2003. [§8.1](#81-forma
 
 At `0x309AD2C2`, Outlook 2007 reads the registry value `AcceptCategories` and checks header ClearCategoriesRuleCreated bit `0x1` ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)):
 
-* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" (string `0x7539`). The rule has "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`) and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule if WriterVersion is below 1000000, if a rule with exactly those elements already exists, or if the store's 8-byte server version property (`0x66570014`) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
+* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" (string `0x7539`). The rule has "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`) and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule if WriterVersion is below 1000000, if a rule with exactly those elements already exists, or if the store's 8-byte server version property (`0x66570014`) has a top word of `8` or more, which marks a server of Exchange 2007 or later ([§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). It sets the bit in these cases too.
 * If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
 * If `AcceptCategories` is non-zero and the bit is set, Outlook marks the rule deleted and clears the bit.
+
+This was also seen by running it ([§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)).
 
 So a user who deletes the rule doesn't get it back, because the bit stays set. Outlook finds the rule by its elements (`0x309AD253`: `0x0064`, `0x00F6` and `0x0152`), not by name or Flags.
 
@@ -3913,7 +3927,7 @@ The client condition switch is at `0x302C459F` (IDs `0x0064`–`0x00F4`, later I
 * The naming string is "Outlook Express or Windows Mail rule #" (string `0xC52` of `OUTLLIBR.DLL`). No use of it was found in `OUTLOOK.EXE`, and `IMPMAIL.DLL` wasn't searched for one.
 * **[Inferred]** Outlook Express 6 and Windows Mail provide that object, which is how their rules are read.
 * `HrImportRules` opens the user's rules, loads `IMPMAIL.DLL` (`0x304DDE89`), looks up its export `ImportRules` (`0x304DDECE`, string `0x304DDF00`) and calls it (`0x304DDF2B`) with a table of 16 of Outlook's own functions (`0x304DDF31`–`0x304DDFA7`), which build the rules.
-* Nothing in `OUTLOOK.EXE` calls `HrImportRules`. `IMPMAIL.DLL` names `outlook.exe` and `HrImportRules`; **[Inferred]** it makes the call.
+* Nothing in `OUTLOOK.EXE` calls `HrImportRules`. `IMPMAIL.DLL` makes the call: it loads `outlook.exe` (`0x3862C5CF`), looks up `HrImportRules` (`0x3862C5DE`) and calls it (`0x3862C625`).
 
 ### 8.7 Rules and Alerts dialogs
 
@@ -8998,6 +9012,90 @@ The places where a run ended with an access violation:
 * **§28.** Outlook 2002 to 2016 called `ModifyTable` once for each rule, and four times for two rules that were already on the server. Outlook 2019 and later called it once. With `GetTable` failing at the start, the function returned `1` (`S_FALSE`) and no rule changed.
 * **§32.** For the second save after `0x80040109`, Outlook 2002 and 2003 used the same message object. The later versions used another one.
 * **§37.** The exception left the function that runs the job ([§18.2](#182-addresses)) with no handler called.
+
+## 21. The rules message, older rules and the junk filter in Outlook 2002 to 2010
+
+More functions of Outlook 2002, 2003, 2007 and 2010 were called without starting Outlook, on the builds of [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365). The code is unmodified.
+
+### 21.1 Method
+
+* The store was a Personal Folders file made with the version's own MAPI, with the rules message in its Inbox.
+* The functions were the ones that load a store's rules ([§6.8](#68-where-the-rules-are-kept), [§7.7](#77-the-rules-message-and-cached-exchange-mode)), Outlook 2002's save (`0x34AB9B51`), and those named below.
+* An older version's file was put at `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`.
+* Ten of the rules messages these functions wrote are this library's `OwnCopy/` samples.
+
+### 21.2 The rules message
+
+* **None there.** With no rules message and no older file, Outlook 2002's load returned `S_FALSE` with no rules, and made nothing. Its first save made an associated message with class `IPM.RuleOrganizer`, subject `Outlook Rules Organizer` and a stream stamped 1000000.
+* **Several.** Outlook 2002 took the one created first, and Outlook 2003 and 2007 the newest.
+* **No stream.** A message without `PR_RW_RULES_STREAM` was treated as none. The older version's file was then tried, and the stream was written into that message.
+* **A damaged stream** gave `0x800300FD`, and the message was unchanged.
+* **Stamps.** Rules stamped 1300000 kept their stamp. Rules marked as deleted were left out at the save.
+
+### 21.3 An older version's rules
+
+* **Outlook 2002, 2003 and 2007** did the same with an undamaged file. The load itself wrote the rules message and set the setting to `1`. The stream's stamp became 1000000, 1100000 or 1200000, and the `.RWZ` file was unchanged. The file was ignored when the setting was already `1` or a rules message existed.
+* **Outlook 2007** didn't add its "Clear categories" rule to these rules, because their WriterVersion is below 1000000.
+* **Outlook 2010** ignored the file.
+* **The profile section's stream** can't be used in Outlook 2002: `MSMAPI32.DLL`'s method for it (`0x35584E5F`) always returns `MAPI_E_NO_SUPPORT`.
+* **Files that end early** ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)). The file had two rules, the second with `0x00C9`, `0x014C` and `0x01F5`. It was cut before the footer, inside and before the exception, before the action, inside and before the condition, after `0x0190`, and in the name.
+  * In Outlook 2002 and 2003 each load returned `S_FALSE`, and nothing was written. In Outlook 2007 each returned `S_OK`, and the rules were written.
+  * In all three, the second rule kept the elements before the cut.
+  * The stream keeps the old file's stamp (970812).
+
+### 21.4 Saves that fail
+
+Outlook 2002's save was run with one MAPI call failing at a time.
+
+| What fails | What is left |
+|---|---|
+| The upload to the server (`0x80040115`) | Nothing is written |
+| `CreateMessage`, `SetProps` or the first `SaveChanges` of a new message | No rules message |
+| `OpenProperty`, the write or the second `SaveChanges` of a new message | A rules message with no stream |
+| `OpenProperty`, the write or `SaveChanges` of an existing message | The old rules |
+
+* The error is returned. MAPI's codes come back with Outlook's facility (`0x8A44011A`, `0x8A470005`, `0x8A440109`), and the stream's own (`0x80030070`) unchanged.
+* Running the save again worked in each case.
+* It doesn't call the stream's `Commit`, and doesn't set the class and subject of an existing message again.
+* A rule marked as deleted had already left the list in memory when the save failed.
+
+### 21.5 The "Clear categories on mail" rule
+
+Outlook 2007 (`0x309AD2C2`) and Outlook 2010 (`0x3015D25F`) gave the same results:
+
+| Before | After |
+|---|---|
+| Bit clear, `AcceptCategories` `0` or missing | The rule is first in the list, stamped 1200000. The bit is set and the rules message saved, even with no other rules |
+| The same, with the rule already there | The rule isn't added again, and its older stamp is raised to 1200000. The bit is set |
+| Bit set, rule deleted by the user | No change |
+| Bit set, `AcceptCategories` `1` | The rule is deleted, the bit cleared and the message saved |
+| Bit clear, `AcceptCategories` `1` | No change; the load returns `S_FALSE` |
+| WriterVersion below 1000000 | No rule, but the bit is set and the message saved |
+| `0x66570014` with a top word of `8` or `14` | No rule, but the bit is set |
+| `0x66570014` with a top word of `6` or `7` | The rule is added |
+
+Outlook 2019's `EMSMDB32.DLL` compares `0x66570014` with a table of Exchange versions (`0x1808FE4A0`), four 16-bit numbers each: 6.0.4417.5, 5.5.2365.0 and older ones. So the top word is Exchange's major version, and `8` is Exchange 2007.
+
+### 21.6 Outlook 2002's junk filter
+
+The filter was run with the real `OUTLAS.DLL`, by running rules on messages that had junk words, adult words or neither, from senders in the three lists or in none.
+
+* **Marks.** Junk words gave `1` and adult words `2`, and both gave `1`. A sender in Junk Senders gave `1`, one in Adult Content Senders `2`, one in both `1`, and one in Exception List no mark.
+* **Order.** Senders are tested before words: an adult sender with junk words gave `2`, and a junk sender with adult words `1`.
+* **Senders' addresses.** Addresses that start with seven, eight or nine digits gave no mark. An empty address gave `1`. No address gave no mark on a plain message.
+* **A message already marked.** `2` stayed on a plain message and became `1` with junk words. `1` stayed on a message from an excepted sender.
+* **The keyword list.** 58 entries were tried alone, 36 for junk and 22 for adult content, and each gave its mark. The strings are Outlook 2000's.
+* **When it runs.** With the feature off, a rule with `0x00E9`, `0x00EA`, `0x00EB` or `0x00EC` started it, and a turned-off rule or one that tests the subject didn't. With the feature on, any run did, also with no rules.
+* **`Disable`** set to `1` under `...\Office\10.0\Outlook\JunkEmail` stopped it. Under `9.0` it had no effect.
+* **New mail** (read from the code). The caller for arriving mail (`0x34768A43`) first tests a field of the rules collection (`+0x44`, at `0x34768AA6`). In the runs, a load set it to `1` only when the rules had one for received messages that was turned on.
+
+### 21.7 Outlook 2003's version 0 files and Cached Exchange Mode
+
+* **Export Rules** (`0x3061CA04`) was run whole, with the Save dialog answered. Rules whose WriterVersion was `0x06140000`, as Outlook 2007 and 2010 leave it, were loaded with `0x07140000`. "Rules Wizard rules" then wrote a file stamped 0, and the other three types 1000000, 980413 and 970812. A WriterVersion of 1200000 or 1300000 gave that stamp.
+  * ClearCategoriesRuleCreated stayed `1`.
+  * Rules with `0x014C` were left out of the files stamped 0, 970812 and 980413.
+* **`HrGetRulesMachineID`** (`0x30600CF3`) takes the session, a buffer and its size. A size below 33 gave `E_INVALIDARG`. Otherwise it gave 32 upper-case hexadecimal digits and a null: a GUID from `CoCreateGuid`, kept in the profile section and returned again the next time.
+* **The waiting messages** (`0x30601D30`, mode `0`, up to 50 rows at a time). For each deferred action message it ran the rule and deleted the message. When the original message was gone it deleted the deferred action message and went on. It left another provider's message alone.
 
 ## Appendix. Open questions
 
