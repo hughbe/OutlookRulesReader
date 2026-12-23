@@ -49,6 +49,9 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [46. Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)
 * [47. Outlook 97, 98 and 2000 delete a rules file they can't read](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)
 * [48. Outlook 2002 to 2024 and Microsoft 365 export a newer rule without its conditions and actions](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)
+* [49. Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)
+* [50. Outlook 2007 to 2021 read their RSS conditions back as a form condition](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)
+* [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back
 
@@ -1019,3 +1022,49 @@ A rule reaches an older Outlook this way when two versions use the same mailbox,
 **For a reader or writer.** An exported rule with no elements may have lost them this way. A writer SHOULD leave out of an export a rule whose elements it can't read, or write its bytes unchanged under the rule's own stamp when the format allows it.
 
 **Evidence.** [Decompilation §6.1](Decompilation.md#61-format), [§6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions), [§8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions).
+
+## 49. Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag
+
+**Versions.** Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 97 and 98 have the same fault when they convert or read back such a rule ([Server rules §5](ServerRules.md#5-reading-server-rules-back), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 2000 wasn't checked.
+
+**What happens.** When Outlook reads back a server rule that doesn't hold a copy of Outlook's own rule, it makes a condition from each test in the rule's restriction. For a test of `PR_MESSAGE_FLAGS` with any flag but `MSGFLAG_HASATTACH`, it asks for the condition `0x00DD`, which no definition table has. It gets no definition and uses it anyway, and ends with an access violation. A test for unread mail and one for read mail both do this.
+
+Outlook never writes such a test itself. The rule has to come from another client that writes rules with a provider starting with `RuleOrganizer`. The Inbox Assistant's "Only unread items" writes the same test under its own provider, and converting its rules wasn't run in these versions.
+
+In Outlook 2002 and 2003, a server rule with no `PR_RULE_CONDITION` ends Outlook in the same way. The later versions read it as a rule with no condition.
+
+**Checked.** Running each version's own function that reads the server's rules, without starting Outlook, on a model of the server's rules table. Whether anything in a started Outlook catches the error wasn't seen.
+
+**For a reader or writer.** A client SHOULD NOT write a rule with provider `RuleOrganizer` that tests a message flag other than `MSGFLAG_HASATTACH`.
+
+**Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
+
+## 50. Outlook 2007 to 2021 read their RSS conditions back as a form condition
+
+**Versions.** Outlook 2007, 2010, 2013, 2016, 2019 and 2021. Fixed in Outlook 2024 and Microsoft 365.
+
+**What happens.** Outlook uploads its RSS conditions (`0x00F5` and `0x00F7`) as a test that `PR_MESSAGE_CLASS` is the empty string, and has code to turn that test back into "from any RSS feed". The code looks for a missing text instead of an empty one, so it never recognises the test. The condition comes back as "uses the *form name* form" (`0x00E4`), for a form with no name.
+
+This changes a rule whose actions can all run on the server, such as "from any RSS feed, delete it", because the server then holds no copy of Outlook's rule. A rule that is handed back to Outlook is whole in its deferred action and comes back unchanged. Outlook reads the server's rules back when it has none of its own, or when the user picks Server in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+
+**Checked.** Running each version's own function that reads the server's rules, without starting Outlook, on a model of the server's rules table, with "from any RSS feed, delete it" uploaded by the same version. The cause was read from the code.
+
+**For a reader or writer.** Treat a server test that `PR_MESSAGE_CLASS` equals the empty string as "from any RSS feed".
+
+**Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
+
+## 51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on
+
+**Versions.** Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 98 stops reading the server's rules at a rule with `RES_EXIST` or an empty `RES_OR` ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+
+**What happens.** When Outlook reads back a server rule that doesn't hold a copy of its own rule, it leaves out some restrictions with no sign that anything is missing: `RES_EXIST` on a property such as `PR_BODY`, `RES_SIZE`, and an empty `RES_OR`. The rule stays on. A rule that deleted only the messages with one of these becomes a rule that deletes every message. For a test of a property it doesn't know, such as `PR_CONVERSATION_TOPIC`, Outlook does turn the rule off.
+
+An empty `RES_OR` matches no message, so that rule changes from one that does nothing to one that runs on everything. `RES_EXIST` on `PR_MESSAGE_CLASS`, which Outlook writes for a rule with no condition, is rightly left out.
+
+Outlook writes none of these itself, so the rule has to come from another client that uses a provider starting with `RuleOrganizer`.
+
+**Checked.** Running each version's own function that reads the server's rules, without starting Outlook, on a model of the server's rules table. The rules' action was `OP_DELETE`, and each came back turned on with "delete it" and no condition.
+
+**For a reader or writer.** A client that writes rules with provider `RuleOrganizer` SHOULD use only the restrictions listed on the elements' pages. A reader SHOULD turn off a rule when it leaves out part of its condition.
+
+**Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
