@@ -344,7 +344,7 @@ How Outlook handles tags:
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking any of them, and they treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` as its first tag. Outlook 98 was read from the code.
 * **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
-* **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Outlook 2002 to 2024 and Microsoft 365 then refuse the file when they read it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back)). No sample contains one.
+* **Empty slots.** Files from Outlook 2002–2024 and Microsoft 365 have no empty slot. Saving a rule whose element list has one ends Outlook before anything is written. When they read a file with the null tag `0x0000` between two elements, they refuse it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)). No sample contains one.
 
 ### 2.6 GUID
 
