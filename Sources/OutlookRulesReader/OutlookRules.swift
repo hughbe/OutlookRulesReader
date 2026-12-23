@@ -38,6 +38,9 @@ public struct OutlookRules: CustomDebugStringConvertible {
     /// An Outlook 97 export whose document properties have no MatchIfMissing: Outlook 97 exports so after loading a
     /// copy of its rules stamped below 970102 (spec FormParameter, MatchIfMissing).
     private var outlook97WithoutMatchIfMissing = false
+    /// Outlook 2002 and later's own copy of the rules, in the mailbox, when that differs from an export: a rule stamped
+    /// below 1000000 has a VersionStamp and a ServerRuleId there, and has neither in an export (spec §9.2).
+    private var isOwnCopy = false
     public var templateDirectory: String {
         get {
             footer?.templateDirectory ?? ""
@@ -100,34 +103,33 @@ public struct OutlookRules: CustomDebugStringConvertible {
 
     private init(dataStream: inout DataStream, version: OutlookRulesVersion?) throws {
         self.header = try RulesHeader(dataStream: &dataStream, version: version)
-        
+        self.rules = []
+
+        if header.version != .outlook97 {
+            try readRules(dataStream: &dataStream)
+            return
+        }
+
         /// The class descriptor for `CRuleElement` is written before the first element of the stream.
-        let strictTags = header.version.isWrittenByMFC
-        var classDeclared = ClassDeclaration(isStrict: strictTags)
+        var classDeclared = ClassDeclaration(isStrict: true)
         var rules: [Rule] = []
-        /// The count comes from the file, so don't reserve more than it could hold: every rule is at least 10 bytes.
-        rules.reserveCapacity(min(Int(header.numberOfRules), dataStream.remainingCount / 10))
-        let rulesVersion = OutlookRules.rulesVersion(header.version, versionStamp: header.versionStamp)
         let rulesStart = dataStream.position
         do {
-            for _ in 0..<Int(header.numberOfRules) {
-                let rule = try Rule(dataStream: &dataStream, version: rulesVersion, classDeclared: &classDeclared)
-                rules.append(rule)
-            }
-        } catch let error as OutlookRulesReadError where header.version == .outlook97 {
+            rules = try OutlookRules.rules(
+                dataStream: &dataStream, header: header, version: .outlook97, classDeclared: &classDeclared)
+        } catch let error as OutlookRulesReadError {
             /// Outlook 97 refuses another class schema in either layout (spec §2.5).
             if case .incorrectSchema = error {
                 throw error
             }
             /// Read the export again in the layout without MatchIfMissing, which is the version-0 layout (spec §3.1).
             dataStream.position = rulesStart
-            classDeclared = ClassDeclaration(isStrict: strictTags)
-            rules = []
+            classDeclared = ClassDeclaration(isStrict: true)
             do {
-                for _ in 0..<Int(header.numberOfRules) {
-                    var rule = try Rule(dataStream: &dataStream, version: .signatureZero, classDeclared: &classDeclared)
-                    rule.sourceVersion = .outlook97
-                    rules.append(rule)
+                rules = try OutlookRules.rules(
+                    dataStream: &dataStream, header: header, version: .signatureZero, classDeclared: &classDeclared)
+                for index in rules.indices {
+                    rules[index].sourceVersion = .outlook97
                 }
             } catch _ {
                 /// Neither layout reads: report the first error.
@@ -139,14 +141,66 @@ public struct OutlookRules: CustomDebugStringConvertible {
         self.rules = rules
         self.classSchema = classDeclared.schema
         
-        if header.version != .outlook97 {
-            self.footer = try RulesFooter(dataStream: &dataStream, version: header.version, versionStamp: header.versionStamp)
-        } else {
-            self.footer = nil
-            self.outlook97TrailingData = Data(try dataStream.readBytes(count: dataStream.remainingCount))
-        }
+        self.footer = nil
+        self.outlook97TrailingData = Data(try dataStream.readBytes(count: dataStream.remainingCount))
     }
-    
+
+    /// Reads the rules and the footer of a stream with a header. A stream doesn't say whether it is an export or
+    /// Outlook 2002 and later's own copy, and the two only differ in the rules stamped below 1000000 (spec §9.2). It is
+    /// read as an export, and as an own copy if that fails or leaves data after the footer.
+    private mutating func readRules(dataStream: inout DataStream) throws {
+        let start = dataStream.position
+        var asExport = self
+        var exportError: Error?
+        do {
+            try asExport.readRules(dataStream: &dataStream, inOwnCopy: false)
+            if dataStream.remainingCount == 0 {
+                self = asExport
+                return
+            }
+        } catch {
+            exportError = error
+        }
+
+        let end = dataStream.position
+        dataStream.position = start
+        var asOwnCopy = self
+        if (try? asOwnCopy.readRules(dataStream: &dataStream, inOwnCopy: true)) != nil, dataStream.remainingCount == 0 {
+            self = asOwnCopy
+            return
+        }
+
+        dataStream.position = end
+        if let exportError {
+            throw exportError
+        }
+        self = asExport
+    }
+
+    private mutating func readRules(dataStream: inout DataStream, inOwnCopy: Bool) throws {
+        var classDeclared = ClassDeclaration(isStrict: header.version.isWrittenByMFC)
+        let version = OutlookRules.rulesVersion(header.version, versionStamp: header.versionStamp)
+        self.rules = try OutlookRules.rules(
+            dataStream: &dataStream, header: header, version: version, inOwnCopy: inOwnCopy, classDeclared: &classDeclared)
+        self.classSchema = classDeclared.schema
+        self.footer = try RulesFooter(dataStream: &dataStream, version: header.version, versionStamp: header.versionStamp)
+        self.isOwnCopy = inOwnCopy
+    }
+
+    private static func rules(
+        dataStream: inout DataStream, header: RulesHeader, version: OutlookRulesVersion, inOwnCopy: Bool = false,
+        classDeclared: inout ClassDeclaration
+    ) throws -> [Rule] {
+        var rules: [Rule] = []
+        /// The count comes from the file, so don't reserve more than it could hold: every rule is at least 10 bytes.
+        rules.reserveCapacity(min(Int(header.numberOfRules), dataStream.remainingCount / 10))
+        for _ in 0..<Int(header.numberOfRules) {
+            rules.append(try Rule(
+                dataStream: &dataStream, version: version, inOwnCopy: inOwnCopy, classDeclared: &classDeclared))
+        }
+        return rules
+    }
+
     /// The layout of the rules in a stream. Streams stamped 960706 to 970101, from Outlook 97's pre-release builds,
     /// have none of the fields added in 970102 or later: no rule Flags, no folder SecondaryStore and no document property
     /// MatchIfMissing, which is the layout of version-0 streams (spec §3.4). Outlook 97 reads and writes them so.
@@ -165,7 +219,11 @@ public struct OutlookRules: CustomDebugStringConvertible {
     /// Writes the rules in the format of `version`, or the format they were read from.
     /// Like Outlook's Export Rules, this leaves out every rule containing an element the format can't store, since
     /// that version of Outlook would fail to load the whole file (spec §9.4). See `unsupportedRules(in:)`.
+    ///
+    /// Rules read from Outlook's own copy in the mailbox are written back as Outlook's own copy. Give a `version` to
+    /// write them as an export, which is what Import Rules reads (spec §9.2).
     public func getData(version: OutlookRulesVersion? = nil) -> Data {
+        let inOwnCopy = isOwnCopy && version == nil
         let version = version ?? self.header.version
         /// A rule read from this format is kept as it is, even if it has an element the format doesn't define.
         let rules = self.rules.filter { $0.isSupported(in: version) || $0.sourceVersion == version }
@@ -183,7 +241,9 @@ public struct OutlookRules: CustomDebugStringConvertible {
         let rulesVersion = version == .outlook97 && outlook97WithoutMatchIfMissing
             ? .signatureZero : OutlookRules.rulesVersion(version, versionStamp: writtenStamp)
         for rule in rules {
-            rule.write(to: &dataStream, version: rulesVersion, versionStamp: versionStamp, classDeclared: &classDeclared)
+            rule.write(
+                to: &dataStream, version: rulesVersion, versionStamp: versionStamp, inOwnCopy: inOwnCopy,
+                classDeclared: &classDeclared)
         }
         
         if version != .outlook97 {
