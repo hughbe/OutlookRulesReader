@@ -102,7 +102,7 @@ Outlook 2010 and 2013 run the same steps. Outlook 2016 makes the same checks in 
 
 Each condition is a test on the message being processed. Exceptions are tested as their condition with the result inverted. Each condition's page gives its test in each version ([Elements](Elements/README.md)). How the versions compare:
 
-* **Outlook 2002–2024 and Microsoft 365** were run with rules for 37 of the conditions and 28 of their exceptions on 58 messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. The other results differed only where a version changed:
+* **Outlook 2002–2024 and Microsoft 365** were run with rules for 38 of the conditions and 29 of their exceptions on 80 messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. The other results differed only where a version changed:
   * the junk-mail conditions (`0x00E9`–`0x00EC`) match only in Outlook 2002;
   * RSS items are skipped from Outlook 2007 on ([§2](#2-processing-the-rules));
   * the Net Folders condition (`0x00E7`) matches in Outlook 2002–2007 only;
@@ -160,7 +160,7 @@ In Outlook 2002–2024 and Microsoft 365, the actions were also run on test mess
 
 * "forward it to" and "print it", in every version;
 * "move a copy to" in Outlook 2010 and later, and "permanently delete it" in Outlook 2007 and later;
-* "reply using", "forward it to *people or public group* as an attachment", "play *a sound*", "start *application*" and "run *a script*", of which only failures were run.
+* "reply using", "forward it to *people or public group* as an attachment" and "run *a script*", which need a running Outlook, so only failures were run.
 
 ## 5. Errors
 
