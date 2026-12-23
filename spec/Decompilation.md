@@ -165,6 +165,11 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [16.8 On the server](#168-on-the-server)
   * [16.9 The assistants' windows in Outlook 97](#169-the-assistants-windows-in-outlook-97)
 * [17. Outlook 97's Delegate Access extension (DLGSETP.DLL)](#17-outlook-97s-delegate-access-extension-dlgsetpdll)
+* [18. Running rules on messages in Outlook 2002 to Microsoft 365](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)
+  * [18.1 Method](#181-method)
+  * [18.2 Addresses](#182-addresses)
+  * [18.3 Conditions](#183-conditions)
+  * [18.4 Actions](#184-actions)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2906,7 +2911,7 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 
 The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `OFFICE1.CAB` holds `OUTLLIB.DLL` (version of 7 March 2001), which contains the code, and `OUTLLIBR.DLL`, which holds the resources. Addresses below are in `OUTLLIB.DLL` (10.0.2627.1, base `0x345F0000`).
 
-Outlook 2002 itself hasn't been run. On its first start, Office asks for the product key, and without one `MSO.DLL` ends Outlook with `TerminateProcess(1)` before it logs on to MAPI. The call returns to `0x30D962F5`. That check was left as it is, so everything here was read from the code, except for [§6.7](#67-running-its-load-and-save-functions), where the functions that load and save rules were called on their own.
+Outlook 2002 itself hasn't been run. On its first start, Office asks for the product key, and without one `MSO.DLL` ends Outlook with `TerminateProcess(1)` before it logs on to MAPI. The call returns to `0x30D962F5`. That check was left as it is, so everything here was read from the code, except for [§6.7](#67-running-its-load-and-save-functions) and [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365), where the functions that load, save and run rules were called on their own.
 
 ### 6.1 Format
 
@@ -2969,7 +2974,7 @@ The server form of each element is in [Server rules §3](ServerRules.md#3-server
 * **The user as a recipient.** `0x34AB5910` works out the answers for `0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3` from the recipient table alone. A row is the user when its `PR_SEARCH_KEY` (`0x300B0102`) is byte for byte one of the user's identities (`0x34AB2B58` → `0x34AB1745`). Type 1 sets the To flag and type 2 the Cc flag, and a table with exactly one row, of type To or Cc, sets the "only me" flag. When the table can't be read, none of the five conditions matches. `PR_MESSAGE_TO_ME` (`0x0057000B`), `PR_MESSAGE_CC_ME` (`0x0058000B`) and `PR_MESSAGE_RECIP_ME` (`0x0059000B`) are in the tag array, but none of the condition tests reads their slots.
 * **The run.** `0x34A9FDCA` runs the rules in order on a message. For each it tests the conditions and exceptions (`0x34AA0001`) and, if all of them match, runs the actions (`0x34AA0701`). A test method returns 1 for a match, and the dispatcher `0x34AA0050` turns that into 0 (`0x34AA05AC`), which is what lets the rule go on. An element with no case leaves the method's result at 0, which counts as no match. All actions of a rule run even if one fails. The run's flag at `+4` stops later rules, and the flag at `+0x18` marks the message as gone. After each action the rule's RunError is set. A failure turns the rule off and adds it to Rules in Error (`0x34AC2A66`).
   * An action that fails turns the rule off and lists it in Rules in Error. This includes a missing sound or template file, for which Outlook 2000 did nothing. Two actions don't report a failure: "delete it" when the move to Deleted Items fails, and a custom action whose DLL can't be loaded.
-* **Server-only actions.** Before running an action, `0x34AA08F6` calls the element's method `+0x18` with argument 1. That method calls the definition's `0x34ACC1AD`, which refuses a server-only definition (field `+0x20`, read by `0x34ACD593`) when the argument is not 0. The action then fails with `0x1701D4`, "This action is not available in the current mode.". Only `0x0144` and `0x0146` have the field set.
+* **Server-only actions.** Before running an action, `0x34AA08F6` calls the element's method `+0x18` with argument 1. That method calls the definition's `0x34ACC1AD`, which refuses a server-only definition (field `+0x20`, read by `0x34ACD593`) when the argument is not 0. The action then fails with `0x1701D4`, "This action is not available in the current mode.". Only `0x0144` and `0x0146` have the field set. For `0x00ED` and `0x0145` the definition's function doesn't look at the field. It returns whether the registry has the `Relevance` key (`0x34ACC08A`), so `0x0145` fails with the same message without it ([§18.4](#184-actions)).
 * **Where the client and the server differ.** The server forms are built by `0x34AC6B1C`, after a counting pass at `0x34AC6993`; the condition jump tables are `0x34AC731A` and `0x34AC739E`.
   * `0x00E0` (size): the bounds are inclusive on the client. On the server they are strict, `RELOP_GT` against the lower bound times 1,024 and `RELOP_LT` against the upper one.
   * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc)).
@@ -3284,7 +3289,7 @@ Not settled:
 
 The DVD image (`en_microsoft_office_2003_dvd.iso`, Office 2003 Professional, August 2003) is a plain ISO 9660 image. `L2561403.CAB` holds `OUTLLIB.DLL` (9 August 2003, version 11.0.5608.0), which contains the code, and `OUTLLIBR.DLL` (English resources). Both were extracted with `cabextract` and disassembled with `objdump`. Addresses below are in `OUTLLIB.DLL` (image base `0x30040000`).
 
-Outlook 2003 itself wasn't run. Like Outlook 2002, it asks for a product key on its first start: `MSO.DLL` (image base `0x30C90000`) calls Windows Installer's `MsiCollectUserInfoW` (through `0x311634AD`), and when that fails, `0x30F9CE59` calls `TerminateProcess`. Its functions that load and save rules were run on their own ([§7.10](#710-running-its-load-and-save-functions)).
+Outlook 2003 itself wasn't run. Like Outlook 2002, it asks for a product key on its first start: `MSO.DLL` (image base `0x30C90000`) calls Windows Installer's `MsiCollectUserInfoW` (through `0x311634AD`), and when that fails, `0x30F9CE59` calls `TerminateProcess`. Its functions that load and save rules ([§7.10](#710-running-its-load-and-save-functions)) and run them on messages ([§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)) were run on their own.
 
 Every structure in this document was checked against this code. Outlook 2003 reads and writes exactly the layout Outlook 2002 does; the differences are in which versions and elements it accepts, and in what it does with some rules.
 
@@ -5316,7 +5321,7 @@ Where the code for the Outlook 2013 rows is, for the pages whose rows link here.
 
 ## 11. Outlook 2016
 
-The ISO (`Microsoft Office 2016_x64.iso`) is not a Microsoft image. It is a repack of 64-bit Office 2016 Professional Plus with an "activator", which was not extracted or run. No rule was made or run in Outlook 2016 itself, but its functions that load and save rules were run on their own ([§11.9](#119-running-its-load-and-save-functions)). The files used were checked first: every one carries a valid Microsoft Authenticode signature. The setup files are in the folder `Setup Office16.0.5149.1000 (x64)`. These findings come from `OUTLOOK.EXE` 16.0.4266.1001 (RTM, 30 July 2015) and `OLMAPI32.DLL` from `proplus.ww/propsww.cab`, and the English resources `OUTLLIBR.DLL` from `outlook.en-us/outlklr.cab`.
+The ISO (`Microsoft Office 2016_x64.iso`) is not a Microsoft image. It is a repack of 64-bit Office 2016 Professional Plus with an "activator", which was not extracted or run. No rule was made or run in Outlook 2016 itself, but its functions that load and save rules ([§11.9](#119-running-its-load-and-save-functions)) and run them on messages ([§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)) were run on their own. The files used were checked first: every one carries a valid Microsoft Authenticode signature. The setup files are in the folder `Setup Office16.0.5149.1000 (x64)`. These findings come from `OUTLOOK.EXE` 16.0.4266.1001 (RTM, 30 July 2015) and `OLMAPI32.DLL` from `proplus.ww/propsww.cab`, and the English resources `OUTLLIBR.DLL` from `outlook.en-us/outlklr.cab`.
 
 This is the first 64-bit build studied. `OUTLOOK.EXE` is an x64 image based at `0x140000000`, so no address can be compared with an earlier one. Functions were matched to Outlook 2013's by the ULS trace tags they pass to Office's logging, which are the same values as in Outlook 2013 (for example `0x6F756F65` in the header loader), and by their constants and strings. The `.pdata` section gives every function's exact bounds, including the cold parts that the compiler moves away from the rest of a function.
 
@@ -5942,7 +5947,7 @@ Where the code for the Outlook 2016 rows is, for the pages whose rows link here.
 
 ## 12. Outlook 2019
 
-The ISO (`Microsoft.Office-x64.v2019.iso`) is not a Microsoft image either. It is a repack of 64-bit Office 2019 with an "activator", which was not extracted or run. No rule was made or run in Outlook 2019 itself, but its functions that load and save rules were run on their own ([§12.9](#129-running-its-load-and-save-functions)).
+The ISO (`Microsoft.Office-x64.v2019.iso`) is not a Microsoft image either. It is a repack of 64-bit Office 2019 with an "activator", which was not extracted or run. No rule was made or run in Outlook 2019 itself, but its functions that load and save rules ([§12.9](#129-running-its-load-and-save-functions)) and run them on messages ([§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)) were run on their own.
 
 Office 2019 installs through Click-to-Run, so the files are not in cabinets. They are stored in `Office/Data/16.0.12026.20320/stream.x64.*.dat`, and the platform manifests (`Stream.Platform*.man.xml`) list each file's pieces as `<Range>` entries. Each entry gives the piece's offset and length in the file and in the stream, and the SHA-256 of the stored bytes. Each file was rebuilt from its ranges, inflating the ones stored with zlib. Every range's hash and the hash of the whole file matched the manifest, and every file carries a valid Microsoft Authenticode signature.
 
@@ -6627,7 +6632,7 @@ Where the code for the Outlook 2019 rows is, for the pages whose rows link here.
 
 ## 13. Outlook 2021
 
-The files come from Microsoft's own Click-to-Run CDN, not from an ISO. Office LTSC 2021's channel (PerpetualVL2021, `5030841d-c919-4594-8d2d-84ae4f96e58e`) names its current build in `Office/Data/v64.cab` (`VersionDescriptor.xml`): **16.0.14334.21048**. That build's folder holds the same files as the 2019 ISO (`s640.cab`, `s641033.cab`, `stream.x64.x-none.dat`, `stream.x64.en-us.dat`), and the CDN serves byte ranges, so only the ranges of the files needed were downloaded (about 139 MB of the streams' 1.9 GB). Outlook 2021 itself was never started. Its functions that load and save rules were run on their own ([§13.9](#139-running-its-load-and-save-functions)), and everything else was read from the code.
+The files come from Microsoft's own Click-to-Run CDN, not from an ISO. Office LTSC 2021's channel (PerpetualVL2021, `5030841d-c919-4594-8d2d-84ae4f96e58e`) names its current build in `Office/Data/v64.cab` (`VersionDescriptor.xml`): **16.0.14334.21048**. That build's folder holds the same files as the 2019 ISO (`s640.cab`, `s641033.cab`, `stream.x64.x-none.dat`, `stream.x64.en-us.dat`), and the CDN serves byte ranges, so only the ranges of the files needed were downloaded (about 139 MB of the streams' 1.9 GB). Outlook 2021 itself was never started. Its functions that load and save rules ([§13.9](#139-running-its-load-and-save-functions)) and run them on messages ([§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)) were run on their own, and everything else was read from the code.
 
 The manifests are now **binary only**: the cabinets hold `stream.x64.x-none.man.dat` (89 MB) and `stream.x64.en-us.man.dat`, but no `Stream.Platform*.man.xml`. Their layout was worked out from Outlook 2019's cabinets, which hold both: a parser for the binary form gives exactly the ranges of the XML for all four 2019 files.
 
@@ -7800,7 +7805,7 @@ The two searches of §14.8 weren't repeated in full in this build. A search for 
 
 ## 15. Microsoft 365
 
-Microsoft 365's classic Outlook comes from the same Click-to-Run CDN, on the Current Channel (`492350f6-3a01-4f97-b9c0-c7c6ddf67d60`). On 28 November 2026 its `Office/Data/v64.cab` named **16.0.20625.20142** as the default build; the other builds it lists are only for Windows 7 and 8.1. The files are `OUTLOOK.EXE` 16.0.20625.20142 (built 23 November 2026), `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.20625.20102 and `MAPIR.DLL` 16.0.20625.20044. `OUTLOOK.EXE` is again based at `0x140000000`. Every file's SHA-256 and Authenticode signature checked out. Its functions that load and save rules were run later, without starting Outlook ([§15.9](#159-running-its-load-and-save-functions)).
+Microsoft 365's classic Outlook comes from the same Click-to-Run CDN, on the Current Channel (`492350f6-3a01-4f97-b9c0-c7c6ddf67d60`). On 28 November 2026 its `Office/Data/v64.cab` named **16.0.20625.20142** as the default build; the other builds it lists are only for Windows 7 and 8.1. The files are `OUTLOOK.EXE` 16.0.20625.20142 (built 23 November 2026), `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.20625.20102 and `MAPIR.DLL` 16.0.20625.20044. `OUTLOOK.EXE` is again based at `0x140000000`. Every file's SHA-256 and Authenticode signature checked out. Its functions that load and save rules ([§15.9](#159-running-its-load-and-save-functions)) and run them on messages ([§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)) were run later, without starting Outlook.
 
 **The manifest format changed again.** In this build `stream.x64.x-none.man.dat` and `stream.x64.en-us.man.dat` are empty. Each cabinet instead holds a `stream.x64.*.db` that starts with `C2RxUnityDB`, a short header and the build string, then `OMR\0` and a zlib stream. The zlib stream holds a SQL text dump of a SQLite database.
 
@@ -8768,6 +8773,58 @@ Supports [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule).
   * EMSABP asked the server for the template with `NspiGetTemplateInfo`: flags `0x61` (`TI_TEMPLATE` and the two help-file flags), display type `0` (`DT_MAILUSER`), code page 1252, locale `0x409`.
   * The server gave MS-OXOABKT §4.2's example template. The sheet was titled "Lee Park", with the tabs General, Organization, Phone/Notes, Member Of and E-mail Addresses.
   * General showed the directory's values in read-only edits: Display "Lee Park" and Alias "lee".
+
+## 18. Running rules on messages in Outlook 2002 to Microsoft 365
+
+Each version's own functions that run rules on a message were called without starting Outlook, on the builds whose load and save functions were run ([§6.7](#67-running-its-load-and-save-functions) to [§15.9](#159-running-its-load-and-save-functions)). The code is unmodified.
+
+### 18.1 Method
+
+* The rules were made with this library, with "mark it as read" (`0x014C`) as the action of each condition's rule, and loaded with Import Rules' mode of the load function.
+* The messages were made through MAPI in a new Personal Folders file, with the version's own `MSPST32.DLL` and `CONTAB32.DLL`. Each differs from a plain message in one or two properties.
+* The profile had a made-up POP3 account for user@example.com, which the version's account manager read. The conditions on the user take the user's address from it.
+* The run makes a job for the message, with the session, the mode ([Running §1](Running.md#1-when-rules-run)), the store, the folder, the message and the rules, runs it and frees it.
+* The functions that add a line to "Rules in Error" and to the New Item Alerts window were stopped as they started, and their texts noted, because the windows need the rest of Outlook.
+* An action that needs Outlook's Application object makes it by starting Office's shared code, which also asks for the product key. That code wasn't run and its state wasn't made up, so each run that reached it ended there.
+
+### 18.2 Addresses
+
+| Version | Make the job | Run it | Free it | Line in Rules in Error | Line in New Item Alerts | Where a run was ended |
+|---|---|---|---|---|---|---|
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x34A9F983` | `0x34A9FBFF` | `0x34A9F9FB` | `0x34AC2A66` | `0x34AC292E` | `0x346DBEC6` |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x305FC972` | `0x305FD62E` | `0x305FBFDE` | `0x306237DC` | `0x306236FD` | `0x3005A381` |
+| Outlook 2007 | `0x3065469F` | `0x30342202` | `0x30568D36` | `0x303B1CAE` | `0x304DEE5F` | `0x3002060B` |
+| Outlook 2010 | `0x301605AC` | `0x3016063F` | `0x30162E37` | `0x30A1AAD3` | `0x30A1AD99` | `0x300264DB` |
+| Outlook 2013 | `0xEDF5AD` | `0xEDF6C1` | `0xEDF638` | `0xF0626A` | `0xF0D8AB` | `0x43252F` |
+| Outlook 2016 | `0x140FFEE8C` | `0x141000FD8` | `0x140FFEFD0` | `0x141037F68` | `0x141041E40` | `0x140043250` |
+| Outlook 2019 | `0x14155B210` | `0x14155D420` | `0x14155B39C` | `0x141597554` | `0x1415A213C` | `0x14020970C` |
+| Outlook 2021 | `0x14156166C` | `0x1415633C0` | `0x1415617D0` | `0x14156A5C0` | `0x141586B00` | `0x14039C4B4` |
+| Outlook 2024 | `0x140863D70` | `0x14098E0C0` | `0x140863D00` | `0x14172E568` | `0x1417408DC` | `0x140351D90` |
+| Microsoft 365 | `0x140B9A9D0` | `0x140B9ADFC` | `0x14098066C` | `0x141063988` | `0x1411B2FDC` | `0x1403F9D24` |
+
+From Outlook 2007 on, the program is `OUTLOOK.EXE`. In Outlook 2002 the place is a call of an `MSO.DLL` function (ordinal 2505) that uses the object Office's start makes. In the others it is the function that starts Office.
+
+### 18.3 Conditions
+
+* Rules for 37 conditions and 28 exceptions were run on 58 messages in each version that has the element. The junk-mail, Net Folders, alert, relevance, "on this computer only" and selected-properties exceptions weren't run. What matched is on each element's page.
+* Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. Outlook 2013 differs from them only for `0x00F4` and its exception, and Outlook 2010 from Outlook 2013 only for `0x00ED`.
+* **The message header (`0x00E8`)** was also run on a header with the word in capitals. No version matched it.
+* **This computer's ID (`0x00EF`).** Each rule was run with another computer's ID and with the ID the version had made.
+  * Outlook 2002's test only compares with the global `0x34B85EF8`, so its function that reads or makes the ID (`0x346405E2`, [§6.4](#64-running-client-rules)) was called first.
+  * Outlook 2003 and later make the ID when the first rule with the condition is tested. They store it in the rules' profile section as `0x60020048`, and Outlook 2007 and later also as the registry value `RulesMachineID` in Outlook's `UserInfo` key. A rule imported before any ID existed got an ID of zeros and didn't match, and one imported afterwards got the new ID and matched. Whether Outlook has made the ID by the time a user can import rules wasn't checked.
+* **RSS (`0x00F5`, `0x00F7`).** Outlook 2007 reads "Enable rules on all RSS Feeds" with `0x3028453B`, which asks for Outlook's setting `0x23D`. That function's result was replaced with "on" to test the two conditions. With its own result, "off", the run left out every message whose class starts with `IPM.Post.Rss` before it tested any rule. The later versions were run only with the setting off.
+* **Selected properties (`0x00DF`).** Two rules with one property each (`PR_SUBJECT`, "contains" and "is exactly") and no form matched none of the messages in any version. The cause wasn't looked for, so this says nothing certain about the condition.
+* `0x00F3` was run only on messages that aren't alerts, and matched none.
+
+### 18.4 Actions
+
+* Each action was run on one message by itself, and again with a rule below it that sets the importance to low, to see whether that rule runs.
+* **`0x0145` in Outlook 2002.** `0x34AA08F6` asks the element whether it may be used, which calls `0x34ACC1AD`. For `0x00ED` and `0x0145` that function returns what `0x34ACC08A` finds, and not the server-only field ([§6.4](#64-running-client-rules)). The action failed until the registry had `HKEY_CURRENT_USER\Software\Microsoft\office\8.0\Outlook\Relevance`, and then added its number. The condition `0x00ED` ran without the key.
+* **`0x013C`** was run by itself and followed by the second rule in Outlook 2002, 2007 and 2016, and the message was read again from the store. The recipient was there only when the second rule had run.
+* **`0x0149` and `0x014B` in Outlook 2019 and later.** `EnableUnsafeClientMailRules` wasn't set, so the actions were refused ([Running §6](Running.md#6-unsafe-actions)). They weren't run with it set.
+* **`0x0145` in Outlook 2013 and later.** The rule didn't load ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+* **Actions that reached the end point in the table above:** `0x012E` and `0x0148` in every version, `0x014A` from Outlook 2007 on, and `0x0139` from Outlook 2010 on.
+* **`0x0147`** failed for want of a place to send from. Outlook 2002 said "Cannot create the e-mail message because a data file to send and receive messages could not be found." and Outlook 2010 and later much the same, with "email" for "e-mail" from Outlook 2019 on. In Microsoft 365 the run ended with an exception that `MSO20WIN32CLIENT.DLL` raised for `OLMAPI32.DLL`, and its cause wasn't found.
 
 ## Appendix. Open questions
 

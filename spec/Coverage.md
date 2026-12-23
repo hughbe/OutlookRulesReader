@@ -512,7 +512,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 
 ## 4. Outlook 2002
 
-Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)). Its functions that load and save rules were run on their own, on this library's samples. "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 4.1 Reading and writing
 
@@ -541,7 +541,8 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 | What | Checked | Where |
 |---|---|---|
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Read the code | [Running §5](Running.md#5-errors) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Client-only parts and deferred action messages | Read the code | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
@@ -574,7 +575,7 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 
 ## 5. Outlook 2003
 
-Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)). Its functions that load and save rules were run on their own, on this library's samples. "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 5.1 Reading and writing
 
@@ -594,7 +595,8 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Read the code | [Running §5](Running.md#5-errors) |
 | Cached Exchange Mode | Read the code | [Running §1.1](Running.md#11-cached-exchange-mode) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
@@ -622,7 +624,7 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 
 ## 6. Outlook 2007
 
-Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 6.1 Reading and writing
 
@@ -642,7 +644,8 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 6.3 Bugs
@@ -668,7 +671,7 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 
 ## 7. Outlook 2010
 
-Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 7.1 Reading and writing
 
@@ -688,7 +691,8 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 7.3 Bugs
@@ -714,7 +718,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 8. Outlook 2013
 
-Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 8.1 Reading and writing
 
@@ -733,7 +737,8 @@ Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once 
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 8.3 Bugs
@@ -758,7 +763,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 9. Outlook 2016
 
-Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
+Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
 
 ### 9.1 Reading and writing
 
@@ -777,7 +782,8 @@ Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 9.3 Bugs
@@ -802,7 +808,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 10. Outlook 2019
 
-Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 10.1 Reading and writing
 
@@ -821,7 +827,8 @@ Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 10.3 Bugs
@@ -845,7 +852,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 11. Outlook 2021
 
-Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 11.1 Reading and writing
 
@@ -864,7 +871,8 @@ Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 11.3 Bugs
@@ -888,7 +896,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 12. Outlook 2024
 
-Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 12.1 Reading and writing
 
@@ -907,7 +915,8 @@ Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
 ### 12.3 Bugs
@@ -931,7 +940,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 
 ## 13. Microsoft 365
 
-Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions)). "Ran it" below means those functions, and everything else was read from the code.
+Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 13.1 Reading and writing
 
@@ -950,7 +959,8 @@ Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.2
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
-| Running each condition, exception and action | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
+| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 
