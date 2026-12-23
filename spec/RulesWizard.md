@@ -118,15 +118,7 @@ Outlook 2010 removes the rule-set mask, and with it any use of bit `0x1`. Its de
 **Document properties** ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)). How the Document or Form Properties dialog sets MatchIfMissing depends on the version:
 
 * **Outlook 97** writes two records for an Office document property picked from the menu, the first with MatchIfMissing `1` and then a copy with `0`. A form's own field gets one record, with `0`.
-* **Outlook 98** wrote one record, with MatchIfMissing `0`, for the one document property that was tried (Author).
-* **Outlook 2000** never sets it. Its dialog keeps a non-zero value when it saves the list again, and adds a copy of that property with the tag of the property's other name (for example `Subject` and `Document Subject`) and MatchIfMissing `0`.
-* **Outlook 2003–2024 and Microsoft 365** do set it:
-  * When the user picks one of the Office document properties from the dialog's menu ([FormParameter: Office document properties](Parameters/FormParameter.md#office-document-properties)), the new property gets MatchIfMissing `1`.
-  * Saving the list adds a copy under the property's other name with MatchIfMissing `0`.
-  * Fields of a form get `0`.
-  * Outlook 2007 and later also record the property's place in the table.
-  * In Outlook 2010 and later, names the user types in get `0`, and the dialog gets IDs for all 52 names (26 properties under both names) with `GetIDsFromNames` and `MAPI_CREATE`.
-  * The dialog of Outlook 2016–2024 and Microsoft 365 works as Outlook 2013's does ([Decompilation §15.3](Decompilation.md#153-definitions-and-parameters)).
+* **Outlook 98–2024 and Microsoft 365** write one record, with MatchIfMissing `0`. When the user opens a pair that Outlook 97 made and clicks OK, they write the pair again, and the copy can get another property's tag ([Outlook bugs §19](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag)).
 
 **Scripts** ([ScriptParameter](Parameters/ScriptParameter.md)). In Outlook 2002 and later, the "Select Script" dialog lists the procedures that Outlook reads from its VBA project. Choosing one fills in Name and Function, and with no procedures the dialog clears both. In Outlook 2002 and 2003, each entry in the list has two strings of up to 255 characters. Choosing an entry copies its second string into Name and its first into Function, and the dialog finds the current choice by comparing Name.
 
@@ -192,13 +184,12 @@ This section says how the user interface changed from version to version. Dialog
 * **Rules with missing values.** Saving turns them off, and asks "Some of your rules do not have all their options set. If you save your rules, these rules with missing options will be deactivated. Do you want to save your rules?"
 * **Stop processing more rules.** The question about a rule with it and a client-only condition ([§12.8](#128-the-question-about-stop-processing-more-rules)) now reads "The rule has a condition that the server cannot process. The action 'stop processing more rules' will prevent all remaining server rules from being carried out. Are you sure this is what you want to do?"
 * **Newer rules.** The description of a rule newer than 1100000 is "This rule was created by an unknown version of Outlook. No description can be displayed."
-* **Run Rules Now** leaves out rules for another computer, rules with missing values and rules newer than 1100000. Whether Outlook 2002 leaves them out too wasn't checked.
+* **Run Rules Now** leaves out rules for another computer, rules with missing values and rules newer than 1100000. Outlook 2002 lists a rule for another computer, and leaves out rules newer than 1000000 ([Decompilation §22.2](Decompilation.md#222-run-rules-now)).
 
 **Outlook 2007.** Compared with Outlook 2003:
 
 * The main window (2300) adds a "Rule List" and an "Enable rules on all RSS Feeds" checkbox. The conditions `0x00F5` ("from RSS Feeds with *specified text* in the title") and `0x00F7` ("from any RSS Feed") check this setting. It is the DWORD value `EnableRulesOnAllRss` under `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Options\RSS`. Later versions keep it under their own number: `14.0`, `15.0`, and `16.0` from Outlook 2016 on.
 * A new "Flag Message" dialog (2337, "Flag to:" and "For:") edits the follow-up action `0x0151` ("flag message for *follow up at this time*").
-* "Document or Form Properties" (2311) gains an "Add to List" button.
 * The junk-mail list editors are gone ("Edit Junk Senders" 23000, "Edit Exception List" 23001, and the sender dialog 23002), matching the removal of the old junk-mail conditions.
 * Its wizard has ten templates, all for received messages, and two blank rules:
 
@@ -1079,7 +1070,7 @@ These parts weren't run in Outlook 2000. Its functions were compared with Outloo
   * Finish first checks whether the server's rules conflict with Outlook's. When that check fails or the user cancels it, the new rule isn't added.
   * While Outlook works offline, the command shows "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." and does nothing else.
 * **Back** is the same. The elements ticked and the name typed are kept. "Turn on this rule" is stored only by Finish, so for a new rule it is ticked again each time the last page is shown. Picking another type empties the name.
-* **Copy** and **Delete** give the copy the same name and ask the same question. Outlook 98 shortens a long name in the Delete question to 22 characters. Outlook 2000's code for this is different, and what it does with a long name wasn't settled.
+* **Copy** and **Delete** give the copy the same name and ask the same question. Outlook 98 shortens a long name in the Delete question to 22 characters, and Outlook 2000 shows all of it.
 * **Move Up, Move Down and the check boxes** work in the same way.
 * **OK** asks the same question about "stop processing more rules" (`0x0142`). When the server doesn't have room for all the rules, it says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", where Outlook 98 has two messages.
 * **Opening the window.** Outlook 2000 has its own messages for server rules it can't read, and a warning about HTTP accounts that Outlook 98 doesn't have.

@@ -270,7 +270,7 @@ How each version sets RunError, and what it shows:
 * With "move it to" and "assign it to the Business category", the category was set first and the move then failed, so the rule was left off.
 * A move or copy to a folder that had been deleted left the message in the Inbox, and the Rules in Error window listed the rule with `Cannot move to the "Archive" folder.` or `Cannot copy to the "Archive" folder.` When the server ran the rule, the window said "Folder to move/copy to doesn't exist". These are Outlook 98's messages.
 * "Reply using" a template that doesn't exist sent nothing and showed nothing. Outlook counts it as a success, so the rule stays on. "Play *a sound*" with no such file also did nothing and showed nothing.
-* A file saved or exported after a failure holds these values: the failed rule was off, with RunError `1`, and the rule below it was on ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)). Outlook 98's exports after a failure also have the folder unset. Whether Outlook 2000's do wasn't settled.
+* A file saved or exported after a failure holds these values: the failed rule was off, with RunError `1`, and the rule below it was on ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)). When the folder is gone, an export from the window also has the folder unset, as in Outlook 98, because the window empties the folder as it lists the rule.
 
 **Outlook 2002–2007** run the actions one by one and, after each, set RunError to whether that action failed.
 

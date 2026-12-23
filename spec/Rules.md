@@ -195,7 +195,7 @@ The oldest layout, Outlook 97's exports, has no header or footer: only the rule 
 | Outlook 98 | `970812` | Adds the rule Flags field and the folder's SecondaryStore ([§3.4](#34-version-dependent-fields)), and elements for the message header, junk mail, Net Folders and "stop processing more rules" ([§7.1](#71-identifiers)). Drops the template from rule names, and sets RunError after every action ([§5.1](#51-ruleheader)). |
 | Outlook 2000 | `970812`, or `980413` once a rule needs it ([§9.5](#95-how-outlook-2000-chooses-the-stamp)) | Several words per word condition ([§5.3](#53-element)). Adds the account, relevance, redirect, server reply, forward as attachment, print, start application and permanently delete elements ([§7.1](#71-identifiers)). Marks the rules it creates itself with Flags ([§5.2](#52-rule-flags)). |
 | Outlook 2002 | `1000000` | The G2 layout: UTF-16 strings, a version word and extra data in the header, and a version, server ID and size in each rule ([§3.1](#31-generations)). Keeps rules from newer versions unparsed ([§5.5](#55-rules-from-newer-versions)). Adds "on this computer only", the address book, scripts and "mark it as read" ([§7.1](#71-identifiers)). Adds rules upgrades and three export file types ([§9.3](#93-upgrading-rules), [§9.4](#94-exporting-to-older-formats)). |
-| Outlook 2003 | `1100000` | Adds meeting invitations, Alert E-mail, Desktop Alerts and coloured flags ([§7.1](#71-identifiers)). Reads and writes each rule at its own version ([§9.2](#92-a-rules-own-version)). Four export file types, one of which can write a version-0 stream by accident ([§3.5](#35-version-0-streams-g0s)). Writes MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)). |
+| Outlook 2003 | `1100000` | Adds meeting invitations, Alert E-mail, Desktop Alerts and coloured flags ([§7.1](#71-identifiers)). Reads and writes each rule at its own version ([§9.2](#92-a-rules-own-version)). Four export file types, one of which can write a version-0 stream by accident ([§3.5](#35-version-0-streams-g0s)). |
 | Outlook 2007 | `1200000` | Adds InfoPath forms, RSS feeds, "any category", follow-up flags and "clear message's categories" ([§7.1](#71-identifiers)). Sets ClearCategoriesRuleCreated ([§4.3](#43-clearcategoriesrulecreated)). Starts new rules at 1000000 ([§9.2](#92-a-rules-own-version)). |
 | Outlook 2010 | `0x140000` (1310720) | Adds the retention policy action and drops two hidden actions ([§7.1](#71-identifiers)). Writes RunError as `0` or `1` ([§5.1](#51-ruleheader)). Caps the default export at `0x140000` ([§9.4](#94-exporting-to-older-formats)). |
 | Outlook 2013 | `0x140000` (1310720) | No new stamp. Reads the relevance elements' parameters as plain Strings ([RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md)). |
@@ -699,12 +699,17 @@ These are followed by conditions, then actions, then exceptions. Outlook 97 keep
 * **Actions:** the client-only actions first, then the ones the server can run, ending with the folder and delete actions: `0x0136`, `0x0130`, `0x012F`, `0x0131`, `0x0132`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x0140`.
 * **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
 
-Every sample rule, from every version, has Outlook 97's elements in this order. What later versions do with a rule in another order differs:
+Every sample rule, from every version, has Outlook 97's elements in this order. When a rule arrives in another order, every version sorts its conditions, actions and exceptions, but not at the same step:
 
-* **Outlook 98** also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions wasn't checked.
-* **Outlook 2000** wasn't checked.
-* **Outlook 2002–2016** keep the order of the file they load.
-* **Outlook 2019–2024 and Microsoft 365** sort, in the longer order below.
+| Versions | When the elements are sorted |
+|---|---|
+| Outlook 97 | On loading its own rules file, and on importing |
+| Outlook 98–2016 | When the Rules Wizard window opens and copies the rules. Loading and saving without the window keep the file's order |
+| Outlook 2019–2024 and Microsoft 365 | On loading, in the longer order below |
+
+So a file that Outlook 98 to 2016 export from the window is sorted. Their own copy of the rules is sorted once the user changes something and clicks OK.
+
+A rule that has the same element twice loses the second one at the same step, in every version.
 
 Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST write `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version studied defines both elements, and every rule it writes starts with them.
 
@@ -1119,7 +1124,7 @@ The account condition (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2
 
 * **Outlook 2002**'s Export Rules offers three: "Rules Wizard rules (\*.rwz)" writes the stamp at WriterVersion's index ([§9.1](#91-version-words)), "Outlook 2000 Compatible Rules Wizard rules" writes 980413, and "Outlook 98 Compatible Rules Wizard rules" writes 970812.
 * **Outlook 2003–2024 and Microsoft 365** offer four: "Rules Wizard rules (\*.rwz)", and "Outlook 2002", "Outlook 2000" and "Outlook 98 Compatible Rules Wizard rules (\*.rwz)" (1000000, 980413 and 970812). With an unknown WriterVersion, the first gives stamp 0, the G0s layout ([§3.5](#35-version-0-streams-g0s)).
-* **Outlook 2010–2024 and Microsoft 365** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. Outlook 2010 still has the file-type names in its own `OUTLLIBR.DLL`. Where later versions keep them wasn't checked.
+* **Outlook 2010–2024 and Microsoft 365** cap the first type at `0x140000`, so rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`, the G0s layout. Each version has the file-type names in its own `OUTLLIBR.DLL`.
 
 **Checking descriptions first.** In Outlook 2007–2024 and Microsoft 365, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
 

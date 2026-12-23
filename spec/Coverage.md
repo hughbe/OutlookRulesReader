@@ -254,7 +254,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run in
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
@@ -272,6 +272,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run in
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 2. Outlook 98
@@ -396,6 +397,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
@@ -410,6 +412,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 3. Outlook 2000
@@ -486,7 +489,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 
 ### 3.6 Bugs
 
-Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its own load and save functions, or in its code. Their sections say what it does. §19 isn't in Outlook 2000, which writes one record for a document property and no copy ([Rules Wizard §13.1](RulesWizard.md#131-making-a-rule)). §31 is about the Exchange assistants. These are the ones Outlook 2000 has.
+Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its own load and save functions, or in its code. Their sections say what it does. §31 is about the Exchange assistants. These are the ones Outlook 2000 has.
 
 | Bug | Checked |
 |---|---|
@@ -497,6 +500,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) (in part) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Read the code |
@@ -512,6 +516,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
 | [§41 Outlook 2000 ends when it forwards to a contact that isn't there](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 4. Outlook 2002
@@ -555,7 +560,7 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 
 ### 4.4 Bugs
 
-The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs except §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -567,6 +572,7 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (a different fault) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
@@ -577,10 +583,11 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§42 Outlook 2002 writes Outlook 97's rules so that nothing can read them](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them) | Ran it |
 | [§43 Outlook 2002 leaves rules out of its Outlook 2000 export](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
+| [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -617,7 +624,7 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 
 ### 5.3 Bugs
 
-The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs except §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -628,6 +635,7 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (its window turns the rule off first) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
@@ -636,10 +644,11 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
+| [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -673,7 +682,7 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 
 ### 6.3 Bugs
 
-Every earlier bug except §7, §15, §19 and §31 was looked for, and its section says what was found. It has §41's fault, seen by running its address book and Personal Folders provider on their own. These are the ones it has.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. It has §41's fault, seen by running its address book and Personal Folders provider on their own. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -683,6 +692,7 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) (in part) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
@@ -692,7 +702,7 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
@@ -729,7 +739,7 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 
 ### 7.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24 and §32 weren't settled ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. Part of §32 wasn't settled. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -739,6 +749,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -747,7 +758,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
@@ -781,7 +792,7 @@ Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once 
 
 ### 8.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7 and §28 weren't settled ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -790,6 +801,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -798,7 +810,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
@@ -832,7 +844,7 @@ Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0
 
 ### 9.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7 and §28 weren't settled ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -841,6 +853,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -849,7 +862,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
@@ -883,7 +896,7 @@ Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20
 
 ### 10.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §28 and §41 weren't settled ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element)). These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -891,6 +904,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -899,7 +913,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
@@ -933,7 +947,7 @@ Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21
 
 ### 11.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §28 and §41 weren't settled ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)). These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -941,6 +955,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -949,7 +964,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
@@ -983,7 +998,7 @@ Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21
 
 ### 12.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §28 and §41 weren't settled ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element)). These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -991,6 +1006,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -999,7 +1015,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 13. Microsoft 365
@@ -1033,7 +1049,7 @@ Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.2
 
 ### 13.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §28 and §41 weren't settled ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1041,6 +1057,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
@@ -1049,7 +1066,7 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
-| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 14. Elements and parameters

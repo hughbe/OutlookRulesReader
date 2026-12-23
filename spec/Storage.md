@@ -38,7 +38,14 @@ When a save fails:
 * The rules marked as deleted are already gone from the list in memory.
 * The same save works once the cause is gone.
 
-**Rules that can't be read** (Outlook 2002). Loading the rules fails with an error (`0x800300FD` for a damaged stream), and the message stays as it is. Outlook looks for an older version's rules only when there is no rules message. What Outlook shows for the error wasn't followed.
+**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. The rules message stays as it is. Outlook looks for an older version's rules only when there is no rules message.
+
+| Versions | What is left in memory | What the Rules window does (read from the code) |
+|---|---|---|
+| Outlook 2002 | The rules read before the damage | Closes at once, with no message |
+| Outlook 2003 and 2007 | The rules read before the damage | Says "The operation failed." and closes |
+| Outlook 2010–2016 | The rules read before the damage | Not checked |
+| Outlook 2019–2024 and Microsoft 365 | None | Not checked |
 
 **Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear, Outlook looks for older rules to import. Outlook 2002 keeps that setting once for the profile, and Outlook 2003 and 2007 keep it for each store.
 

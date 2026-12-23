@@ -88,7 +88,7 @@ Running Outlook 98 showed ([Decompilation §4.6](Decompilation.md#46-running-rul
   * Against a server whose table dropped each removed row at once, it skipped the row after each one it removed. The rows it skipped stayed on the server beside the ones it then added, so the same rule was there twice.
   * Against a server whose table kept its rows while it was open, it removed them all, and each rule was there once.
   * Which of the two Exchange 5.5 did isn't known ([§7](#7-inbox-assistant-and-out-of-office-rules)).
-* **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With Manually, it was there even when nothing else had been uploaded. Which step writes it wasn't found. The row had:
+* **`#NET FOLDERS#`.** After every run the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With Manually, it was there even when nothing else had been uploaded. Outlook writes it as the window opens and it first loads its rules ([§2.6](#26-when-the-server-cant-be-reached)). The row had:
   * the state `ST_EXIT_LEVEL` without `ST_ENABLED`;
   * the restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` (`0x0037001E`) for `#NET FOLDERS#`;
   * one action, `OP_DEFER_ACTION` with the byte `"1"`;
@@ -308,7 +308,10 @@ The same happens when the server goes down as the upload looks up the named prop
 
 * **Down when the window opens.** The window opens with no message, and doesn't look for a conflict.
 * **Down when OK is clicked.** No message is shown. The file is saved with ServerRulesOutOfDate `1`, and the next time the window opens it uploads the rules.
-* **Down when Outlook starts.** Outlook 2000 uses the server's rules as it starts only when the rule `#NET FOLDERS#` has to be turned on or off. If they can't be opened then, it shows no message, sets ServerRulesOutOfDate to `0` and saves the file. A `1` left by an earlier OK would be lost, and the window wouldn't upload the rules. Outlook 98 has the same code. This wasn't run in either version.
+* **Down when Outlook starts.** When Outlook first loads its rules, it changes the rule `#NET FOLDERS#` if that rule's ServerRule doesn't match what the store can do. With the server down, a store whose rules had been uploaded counts as one that takes no server rules, so this always happens. Outlook 98 was started this way, and Outlook 2000's function was called by itself:
+  * Outlook can't open the server's rules, and shows no message.
+  * It sets ServerRulesOutOfDate to `0` in memory and tries to save the file. The save fails, because Outlook still has the file open for reading, so the file doesn't change.
+  * A `1` left by an earlier OK is therefore kept, and the window still uploads the rules when it next opens with the server up.
 * **Down as a client-only rule runs.** The deferred action message stays, and the rule runs again when Outlook next reads that folder ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
 
 **Outlook 2002 to Microsoft 365.** Only the upload was run, without starting Outlook. When the server fails during it, Outlook 2002 to 2016 turn off every rule they were uploading. Outlook 2019–2024 and Microsoft 365 do so only when they can read the server's rules afterwards and a rule isn't there ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
@@ -513,7 +516,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * A restriction inside `RES_NOT` becomes the matching exception ([Rules §7.5](Rules.md#75-exceptions)).
   * A test of `PR_SENDER_NAME` (`0x0C1A001F`) becomes `0x00CB` ("from *people or public group*"), and one of `PR_DISPLAY_NAME` (`0x3001001F`) in a recipient subrestriction `0x00CC` ("sent to *people or public group*"). `PR_RECIPIENT_TYPE` restrictions are skipped (read from the code).
   * A content test of `PR_SEARCH_KEY` (`0x300B0102`) in a recipient subrestriction becomes `0x00E5` ("with *specific words* in the recipient's address").
-  * A test of `PR_MESSAGE_FLAGS` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
+  * A test of `PR_MESSAGE_FLAGS` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
   * Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`), which leaves the test out and turns the rule off.
   * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back.
 * **Outlook 2003 and 2007** turn off an Inbox Assistant rule they can't convert whole. They put "(changed): " before its name when the condition was too complex, and "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
@@ -584,6 +587,11 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
   * Started with a server that held none of its rules, it showed dialog 234 when the Rules Wizard window opened. Client uploaded the local rule. The provider data on the server and the footer of Outlook's own copy then had the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)), where Outlook 98 writes the session's time.
   * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `1` on that rule, where Outlook 98's has `0`. The server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)).
   * After either answer, the next start asked nothing.
+* **Outlook 2002–2024 and Microsoft 365** were also run, each version's own function by itself ([Decompilation §22.4](Decompilation.md#224-the-conflict-question)):
+  * With equal times they ask nothing. With different times they ask once.
+  * Client uploads nothing at once. The next save replaces the server's rules, and then Outlook doesn't ask again.
+  * Cancel leaves everything as it was, and the question comes again at the next comparison.
+  * When the times are equal but the server has lost one of two rules, Outlook 2002–2010 ask nothing on loading, as Outlook 97, 98 and 2000 do. Outlook 2013 and later compare the number of rules that are on, and ask.
 * **Outlook 2002** asks: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" (Client / Server).
 * **Outlook 2003 and 2007** ask the same question. Outlook 2007 words it differently: "The rules on this computer do not match the rules on Microsoft Exchange. …".
   * Outlook counts the local rules that can go to the server and compares the footer Timestamp with the newest server timestamp. Any difference counts, whichever side is newer. If neither side has anything, nothing happens.

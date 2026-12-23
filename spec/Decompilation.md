@@ -7,6 +7,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 * [§3](#3-outlook-97-ruleswizdll)–[§15](#15-microsoft-365) take each version of Outlook in turn, from Outlook 97 to Microsoft 365.
 * [§16](#16-exchanges-assistants-emsuix32dll) and [§17](#17-outlook-97s-delegate-access-extension-dlgsetpdll) are about two extensions that Outlook 97 runs with an Exchange mailbox: Exchange's Inbox Assistant and Out of Office Assistant, and Outlook's Delegate Access.
 * [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)–[§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) say what the functions of Outlook 2002 to Microsoft 365 did when they were run.
+* [§22](#22-behaviours-run-in-every-version) follows single behaviours through every version, from Outlook 97 to Microsoft 365.
 * The [open questions](#appendix-open-questions) at the end record what is still unknown and what was searched.
 
 ## Contents
@@ -213,6 +214,20 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [21.6 Outlook 2002's junk filter](#216-outlook-2002s-junk-filter)
   * [21.7 Outlook 2003's version 0 files and Cached Exchange Mode](#217-outlook-2003s-version-0-files-and-cached-exchange-mode)
   * [21.8 Outlook 2002's rule versions](#218-outlook-2002s-rule-versions)
+* [22. Behaviours run in every version](#22-behaviours-run-in-every-version)
+  * [22.1 Method](#221-method)
+  * [22.2 Run Rules Now](#222-run-rules-now)
+  * [22.3 Element order](#223-element-order)
+  * [22.4 The conflict question](#224-the-conflict-question)
+  * [22.5 Pairs of document properties](#225-pairs-of-document-properties)
+  * [22.6 The text of the event](#226-the-text-of-the-event)
+  * [22.7 Rules with a missing value](#227-rules-with-a-missing-value)
+  * [22.8 After a failed upload](#228-after-a-failed-upload)
+  * [22.9 A rules stream from a newer Outlook](#229-a-rules-stream-from-a-newer-outlook)
+  * [22.10 Rules that Outlook can't read](#2210-rules-that-outlook-cant-read)
+  * [22.11 Rules on new mail that are on the server](#2211-rules-on-new-mail-that-are-on-the-server)
+  * [22.12 A contact that is gone](#2212-a-contact-that-is-gone)
+  * [22.13 Points in one version](#2213-points-in-one-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -235,7 +250,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 | Outlook 2024 | The 64-bit `OUTLOOK.EXE`, `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.17932.21140 and `MAPIR.DLL`, rebuilt from byte ranges fetched from Microsoft's Click-to-Run CDN (Office LTSC 2024; all signed by Microsoft). Build 16.0.17932.21222, with the Office libraries it uses, is the one that was run ([§14.11](#1411-the-same-addresses-in-build-21222)). | [§14](#14-outlook-2024) |
 | Microsoft 365 | The 64-bit `OUTLOOK.EXE` 16.0.20625.20142, `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.20625.20102 and `MAPIR.DLL` 16.0.20625.20044, rebuilt from blocks fetched from Microsoft's Click-to-Run CDN (Current Channel, November 2026; all signed by Microsoft). | [§15](#15-microsoft-365) |
 
-[§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)–[§20](#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) have findings for Outlook 2002 to Microsoft 365, and [§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) for Outlook 2002 to 2010. Each version's section says where its files came from and how they were extracted.
+[§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)–[§20](#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) have findings for Outlook 2002 to Microsoft 365, and [§21](#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) for Outlook 2002 to 2010. [§22](#22-behaviours-run-in-every-version) has findings for every version. Each version's section says where its files came from and how they were extracted.
 
 **How the evidence was found.** Every binary in the table was disassembled. The code was also run, in an x86 emulator that this page calls *the harness* (WindowsHarness, which isn't in this repository). It loads the unmodified binaries and provides Windows to them.
 
@@ -1065,9 +1080,8 @@ The parameter is a serialized MAPI `ADRLIST` **[O97]**. For each `ADRENTRY`, Out
   * So a pair means "test the property under its first name, or under its other name if the first is missing".
   * A missing property without MatchIfMissing fails the condition.
   * The matchers test for MatchIfMissing equal to `1`, not just non-zero, so any other value behaves like `0` (Outlook 97: `0x1002DCC8`, run in [§3.4](#34-the-rule-evaluator); Outlook 98: `0x6E76FF44`; Outlook 2000: `0x3A877F18`; Outlook 2002: `0x34AB38D9`; Outlook 2003: matcher `0x30612940`, test at `0x30612C79`; Outlook 2007: `0x303AD79E`).
-  * Only Outlook 2003 and later create pairs under two names.
 * **[O2000]** Outlook 2000 never sets it. Its Document Properties dialog keeps a non-zero value when it saves the list again, and adds a copy of that property with the tag of the property's other name (for example `Subject` and `Document Subject`) and MatchIfMissing `0`.
-* **[O2003–2007]** Outlook 2003 and 2007 do set MatchIfMissing, as [Rules Wizard §2](RulesWizard.md#2-filling-in-parameters) describes. In Outlook 2003 the property the user picks is made at `0x30607080` (called from `0x3060A64A`), and saving the list adds the copy at `0x30607FA4`. Outlook 2007 has the same constructor for Office document properties ([§8.8](#88-unchanged-from-outlook-2003)).
+* **[O2003–2007]** Outlook 2003 and 2007 set MatchIfMissing in the object for the property the user picks, but the record that "Add to List" makes from it has `0` ([§22.5](#225-pairs-of-document-properties)). In Outlook 2003 that object is made at `0x30607080` (called from `0x3060A64A`), and saving the list adds the copy at `0x30607FA4`. Outlook 2007 has the same constructor for Office document properties ([§8.8](#88-unchanged-from-outlook-2003)).
   * **[O2010]** Outlook 2010 does the same, and still reads and writes MatchIfMissing under the same version check ([Rules §3.4](Rules.md#34-version-dependent-fields)).
     * The property object keeps MatchIfMissing at `+0x48`.
     * Its dialog loads each of the 26 Office document properties under both names (`0x309F04BA`): the internal name, shown with its menu text (string resources 31200–31225), and the display name, with an empty label.
@@ -2732,7 +2746,7 @@ It has 160 cases, each with Export Rules' file, made after the window's OK, and 
 
 **`#NET FOLDERS#` on the server and in the own copy** ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
-* In every case the server's rules table had a row named `#NET FOLDERS#`: `PR_RULE_STATE` `16` (`ST_EXIT_LEVEL`, not enabled), `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, one `OP_DEFER_ACTION` with the byte `"1"`, and provider data version `970812` holding the rule (`0x0190`, `0x0064`, `0x00E7`, `0x0141`, turned off). That includes `Server_Update_Manually` and the Personal Folders cases, where nothing else was uploaded. Which step wrote that row wasn't found.
+* In every case the server's rules table had a row named `#NET FOLDERS#`: `PR_RULE_STATE` `16` (`ST_EXIT_LEVEL`, not enabled), `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` for `#NET FOLDERS#`, one `OP_DEFER_ACTION` with the byte `"1"`, and provider data version `970812` holding the rule (`0x0190`, `0x0064`, `0x00E7`, `0x0141`, turned off). That includes `Server_Update_Manually` and the Personal Folders cases, where nothing else was uploaded. [§22.13](#2213-points-in-one-version) has the step that writes it.
 * 67 of the 160 own copies have no `#NET FOLDERS#` rule: the 64 Personal Folders cases of Conditions, Actions and Exceptions, the two Personal Folders cases of RulesInError, and `Server_Update_Manually`. They are exactly the copies saved by the window's OK with "Update Exchange server" set to Manually. Every rule in them has ServerRule `0`.
 * The other 93 own copies, every one written when the rules were uploaded, start with the rule, with ServerRule `1` on it and on every rule for received messages. `Server_Update_Manually` has the mailbox as its default store, so the default store doesn't decide it.
 * With `#NET FOLDERS#` taken out, each own copy is its case's export, except in the cases `Outlook98CorpusTests.testSecondRoundExceptions` and `testFailedMove` check.
@@ -5130,7 +5144,7 @@ The elements and parameters:
 * **§10.** `0x309FA87E`–`0x309FA89F`, type test `0x3002F11D`.
 * **§12.** The choice is page field `+0x1A4`, set only for event 1 (`0x309F84DB`) or 4 (`0x309F84E7`). Constructor `0x309F805D` sets `+0x1A8` and `+0x1B0` but not it. It is read at `0x309F71C2` and `0x309F77D4`. Modify's first page is chosen as for §22; the conditions page's buttons `0x309E5216`–`0x309E5232`, the conditions offered `0x30A2C00B`, the event's empty text `0x309EB5C9`, and the message `0x380030` at `0x30A05FAF`–`0x30A06024`.
 * **§13.** `0x30A227B7`–`0x30A227C9` and `0x30A22801`–`0x30A2281B`.
-* **§16.** `0x309E116F`–`0x309E1178` (`ScRelocProps`) and `0x309E11A9` → `0x309E0D97` (`HrConvertADRLIST`). `OLMAPI32.DLL`: `ScRelocProps` `0x4085DCB4` adds the new base to each pointer (`0x4085DD6A`); the copy of a binary value is a plain `memcpy` of its length (`0x40822CB1` → `0x40822DB4`). Whether anything catches the access violation wasn't followed. [§12.9](#129-running-its-load-and-save-functions) has a run with a value that ends outside its block.
+* **§16.** `0x309E116F`–`0x309E1178` (`ScRelocProps`) and `0x309E11A9` → `0x309E0D97` (`HrConvertADRLIST`). `OLMAPI32.DLL`: `ScRelocProps` `0x4085DCB4` adds the new base to each pointer (`0x4085DD6A`); the copy of a binary value is a plain `memcpy` of its length (`0x40822CB1` → `0x40822DB4`). [§12.9](#129-running-its-load-and-save-functions) has a run with a value that ends outside its block.
 * **§17.** Load `0x309E1176`–`0x309E117A`, with type 0 refused at `0x4085DD18`–`0x4085DD1A` and types 1 to 7 accepted at `0x4085DD20`. Save `0x309E0EE1`–`0x309E0EEA` checks `ScDupPropset` (`OLMAPI32.DLL` `0x4083E809`), whose count refuses type 0 (`0x4083018F`) and accepts types 1 to 7 (`0x40830197`). A save with `PT_NULL` fails unless the property number is 0, seen by running it ([§12.9](#129-running-its-load-and-save-functions)).
 * **§18.** `0x30073D9B`–`0x3032C0AB`, `0x30B9409F`.
 * **§20.** `0x309F02A6` calls `_wtoi`; the same number is tested (`0x309F02AC`–`0x309F02BD`) and kept (`0x309F02C2`). String `0x380035` at `0x309F02D7`. An empty box skips the test (`0x309F02A3`).
@@ -5150,7 +5164,7 @@ The elements and parameters:
 * **§38.** All uses of the name: `0x3015E0B0`, `0x303D2C34`, `0x30A22F73` and `0x30A22FC9`.
 * **§39.** `0x30A0E88E`: the ids `0xE9` to `0xEC` only raise a debug assertion (`0x30A0E8D3`).
 * **§40.** See [`0x00E6`](Elements/0x00E6.md); own test `0x309FBCA2`.
-* **§41.** `CONTAB32.DLL` (base `0x3FC00000`) `0x3FC12DB9`–`0x3FC12E92`; length function `0x3FC16791` → `0x3FC16723`, which returns `0x80070057` for a null pointer (`0x3FC1672D`). Only `PT_ERROR` is tested for (`0x3FC12DC1`–`0x3FC12DCD`). A `PR_ADDRTYPE` that isn't `PT_UNICODE` has its value read as a string pointer at `0x3FC15D03`; with a `PT_UNICODE` one, a null `PR_EMAIL_ADDRESS` is read at `0x3FC15668`. What fills the values for a missing contact (`0x3FC13636`) wasn't followed. Outlook 2007's `0x3835B941`–`0x3835B95F` has plain loops instead. `MSPST32.DLL` and `CONTAB32.DLL`, run on their own, gave `0x8004010F` for a contact that was deleted or never written. For a message in a file that had never held a contact, `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` came back as errors (`0x80004005`). Outlook 2013's and 2016's gave the same.
+* **§41.** `CONTAB32.DLL` (base `0x3FC00000`) `0x3FC12DB9`–`0x3FC12E92`; length function `0x3FC16791` → `0x3FC16723`, which returns `0x80070057` for a null pointer (`0x3FC1672D`). Only `PT_ERROR` is tested for (`0x3FC12DC1`–`0x3FC12DCD`). A `PR_ADDRTYPE` that isn't `PT_UNICODE` has its value read as a string pointer at `0x3FC15D03`; with a `PT_UNICODE` one, a null `PR_EMAIL_ADDRESS` is read at `0x3FC15668`. `0x3FC13636` fills the values. [§22.12](#2212-a-contact-that-is-gone) has what it gives for a missing contact. Outlook 2007's `0x3835B941`–`0x3835B95F` has plain loops instead. `MSPST32.DLL` and `CONTAB32.DLL`, run on their own, gave `0x8004010F` for a contact that was deleted or never written. For a message in a file that had never held a contact, `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` came back as errors (`0x80004005`). Outlook 2013's and 2016's gave the same.
 
 **Not settled.**
 
@@ -9588,6 +9602,203 @@ The filter was run with the real `OUTLAS.DLL`, by running rules on messages that
 * **The offer** (`0x34AC24BE`, question `0x1A02A4`). Yes upgraded, returned `0` and set the third argument to `1`. No changed nothing and returned `1`. Cancel returned `0x80040113`. With no rules it upgraded without asking, and with a stamp of 1000000 it returned `1` without asking.
 * **The question for an element** (`0x34AC2696`). For a rule with the word `0x000F4240`, 980413 asked `0x1701E2` and Yes gave `0x020EF5BD`. 1000000 asked `0x1A02A6` and Yes gave `0x030F4240`. No left the word. A rule at `0x030F4240` wasn't asked about.
 * **A store's first rules.** With WriterVersion and the rule at `0x000F4240`, the default export was 970102. After a save and a load, WriterVersion was `0x030F4240` and the default export 1000000, but the rule was still `0x000F4240`.
+
+## 22. Behaviours run in every version
+
+These runs answer questions that the earlier ones left open. Each was made in version order, from Outlook 97 to Microsoft 365.
+
+### 22.1 Method
+
+* **Outlook 97 and 98** were started, as in [§3.6](#36-checked-by-running-it) and [§4.5](#45-checked-by-running-it).
+* **Outlook 2000** wasn't started. Its functions were called by themselves, as in [§5.6](#56-running-its-functions-without-starting-outlook).
+* **Outlook 2002 to Microsoft 365** weren't started either. Their functions were called on the builds of [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365), with the model of the server's rules table of [§19](#19-server-rules-in-outlook-2002-to-microsoft-365). The code is unmodified.
+* Each run had a control, a rule or a file without the fault, which had to give the normal result.
+
+### 22.2 Run Rules Now
+
+Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version). The function that decides whether a rule is listed was called with rules of each kind.
+
+| Version | Lists a rule? | Newest stamp listed | A rule for another computer |
+|---|---|---|---|
+| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A86E511` | not tested | not in this version |
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x34AB7B53` | `1000000` | is listed |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x30616F16` | `1100000` | is left out |
+| Outlook 2007 | `0x302F2993` | `1200000` | is left out |
+| Outlook 2010 | `0x30A0214D` | `0x140000` | is left out |
+| Outlook 2013 | `0xF101C1` | `0x140000` | is left out |
+| Outlook 2016 | `0x14457B4` | `0x140000` | is left out |
+| Outlook 2019 | `0x19A5DC0` | `0x140000` | is left out |
+| Outlook 2021 | `0x198B0C0` | `0x140000` | is left out |
+| Outlook 2024 | `0x1B449F0` | `0x140000` | is left out |
+| Microsoft 365 | `0xD82210` | `0x140000` | is left out |
+
+* From Outlook 2016 the addresses are those in memory, with the program loaded below 4 GB.
+* Every version leaves out a rule with an invalid value, a missing value, or an element the store doesn't support. The top byte of the stamp is ignored.
+* Redirect (`0x0144`) and server reply (`0x0146`) are left out of a store that isn't an Exchange mailbox, and listed for one that is.
+* **[O97]** Outlook 97 has a dialog for it (2327) in its resources, and never opens it.
+* **[O98]** Outlook 98 has no such dialog and no Run Rules Now.
+
+### 22.3 Element order
+
+Supports [Rules §5.4](Rules.md#54-element-order). The rules had their conditions, actions and exceptions in order, reversed and mixed, and one had `0x00C9` twice.
+
+* **[O97]** Outlook 97 sorted them on loading its own file and on importing.
+* **[O98–2016]** Loading and saving kept the file's order. The function that copies the rules for the window sorted all three groups: Outlook 98 `0x6E76D0F5` and `0x6E408B56`, Outlook 2000 `0x3A874BB9`, Outlook 2002 `0x34AB9F95`, Outlook 2003 `0x3061A092`, Outlook 2007 `0x304E7AF6`, Outlook 2010 `0x30A04CD2`, Outlook 2013 `0xEF1D89`, Outlook 2016 `0x1410176B8`.
+* **[O2019–365]** Loading sorted them ([§12.9](#129-running-its-load-and-save-functions)).
+* The second `0x00C9` was lost at the same step.
+
+### 22.4 The conflict question
+
+Supports [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) and [Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client). The functions are those of [§19.2](#192-addresses). Two rules were uploaded, and then the local time or the server's rows were changed.
+
+| What was changed | Outlook 97, 98 and 2000 | Outlook 2002–2010 | Outlook 2013–2024 and Microsoft 365 |
+|---|---|---|---|
+| Nothing | No question | No question | No question |
+| The time | Asks | Asks | Asks |
+| One row removed, equal times | No question | No question | Asks |
+| Every row removed, equal times | Asks | Asks | Asks |
+
+* **Client** put the collection in state `8` (`4` in Outlook 2002) and uploaded nothing. The next save replaced the rows with a new time, and the comparison after it asked nothing.
+* **Cancel** returned `0x80004004`, and the next comparison asked again. In Outlook 2000 (`0x3A8841CB`) it returned `0`.
+* **Counting the rules.** Outlook 2013 compares the numbers at `0x7ED8A1` and Outlook 2016 at `0x14051D68B`. Only rules that are on are counted.
+* Called with neither the loading nor the saving flag, Outlook 2002 and later put the missing rule back without asking.
+
+### 22.5 Pairs of document properties
+
+Supports [Outlook bugs §19](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag). A rule with one pair, and one with 33 pairs, was opened in the Document or Form Properties dialog and saved with OK.
+
+| Version | Fill in the dialog | Save the list |
+|---|---|---|
+| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A891D58` | `0x3A891B86` |
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x34AABD0F` | `0x34AABBAC` |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x3060807C` | `0x30607F0E` |
+| Outlook 2007 | `0x30655A87` | `0x302F19AF` |
+| Outlook 2010 | `0x309EF31D` | `0x309EF172` |
+| Outlook 2013 | – (filled in by hand) | `0xF0842E` |
+| Outlook 2016 | – (filled in by hand) | `0x14103BDE8` |
+| Outlook 2019 | `0x14159C780` | `0x14159BAF0` |
+| Outlook 2021 | `0x141572E70` | `0x14157228C` |
+| Outlook 2024 | `0x141734E88` | `0x1417344B0` |
+| Microsoft 365 | `0x141B4FED0` | `0x141B4F524` |
+
+* The dialog kept the first record of each pair. OK wrote a copy after each, and the copy of entry *i* (from 0) had the tag of name *i* in the dialog's table: the 26 internal names (Author, ByteCount, Category…), then the 26 display names. The first records kept their tags.
+* **[O97–98]** Outlook 97 and 98 were started for this. A control that was imported and exported without the dialog kept its tags.
+* **[O2000]** The dialog's table is at `+0x5E8`, with entries of `0x130` bytes and the tag at `+0x100`. The list is at `+0x5F8`, with records of `0x16C` bytes: the tag at `+0x104`, MatchIfMissing at `+0x13C` and the place at `+0x140`.
+* **[O2019–365]** The pair was made with Outlook's own functions for a record.
+* **"Add to List"** is a button of the dialog (2311) in every version from Outlook 97 to Microsoft 365. This was seen in each version's resources.
+* **Picking a property.** The menu's command makes an object with MatchIfMissing `1` and its place in the table ([§2.9](#29-parameters)). "Add to List" makes the record that goes in the rule with another constructor, which gave MatchIfMissing `0` in Outlook 2002 and later. That the object with `1` never reaches the list was read from the code.
+
+### 22.6 The text of the event
+
+Supports [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set). The function that gives the text of `0x0190`'s value was called with the flags `0`, `1`, `2`, `4`, `5`, `8`, `9` and `16`.
+
+| Version | Text of the value |
+|---|---|
+| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A880174` |
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x34ABFF5F` |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x3061EEFF` |
+| Outlook 2007 | `0x304E93C4` |
+| Outlook 2010 | `0x30A0AADD` |
+| Outlook 2013 | `0xEF39E9` |
+| Outlook 2016 | `0x14101C154` |
+| Outlook 2019 | `0x141578B70` |
+| Outlook 2021 | `0x141599980` |
+| Outlook 2024 | `0x140B2F274` |
+| Microsoft 365 | `0x1409816E0` |
+
+* **[O97–2002]** `0`, `2` and `16` gave the placeholder "after arrival". `8` gave "after the server receives the message", and `9` both texts with " or " between them. Outlook 97 and 98 were started, and showed the same in the window.
+* **[O2003–365]** `0`, `2`, `8` and `16` gave an empty text, and `9` only "after the message arrives".
+* **[O97–98]** The window showed no underlined value on the line, so a click did nothing.
+
+### 22.7 Rules with a missing value
+
+Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people). The rule had `0x00CB` with no people. The control had a word condition with a word.
+
+| Version | Has a missing value? | OK | String when the window opens | String on OK |
+|---|---|---|---|---|
+| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A874A85` | `0x3A885442` | – | `0x17016D` |
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x34AB91D1` | `0x34ABDB4D` | – | `0x1701BD` |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x306183D4` | `0x3061E406` | `0x2D00E0` | `0x2D0159` |
+| Outlook 2007 | `0x304E7664` | `0x302D9B3C` | `0x2E00D4` | `0x2E014E` |
+| Outlook 2010 | method `+0x2C` | `0x30A09530` | – | `0x2E0113` |
+| Outlook 2013 | method `+0x2C` | `0xF15313` | – | `0x2E011E` |
+| Outlook 2016 | method `+0x48` | `0x14104BAB4` | – | `0x2E011D` |
+| Outlook 2019 | `0x141572D70` | `0x1415ACA60` | – | `0x2E013A` |
+| Outlook 2021 | `0x14158D9E0` | `0x141598E90` | – | `0x2E013D` |
+| Outlook 2024 | `0x140AD1450` | `0x14174F130` | – | `0x2E013E` |
+| Microsoft 365 | `0x1409827E0` | `0x1414E1B60` | – | `0x2E0142` |
+
+* **[O2000–2002]** OK looked for missing values only when the description had been edited. Without an edit it saved the rule turned on.
+* **[O2003–2007]** OK turned the rule off and asked. Yes saved it, and No left the window open.
+* **[O2010–365]** OK asked, and changed the rule's Flags from `9` to `1` before the save. The runs ended after the save, because there was no window.
+* **[O2010–2016]** The message when the window opens was read from the code: "One or more rules contain errors. Delete or modify these rules."
+
+### 22.8 After a failed upload
+
+Supports [Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload). `ModifyTable` returned `0x80040115` during an upload of two rules. The model then worked again, and the rules were compared as when they are loaded, and then saved.
+
+| Version | Uploaded before? | Rules after the failure | Loading | The next save |
+|---|---|---|---|---|
+| Outlook 2002–2024 and Microsoft 365 | No | Off | No question | Wrote nothing, and returned `1` |
+| Outlook 2002–2016 | Yes | Off, with both rows on the server | Asked | After Client, removed both rows and added none |
+| Outlook 2019–2024 and Microsoft 365 | Yes | On | No question | Wrote both rules again |
+
+After Server, Outlook 2003 to 2016 had the two rules of the server, on. Outlook 2002 also kept the two that were off, so it had four.
+
+### 22.9 A rules stream from a newer Outlook
+
+Supports [Outlook bugs §55](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook). A stream with a changed WriterVersion was loaded, the server's rules were taken, and the rules were saved.
+
+* **[O2003]** Outlook 2003 puts WriterVersion in the stamp of a rule it reads back (`+0x5C`; the flags are at `+0x60` and ServerRule at `+0x64`).
+  1. The save removes the server's row.
+  2. The test at `0x3062BFFD`–`0x3062C010` compares the stamp with `0x10C8E0` (1100000). Without the fault the rule is written at `0x3062B871`.
+  3. A newer stamp makes it look for the rule's row (`0x3061A58D`), which gives `0x8004010F` (`0x3061A759`).
+  4. The rule is then turned off (`0x3062C061`).
+* **[O2002]** Outlook 2002 does the same with 1000000, in the loop near `0x34AC82F6`.
+* **[O2007–365]** The rules were on the server and turned on after the save. Outlook 2007 to 2016 removed the row and added it, and Outlook 2019 and later changed it in place.
+* A rule kept in a deferred action (provider `RuleOrganizer2`) has its own stamp, and came back whole in every version. A collection with no stream loaded was also fine.
+
+### 22.10 Rules that Outlook can't read
+
+Supports [Storage §1](Storage.md#1-the-rules-message), [Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) and [§49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag).
+
+* **Damaged streams.** A stream that was cut short, was empty or had 10 bytes gave `0x800300FD`, and one of random bytes `0x8007000E`, in Outlook 2002 to Microsoft 365. The message's stream was compared after the load in Outlook 2002 to 2010, and was the same.
+* **§44.** A first name of 254 characters loaded in every version. With 256 letters or digits, Outlook 2002 and later asked for a block that the emulator refused, and returned `0x8007000E`. With characters that give a size of 17 MB, they got the block and returned `0x800300FD`. No rule was added. Outlook 97, 98 and 2000 loaded all of these.
+* **The texts.** For `0x8007000E` the functions gave string `0x20015` in Outlook 2002 and 2003, `0x20011` in 2007, and `0x2000F` in 2010 and 2013. Import Rules shows string `0x380040` for any other error (read from the code).
+* **§49.** With access violations given to the program's own handlers, none from the function of [§19.2](#192-addresses) down stopped this one in Outlook 2002 to Microsoft 365, so it ended the process. Outlook 2000 ends at `0x3A49709F`. The ordinary paths to the function have no handler of Outlook's own (read from the code). Two were left open: `MSO.DLL` between the menu and the window in Outlook 2002 to 2007, and rules read for an add-in's event handler from Outlook 2019.
+
+### 22.11 Rules on new mail that are on the server
+
+Supports [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice). The functions that make and run the job are those of [§18.2](#182-addresses), with the second argument of the run `1` (new mail) and `0` (the other runs).
+
+* To make a Personal Folders file count as an Exchange mailbox, the provider IDs that Outlook compares with were changed in memory from Exchange's to the file's.
+* With `1`, a rule with ServerRule `1` ran in both kinds of store. With `0`, it was left out only of the Exchange one. All ten versions gave the same results.
+* A rule with "mark it as read" ran in every case, because the server can't do all of it.
+* No rule runs on a message whose named property `junkemailmovestamp` equals the mailbox's own number and isn't `0` (read from the code of Outlook 2007).
+
+### 22.12 A contact that is gone
+
+Supports [Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there). Each version's own MAPI, Personal Folders provider and address book provider were used, without Outlook.
+
+| The entry ID | Outlook 2002 and 2003 | Outlook 2007 | Outlook 2010–2024 and Microsoft 365 |
+|---|---|---|---|
+| A contact that was deleted or never saved | `0x8004010F` | `0x8004010F` | `0x8004010F` |
+| A message, in a file that has never held a contact | All three properties `0x8004010F` | Access violation at `0x3835B947` | `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` `0x80004005`, `PR_SEARCH_KEY` `0x8004010F` |
+| A message, in a file that has held a contact | All three properties `0x8004010F` | The same | The same |
+
+After a failed open, `PrepareRecips` succeeded. Outlook 2002 to 2010 left a recipient without the properties as it was, and Outlook 2013 and later added the three as `PT_ERROR` `0x8004010F`. A recipient that had them, as a rule's does, kept its own in every version.
+
+### 22.13 Points in one version
+
+* **[O97] `0x013F` with another contacts folder.** With a folder named Friends picked, the sample's Options were `Friends` and its value "Add Sender to Friends". The contact went to Friends, with a copy in Deleted Items. The sample then called Close (`0xF023`) on the contact it had moved. Outlook refused with `DISP_E_EXCEPTION`, "The item has been moved or deleted." (string `0x180097`, `0x6E16900B`), and the run ended with exit code 3.
+* **[O98] `0x0141`** (`0x6E771BF3` → `0x6E76A01F`) opens the folder in property `0x60010102` of the profile section `{03BE1060-D870-11D0-B892-6CB2C6000000}`. With a folder there, it moved all 7 messages that arrived into it. Outlook 2000's functions for it are `0x3A879C15` and `0x3A86D660`.
+* **[O98] The `#NET FOLDERS#` row** is written as the window opens and Outlook first loads its rules (`0x6E454E86` → `0x6E4AC69B`).
+* **[O98–2000] The same step with the server down.** Opening the server's rules gave `0x80004005`. ServerRulesOutOfDate became `0` in memory, and the save failed with error 32, because Outlook had the file open for reading. Outlook 98: `0x6E454FE1`, `0x6E454FE5`, `0x6E4AC5E3`, `0x6E4AC66C`, `0x6E7692E2`, `0x6E4AC6BE`. Outlook 2000: `0x3A49712C`, `0x3A4972B5`, `0x3A4F6CAA`, `0x3A86D813`.
+* **[O98] "The operation failed."** after a failed save comes from `0x6E49EBAE` and `0x6E45C4EF`, outside the rules code. Outlook 2000's `OUTLLIB.DLL` has no reference to its string (`0x1B0160`). With `SaveChanges` returning `0x80040115` or `0x80040109`, its rules functions showed nothing and added no row to Rules in Error.
+* **[O2000] A folder that is gone.** After a move or copy failed, the rule was off with RunError `1`, and the file still had the folder. Listing the rule in the window (`0x3A8848BC`, call at `0x3A88493A`) emptied the folder and turned the rule off.
+* **[O2000] The Delete question** (`0x3A884F53` in `0x3A884EEE`, string `0x180093`) had the whole name, with names of 5, 22, 60 and 255 characters.
+* **[O2000] `0x00E1` with a Before date** was uploaded as earlier than that date at 00:00, and with both dates as a `RES_AND`. With neither, nothing was uploaded (`0x80004005`).
+* **[O2010–365]** The Flag Message dialog (2316) is the same 472 bytes in each. The names of the export file types are string `0x18006B` of `OUTLLIBR.DLL` in Outlook 2010 to 2024, and `0x18006F` in Microsoft 365.
 
 ## Appendix. Open questions
 
