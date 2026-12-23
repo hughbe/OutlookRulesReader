@@ -51,7 +51,7 @@ The wizard always sets it to `1`, "message".
 | Outlook 2000 | Ran it | Every rule the wizard made had ItemTypes `1`. Read from the code: the elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
 | Outlook 2002 | Read the code | The elements' item-type masks are `7`, `5` or `1`, reserving bits `0x2` and `0x4` that no item type uses. |
 | Outlook 2003–2024 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left. |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 

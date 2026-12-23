@@ -60,7 +60,7 @@ The wizard sets it from the kind of message the rule is for.
 | Outlook 2019 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
 | Outlook 2021 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
 | Outlook 2024 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 

@@ -23,7 +23,7 @@ RelevanceRangeParameter holds a minimum and a maximum.
 | Minimum | 4 | |
 | Maximum | 4 | |
 
-Outlook 2013 no longer uses this layout for `0x00ED` ("with a relevance *in a specific range*"): it reads and writes a `0x00ED` parameter as Reserved and one String. Outlook 2016–2024 are the same. So Outlook 2013 to 2024 can't load a file from an earlier version that has one ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+Outlook 2013 no longer uses this layout for `0x00ED` ("with a relevance *in a specific range*"): it reads and writes a `0x00ED` parameter as Reserved and one String. Outlook 2016–2024 and Microsoft 365 are the same. So Outlook 2013 to 2024 and Microsoft 365 can't load a file from an earlier version that has one ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
 
 ## Versions
 
@@ -38,7 +38,7 @@ Outlook 2000 added it, and Outlook 2000–2010 read and write this layout. Outlo
 | Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00ED`](../Elements/0x00ED.md#samples). |
 | Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No longer this layout: Outlook reads and writes the parameter as Reserved and one String ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No longer this layout, as in Outlook 2024: running its functions that load and save rules showed it ([Decompilation §15.9](../Decompilation.md#159-running-its-load-and-save-functions)). |
 
 ## In the Rules Wizard
 
@@ -53,7 +53,7 @@ The wizard fills it in from the Relevance dialog, in the versions that offer the
 | Outlook 2007 | Read the code | It uses the Message Size dialog, whose box is headed "Size (kilobytes)", and takes two whole numbers, "At least" and "At most". At most must be from the At least value to 999,999, and anything else gives "Enter a whole number between *n* and 999999." An empty box is refused with "Please enter an integer." The rule's description shows the numbers without " kilobytes". The condition that uses it is offered only with a registry key ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)) ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | Outlook 2010 RTM won't let the wizard use the condition ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–2024 | Read the code | Never offers the condition ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)). |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | Never offers the condition ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)) ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 
