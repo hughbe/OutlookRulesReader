@@ -319,15 +319,15 @@ final class DumpFileTests: XCTestCase {
         files.append(("Outlook2007_MeetingInvitationOrUpdate_2002", "rwz"))
         files.append(("Outlook2007_MeetingInvitationOrUpdate_Default", "rwz"))
         
-        /// Outlook 2019: from RSS feeds with <specified text> in the title
-        /// Outlook 2007: from RSS feeds with <specified text> in the title
+        /// Outlook 2019: from RSS Feeds with <specified text> in the title
+        /// Outlook 2007: from RSS Feeds with <specified text> in the title
         files.append(("Outlook2007_FromRSSFeed_98", "rwz"))
         files.append(("Outlook2007_FromRSSFeed_2000", "rwz"))
         files.append(("Outlook2007_FromRSSFeed_2002", "rwz"))
         files.append(("Outlook2007_FromRSSFeed_Default", "rwz"))
         
-        /// Outlook 2019: from any RSS feed
-        /// Outlook 2007: from any RSS feed
+        /// Outlook 2019: from any RSS Feed
+        /// Outlook 2007: from any RSS Feed
         files.append(("Outlook2007_FromAnyRSSFeed_98", "rwz"))
         files.append(("Outlook2007_FromAnyRSSFeed_2000", "rwz"))
         files.append(("Outlook2007_FromAnyRSSFeed_2002", "rwz"))

@@ -717,7 +717,7 @@ final class SpecTests: XCTestCase {
         XCTAssertEqual(propertiesZero, rereadProperties.getData())
     }
 
-    /// Outlook 2007 reads "from any RSS feed" with an optional parameter that holds only the Reserved field (spec §7.3).
+    /// Outlook 2007 reads "from any RSS Feed" with an optional parameter that holds only the Reserved field (spec §7.3).
     func testFromAnyRSSFeedReservedParameter() throws {
         let rule = Rule(eventFlags: .afterReceived, name: "RSS", conditions: [
             RuleElement(identifier: .fromAnyRSSFeedCondition, parameter: ReservedParameter())
