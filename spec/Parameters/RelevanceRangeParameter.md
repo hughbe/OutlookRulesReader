@@ -23,7 +23,7 @@ RelevanceRangeParameter holds a minimum and a maximum.
 | Minimum | 4 | |
 | Maximum | 4 | |
 
-Outlook 2013 no longer uses this layout for `0x00ED` ("with a relevance *in a specific range*"): it reads and writes a `0x00ED` parameter as Reserved and one String. Outlook 2016–2024 are the same. So Outlook 2013 to 2021 can't load a file from an earlier version that has one ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+Outlook 2013 no longer uses this layout for `0x00ED` ("with a relevance *in a specific range*"): it reads and writes a `0x00ED` parameter as Reserved and one String. Outlook 2016–2024 are the same. So Outlook 2013 to 2024 can't load a file from an earlier version that has one ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
 
 ## Versions
 
