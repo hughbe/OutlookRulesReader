@@ -178,9 +178,12 @@ public struct Rule: CustomDebugStringConvertible {
         }.map { $0.element }
     }
 
-    internal init(dataStream: inout DataStream, version: OutlookRulesVersion, classDeclared: inout ClassDeclaration) throws {
+    internal init(
+        dataStream: inout DataStream, version: OutlookRulesVersion, inOwnCopy: Bool = false,
+        classDeclared: inout ClassDeclaration
+    ) throws {
         /// Header (variable)
-        let header = try RuleHeader(dataStream: &dataStream, version: version)
+        let header = try RuleHeader(dataStream: &dataStream, version: version, inOwnCopy: inOwnCopy)
         (self.name, self.templateName) = Rule.splitName(header.name)
         self.rawEnabled = header.rawEnabled
         self.runError = header.runError
@@ -189,7 +192,8 @@ public struct Rule: CustomDebugStringConvertible {
         self.serverRuleId = header.serverRuleId ?? 0
         self.versionStamp = header.versionStamp
         self.sourceVersion = version
-        let contentVersion = RuleHeader.contentVersion(streamVersion: version, versionStamp: header.versionStamp)
+        let contentVersion = RuleHeader.contentVersion(
+            streamVersion: version, versionStamp: header.versionStamp, inOwnCopy: inOwnCopy)
 
         /// Data Size counts the Number of Elements field (2 bytes), which the header has already read, and everything
         /// after it (spec §5.1). Like Outlook, use it only to skip elements that can't be read: a rule whose elements can
@@ -322,15 +326,19 @@ public struct Rule: CustomDebugStringConvertible {
 
     /// `versionStamp` is the stream's version stamp, which each rule header repeats in the Outlook 2002 and later
     /// formats unless the rule has its own; nil uses the default stamp for `version`.
-    internal func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion, versionStamp: UInt32?, classDeclared: inout ClassDeclaration) {
+    /// `inOwnCopy` writes the layout of Outlook's own copy, where every rule has a stamp and a Server Rule ID.
+    internal func write(
+        to dataStream: inout OutputDataStream, version: OutlookRulesVersion, versionStamp: UInt32?, inOwnCopy: Bool = false,
+        classDeclared: inout ClassDeclaration
+    ) {
         var ruleStamp = (sourceVersion == version ? self.versionStamp : nil) ?? versionStamp ?? RulesHeader.defaultVersionStamp(for: version)
-        if RuleHeader.contentVersion(streamVersion: version, versionStamp: ruleStamp) < minimumVersion
+        if RuleHeader.contentVersion(streamVersion: version, versionStamp: ruleStamp, inOwnCopy: inOwnCopy) < minimumVersion
             && (sourceVersion != version || minimumVersion > minimumVersionAtRead) {
             /// The rule kept an older stamp but now has an element that needs a newer one. Raise it to the stream's,
             /// as Outlook does when the user accepts its prompt that the rule needs a newer version (spec §9.2).
             ruleStamp = versionStamp ?? RulesHeader.defaultVersionStamp(for: version)
         }
-        let contentVersion = RuleHeader.contentVersion(streamVersion: version, versionStamp: ruleStamp)
+        let contentVersion = RuleHeader.contentVersion(streamVersion: version, versionStamp: ruleStamp, inOwnCopy: inOwnCopy)
 
         if let unparsed = unparsedElements, elements.isEmpty, sourceVersion == version {
             /// Elements this library couldn't read, written back as they were (spec §5.1).
@@ -344,7 +352,7 @@ public struct Rule: CustomDebugStringConvertible {
             header.serverRule = rawServerRule
             header.flags = flags.rawValue
             header.serverRuleId = serverRuleId
-            header.write(to: &dataStream, version: version)
+            header.write(to: &dataStream, version: version, inOwnCopy: inOwnCopy)
             dataStream.write(elementsStream.data)
             return
         }
@@ -358,7 +366,7 @@ public struct Rule: CustomDebugStringConvertible {
             header.serverRule = rawServerRule
             header.flags = flags.rawValue
             header.serverRuleId = serverRuleId
-            header.write(to: &dataStream, version: version)
+            header.write(to: &dataStream, version: version, inOwnCopy: inOwnCopy)
             return
         }
 
@@ -431,7 +439,7 @@ public struct Rule: CustomDebugStringConvertible {
         header.serverRule = rawServerRule
         header.flags = flags.rawValue
         header.serverRuleId = serverRuleId
-        header.write(to: &dataStream, version: version)
+        header.write(to: &dataStream, version: version, inOwnCopy: inOwnCopy)
 
         dataStream.write(elementsStream.data)
     }

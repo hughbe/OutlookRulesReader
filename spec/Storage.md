@@ -2,7 +2,7 @@
 
 This document describes where Outlook keeps its own copy of the rules, how it finds and migrates it, and the rules Outlook creates, keeps or deletes by itself. It is a companion to the [file format specification](Rules.md), which defines the stream stored in the rules message.
 
-As in the format specification, a statement about an Outlook version was read from that version's code, and the addresses are in [Decompilation notes](Decompilation.md).
+As in the format specification, a statement about an Outlook version was read from that version's code, and the addresses are in [Decompilation notes](Decompilation.md). Much of what §1 and §2.2 say about Outlook 2002, 2003, 2007 and 2010 was also seen by running their own functions, without starting Outlook, on a Personal Folders file. [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) lists what was run.
 
 ## Contents
 
@@ -20,22 +20,33 @@ As in the format specification, a statement about an Outlook version was read fr
 
 From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2](Rules.md#12-where-rules-are-stored)). Each store has its own rules, and Outlook saves the rules of every store whose rules have changed.
 
-**Finding it** (Outlook 2003). Outlook opens the Inbox's associated contents table, keeps the rows whose `PR_MESSAGE_CLASS` is `IPM.RuleOrganizer`, sorts them by `PR_LAST_MODIFICATION_TIME`, newest first, and uses the first. So if a store holds several rules messages, the most recently modified wins. It reads the rules from that message's `PR_RW_RULES_STREAM` in its own-copy mode ([Rules §9.2](Rules.md#92-a-rules-own-version)). Outlook 2002 looks for the same class of message but asks for no order, so with several it uses whichever the table gives first.
+**Finding it** (Outlook 2003). Outlook opens the Inbox's associated contents table, keeps the rows whose `PR_MESSAGE_CLASS` is `IPM.RuleOrganizer`, sorts them by `PR_LAST_MODIFICATION_TIME`, newest first, and uses the first. So if a store holds several rules messages, the most recently modified wins. It reads the rules from that message's `PR_RW_RULES_STREAM` in its own-copy mode ([Rules §9.2](Rules.md#92-a-rules-own-version)). Outlook 2007 does the same. Outlook 2002 looks for the same class of message but asks for no order, so with several it uses whichever the table gives first. In a Personal Folders file that was the one created first. A rules message without `PR_RW_RULES_STREAM` counts as no rules message, and Outlook 2002 writes the stream into it at the next save.
 
-**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved.
+**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved: loading the rules of a store that has none makes nothing.
 
 **Saving** (Outlook 2002). Outlook updates the Exchange server first, then drops the rules marked as deleted and writes the stream. An error at any step ends the save. So when the update fails, the message isn't written. When the stream or the message can't be written, the server already has the new rules ([Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept)).
 
-**Rules that can't be read** (Outlook 2002). The load function gives an error and leaves the message as it is. Outlook looks for an older version's rules only when there is no rules message. What Outlook shows for the error wasn't followed.
+When a save fails:
+
+* A rules message that was there keeps its old stream.
+* When there was none, Outlook may leave a new rules message without a stream, which does no harm.
+* The rules marked as deleted are already gone from the list in memory.
+* The same save works once the cause is gone.
+
+**Rules that can't be read** (Outlook 2002). The load function gives an error (`0x800300FD` for a damaged stream) and leaves the message as it is. Outlook looks for an older version's rules only when there is no rules message. What Outlook shows for the error wasn't followed.
 
 **Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear (kept for each store by Outlook 2003 and 2007, and once for the profile by Outlook 2002), Outlook looks for older rules to import:
 
 1. It reads the profile name (`PR_PROFILE_NAME`) from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep.
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
-It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message. When the old file can't be opened or read, Outlook 2002 and 2003 show no message and leave the setting clear, so they try again the next time the rules load ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
+It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. Outlook 2007 raises it to at least 1200000. It then sets the "migrated" setting and writes the rules into the store's rules message, as part of the same load. The `.RWZ` file isn't changed. A file that is damaged is read as far as it goes, with no message ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
 
-Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
+* When the old file can't be opened, or can't be read to its end, Outlook 2002 and 2003 leave the setting clear, so they try again the next time the rules load.
+* Once the store has a rules message, or the setting is `1`, the old file isn't read.
+* The second step finds nothing in Outlook 2002: its profile provider refuses to open a stream on the profile section.
+
+Outlook 2010 and 2013 no longer migrate (read from the code, and seen in Outlook 2010). When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 
@@ -90,12 +101,15 @@ Outlook 2007 and 2010 create this rule once, and record that they have done so i
 
 **Outlook 2007** checks the bit and the registry value `AcceptCategories` after loading the rules:
 
-* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. Outlook then sets the bit. It doesn't add the rule:
-  * if WriterVersion is below 1000000;
-  * if a rule with exactly those elements already exists;
-  * if the store's 8-byte server version property (`0x66570014`) has a top word of `8` or more, which **[Inferred]** marks a server of Exchange 2007 or later.
+* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. The rule becomes the first in the list. Outlook then sets the bit and saves the rules at once, which makes the rules message when there is none. It doesn't add the rule in these cases:
+  * WriterVersion is below 1000000. This is so for rules that Outlook 2007 has just taken over from an older version's file ([§1](#1-the-rules-message)).
+  * A rule with exactly those elements already exists.
+  * The store's 8-byte server version property (`0x66570014`) has a top word of `8` or more. The top word is Exchange's major version, and `8` is Exchange 2007.
+* It sets the bit in those cases too, so the rule isn't added later.
 * If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
-* If `AcceptCategories` is non-zero and the bit is set, Outlook marks the rule deleted and clears the bit.
+* If `AcceptCategories` is non-zero and the bit is set, Outlook deletes the rule, clears the bit and saves the rules. If the bit is clear, it changes nothing.
+
+`AcceptCategories` is a DWORD under `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Preferences` (`14.0` in Outlook 2010).
 
 So a user who deletes the rule doesn't get it back, because the bit stays set. Outlook finds the rule by its elements (`0x0064`, `0x00F6` and `0x0152`), not by its name or Flags.
 
@@ -177,7 +191,7 @@ The feature's switch is a true or false property (`0x0371000B`) in the profile s
 
 The file `filters.txt` on the CD describes the same lists in prose.
 
-**Outlook 2000 and 2002.** Outlook 2000's filter was run by itself ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)). Outlook 2002's was read from the code. Both build the same hidden rule and run it before the user's rules, with the same tests of whether to run it. These things are different:
+**Outlook 2000 and 2002.** Both filters were run by themselves (Outlook 2000: [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook); Outlook 2002: [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). Both build the same hidden rule and run it before the user's rules, with the same tests of whether to run it. These things are different:
 
 * The DLL is `OUTLAS9.DLL` in Outlook 2000 and `OUTLAS.DLL` in Outlook 2002.
 * The keyword lists are strings in `OUTLLIBR.DLL`. They have 97 entries where Outlook 98's have 98: `BODY:Dear friend` is gone. Outlook 2002's entries are the same as Outlook 2000's.
@@ -189,7 +203,16 @@ What Outlook 2000's filter does differently from Outlook 98's, on the same kinds
 * A message with no sender's address, or an empty one, is marked `1` whatever it says.
 * A sender's address that starts with eight or nine digits isn't marked for that.
 
-The rest was the same: the marks, the test of Exception List first, matching part of an address in any case, a property that is already set, and when the filter runs.
+Outlook 2002's filter does the same as Outlook 2000's, with one difference: a message with no sender's address isn't marked for that, as in Outlook 98. One with an empty address is marked `1`. Each of the 58 entries of its keyword list that were tried alone, 36 for junk and 22 for adult content, gave its mark.
+
+When Outlook 2002 runs its rules on a message, it filters the message first in these cases:
+
+* The feature is on. This is so even when there are no rules, or none is turned on.
+* The feature is off, but a rule that is turned on has the condition `0x00E9`, `0x00EA`, `0x00EB` or `0x00EC`.
+
+Outlook 2002 runs its rules on new mail only when a rule for received messages is turned on (read from the code). So without such a rule, it doesn't filter new mail.
+
+The rest was the same in both as in Outlook 98: the marks, the test of Exception List first, matching part of an address in any case, a property that is already set, and, in Outlook 2000, when the filter runs.
 
 The files with the lists of senders have the same names.
 

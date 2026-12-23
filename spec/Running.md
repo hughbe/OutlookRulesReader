@@ -35,19 +35,19 @@ The event test matches a rule whose `0x0190` ("apply this rule *after the messag
   * Outlook 97 and 98 skip new mail when no enabled rule is for received messages, and Outlook 97 skips a sent message when none is for sent ones.
   * A sent message's rules run once Outlook has finished writing the message, and Outlook first saves it, which Outlook 2003 also does in mode `2`.
   * In Outlook 97, new mail comes from the default store's new-mail notifications ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). Running Outlook 97 on Windows Messaging's Personal Folders and Internet Mail showed the same for mail collected by POP3, which arrives with the class `IPM.Note.RFC822`, and for a message sent by SMTP. So a rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match that mail. With the CD's Exchange client, mail a server rule had moved out of the Inbox was reported in its new folder, and the rules ran on it there. With only rules for sent messages, Outlook didn't open new mail at all.
-* **Outlook 2000 and 2002** have the same three triggers, and add the folder run with mode `4`: it goes through a folder and its subfolders, 500 messages at a time, and **[Inferred]** is used by Run Rules Now and by "Run this rule now on messages already in the current folder". Their event test is Outlook 2003's: "arrives" in modes `0` and `4`, "sent" in modes `2` and `4`.
+* **Outlook 2000 and 2002** have the same three triggers, and add the folder run with mode `4`: it goes through a folder and its subfolders, 500 messages at a time, and **[Inferred]** is used by Run Rules Now and by the wizard's last page, as in Outlook 2010. Their event test is Outlook 2003's: "arrives" in modes `0` and `4`, "sent" in modes `2` and `4`.
 * **Outlook 2003**'s folder run passes `4`, the trigger for sent messages passes `2`, and the others `0`, including the one for Cached Exchange Mode ([§1.1](#11-cached-exchange-mode)).
 * **Outlook 2007–2013** have four triggers:
   * new mail (mode `0`);
   * a sent message (`2`);
   * deferred action messages (`0`, or `4` when the cleanup has marked them, [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions));
-  * messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. **[Inferred]** It is used by Run Rules Now and by "Run this rule now on messages already in the current folder" on the wizard's last page.
+  * messages already in a folder (`4`). The folder run goes through a folder and its subfolders, 500 messages at a time. It is used by the Run Now button of Run Rules Now, and by "Run this rule on messages already in the current folder." on the wizard's last page (read from Outlook 2010's code).
 * **Outlook 2016–2024** have the same four triggers, passing the same modes, and the same folder run. Microsoft 365 has the same four triggers and modes ([Decompilation §15.5](Decompilation.md#155-running-client-rules)).
 
 ### 1.1 Cached Exchange Mode
 
-* **Outlook 2003** exports a function, `HrTriggerCachedExchangeRules`, that Office 2003's Exchange store provider (`EMSMDB32.DLL`) calls. Outlook then goes through the waiting deferred action messages on its main thread, and runs the rules they name in mode `0`.
-  * The store provider also gets this computer's 33-character ID from Outlook's `HrGetRulesMachineID`, and uses it to restrict the server's rules table to three providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
+* **Outlook 2003** exports a function, `HrTriggerCachedExchangeRules`, that Office 2003's Exchange store provider (`EMSMDB32.DLL`) calls. Outlook then goes through the waiting deferred action messages on its main thread, and runs the rules they name in mode `0`. It deletes each message once it has run its rule, or when the original message is gone, and leaves other providers' messages alone.
+  * The store provider also gets this computer's ID from Outlook's `HrGetRulesMachineID`: 32 hexadecimal digits and a null. Outlook makes it on first use and keeps it in the profile. The store provider uses it to restrict the server's rules table to three providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
   * For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly.
   * The rules themselves are stored and read exactly as in online mode.
 * **Outlook 2007** no longer exports the trigger, but still exports `HrGetRulesMachineID`. It already handles cached mode as Outlook 2010 does.
@@ -63,7 +63,7 @@ Outlook goes through the rules in list order. For each rule (Outlook 2003):
    * Such a rule is skipped while Outlook is online.
    * When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`).
    * Outlook 98 and 2000 don't have this check in this form; Outlook 2002–2024 have it.
-   * In Outlook 2003 "online" is **[Inferred]** the MAPI offline state's `MAPIOFFLINE_STATE_ONLINE` bit, which is what Outlook 2010–2024 test.
+   * "Online" is the `MAPIOFFLINE_STATE_ONLINE` bit of the MAPI offline state ([`IMAPIOffline::GetCurrentState`](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/imapioffline-getcurrentstate)), in Outlook 2003 as in Outlook 2010–2024.
 4. Disabled rules are skipped.
 5. The conditions and exceptions are tested in order, and testing stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)). If they all pass, the actions run in order ([§4](#4-actions)), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
 6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2002–2007, the Net Folders action (`0x0141`) set it. So do "delete it" and "permanently delete", which also mark the message as gone, so deleting a message always ends processing.

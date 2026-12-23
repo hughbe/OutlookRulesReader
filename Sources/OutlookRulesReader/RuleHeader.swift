@@ -37,9 +37,12 @@ internal struct RuleHeader {
         self.numberOfElements = numberOfElements
     }
 
-    /// The format the rule's contents use: the stream's, or the rule's own stamp if that is older (spec §5.1).
-    static func contentVersion(streamVersion: OutlookRulesVersion, versionStamp: UInt32?) -> OutlookRulesVersion {
-        guard streamVersion >= .outlook2002, let stamp = versionStamp.map({ $0 & 0x00FFFFFF }), stamp >= 960706 else {
+    /// The format the rule's contents use: the stream's, or the rule's own stamp if that is older (spec §5.1). In
+    /// Outlook's own copy, every rule has a stamp, whatever the stream's version (spec §9.2).
+    static func contentVersion(
+        streamVersion: OutlookRulesVersion, versionStamp: UInt32?, inOwnCopy: Bool = false
+    ) -> OutlookRulesVersion {
+        guard streamVersion >= .outlook2002 || inOwnCopy, let stamp = versionStamp.map({ $0 & 0x00FFFFFF }), stamp >= 960706 else {
             return streamVersion
         }
 
@@ -47,15 +50,22 @@ internal struct RuleHeader {
     }
 
     /// Reads a rule header. `version` is the stream's version; the rule's contents use `contentVersion`.
-    init(dataStream: inout DataStream, version: OutlookRulesVersion) throws {
-        if version >= .outlook2002 {
+    /// `inOwnCopy` is the layout of Outlook's own copy, where every rule has a Version Stamp and a Server Rule ID.
+    init(dataStream: inout DataStream, version: OutlookRulesVersion, inOwnCopy: Bool = false) throws {
+        if version >= .outlook2002 || inOwnCopy {
             /// Version Stamp (4 bytes)
-            self.versionStamp = try dataStream.read(endianess: .littleEndian)
+            let stamp: UInt32 = try dataStream.read(endianess: .littleEndian)
+            /// Nothing else says that a stream is Outlook's own copy, so take only stamps that Outlook gives a rule.
+            if inOwnCopy, !(970102...0x00150000).contains(stamp & 0x00FFFFFF) {
+                throw OutlookRulesReadError.lengthOutOfRange
+            }
+            self.versionStamp = stamp
         } else {
             self.versionStamp = nil
         }
 
-        let version = RuleHeader.contentVersion(streamVersion: version, versionStamp: versionStamp)
+        let version = RuleHeader.contentVersion(
+            streamVersion: version, versionStamp: versionStamp, inOwnCopy: inOwnCopy)
 
         /// Name (variable)
         self.name = try VersionedString.read(from: &dataStream, version: version)
@@ -76,16 +86,19 @@ internal struct RuleHeader {
             self.flags = nil
         }
 
-        if version >= .outlook2002 {
+        if version >= .outlook2002 || inOwnCopy {
             /// Server Rule ID (4 bytes)
             self.serverRuleId = try dataStream.read(endianess: .littleEndian)
+        } else {
+            self.serverRuleId = nil
+        }
 
+        if version >= .outlook2002 {
             /// Data Size (4 bytes)
             let dataSize: UInt32 = try dataStream.read(endianess: .littleEndian)
             self.dataSize = dataSize
             self.hasElementList = dataSize != 0
         } else {
-            self.serverRuleId = nil
             self.dataSize = nil
         }
 
@@ -98,14 +111,15 @@ internal struct RuleHeader {
     }
 
     /// Writes the header. `version` is the stream's version; the rule's contents use `contentVersion`.
-    func write(to dataStream: inout OutputDataStream, version streamVersion: OutlookRulesVersion) {
+    func write(to dataStream: inout OutputDataStream, version streamVersion: OutlookRulesVersion, inOwnCopy: Bool = false) {
         let stamp = versionStamp ?? RulesHeader.defaultVersionStamp(for: streamVersion) ?? 0
-        if streamVersion >= .outlook2002 {
+        if streamVersion >= .outlook2002 || inOwnCopy {
             /// Version Stamp (4 bytes)
             dataStream.write(stamp, endianess: .littleEndian)
         }
 
-        let version = RuleHeader.contentVersion(streamVersion: streamVersion, versionStamp: stamp)
+        let version = RuleHeader.contentVersion(
+            streamVersion: streamVersion, versionStamp: stamp, inOwnCopy: inOwnCopy)
 
         /// Name (variable)
         VersionedString.write(name, to: &dataStream, version: version)
@@ -124,10 +138,12 @@ internal struct RuleHeader {
             dataStream.write(flags ?? 0, endianess: .littleEndian)
         }
 
-        if version >= .outlook2002 {
+        if version >= .outlook2002 || inOwnCopy {
             /// Server Rule ID (4 bytes)
             dataStream.write(serverRuleId ?? 0, endianess: .littleEndian)
+        }
 
+        if version >= .outlook2002 {
             /// Data Size (4 bytes)
             dataStream.write(hasElementList ? dataSize ?? 0 : 0, endianess: .littleEndian)
 

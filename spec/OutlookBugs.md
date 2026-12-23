@@ -53,6 +53,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [50. Outlook 2007 to 2021 read their RSS conditions back as a form condition](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)
 * [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 * [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
+* [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1013,7 +1014,7 @@ Few files have these elements. Outlook 2000 to 2007 offer them only with a regis
 
 ## 47. Outlook 97, 98 and 2000 delete a rules file they can't read
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002, 2003 and 2007 keep their rules in the store, and don't delete an older version's file they can't read (read from the code). Outlook 2010 and later don't read that file.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002, 2003 and 2007 keep their rules in the store, and don't delete an older version's file they can't read ([§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)). Outlook 2010 and later don't read that file.
 
 **What happens.** When Outlook can't read its rules file, it says "There was an error reading your rules:", with "bad schema" after it in Outlook 98 and 2000, and deletes the file. The message doesn't say so. The user can't get the rules back from the file, even the ones before the damage. Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although Import Rules reads every rule in it ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
@@ -1023,9 +1024,7 @@ Few files have these elements. Outlook 2000 to 2007 offer them only with a regis
 
 A file with a version stamp of 1000000 or more is treated differently in Outlook 2000, which asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
 
-**In Outlook 2002 and 2003** (read from the code). They read the older version's file only while the store has no rules, and never change it. When it can't be read to its end, the rules before the damage and the damaged one stay in the list, and no message says that the rest is missing. The next save writes them to the store, and the file isn't read again. When the rules in the store can't be read, Outlook gets an error and leaves them as they are.
-
-**In Outlook 2007** (read from the code). It keeps the rules file. Outlook 2007 keeps its rules in the store, and reads an older version's rules file only while the store has no rules, without changing the file. When it can't read the file to its end, it shows no message, and the rules it read before the damage stay in the list. On most paths it then saves that list to the store, so the user gets the first part of the rules and isn't told that the rest is missing. From then on it doesn't read the file again. Import Rules can still read it.
+**In Outlook 2002, 2003 and 2007.** They leave the older version's file as it is, but can take over a part of it without saying so ([§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)). When Outlook 2002 can't read the rules in the store, it gets an error and leaves them as they are.
 
 **Checked.** This was seen in these runs:
 
@@ -1116,3 +1115,27 @@ Outlook writes none of these itself, so the rule has to come from another client
 **For a reader or writer.** Nothing in the file shows that a condition was lost.
 
 **Evidence.** [Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import).
+
+## 53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule
+
+**Versions.** Outlook 2002, 2003 and 2007. Outlook 2000 and earlier delete a rules file they can't read ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)), and Outlook 2010 and later don't read an older version's file.
+
+**What happens.** When a store has no rules yet, these versions take over the rules in an older version's `.RWZ` file ([Storage §1](Storage.md#1-the-rules-message)). If the file ends too early, they keep the rules before the damage, and also what they had read of the damaged one. That rule is turned on, and nothing says that part of it, or the rules after it, are missing. A rule's exceptions come last in the file, after its actions ([Rules §5.4](Rules.md#54-element-order)). So a rule can lose its exceptions and keep its action, and then act on the messages it was meant to leave alone.
+
+| The file ends | What is kept of the rule |
+|---|---|
+| In the name | A rule with an empty name, and no conditions or actions |
+| Before or in a condition | The name, and the conditions before it |
+| Between the conditions and an action | The name and the conditions |
+| Before or in an exception | The name, the conditions and the actions |
+
+* **Outlook 2002 and 2003** write nothing at first, and read the file again the next time the rules load. The next save writes the shortened rules to the store, and from then on the file isn't read.
+* **Outlook 2007** writes the shortened rules to the store as part of the same load, so the file isn't read again.
+
+The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
+
+**Checked.** Seen by running each version's own functions, without starting Outlook. The file held two Outlook 98 rules, the second with a condition, an action and an exception, and was cut at eight places. What the user sees was read from the code.
+
+**For a reader or writer.** Report a file that ends early, and don't turn on a rule that was only read in part.
+
+**Evidence.** [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [§7.7](Decompilation.md#77-the-rules-message-and-cached-exchange-mode) (Outlook 2003 and 2007), [§21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010).

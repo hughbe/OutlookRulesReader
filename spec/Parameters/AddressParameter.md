@@ -50,7 +50,7 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY` with its prop
 | Type | Value encoding |
 |---|---|
 | `PT_LONG` (`0x0003`), `PT_ERROR` (`0x000A`) | `u32` in bytes 0–3. Bytes 4–7 are uninitialised. |
-| `PT_BOOLEAN` (`0x000B`) | **[Inferred]** `u16` in bytes 0–1; the rest is uninitialised. Never observed. |
+| `PT_BOOLEAN` (`0x000B`) | `u16` in bytes 0–1, as in MAPI's `union _PV`; the rest is uninitialised. No sample has one. Outlook 2002 and 2003, run on a file with one, kept all eight bytes as they were. |
 | `PT_UNICODE` (`0x001F`) | Bytes 0–3: offset to a NUL-terminated UTF-16 string in Data. |
 | `PT_STRING8` (`0x001E`) | Bytes 0–3: offset to a NUL-terminated ANSI string in Data. |
 | `PT_BINARY` (`0x0102`) | Bytes 0–3: `cb`. Bytes 4–7: offset to `cb` bytes in Data. |
