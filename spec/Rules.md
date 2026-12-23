@@ -1089,7 +1089,7 @@ Outlook doesn't move rules to its own version by itself.
 
 **Rules below 1000000.** When the rules are below 1000000 and there are rules, Outlook 2007–2024 ask before going on, and on Yes raise them to their own stamp: Outlook 2007 to 1200000, and Outlook 2010–2016 to `0x140000`. Cancel fails the operation.
 
-* With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule whose name starts with `#NET`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
+* With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule named `#NET FOLDERS#`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
 * Outlook asks after loading the rules in three places:
   * next to the Create Rule dialog;
   * in Run Rules Now;
