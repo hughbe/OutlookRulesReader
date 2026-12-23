@@ -43,6 +43,7 @@ When a save fails:
 It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. Outlook 2007 raises it to at least 1200000. It then sets the "migrated" setting and writes the rules into the store's rules message, as part of the same load. The `.RWZ` file isn't changed. A file that is damaged is read as far as it goes, with no message ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
 
 * When the old file can't be opened, or can't be read to its end, Outlook 2002 and 2003 leave the setting clear, so they try again the next time the rules load.
+* Outlook 2007 saves what it could read, and its own "Clear categories" rule when it could read none, so it doesn't try again. This also happens when another program only has the file open ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
 * Once the store has a rules message, or the setting is `1`, the old file isn't read.
 * The second step finds nothing in Outlook 2002: its profile provider refuses to open a stream on the profile section.
 
@@ -229,7 +230,7 @@ On a double-byte code page such as 932 (Japanese), the second step means to skip
 
 MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`, with "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too. So on Japanese Windows a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused). Kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
 
-**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)):
+**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)):
 
 * A file another program has open for writing can't be opened, even when that program lets others write it too.
 * A file part of which another program has locked can be opened but not read.
@@ -368,7 +369,7 @@ Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outl
 * Missing: there are no rules and no message. The first save writes a file of 162 bytes with only the `#NET FOLDERS#` rule, as Outlook 98 does.
 * Damaged: Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
 * Stamped 1000000 or later: Outlook says "Outlook has detected existing rules created by an unsupported version.", and asks whether to delete the rules. Yes deletes the file without another message. No keeps the file, and Outlook has no rules. A text file gets the same question, because its first four characters are read as the stamp.
-* Open for writing in another program, whether or not it shares the file: there are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)).
+* Open for writing in another program, whether or not it shares the file: there are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
 * Read-only: the rules load.
 
 **Damaged files.** The files of [§4](#4-outlook-98s-rules-file)'s table were given to the load function, both as an import and as Outlook's own file. "Refused" for an import is an error, for which Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" is the "bad schema" message and the loss of the file.

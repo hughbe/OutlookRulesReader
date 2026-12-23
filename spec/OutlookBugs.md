@@ -26,7 +26,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 * [24. Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)
 * [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
-* [26. Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)
+* [26. Outlook 97 to 2007 start with no rules when another program has their rules file open](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)
 * [27. Export Rules and Import Rules misreport file errors](#27-export-rules-and-import-rules-misreport-file-errors)
 * [28. Outlook 97 to 2016 turn rules off when the server goes down during an upload](#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)
 * [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
@@ -54,6 +54,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 * [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
+* [54. Outlook 97 and 98 convert some server rules to rules for every message](#54-outlook-97-and-98-convert-some-server-rules-to-rules-for-every-message)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -551,9 +552,9 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
-## 26. Outlook 97, 98 and 2000 start with no rules when another program has their rules file open
+## 26. Outlook 97 to 2007 start with no rules when another program has their rules file open
 
-**Versions.** Outlook 97, 98 and 2000. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 keep their rules in the store too, but they are affected while they take over an older version's file.
+**Versions.** Outlook 97, 98, 2000, 2002, 2003 and 2007. Outlook 2002, 2003 and 2007 keep their rules in the store, so they are affected only while they take over an older version's file. It can't happen in Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store and don't read an older version's file.
 
 **What happens.** When Outlook 97 can't open or read its rules file at start-up, it reads the rules from the profile instead, where it never writes them ([Storage §3](Storage.md#3-outlook-97s-rules-file)). So a rules file that another program has open for writing, or has locked part of, gives Outlook 97 no rules, and it shows no message. Outlook 97 opens the file letting others only read it, so this happens even when the other program lets others write the file.
 
@@ -575,11 +576,20 @@ Either way, the rules that were in the file are lost if the window saves after t
 
 **In Outlook 2000.** Its own load function was run without starting Outlook. It gave no rules, no error and no message when another program had the file open for reading and writing, whether that program shared both or nothing. The file was kept. When the other program had the file open only for reading and shared reading, the rules loaded.
 
-**In Outlook 2002 and 2003** (read from the code). When the store has no rules yet, they read the older version's rules file. If it can't be opened, or part of it is locked, Outlook starts with no rules, or with the rules before the locked part, and shows no message. The file is kept and is tried again the next time the rules load, but only until Outlook has saved any rules in the store. After that it isn't read again. Import Rules can still read it.
+**In Outlook 2002, 2003 and 2007.** When the store has no rules yet, they read the older version's rules file. Their own functions that load a store's rules were run without starting Outlook, on an Outlook 98 file with two rules. None of them reported an error or showed a message, and the file was never changed.
+
+| The other program | Outlook 2002 and 2003 | Outlook 2007 |
+|---|---|---|
+| Has the file open for writing, or shares nothing, or has locked its first bytes | No rules, and nothing is saved | Only "Clear categories on mail (recommended)", which Outlook makes itself. It is saved in the store |
+| Has locked part of the second rule | The first rule, and nothing is saved | The first rule, which is saved in the store |
+| Has the file open for reading, and shares reading | Both rules | Both rules |
+
+* **Outlook 2002 and 2003** read the file again the next time the rules load, and then took over both rules. They do this only until Outlook has saved any rules in the store.
+* **Outlook 2007** saves as part of the same load, so it never reads the file again, and the rules missing from the store stay missing. Import Rules can still read them from the file. With the `AcceptCategories` setting at `1`, Outlook 2007 doesn't make its own rule. It then saved nothing when it could read no rules, and took over both at the next load.
 
 **For a reader or writer.** None. The file itself is unchanged until the next save.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §21.3](Decompilation.md#213-an-older-versions-rules) (Outlook 2002, 2003 and 2007).
 
 ## 27. Export Rules and Import Rules misreport file errors
 
@@ -1139,3 +1149,19 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 **For a reader or writer.** Report a file that ends early, and don't turn on a rule that was only read in part.
 
 **Evidence.** [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [§7.7](Decompilation.md#77-the-rules-message-and-cached-exchange-mode) (Outlook 2003 and 2007), [§21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010).
+
+## 54. Outlook 97 and 98 convert some server rules to rules for every message
+
+**Versions.** Outlook 97 and 98. Outlook 2000's conversion wasn't run with these conditions. Outlook 2002 and later do the same with two of them when they read back the server's rules ([§51](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+
+**What happens.** When Outlook converts the Inbox Assistant's rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), it leaves out three kinds of restriction and shows no message: `RES_COMPAREPROPS`, which compares two properties, `RES_SIZE`, which tests a property's size, and `RES_EXIST`, which tests that a property is there. The converted rule is turned on. A rule whose only condition was one of these has no condition left, so a rule that deleted some messages becomes one that deletes every message.
+
+Beside another test in a `RES_AND`, only the other test is kept, so the rule runs on more messages than it did.
+
+The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of the same property, where leaving it out does no harm. So a rule that loses its condition has to come from another client that uses the Inbox Assistant's provider, `MSFT:TDX Rules`.
+
+**Checked.** Seen by running both versions with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them.
+
+**For a reader or writer.** A converter SHOULD turn off a rule, or refuse it, when it leaves out part of its condition.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98).

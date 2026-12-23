@@ -188,6 +188,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [21.5 The "Clear categories on mail" rule](#215-the-clear-categories-on-mail-rule)
   * [21.6 Outlook 2002's junk filter](#216-outlook-2002s-junk-filter)
   * [21.7 Outlook 2003's version 0 files and Cached Exchange Mode](#217-outlook-2003s-version-0-files-and-cached-exchange-mode)
+  * [21.8 Outlook 2002's rule versions](#218-outlook-2002s-rule-versions)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1787,6 +1788,7 @@ Escape, then Tools and Rules Wizard (Alt, T, Z), opened the prompt, and Enter ch
 * `HrCopyActions` returns an error for `OP_DEFER_ACTION` with no data (`0x10019C4B`) and for `OP_MOVE` or `OP_COPY` with an empty FolderEID (`0x10019B44`).
 * A `RES_COUNT` (`0x0B`) doesn't reach the copier: EMSMDB32 can't decode it from the server's reply, and `QueryRows` on the rules table fails (`0x10035F79` to `0x10035F7D`, `E_FAIL`).
 * A null `PR_RULE_CONDITION` skips the copy (`0x10035FAD` copies only a restriction that isn't null).
+* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` rows, run in Outlook 97 alone and beside a subject test in a `RES_AND`. All six were converted with no message and without those tests. The rows were turned off on the server, and the converted rules uploaded, turned on.
 * Run in Outlook 97 with the CD's Exchange client (the corpus's `R6c_Convert_*` cases), each with three Inbox Assistant rows written as another client would, the second the one under test: `R6c_Convert_EmptyOr`, `R6c_Convert_AndEmptyOr`, `R6c_Convert_OrEmptyOr`, `R6c_Convert_NotEmptyOr`, `R6c_Convert_CommentNoRestriction`, `R6c_Convert_Count`, `R6c_Convert_DeferNoData`, `R6c_Convert_MoveNoFolder`, `R6c_Convert_ServerIdValue` (`RES_PROPERTY` `RELOP_EQ` on `PidTagSentMailSvrEid`, `0x674000FB`, with a ServerId) and `R6c_Convert_ServerIdContent` (`RES_CONTENT` `FL_PREFIX` on the same). In each, "Delete alpha" was converted and turned off, the second and third rows stayed on, and no message was shown. `R6c_Convert_NoCondition`, with a null condition and `OP_DELETE` second, converted all three, the second as `0x012D` alone, and turned all three off.
 * `R6c_ReadBack_EmptyOr`: the server had the profile's own uploaded rule "Bob Jones", then "Empty or" (an empty `RES_OR`) and "Beta" under `RuleOrganizer`, from another client. Server in the conflict kept "Bob Jones" and stopped at "Empty or" with no message. OK's upload removed rows 0 and 2 by position (the loop `0x100441E2` above), "Bob Jones" and "Beta", and added "Bob Jones" again, leaving "Empty or" and "Bob Jones".
 * Sides that can't be reached from the wire, and why: a null child of `RES_NOT` (`0x10019E95`) or `RES_SUBRESTRICTION` (`0x10019F2F`) and a null value of `RES_CONTENT` (`0x10019ED0`) or `RES_PROPERTY` (`0x10019F00`), since MS-OXCDATA 2.12 always carries them; a type above `RES_COMMENT` (`0x10019DE4`), since EMSMDB32 can't decode one; a recipient with no properties (`0x10019CFF`), which MS-OXORULE 2.2.5.1.2.4.1 forbids; and `0x100199AE`, since both callers (`0x10036010`, `0x10035B84`) pass no parent. The forward's `CopyTo` problem array (`0x1002EFAA`) needs a server that reports a problem, which MS-OXCPRPT 3.2.5.8 gives no case for.
@@ -2364,7 +2366,7 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
       * code `3` for a restriction with more than one negated (`RES_NOT`) part (`0x6E781E45`). The property converter (`0x6E780FD8`) also gives `3` (`0x6E781480`) for a `RES_CONTENT` or `RES_PROPERTY` tag that isn't one it knows, after checking the named properties it looks up with `0x8530` and `0x8531` and `PR_FLAG_STATUS`. A form property's test is on a named property it doesn't know. The Advanced dialog's comment (`0x6E781F82`) is converted by converting what it holds unless its first value is `1`, a person, and `RES_AND` stops at the first part that gives a code;
       * a `RES_OR` of tests of a property the handler doesn't recognise gives no element and code `0`: its `RES_CONTENT` loop recognises only the subject, the body, `PR_SENDER_NAME` and `PR_MESSAGE_CLASS`, and its `RES_PROPERTY` loop (`0x6E781AEB`) only `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_CLASS`. That is how a form property's several values are left out;
       * code `4` for a test of `PR_MESSAGE_CLASS`, which is how forms are expressed (`0x6E781D2D`).
-    * `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` are skipped.
+    * `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` are skipped. Run inside Outlook 98 with nine Inbox Assistant rows: each restriction alone, beside a subject test in a `RES_AND`, and inside a `RES_NOT`. All were converted with no message, without those tests, and the rows were deleted from the server.
   * Actions are converted by MAPI action type (`0x6E78210A`, switch `0x6E7821C8`): `OP_MOVE` and `OP_COPY` to move or copy, `OP_REPLY` to a reply, `OP_DEFER_ACTION` to an alert or sound, `OP_FORWARD` to forward, `OP_TAG` to a tag action, `OP_DELETE` to "delete it" (`0x012D`). `OP_OOF_REPLY`, `OP_BOUNCE` and any unknown type become `0x013D`, an action no definition table has, so Outlook 98 can't run them ([§4.4](#44-running-client-rules)). `OP_DELEGATE` adds no element.
 * **Server space.** When the server has no room, Outlook deactivates the rules that failed to upload (string 59536).
 
@@ -3581,9 +3583,10 @@ It loads what it found in import mode, which clears every ServerRuleId, and rais
 **Cached Exchange Mode.** `HrTriggerCachedExchangeRules` (exported, `0x30623A77`) is new in Outlook 2003.
 
 * It takes a structure whose first field must be `1`. It queues a job on Outlook's main thread and waits for it (`0x306239C0`). The job (`0x306021E4`) opens the default store's Inbox (`GetReceiveFolder`), and then goes through the rows of the deferred action folder in mode `0` (`0x30602109` → `0x30601D30` → `0x30601828`), as the notification for that folder does.
-* The caller is the Exchange store provider, `EMSMDB32.DLL` (Office 2003, version 11.0.5604). It finds the loaded `outllib.dll`, looks up `HrTriggerCachedExchangeRules` and calls it (`0x35C020ED`).
-* It also loads `HrGetRulesMachineID` to get this computer's 33-character ID, and uses it to restrict the server's rules table to three providers (`0x35C04E98`): Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
-* For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly.
+* The caller is the Exchange store provider, `EMSMDB32.DLL` (Office 2003, version 11.0.5604). It finds the loaded `outllib.dll`, looks up `HrTriggerCachedExchangeRules` and calls it (`0x35C020ED`, `0x35BE1B3B`).
+* It also loads `HrGetRulesMachineID` to get this computer's 33-character ID, and uses it to restrict the contents table of the Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`, opened at `0x35C051CB`) to three rule providers (`0x35C04E72`): Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
+* For each provider it matches the plain name as a prefix, with a `RES_SIZE` of less than the length of the name with a computer ID (46, 50 and 46, without the null), or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly.
+* It keeps whether messages are waiting at `0x35C15DC8`: whether the table has rows when it is opened (`0x35C052E9`), and then `1` for a table notification (`0x35C003E2`) of an added row (`3`) or a reload (`9`). Two functions call the trigger, and only when that is `1` (`0x35C020D3`, `0x35BE1B2D`). They pass the address of the value, so it is the first field that must be `1`.
 * The rules themselves are stored and read exactly as in online mode.
 
 * **[O2007]** Outlook 2007 no longer exports it, but still exports `HrGetRulesMachineID`.
@@ -9042,6 +9045,11 @@ More functions of Outlook 2002, 2003, 2007 and 2010 were called without starting
   * In Outlook 2002 and 2003 each load returned `S_FALSE`, and nothing was written. In Outlook 2007 each returned `S_OK`, and the rules were written.
   * In all three, the second rule kept the elements before the cut.
   * The stream keeps the old file's stamp (970812).
+* **Files another program has open** ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)). The file had two Outlook 98 rules. `CreateFile` and `ReadFile` failed as Windows makes them fail for the other program's access, sharing and locks.
+  * Open for reading and writing (sharing all or nothing), open for reading and sharing nothing, or with bytes 0 to 15 locked: Outlook 2002 and 2003 returned `S_FALSE` with no rules, and made no rules message. Outlook 2007 returned `S_OK`, and wrote a rules message with its "Clear categories" rule alone.
+  * With part of the second rule locked: one rule. Outlook 2002 and 2003 wrote nothing, and Outlook 2007 wrote that rule.
+  * With the last four bytes locked: both rules. Outlook 2002 and 2003 wrote nothing, and Outlook 2007 wrote both.
+  * With the file free again, Outlook 2002 and 2003 took over both rules at the next load, unless rules had been saved in the store. Outlook 2007 did so only with `AcceptCategories` `1`, and only when it had read no rules.
 
 ### 21.4 Saves that fail
 
@@ -9095,7 +9103,18 @@ The filter was run with the real `OUTLAS.DLL`, by running rules on messages that
   * ClearCategoriesRuleCreated stayed `1`.
   * Rules with `0x014C` were left out of the files stamped 0, 970812 and 980413.
 * **`HrGetRulesMachineID`** (`0x30600CF3`) takes the session, a buffer and its size. A size below 33 gave `E_INVALIDARG`. Otherwise it gave 32 upper-case hexadecimal digits and a null: a GUID from `CoCreateGuid`, kept in the profile section and returned again the next time.
+* **The store provider's functions** of Office 2003's `EMSMDB32.DLL` were called by themselves.
+  * The restriction (`0x35C04E72`) kept rows with the providers `RuleOrganizer`, `RuleOrganizer2`, `MSFT:TDX OOF Rules` and `MSFT:TDX Rules`, the last three also with this computer's ID. It left out names with another ID, `JunkEmailRule` and `ruleorganizer`.
+  * The notification callback set the waiting value to `1` for events `3` and `9`, and not for `4` or `5`.
+  * With the value `0`, neither calling function called Outlook. With `1`, both called `HrTriggerCachedExchangeRules`, which queued its job. The job was run in place of Outlook's main thread, and stopped with an error at the default store, which only a started Outlook has.
 * **The waiting messages** (`0x30601D30`, mode `0`, up to 50 rows at a time). For each deferred action message it ran the rule and deleted the message. When the original message was gone it deleted the deferred action message and went on. It left another provider's message alone.
+
+### 21.8 Outlook 2002's rule versions
+
+* **Upgrade** (`0x34ABA443`, called with 1000000). From a WriterVersion stamp below 1000000, WriterVersion and every rule's word became `0x030F4240`. A stamp of 1000000 or more changed nothing, even at index 0.
+* **The offer** (`0x34AC24BE`, question `0x1A02A4`). Yes upgraded, returned `0` and set the third argument to `1`. No changed nothing and returned `1`. Cancel returned `0x80040113`. With no rules it upgraded without asking, and with a stamp of 1000000 it returned `1` without asking.
+* **The question for an element** (`0x34AC2696`). For a rule with the word `0x000F4240`, 980413 asked `0x1701E2` and Yes gave `0x020EF5BD`. 1000000 asked `0x1A02A6` and Yes gave `0x030F4240`. No left the word. A rule at `0x030F4240` wasn't asked about.
+* **A store's first rules.** With WriterVersion and the rule at `0x000F4240`, the default export was 970102. After a save and a load, WriterVersion was `0x030F4240` and the default export 1000000, but the rule was still `0x000F4240`.
 
 ## Appendix. Open questions
 
