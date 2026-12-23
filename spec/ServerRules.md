@@ -233,6 +233,8 @@ The same happens when the server goes down as the upload looks up the named prop
 * **Down when Outlook starts.** Outlook 2000 uses the server's rules as it starts only when the rule `#NET FOLDERS#` has to be turned on or off. If they can't be opened then, it shows no message, sets ServerRulesOutOfDate to `0` and saves the file. A `1` left by an earlier OK would be lost, and the window wouldn't upload the rules. Outlook 98 has the same code. This wasn't run in either version.
 * **Down as a client-only rule runs.** The deferred action message stays, and the rule runs again when Outlook next reads that folder ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
 
+**Outlook 2002 to Microsoft 365.** Only the upload was run, without starting Outlook. When the server fails during it, Outlook 2002 to 2016 turn off every rule they were uploading. Outlook 2019 to 2024 and Microsoft 365 do so only when they can read the server's rules afterwards and a rule isn't there ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
+
 **Deferred action messages and rules that run** while the server is down are described in [§4](#4-client-only-parts-and-deferred-actions) and [Running §5](Running.md#5-errors).
 
 ## 3. Server forms of elements
@@ -293,7 +295,7 @@ A rule with client-only parts still goes to the server, which hands each message
   * Failures arrive as `IPC.Microsoft Exchange 4.0.Deferred Error` messages and are listed in "Rules in Error".
   * A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([ProfileStampParameter](Parameters/ProfileStampParameter.md)).
 * **Outlook 2003** matches deferred action messages to rules as Outlook 2002 does. A message whose provider is `MSFT:TDX OOF Rules` or `MSFT:TDX Rules` comes from an Exchange assistant's rule rather than one of Outlook's.
-* **Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once.
+* **Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once ([Running deferred actions](#running-deferred-actions)).
   * When the rule rebuilt from the message ends up disabled, Outlook turns off the first enabled local rule with the same ServerRuleId and marks its RunError.
   * In Outlook 2019–2024 and Microsoft 365 this still uses only ServerRuleId, not the server sequence ([§2.3](#23-recording-the-upload)), so it can't tell apart rules whose ServerRuleId is `0`.
 
@@ -335,11 +337,19 @@ A rule with client-only parts still goes to the server, which hands each message
   * Other table notifications, apart from a new row and the changed row above, do nothing.
   * Exchange's assistants work out the same 60-day limit with the same code, and use it to turn off another profile's rules ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
 
-**Running deferred actions.** For a rule that the server matched and handed back, Outlook 2003 runs a shorter version of the run ([Running §2](Running.md#2-processing-the-rules)).
+#### Running deferred actions
 
-* It skips the rule if it is disabled or can't be run, and retests only the conditions and exceptions that are client-only, apart from "on this computer only".
-* If there are none, it runs the actions without testing anything, because the server has already matched the rest.
-* Outlook 2007–2024 also retest the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed").
+This is what Outlook 2002 to 2024 and Microsoft 365 do with a rule that the server matched and handed back. It was seen by running each version's own functions, without starting Outlook, with a deferred action message made from the row that the same version had uploaded ([Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365)).
+
+* **What is tested again.** The server has already matched the parts it can test.
+  * When the rule has no client-only condition or exception, Outlook runs its actions without testing anything. "On this computer only" (`0x00EF`) doesn't count as client-only here.
+  * When it has one, Outlook tests all the rule's conditions and exceptions again, also those the server has tested. A rule with "with *specific words* in the subject" and "assigned to *category* category" didn't run on a message that had the category and not the words.
+  * From Outlook 2007 on, the RSS conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") and their exceptions `0x0219` ("except if from RSS feeds with *specified text* in the title") and `0x021B` ("except if from any RSS feed") count as client-only here (read from the code).
+* **Actions.** "Assign it to the *category* category", "mark it as read", "display *a specific message* in the New Item Alert window", "stop processing more rules" and a move followed by another action ran on the original message. An action that failed, such as "play *a sound*" with a missing file, was listed in Rules in Error.
+* **A rule that is off** isn't run.
+* **Afterwards** Outlook deletes the deferred action message, also when an action failed or nothing ran.
+* **A provider that isn't Outlook's.** A message whose provider is neither `RuleOrganizer` nor `RuleOrganizer2` stays in the folder. The name is compared with case. For Outlook 2007 this was read from the code.
+* **The server's own actions.** Outlook 2002 to 2013 also carry out an `OP_MOVE` or `OP_COPY` in a deferred action message. No version did anything for an `OP_FORWARD`. All of them deleted the message. In Outlook 2016 and later, `OP_MOVE` and `OP_COPY` weren't seen to finish, because the runs didn't start Outlook.
 
 **Cleaning up** (Outlook 2007–2024). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
 
@@ -527,7 +537,7 @@ How Outlook 97 converts a restriction. Each row was run, including every conditi
 | `RES_PROPERTY` on `PR_SENDER_NAME` | nothing: the test is dropped without a message. A rule with only this test is converted with no condition, so with "delete it" it would delete every message. |
 | `RES_OR` of people's `RES_COMMENT`s around tests of `PR_SENDER_NAME` | not converted, so the rule isn't either: "…failed to import due to a limitation of the import process." |
 | `RES_CONTENT` on `PR_SENDER_SEARCH_KEY` | `0x00E6` ("with *specific words* in the sender's address"), with the words lower-cased. Words longer than 254 bytes are cut to 254. |
-| `RES_PROPERTY` on `PR_SENDER_SEARCH_KEY` outside a person's `RES_COMMENT`, or on `PR_SEARCH_KEY` outside a `RES_SUBRESTRICTION` on the recipients | `0x00CB` or `0x00CC` with no people. When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people)). Deleting the converted rule in the window first avoids it. |
+| `RES_PROPERTY` on `PR_SENDER_SEARCH_KEY` outside a person's `RES_COMMENT`, or on `PR_SEARCH_KEY` outside a `RES_SUBRESTRICTION` on the recipients | `0x00CB` or `0x00CC` with no people. When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). Deleting the converted rule in the window first avoids it. |
 | `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS` | `0x00CC` ("sent to *people or public group*"), with the address built in the same way. Several people, a `RES_OR` of such tests, give one `0x00CC` with only the first person, with no message. A `PR_RECIPIENT_TYPE` test inside it is dropped: "sent to Bob as Cc" gives "sent to Bob", and a test of `PR_RECIPIENT_TYPE` alone gives no condition. |
 | `RES_OR` of a person's `RES_SUBRESTRICTION` and `PR_MESSAGE_TO_ME`, as for "sent to Bob" or "sent directly to me" | `0x00CC` and `0x00C8`. A rule needs all its conditions, so the rule now needs both. |
 | `PR_MESSAGE_TO_ME` | `0x00C8` ("where my name is in the To box"), whatever the value, so a test for `0` ("not sent to me") becomes its opposite |
@@ -586,7 +596,7 @@ How it converts an action:
 **Rules that end Outlook 98:**
 
 * A test of `MSGFLAG_READ` in `PR_MESSAGE_FLAGS`, as the Inbox Assistant's "Only unread items" writes, and the actions `OP_MARK_AS_READ`, `OP_OOF_REPLY` and `OP_BOUNCE` each become an element that Outlook 98 doesn't define. Outlook 98 ends with an access violation during the conversion. Rules converted before that one have been deleted from the server and were never saved.
-* A test of `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` or recipient subrestriction around it is converted to "from" or "sent to" with no people. OK then ends Outlook 98 ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people)).
+* A test of `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` or recipient subrestriction around it is converted to "from" or "sent to" with no people. OK then ends Outlook 98 ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
 
 **What each rule becomes.** The conditions and actions the Inbox Assistant's dialogs write became the same elements as in Outlook 97's tables above, with one difference: a rule with `hello; world` in its Subject box isn't converted, and is reported as too complex. A rule with a null condition became a rule with only its actions. Of several "Sent To" people only the first was kept, and a `PR_RECIPIENT_TYPE` test was dropped, as in Outlook 97.
 
