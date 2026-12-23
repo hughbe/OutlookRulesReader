@@ -54,7 +54,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 * [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
-* [54. Outlook 97 and 98 convert some server rules to rules for every message](#54-outlook-97-and-98-convert-some-server-rules-to-rules-for-every-message)
+* [54. Outlook 97, 98 and 2000 convert some server rules to rules for every message](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1150,18 +1150,20 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 
 **Evidence.** [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [§7.7](Decompilation.md#77-the-rules-message-and-cached-exchange-mode) (Outlook 2003 and 2007), [§21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010).
 
-## 54. Outlook 97 and 98 convert some server rules to rules for every message
+## 54. Outlook 97, 98 and 2000 convert some server rules to rules for every message
 
-**Versions.** Outlook 97 and 98. Outlook 2000's conversion wasn't run with these conditions. Outlook 2002 and later do the same with two of them when they read back the server's rules ([§51](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002 and later do the same with two of them when they read back the server's rules ([§51](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
 **What happens.** When Outlook converts the Inbox Assistant's rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), it leaves out three kinds of restriction and shows no message: `RES_COMPAREPROPS`, which compares two properties, `RES_SIZE`, which tests a property's size, and `RES_EXIST`, which tests that a property is there. The converted rule is turned on. A rule whose only condition was one of these has no condition left, so a rule that deleted some messages becomes one that deletes every message.
 
 Beside another test in a `RES_AND`, only the other test is kept, so the rule runs on more messages than it did.
 
+Outlook 97 and 98 ask before they convert. Outlook 2000 converts each time the Rules Wizard window opens, without asking (read from the code).
+
 The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of the same property, where leaving it out does no harm. So a rule that loses its condition has to come from another client that uses the Inbox Assistant's provider, `MSFT:TDX Rules`.
 
-**Checked.** Seen by running both versions with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them.
+**Checked.** Seen by running Outlook 97 and 98 with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them. Outlook 2000's own conversion function was called on the same rules, without starting Outlook, with the same result.
 
 **For a reader or writer.** A converter SHOULD turn off a rule, or refuse it, when it leaves out part of its condition.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000).

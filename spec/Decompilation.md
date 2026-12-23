@@ -2967,6 +2967,8 @@ The functions of the English build (`OUTLLIB.DLL` 9.0.0.2711) that run rules on 
 * A rule with `0x00EE` or `0x0214` gave no row, and the upload returned `0`. The upload tests for the account condition at `0x3A871104`.
 * The size range became `RES_AND` of `PR_MESSAGE_SIZE` with `RELOP_GT` 10240 and `RELOP_LT` 102400, for 10 to 100 KB.
 
+**Conditions the conversion leaves out** ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). The conversion (`0x3A87EE1B`) was run on `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST`: each alone, inside a `RES_NOT`, and beside a subject test in a `RES_AND`, with a second rule after it. Both rules were converted each time, with no message. Uploaded, the first had `RES_EXIST` on `PR_MESSAGE_CLASS`, the form of a rule with no condition, or the subject test alone.
+
 **The bugs** ([Outlook bugs](OutlookBugs.md)). These were run by themselves too: [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (the access violation is at `0x3A87F489`), [§28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) and [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy). §13, §24 and §28 gave the same results when new memory was filled with `0xCD` instead of zeros.
 
 ## 6. Outlook 2002

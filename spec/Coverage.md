@@ -272,7 +272,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
-| [§54 Outlook 97 and 98 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-and-98-convert-some-server-rules-to-rules-for-every-message) | Ran it |
+| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 2. Outlook 98
 
@@ -410,7 +410,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
-| [§54 Outlook 97 and 98 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-and-98-convert-some-server-rules-to-rules-for-every-message) | Ran it |
+| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -512,6 +512,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
 | [§41 Outlook 2000 ends when it forwards to a contact that isn't there](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
+| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 
 ## 4. Outlook 2002
 
