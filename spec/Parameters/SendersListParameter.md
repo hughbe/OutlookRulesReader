@@ -59,7 +59,8 @@ The list names are fixed; the junk-mail lists themselves were edited in their ow
 | Outlook 2016 | Read the code | No dialog fills it in and the wizard offers no element that uses it. The list names are gone from the resources, as in Outlook 2010 ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
 | Outlook 2019 | Read the code | No dialog fills it in and the wizard offers no element that uses it. The list names are gone from the resources ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
 | Outlook 2021 | Read the code | No dialog fills it in and the wizard offers no element that uses it. The list names are gone from the resources ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
-| Outlook 2024–Microsoft 365 | Not checked |  |
+| Outlook 2024 | Read the code | No dialog fills it in and the wizard offers no element that uses it. The list names are gone from the resources ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
+| Microsoft 365 | Not checked |  |
 
 ## Evidence
 

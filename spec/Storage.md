@@ -79,7 +79,7 @@ Outlook creates some rules by itself: junk-mail rules (Outlook 98, 2000 and 2002
   * Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
   * It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 * **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)). It doesn't delete rules by name when it saves.
-* **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule whose name starts with `#NET`, which includes the `#NET FOLDERS#` rule.
+* **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule named `#NET FOLDERS#`.
 * **Outlook 2013–2024** do the same as Outlook 2010.
 
 ### 2.2 The "Clear categories on mail" rule

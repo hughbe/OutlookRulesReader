@@ -265,7 +265,7 @@ A count written with MFC's `CArchive::WriteCount`:
 | Count16 | 2 | The count, if it is less than `0xFFFF`. |
 | Count32 | 4, optional | Present only if Count16 is `0xFFFF`. The count. |
 
-RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2010, 2013, 2016, 2019 and 2021 write the same bytes. **[Inferred]** So do the other later versions. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. Outlook 97 writes all three with `WriteCount`. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 write the same bytes. **[Inferred]** So do the other later versions. No sample from a user's rules has a count of 65535 or more. Outlook 97 reads the 6-byte form, and writes it only for 65535 or more: Export Rules and Outlook 97's own copy wrote two document-property lists of 65534 and 65535 records with Count16 `0xFFFE` for the first, and Count16 `0xFFFF` and Count32 `65535` for the second. A small count in the 6-byte form, for rules, elements or document properties, is written back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 ### 2.2 String
 
@@ -333,7 +333,7 @@ How Outlook handles tags:
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 2000–2013 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking the name, and they treat **any** other tag as a reference to `CRuleElement`.
 * **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
-* **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Outlook 2002 to 2010 then refuse the file when they read it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)). No sample contains one.
+* **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Outlook 2002 to 2024 then refuse the file when they read it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)). No sample contains one.
 
 ### 2.6 GUID
 
@@ -398,7 +398,7 @@ How each version of Outlook recognises a stream:
 * **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** accepts any stamp from 960706 to 970812. It imports an unsigned (G0) file as version 970102. Run, it imported Outlook 97's export of every element with every value, including the document properties' MatchIfMissing, which only streams of version 970102 or later have ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 * **Outlook 2000** refuses stamps of 1000000 or more, and warns about stamps newer than its own, 980413.
-* **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Some G0 files start with a lower value, and it can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
+* **Outlook 2002** treats a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which it reads as version 970102. Some G0 files start with a lower value, and it can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). Any stamp above 1000000 is read with the Outlook 2002 layout, and rules whose own stamp is newer are kept unparsed ([§5.5](#55-rules-from-newer-versions)).
 * **Outlook 2003** does the same with 1100000 in place of 1000000: any stamp above 1100000 is read with the Outlook 2003 layout and kept as 1100000. It can't load the same G0 files.
 * **Outlook 2007** does the same with 1200000. It can't load the same G0 files.
 * **Outlook 2010–2024** do the same with `0x140000`: a G0 stream is read as 970102, and any stamp above `0x140000` is read with the Outlook 2010 layout, which is the Outlook 2002 layout. So Outlook 2013–2024 read a stream stamped `0x150000` with that layout too.
@@ -502,7 +502,7 @@ Outlook 2019–2024 and Microsoft 365 don't write them either. What wrote the `1
 
 Outlook 97–2003 only preserve it, and new profiles get `0`. The field was called Unknown4 until Outlook 2007's use of it explained it.
 
-Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013, 2016, 2019 and 2021 no longer make the rule, so they only keep a `1` they find.
+Outlook 2007 and 2010 set bit `0x1` once they have created their "Clear categories on mail (recommended)" rule, and clear it if the user turns the feature off ([Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule)). Outlook 2013, 2016, 2019, 2021 and 2024 no longer make the rule, so they only keep a `1` they find.
 
 Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 2010 or later over rules that had been through Outlook 2007, or by Outlook 2003 exporting such rules (the G0s samples).
 
@@ -693,9 +693,9 @@ These are followed by conditions, then actions, then exceptions. Outlook 97 keep
 * **Actions:** the client-only actions first, then the ones the server can run, ending with the folder and delete actions: `0x0136`, `0x0130`, `0x012F`, `0x0131`, `0x0132`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x0140`.
 * **Exceptions:** `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`.
 
-Every sample rule, from every version, has Outlook 97's elements in this order. Outlook 98 also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions wasn't checked, and neither was whether Outlook 2000, Outlook 2024 or Microsoft 365 sort. Outlook 2002, 2003, 2007, 2010, 2013 and 2016 keep the order of the file they load. Outlook 2019 and 2021 sort, as described below. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
+Every sample rule, from every version, has Outlook 97's elements in this order. Outlook 98 also sorts the actions of a rule it loads. Its rules file was given "move a copy to the *specified* folder" (`0x0139`) before "assign it to the *category* category" (`0x0133`), and its export had them in the order above. Whether it sorts conditions and exceptions wasn't checked, and neither was whether Outlook 2000 or Microsoft 365 sorts. Outlook 2002, 2003, 2007, 2010, 2013 and 2016 keep the order of the file they load. Outlook 2019, 2021 and 2024 sort, as described below. Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 reorders any other order when it saves. Writers MUST emit `0x0190` ("apply this rule *after the message arrives*") and `0x0064` ("for each *message*") first. Every version from Outlook 97 to 2024 defines both elements, and every rule it writes starts with them.
 
-**Outlook 2019 and 2021** sort the elements of every rule they load, in an import and in their own copy ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions)). They write them in this order, after `0x0190` and `0x0064`:
+**Outlook 2019, 2021 and 2024** sort the elements of every rule they load, in an import and in their own copy ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions)). They write them in this order, after `0x0190` and `0x0064`:
 
 * **Conditions:** `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00EE`, `0x00CB`, `0x00CC`, `0x00E5`, `0x00E6`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00E8`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00F6`, `0x00DC`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E1`, `0x00E4`, `0x00F5`, `0x00F7`, `0x00F4`, `0x00E7`, `0x00E9`, `0x00EB`, `0x00EC`, `0x00ED`, `0x00F0`, `0x00F1`, `0x00F3`, `0x00EF`.
 * **Actions:** `0x0136`, `0x0130`, `0x0149`, `0x0148`, `0x012F`, `0x0146`, `0x0131`, `0x0150`, `0x0151`, `0x0132`, `0x0152`, `0x0133`, `0x0137`, `0x0138`, `0x013E`, `0x013A`, `0x013B`, `0x013C`, `0x012E`, `0x0144`, `0x0147`, `0x013F`, `0x012C`, `0x0139`, `0x012D`, `0x014A`, `0x0140`, `0x0141`, `0x0143`, `0x0145`, `0x014B`, `0x014C`, `0x014F`, `0x0153`.
@@ -1089,7 +1089,7 @@ Outlook doesn't move rules to its own version by itself.
 
 **Rules below 1000000.** When the rules are below 1000000 and there are rules, Outlook 2007–2024 ask before going on, and on Yes raise them to their own stamp: Outlook 2007 to 1200000, and Outlook 2010–2016 to `0x140000`. Cancel fails the operation.
 
-* With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule whose name starts with `#NET`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
+* With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule named `#NET FOLDERS#`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
 * Outlook asks after loading the rules in three places:
   * next to the Create Rule dialog;
   * in Run Rules Now;

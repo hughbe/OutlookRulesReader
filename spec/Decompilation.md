@@ -138,6 +138,9 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [14.6 Import](#146-import)
   * [14.7 Rules and Alerts dialogs](#147-rules-and-alerts-dialogs)
   * [14.8 Unchanged from Outlook 2021](#148-unchanged-from-outlook-2021)
+  * [14.9 Running its load and save functions](#149-running-its-load-and-save-functions)
+  * [14.10 Evidence for each element](#1410-evidence-for-each-element)
+  * [14.11 The same addresses in build 21222](#1411-the-same-addresses-in-build-21222)
 * [15. Microsoft 365](#15-microsoft-365)
   * [15.1 Format](#151-format)
   * [15.2 The ClientRules message](#152-the-clientrules-message)
@@ -177,7 +180,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
 | Outlook 2016 | The 64-bit `OUTLOOK.EXE` 16.0.4266.1001, `OLMAPI32.DLL` and `OUTLLIBR.DLL` from a repacked Office 2016 Professional Plus ISO (all signed by Microsoft), with the update build 16.0.5149.1000 compared against it. | [§11](#11-outlook-2016) |
 | Outlook 2019 | The 64-bit `OUTLOOK.EXE` 16.0.12026.20320, `OLMAPI32.DLL`, `OUTLLIBR.DLL`, `MAPIR.DLL` and `Mso20Win32Client.dll`, rebuilt from the Click-to-Run streams of a repacked Office 2019 ISO (all signed by Microsoft). | [§12](#12-outlook-2019) |
 | Outlook 2021 | The 64-bit `OUTLOOK.EXE` and `OLMAPI32.DLL` 16.0.14334.21048, `OUTLLIBR.DLL`, `MAPIR.DLL` and `Mso20Win32Client.dll`, rebuilt from byte ranges fetched from Microsoft's Click-to-Run CDN (Office LTSC 2021; all signed by Microsoft). | [§13](#13-outlook-2021) |
-| Outlook 2024 | The 64-bit `OUTLOOK.EXE`, `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.17932.21140 and `MAPIR.DLL`, rebuilt from byte ranges fetched from Microsoft's Click-to-Run CDN (Office LTSC 2024; all signed by Microsoft). | [§14](#14-outlook-2024) |
+| Outlook 2024 | The 64-bit `OUTLOOK.EXE`, `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.17932.21140 and `MAPIR.DLL`, rebuilt from byte ranges fetched from Microsoft's Click-to-Run CDN (Office LTSC 2024; all signed by Microsoft). Later also build 16.0.17932.21222, with the Office libraries it uses, which was run too. | [§14](#14-outlook-2024) |
 | Microsoft 365 | The 64-bit `OUTLOOK.EXE` 16.0.20625.20142, `OLMAPI32.DLL` and `OUTLLIBR.DLL` 16.0.20625.20102 and `MAPIR.DLL` 16.0.20625.20044, rebuilt from blocks fetched from Microsoft's Click-to-Run CDN (Current Channel, November 2026; all signed by Microsoft). | [§15](#15-microsoft-365) |
 
 Each version's section says where its files came from and how they were extracted. An earlier analysis's element names and client-only flags are in [Rules §7.8](Rules.md#78-element-names-and-server-support). Notes from a disassembly of a modern 64-bit Outlook build were kept in `docs/Internals/RWZ Decompilation Notes.docx`. The file has since been removed; it is still in the repository's history, last in commit `0adf141`.
@@ -490,7 +493,7 @@ When Outlook reads a rule back from the Exchange server, the rule's MAPI state m
 
 * **[O2007]** Outlook 2007 deletes the same junk-mail rules on every save (`0x309CD433`) and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([§8.2](#82-the-clear-categories-on-mail-rule)).
 * **[O2007]** Outlook 2007's save loop (`0x309AD4CF`) has no test of a rule's name.
-* **[O2010]** Outlook 2010's save loop (`0x3015DFE7`) deletes the same junk-mail rules (test `0x3015E020`), keeps the Download Options rule, and also deletes every rule whose name starts with `#NET` (`0x3015E09E`, which compares the first 4 characters with `#NET FOLDERS#` through `MSO.DLL` ordinal 5098). That includes the hidden rule of Outlook 98's and 2000's Net Folders, `#NET FOLDERS#` ([Rules §7.3](Rules.md#73-conditions), `0x00E7`).
+* **[O2010]** Outlook 2010's save loop (`0x3015DFE7`) deletes the same junk-mail rules (test `0x3015E020`), keeps the Download Options rule, and also deletes every rule named `#NET FOLDERS#` (`0x3015E09E`, through `MSO.DLL` ordinal 5098), the name of the hidden rule of Outlook 98's and 2000's Net Folders ([Rules §7.3](Rules.md#73-conditions), `0x00E7`).
 * **[O2013]** Outlook 2013 does the same inside its save routine (`0xEF155D`), with the same tests (`0xEF0580`; `0xEF0561`, which also compares 4 characters, through ordinal 491).
 * **[O2016]** So does Outlook 2016 (`0x14101864C`): the junk-mail test is `0x14101A698` (Flags `& 0x38`, or condition `0x00E9`, `0x00EB` or `0x00EC`), and the name test compares 4 characters through `Mso30Win32Client.dll` ordinal 114 (`0x1410188B0`–`0x1410188BD`).
 
@@ -587,7 +590,7 @@ Supports [Rules §5.3](Rules.md#53-element) and [Rules §7](Rules.md#7-elements)
   * **[O2002]** Outlook 2002's case (`0x34AA0A2B`, in the action switch `0x34AA0951`, table `0x34AA0E49`) only sets the stop flag: it no longer hands the message to Net Folders.
   * **[O2003–2007]** Outlook 2003 (`0x305FD012`) and 2007 (`0x30282105`) still stop processing more rules after it.
   * **[O2010–2024]** Outlook 2010–2024 no longer do anything for it: the case only raises a debug assertion (Outlook 2010: `0x309E2D1D`, shared with `0x0143`; Outlook 2013: `0xEDF161`, shared with `0x0143` and `0x0145`; Outlook 2016: `0x14100032F`, shared with the same two; Outlook 2019: `0x14155C91B`, likewise).
-    * Outlook 2010–2024 also delete every rule whose name starts with `#NET`, including the `#NET FOLDERS#` rule, whenever they save ([Rules §5.2](Rules.md#52-rule-flags)), and remove any server rule whose name starts with `#NET` when they read the server's rules ([§9.3](#93-exchange-server-rules), [§10.3](#103-exchange-server-rules)).
+    * Outlook 2010–2024 also delete every rule named `#NET FOLDERS#` whenever they save ([Rules §5.2](Rules.md#52-rule-flags)), and remove any server rule with that name when they read the server's rules ([§9.3](#93-exchange-server-rules), [§10.3](#103-exchange-server-rules)).
 * **`0x0142` ("stop processing more rules").** Added in Outlook 98 **[O98]**. When Outlook 98 imports an Exchange server rule that has `ST_EXIT_LEVEL` set, it adds this action. **[O2000]** **[O2002]** Outlook 2000 and 2002 do the same ([Rules §5.2](Rules.md#52-rule-flags)), and send this action to the server as `ST_EXIT_LEVEL` (Outlook 2000: `0x3A52534B`; [§6.3](#63-exchange-server-rules)).
 * **`0x0143` ("do not search message for commercial or adult content").** Added in Outlook 98 with empty masks, so only the junk-mail feature creates it **[O98]** (run: [§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)). Removed in 2003.
   * **[O2000–2002]** Outlook 2000 and 2002 send it to the default case of their action switches, with `0x0134`, `0x0135`, `0x013D` and `0x0140` (Outlook 2000: switch `0x3A873EF9`, table `0x3A8741E2`, default `0x3A873F5A`; Outlook 2002: default `0x34AA0A8B`). The default case does nothing, and because the error value stays `0` (set at `0x3A873E7C` and `0x34AA0909`), it reports no error.
@@ -1196,7 +1199,7 @@ Supports [Rules §9](Rules.md#9-versions-and-compatibility).
 * **[O2007]** Outlook 2007's table has `0x140000` at index 6, so it knows Outlook 2010's stamp ([Rules §3.3](Rules.md#33-version-stamps)). Otherwise it handles the word as Outlook 2003 does: the loader (`0x3078B761`) recomputes the index when the table entry is below the low 24 bits, the index is the position of an exact match or the table's length, 7, for an unknown stamp (`0x309BB31C`), and the entry at index 7 is `0`. Its getter for the stamp at the index is `0x304DDCF4`, and "Upgrade Now" raises WriterVersion and every rule (`0x304EC800`).
 * **[O2007–2024]** When the rules are below 1000000 and there are rules, Outlook asks before going on (message `0x390030`) and on Yes raises them to its own stamp: Outlook 2007 to 1200000 (`0x304EC7D3`), Outlook 2010 to `0x140000` (`0x30A19FA4`), and Outlook 2013 and 2016 also to `0x140000` (Outlook 2013: `0xF24A81`; Outlook 2016: `0x14106205E`, in `0x141061FE0`, which also fails with `MAPI_E_USER_CANCEL` on Cancel and raises the version without asking when there are no rules).
   * In Outlook 2010, Cancel fails with `MAPI_E_USER_CANCEL`, and with no rules the version is raised without asking (`0x30A19FD6`); Outlook 2007 handles them the same way (`0x304EC764`): Cancel fails with `MAPI_E_USER_CANCEL` (`0x304EC758`), and with no rules it raises the version without asking (`0x30287D06`).
-  * One difference: when Outlook 2007 counts the rules, it doesn't count a first rule whose name starts with `#NET` (`0x304DC1F9`, comparing through `MSO.DLL` ordinal 639 at `0x3099DF4B`), so a profile holding only the Net Folders rule is raised without asking. Outlook 2010 counts every rule.
+  * One difference: when Outlook 2007 counts the rules, it doesn't count a first rule named `#NET FOLDERS#` (`0x304DC1F9`, comparing through `MSO.DLL` ordinal 639 at `0x3099DF4B`), so a profile holding only the Net Folders rule is raised without asking. Outlook 2010 counts every rule.
   * Outlook 2007 calls the prompt in four places.
     * Three match Outlook 2010's by their trace tags: next to the Create Rule code (`0x304DBA89`; Outlook 2010: `0x309DF763`), the folder pass of Run Rules Now (`0x304DD27C`; Outlook 2010: `0x309E4707`), and the Rules and Alerts code that loads a store's rules (`0x304E8655`; Outlook 2010: `0x30A073F3`).
     * The fourth (`0x3066846B`, reached from `0x3079CF7E` through `0x3028A116` and `0x304F53F2`) has no counterpart in Outlook 2010, whose code has none of its trace tags.
@@ -1878,7 +1881,7 @@ Uploaded, `0x00DF` and `0x0138` are handed back as client-only; the hidden actio
   * `R6B_DAM_DownAtRow`: at start-up with a deferred action message waiting, the server was stopped at `0x10017942`. The `PR_CLIENT_ACTIONS` open failed, no rule ran, and the message stayed on the server. The window, opened with the server still down, emptied the "move it to Projects" rule's folder and turned it off with RunError (the folder check above). OK showed "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." and the window stayed open; the rules file still had the rule on, with Projects and ServerRule `1`.
   * `R6B_Start_DownAtDeferredSetUp`: the server stopped at the start of `0x10017E08`. `GetProps(PR_IPM_DAF_ENTRYID)`, `OpenEntry`, `GetContentsTable` and `SetColumns` all returned `0`, because EMSMDB32 defers its errors, so the set-up succeeded and the outage showed later, as a `QueryRows` failure in `0x10017D4C`. With the server back, the window opened as usual.
 * **Rules running** (`R6B_Move_DownAtAction`, `R6B_Alert_OpenWhileDown`). With the server stopped as a "move it to Projects" rule's actions started (`0x100127F2`), Rules in Error listed "To Projects" and "Cannot move to the 'Projects' folder.", and the mail stayed in the Inbox; the rule was off in memory and on in the rules file. Open in New Messages of Interest with the server down showed `0xE74D` (`0x100319BA`), and the row stayed.
-* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-to-2021-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
+* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-to-2024-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
 * **"From" by name** (`R6B_Run_FromName_NoMatch`, `R6B_Run_FromName_NoSenderName`). For an address with a display name and no search key, `0x1002C847` tests `PR_SENDER_NAME` for the display name with `FL_SUBSTRING | FL_IGNORECASE | FL_LOOSE`. Mail from another sender took `0x1002C86D`, and mail with no `PR_SENDER_NAME` took `0x1002C859`; neither matched.
 * Sides left untaken, and why:
   * the Deferred Action Folder's open (four sides): answered from the logon, or deferred;
@@ -2197,7 +2200,7 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
   * Client: the window's start-up uploaded both rules (`0x100382B3` → `0x1003A9AF`, two calls of `0x10042E2F`) and cleared ServerRulesOutOfDate in memory (`0x1003AB7B`), so the start-up's out-of-date upload (`0x10038886`) didn't run. OK with nothing changed wrote no file.
   * Server: the start-up's out-of-date upload (`0x10038886`) uploaded the rules read back, and OK uploaded again (`0x1003842B`, in `0x100383C2`) and saved ServerRulesOutOfDate `0`. The server ended with three `RuleOrganizer` rows.
 * **Two Rules Wizard windows** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). `R7F_TwoWindows_RulesWizard`: while the window was open, both explorers were disabled (`EnableWindow` from `OUTLLIB.DLL`, among others at `0x6E0CEBBA`). The command's path in `RULESWIZ.DLL` (`0x1000C54C`) has no check of its own (read in the code). `R7F_TwoComputers_RulesWizard`: another computer's Outlook 97 on the same mailbox uploaded "Beta" while this one's window was open, and this one's OK then removed it with the other `RuleOrganizer` rows. No conflict question came at OK.
-* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-to-2021-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
+* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2010-to-2024-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
 * **Profiles** ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). `0x10018F3A` finds the default store and `0x1001910E` walks the stores table; both read MAPI32's own table, which is local.
   * `R7g_Profile_MailboxRemoved`: the Exchange service removed (`IMsgServiceAdmin::DeleteMsgService`). No store has `PR_DEFAULT_STORE` (`0x10019090`). The Document or Form Properties dialog's `OpenMsgStore` at `0x1001DC77` returned `MAPI_E_NOT_FOUND`, and `0x1001DC97` read address `0`; the access violation ended Outlook ([Outlook bugs §33](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)). "Uses the form" (`0x00E4`) doesn't call `0x10018F3A`.
   * `R7g_Profile_StoresRemovedWhileRunning`: another MAPI program on Outlook's session removed the only Personal Folders service. MAPI32's `QueryRows` on the empty stores table returned `MAPI_E_INVALID_PARAMETER`, not zero rows (`0x10019029`, `0x100191D5`, `0x100191D9`), and the same dialog ended Outlook.
@@ -2898,7 +2901,7 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 
 **Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x7777` made loading fail right after the identifier. `0x00E7`, `0x00E9` and `0x0140` loaded.
 
@@ -3397,7 +3400,7 @@ The files were 4,192 of this library's samples. Files stamped 0, or 1000000 and 
 **Loading.** Every undamaged file loaded, apart from these:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`), as in Outlook 2002.
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0 ([Rules §3.5](Rules.md#35-version-0-streams-g0s)), when it was loaded as Outlook's own copy. As an import it loaded.
 
 **Damaged files.** Seven of the eight samples in `Bugs/`, all of files that Outlook 97 or 2002 wrote wrongly, failed with `0x800300FD` or `0x80070057`, as did two Outlook 97 files cut short by a full disk. Of 34 damaged Outlook 98 files, 4 loaded: two stamped 970813, and two with extra bytes after the end, which were left unread. The files that were cut short, had a wrong rule count, were empty or held other text returned `0x800300FD`. Those stamped 960705 or 970102 returned a failure code ending in `4005`. One of the two stamped 1000000 asked for a very large block of memory.
@@ -3689,7 +3692,7 @@ The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, we
 **Loading.** Every undamaged file loaded, apart from these, which Outlook 2003 can't load either:
 
 * An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
-* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). The same lengths failed as in Outlook 2003.
+* An unsigned (G0) file whose first rule's name is long, for some lengths, or empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). The same lengths failed as in Outlook 2003.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0, when it was loaded as Outlook's own copy. As an import it loaded.
 
 **Damaged files.** The results were the same as Outlook 2003's: 7 of the 8 samples in `Bugs/` failed, as did two Outlook 97 files cut short by a full disk and 30 of the 34 damaged Outlook 98 files.
@@ -3709,7 +3712,7 @@ The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, we
 * Exporting its 57 samples of version 1200000 at 1000000, 980413 and 970812 gave, byte for byte, the files Outlook 2007 itself had exported from the same rules in 56 of 57 cases each. The 57th is the rule with document properties, where only the property IDs differ. So the functions run on their own do what the whole program did.
 * Every twelfth sample was also exported by Outlook 2003 at 1000000, 980413 and 970812. The files were the same in both versions, except for the property IDs, the last place of the footer's Timestamp, WriterVersion for files that have none, and rules newer than Outlook 2003.
 
-**Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)).
 
 **Junk-mail list names.** The name in a [SendersListParameter](Parameters/SendersListParameter.md) is a String. Outlook 98's samples of `0x00E9`, `0x00EB` and `0x00EC`, exported at 1000000 and 1200000 (Outlook 2003: 1000000 and 1100000), had the name in UTF-16, and at 970812 in ANSI. Outlook 2002's functions kept the rule's own version of 970812 in a file stamped 1000000, with both strings in ANSI. They read the UTF-16 files too, and saved them again with the same bytes.
 
@@ -4131,7 +4134,7 @@ Outlook 2010 reads and writes the same layout as Outlook 2007; stamp `0x140000` 
   * New rules start at 1000000 (`0x3015D5F7`).
 * **Element list** (`0x3015EA55`) and **element** (`0x3015ED0A`). Same tags and identifiers; `0x00EA` (older form of junk senders) is read as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"), and an unknown identifier fails the load with error `0x00380069`. New: no element is dropped for its rule-set mask, because the mask is gone ([Rules Wizard §1](RulesWizard.md#1-element-definitions)). At 970812 at most one parameter is written (`0x3015EE4E`).
 * **Version needed** (`0x30A2C032`). As in Outlook 2007, plus `0x140000` for `0x0153` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
-* **Saving** (`0x3015DFE7`). Deletes the old junk-mail rules as before (`0x3015E020`), and now also every rule whose name starts with `#NET`, such as `#NET FOLDERS#` (`0x3015E09E`, a 4-character compare; [Rules §5.2](Rules.md#52-rule-flags), [§2.6](#26-rule-flags-and-outlooks-own-rules)).
+* **Saving** (`0x3015DFE7`). Deletes the old junk-mail rules as before (`0x3015E020`), and now also every rule named `#NET FOLDERS#` (`0x3015E09E`: `MSO.DLL` ordinal 5098 is given the mode `4`, in which it compares the lengths and then every character, `0x3900787D`; [Rules §5.2](Rules.md#52-rule-flags), [§2.6](#26-rule-flags-and-outlooks-own-rules)).
 * **Export** (`0x30A08049`). Four file types as before, with the first capped at `0x140000` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
   * When the rule list has been changed in the dialog (bit `0x1` at `+0x15F0` of the dialog object, set when a rule is edited or changes state, `0x30A07E8A` and `0x30A09B53`, and cleared when the list is reloaded, `0x30A0A078`), Outlook first checks that every element with a parameter has a complete description (rule method `+0x2C`, `0x30A04136`, which skips kinds `0x21` and `0x2A`), and otherwise stops with message `0x380030`.
   * Outlook 2007 has the same check: its Export Rules (`0x304E87D0`) tests bit `0x1` at `+0x15B4` (`0x304E882C`), asks every rule through rule method `+0x2C` (`0x304E884A`) and otherwise stops with message `0x380030` (`0x30285E12`); the bit is cleared at `0x306589AA`.
@@ -4164,7 +4167,7 @@ Outlook 2010 reads and writes the same layout as Outlook 2007; stamp `0x140000` 
 * **Reading server rules back** (`0x309F67C9` onwards). An `OP_TAG` on `PR_SENSITIVITY` still becomes `0x0138` ("mark it as *sensitivity*") and the Keywords tag `0x0152` (rule raised to 1200000), and an `OP_TAG` on `PR_POLICY_TAG` now becomes `0x0153` ("apply retention policy: *retention policy*"), with the rule raised to `0x140000`.
 * **ServerRule** is set by the same six callers as before ([Rules §5.1](Rules.md#51-ruleheader)); the skip path is for stamps above `0x140000`.
 * **Deferred action messages** (`0x309E85CE`). When the action's data is longer than 1 byte (`0x309E8720`), the rule is read from it (`0x309E8733` → `0x30A19DB5`) and, for versions 1000000 to `0x140000` (`0x309E8743`), run alone (`0x309E8818`). ServerRuleId is used afterwards, to find the stored rule and turn it off when the run turned this copy off (`0x309E883A`–`0x309E884E` → `0x30A04AF1`).
-* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x3023841C`). The server code also compares `PR_RULE_NAME` with `#NET FOLDERS#` (`0x30A22F65`). When Outlook 2010 reads the server's rules (`0x3016B7AF`), it removes every server rule whose `PR_RULE_NAME` starts with `#NET` (`0x303D2C29`, compared through `MSO.DLL` ordinal 5098), with a `ROW_REMOVE` on its `PR_RULE_ID` (`0x30A0523E`). The same pass resets the ServerRuleId counter and finds the newest provider-data timestamp ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
+* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x3023841C`). The server code also compares `PR_RULE_NAME` with `#NET FOLDERS#` (`0x30A22F65`). When Outlook 2010 reads the server's rules (`0x3016B7AF`), it removes every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#` (`0x303D2C29`, compared through `MSO.DLL` ordinal 5098), with a `ROW_REMOVE` on its `PR_RULE_ID` (`0x30A0523E`). The same pass resets the ServerRuleId counter and finds the newest provider-data timestamp ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
 * **Hidden rules note.** On an Exchange server of version 14 or later, the rules window asks the server's "ExchangeMailboxRules14" interface whether the mailbox has rules Outlook can't show (`0x30A069CC`). If so, it shows "There are rules created with a different version of Outlook or Outlook Web Access that are not shown" (dialog 2300, control `0x3F3`). **[Inferred]** These are rules created by Outlook Web Access or Exchange 2010 that the RWZ format can't express.
 
 ### 9.4 Running client rules
@@ -4226,7 +4229,7 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2007:
 
-* The two Outlook 97 files stamped 970101 and the unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The two Outlook 97 files stamped 970101 and the unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz`, stamped 0, fails as Outlook's own copy and loads as an import.
 * `Outlook2002_Junk_2002.rwz`, whose rule keeps version 970812 in a file stamped 1000000, fails as Outlook's own copy and loads as an import. Outlook 2002, 2003 and 2007 do the same.
 * 7 of the 8 samples in `Bugs/` fail, as do two Outlook 97 files cut short by a full disk and 30 of the 34 damaged Outlook 98 files.
@@ -4245,7 +4248,7 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 * Rules imported from Outlook 97 files, and rules with the elements Outlook 2000 added, are exported correctly ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 * 565 samples were also exported by Outlook 2007 at 970812, 980413, 1000000 and 1200000, and 1,872 of the 2,260 pairs of files were the same. The others differ only in the cleared bytes, the property IDs, WriterVersion for files that have none, and rules newer than Outlook 2007.
 
-**Files stamped 0.** They are imported as by Outlook 2007. 28 samples with document properties were exported at version 0, and none could be imported again (`0x800300FD`). Each of the 188 other samples exported at version 0 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** They are imported as by Outlook 2007. 28 samples with document properties were exported at version 0, and none could be imported again (`0x800300FD`). Each of the 188 other samples exported at version 0 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)).
 
 ### 9.9 Evidence for each element
 
@@ -4639,7 +4642,7 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
 * **Element list** (`0xEEF119`) and **element** (`0xEF372F`). `0x00EA` (older form of junk senders) is read as `0x00EB` (`0xEF3822`), an unknown identifier fails the load with error `0x00380069` (`0xEF3850`), and at 970812 at most one parameter is written (`0xEF3781`). No element is dropped.
 * **Version needed** (definition method `+0x30`, `0xEF9B1C`). As in Outlook 2010, including `0x140000` for `0x0153` (`0xEF9B97`), except that `0x00ED` and `0x0145` no longer need 980413 ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
 * **Clear categories rule** (removed). Outlook 2013 no longer creates the "Clear categories on mail (recommended)" rule: the code after loading (`0x570F68`) no longer calls the routine that made it, and the registry value `AcceptCategories` and the rule's name (string 30009) are gone. It still loads and saves ClearCategoriesRuleCreated ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)).
-* **Saving.** The save loop is now part of the save routine (`0xEF155D`). It still deletes the old junk-mail rules (test `0xEF0580`) and every rule whose name starts with `#NET` (`0xEF0561`, a 4-character compare).
+* **Saving.** The save loop is now part of the save routine (`0xEF155D`). It still deletes the old junk-mail rules (test `0xEF0580`) and every rule named `#NET FOLDERS#` (`0xEF0561`, through `MSO.DLL` ordinal 491 in the mode `4`, which compares the whole text).
 * **Export** (`0xF11EFC`). Four file types; the first is capped at `0x140000` (`0xF120F7`).
 * **Upgrades.** "Upgrade Now" passes `0x140000` and is enabled only below it (`0xF0ED7B`, `0xF0EDC1`). The prompt for rules below 1000000 (message `0x390030`) raises them to `0x140000` (`0xF24A81`).
 * **No migration of older rules**, as in Outlook 2010. A store with no rules message starts with an empty rule list (`0x570F68`), and the `.RWZ` name is gone from `OUTLOOK.EXE` ([§7.7](#77-the-rules-message-and-cached-exchange-mode)).
@@ -4689,7 +4692,7 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
   * When the action's data is longer than one byte (`0xEE0EFE`–`0xEE0F02`), Outlook reads a rule from it (`0xEE0F14` → `0xEF41B5`), takes only versions from 1000000 to `0x140000` (`0xEE0F29`–`0xEE0F39`), and runs that rule alone (`0xEE0FFA` → `0xEDE1A9`).
   * If the run turned that copy off, Outlook finds the stored rule by ServerRuleId and turns it off too (`0xEE101C`–`0xEE1031` → `0xEF202C`).
   * When the data is one byte, the stored rules below 1000000 run once (`0xEE104B`–`0xEE1086`).
-* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x6357E0`). When Outlook reads the server's rules (`0x59929E`), it still removes every rule whose `PR_RULE_NAME` starts with `#NET` (`0x7ED9DC`).
+* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x6357E0`). When Outlook reads the server's rules (`0x59929E`), it still removes every rule whose `PR_RULE_NAME` is `#NET FOLDERS#` (`0x7ED9DC`).
 * **Timestamp comparison** (`0x5991AF`, slot `+0x20` of vtable `0x62D3E4`) and the ServerRuleId counter (reset `0x5992C7`, raised `0x7EDA81`) work as in Outlook 2010 ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
 * **Hidden rules note.** The rules window still asks `ExchangeMailboxRules14` (`0xF12C46`); there is no `ExchangeMailboxRules15`.
 
@@ -4739,10 +4742,10 @@ The files were the 4,195 samples that Outlook 2010 was given, and they were load
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2010, apart from the three samples with a relevance range, below:
 
-* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
 
-**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). Outlook 2013 reads the parameters of `0x00ED` and `0x0145` as Reserved and one String ([§10.2](#102-definitions-and-parameters)).
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). Outlook 2013 reads the parameters of `0x00ED` and `0x0145` as Reserved and one String ([§10.2](#102-definitions-and-parameters)).
 
 * The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file.
 * The three `Outlook2007_AddToRelevance` samples load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`, so the files are 3 bytes shorter.
@@ -4765,7 +4768,7 @@ The files were the 4,195 samples that Outlook 2010 was given, and they were load
 
 **Exporting to older formats.** Outlook 2013 read back every export at 970812, 980413, 1000000 and `0x140000`. Rules imported from Outlook 97 files, and rules with the elements Outlook 2000 added, are exported as by Outlook 2010 ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 
-**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)).
 
 ### 10.9 Evidence for each element
 
@@ -4866,7 +4869,7 @@ Where the code for the Outlook 2013 rows is, for the pages whose rows link here.
   * Server: Case `0xEF96D6` → `0xEF8051`, flags 1 (`FL_SUBSTRING`), `CharUpperA` at `0xEF80C6` and `0xEF8148`. Condition switch `0xEF93CD` (byte table `0xEF97CF`, jump table `0xEF9767`). Read back in `0xEE59B7`, `0xEE6654`–`0xEE6672`.
   * Wizard: Record `0x0056FAF8`, masks `0x10001`, client-only 0, text 3227; exception record `0x00570848`, text 3527; warning string `0x380066` at `0xF19B8C`–`0xF19BB0`, shown when the server test `0xEEF915` fails and wizard field `+0x914` is 0; `0xF03D79` sets the field when the rules object's state is `0x10` (no Exchange server rules, `0x571D4C`).
 * **[`0x00E7`](Elements/0x00E7.md).**
-  * Server: The byte table `0xEF97CF` gives the default (25) for `0xE7`. The test for `#NET` is `0xEF0561` (four characters of "#NET FOLDERS#"); rules deleted on the server `0x7ED9D5`–`0x7EDA1F`, `ROW_REMOVE` `0xEF293A` (Decompilation §10.3).
+  * Server: The byte table `0xEF97CF` gives the default (25) for `0xE7`. The test for the name `#NET FOLDERS#` is `0xEF0561`; rules deleted on the server `0x7ED9D5`–`0x7EDA1F`, `ROW_REMOVE` `0xEF293A` (Decompilation §10.3).
   * Wizard: Record `0x0056FD68`, masks `0x0`, client-only 0, text 31102; the rule's mask test, rule method `+0x4C` (`0xEEFCA4`), called on each page (`0xEFFC9C`, `0xF051AD`, `0xF06574`).
 * **[`0x00E8`](Elements/0x00E8.md).**
   * Running: `0xEEC7C2` (`wcsstr`).
@@ -5155,7 +5158,7 @@ Outlook 2016 reads and writes the same layout as Outlook 2013. It still writes s
   * The serializer splits the name at the first tab (`0x141019951`), writes Flags from 970812 (`0x141019B16`), and writes VersionStamp and ServerRuleId from 1000000 or in mode `0` (`0x14101985F`, `0x141019B58`); mode bit `0x4` writes the target version (`0x141019868`), and mode `2` clears ServerRuleId (`0x141019B96`).
   * The mailbox copy is loaded in mode `0` (`0x14051CAD2`), Import Rules uses mode `2` (`0x14104A4B5`) and Export Rules mode `4` (`0x14104A1AB`).
 * **Elements** (`0x14101CE40`) and the **element list** (`0x1410191E8`): at 970812 at most one parameter (`0x14101CECE`); `0x00EA` is read as `0x00EB` (`0x14101CFC0`); any other unknown ID fails with `0x00380069` (`0x14101CFEC`); the list writes `0xFFFF` and the class name for the first element, `0x8001` for the others (`0x1410193B5`), and the null tag for an empty slot (`0x1410192C1`).
-* **Saving** (`0x14101864C`). The save loop deletes a rule when its state bit `0x2` is set, when the junk-mail test (`0x14101A698`) matches (Flags `& 0x38`, or condition `0x00E9`, `0x00EB` or `0x00EC`), or when its name starts with `#NET` (`0x1410188B0`–`0x1410188BD`: the first 4 characters of `#NET FOLDERS#`, through `Mso30Win32Client.dll` ordinal 114).
+* **Saving** (`0x14101864C`). The save loop deletes a rule when its state bit `0x2` is set, when the junk-mail test (`0x14101A698`) matches (Flags `& 0x38`, or condition `0x00E9`, `0x00EB` or `0x00EC`), or when its name is `#NET FOLDERS#` (`0x1410188B0`–`0x1410188BD`, through `Mso30Win32Client.dll` ordinal 114 in the mode `4`, which compares the whole text).
   * Outlook 2013's loop is the same (`0xEF16F7`–`0xEF171D`), and so, for the name, is Outlook 2010's (`0x3015E09E`) ([§2.6](#26-rule-flags-and-outlooks-own-rules)).
   * Another routine (`0x141017EA8`, five callers) makes the same 4-character test (`0x141017EDB`).
 * **Export** (`0x141049E74`). Four file types, as before: 970812, 980413, 1000000, and the stamp at WriterVersion's index, capped at `0x140000` (`0x14104A051`).
@@ -5218,7 +5221,7 @@ Outlook 2016 reads and writes the same layout as Outlook 2013. It still writes s
   * **The `0x0131` branch in earlier versions.**
     * Outlook 2010 RTM's routine (`0x309F61D1`) has it: it tests its fifth argument (`0x309F66ED`) and creates `0x0131` (`0x309F6709`). Its only direct caller is the rebuild routine (`0x30A22759`), which passes its own fifth argument (`0x30A2297E`, call at `0x30A22997`). That comes from the third argument of the server-rules method `+0x18` (`0x30A22E83`, vtable `0x30223CE4`, stored at `0x3015C6B3`), passed at `0x30A23034` (call at `0x30A23046`). The routine for "the server wins" (`0x30A043A6`, error `0x380065` at `0x30A04423`) calls that method with `0` (`0x30A043D5`–`0x30A043DD`). The three routines that create a server-rules object (calls of `0x3015C657` at `0x3015C570`, `0x30A06A47` and `0x30A073A3`) don't call it. Other virtual calls through slot `+0x18` weren't followed.
     * In Outlook 2013, the rebuild routine (`0xEF6E48`) reads its fifth argument (`0xEF6EF7`) and passes it on (`0xEF70A9`, call at `0xEF70B6`). It comes from the third argument of the server-rules method `+0x18` (`0xEF738D`, vtable `0x62D3E4`; Outlook 2016's `+0x30`), passed at `0xEF755B`. The routine for "the server wins" (`0xEF229A`, Outlook 2016's `0x141016620`; error `0x380065` at `0xEF2312`) calls that method with `0` (`0xEF22C5`–`0xEF22CB`). The three routines that create a server-rules object (`0x57154C`, `0xF128A1` and `0xF12C46`, through `0x5716B5`) don't call it. Other virtual calls through slot `+0x18` weren't followed.
-* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x1416DEE70`). When Outlook reads the server's rules, it still removes every rule whose `PR_RULE_NAME` (`0x6682001F`) starts with `#NET` (`0x14051D86C`). It compares the first 4 characters of `#NET FOLDERS#` through `Mso30Win32Client.dll` ordinal 114.
+* `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x1416DEE70`). When Outlook reads the server's rules, it still removes every rule whose `PR_RULE_NAME` (`0x6682001F`) is `#NET FOLDERS#` (`0x14051D86C`, through the same ordinal 114).
 * **Provider name** (`0x14101AD90`): `RuleOrganizer`, then `2` from 1000000 (`0x14101AF37`–`0x14101AF4F`), then the "on this computer only" GUID as 32 hex digits (`0x140181790`).
 * **ServerRule** (`+0xB4`) is set by the same six callers as in Outlook 2013 ([§2.5](#25-ruleheader)). **ServerRuleId**: the builder gives a rule the next number (`0x141020198`–`0x1410201A1`, counter at `+0x124`); the read pass (`0x1401A01F0`) resets the counter (`0x1401A022B`), raises it to the highest ID at offset 4 of the provider data (`0x14051D90A`), and finds the newest timestamp, starting from "none" `0x5AE980E0` (`0x1401A0225`, `0x14051D8F9`). A deferred action message runs the rule that its own data holds ([§11.4](#114-running-client-rules)), and ServerRuleId is used only afterwards, to find the stored rule and turn it off.
 * **Timestamp comparison** (`0x1401A0060`): the same branches as Outlook 2013's ([§2.8](#28-rulesfooter)).
@@ -5382,10 +5385,10 @@ The files were the 4,195 samples that Outlook 2013 was given, and they were load
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2013, and Outlook 2016 reads each file that loads to the same place. Four damaged files fail with another error. `Outlook98_Files_Startup_Stamp1000000_Damaged.rwz` gives `0x800300FD` at the end of the file, where Outlook 2013 gives the error for too little memory (`0x8007000E`) at byte 44. The two files stamped 960705 and `Outlook98_Files_Startup_Stamp970102_Damaged.rwz` stop at the same byte in both versions. Their error ends in `0x4005`, and its upper half isn't fixed: Outlook 2016 gave `0x84104005` or `0x86204005` in one run and `0x82004005` in another, and Outlook 2013 gave `0x82004005`.
 
-* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
 
-**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). As in Outlook 2013:
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). As in Outlook 2013:
 
 * The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file.
 * The three `Outlook2007_AddToRelevance` samples load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`, so the files are 3 bytes shorter.
@@ -5404,7 +5407,7 @@ The files were the 4,195 samples that Outlook 2013 was given, and they were load
 
 **Exporting to older formats.** Outlook 2016 read back every export at 970812, 980413, 1000000 and `0x140000`. The exports are the same as Outlook 2013's, apart from the differences above ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 
-**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)).
 
 ### 11.10 Evidence for each element
 
@@ -5503,7 +5506,7 @@ Where the code for the Outlook 2016 rows is, for the pages whose rows link here.
   * Server: Condition builder `0x1410204E4`: `0x141020CA3` → `0x141023034` (`CharUpperA` `0x141023112` and `0x141023221`, no test of the address type). Read-back: `0x1410091EA`, equality `0x141009351`.
   * Wizard: Record `0x1416CBDD0`, masks `0x10001`, client-only 0, text 3227; exception record `0x1416CCB20`, text 3527. Warning string `0x380066` at `0x141052B5C` (`0x1410529B0`), shown when the server test `0x14101A730` fails and the wizard's field `+0xF7C` is 0; `0x141062388` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x14103078C`, `0x141049CC6`).
 * **[`0x00E7`](Elements/0x00E7.md).**
-  * Server: Condition builder `0x1410204E4`: default case `0x141020BC5`. The rules are removed before the upload by `0x1401A01F0` (`0x14051D873`–`0x14051D8B5`) and from the rule list when it is saved by `0x1401A0490` (`0x14051D9C7`–`0x14051DA55`); on reading, `0x141021E50`–`0x141021EA2`. Each compares the first 4 characters of "#NET FOLDERS#".
+  * Server: Condition builder `0x1410204E4`: default case `0x141020BC5`. The rules are removed before the upload by `0x1401A01F0` (`0x14051D873`–`0x14051D8B5`) and from the rule list when it is saved by `0x1401A0490` (`0x14051D9C7`–`0x14051DA55`); on reading, `0x141021E50`–`0x141021EA2`. Each compares the name with "#NET FOLDERS#".
   * Wizard: Record `0x1416CC040`, masks 0x0, client-only 0, text 31102. The mask test is the rule method `+0x88`, called for each element on the wizard's pages (`0x14102F284`, `0x14102F3C4`).
 * **[`0x00E8`](Elements/0x00E8.md).**
   * Running: Condition switch `0x140FFF4FC`. `0x141012E0C`, `wcsstr` `0x141012EA6`.
@@ -5787,7 +5790,7 @@ The unsafe-action checks of Outlook 2016's 2021 update are already here ([§12.3
   * **New:** loading in mode `2` or mode `8` clears ServerRuleId and sets the rule's server sequence (`+0x9C`, [§12.4](#124-exchange-server-rules)) to −1 (`0x141575DFC`–`0x141575E09`). Outlook 2016 cleared ServerRuleId in mode `2` only.
 * **Rule list** (`0x141576340`). In modes `0` and `8`, it writes every rule except those with state bit `0x20` or `0x40` (`0x1415763C7`), as Outlook 2016 does (`0x14101A0A3`). In other modes it gives each rule the target stamp for the length of the write and leaves out the rules that can't be written at it. When loading in mode `8`, it keeps only the rules that the test `0x141572A4C` rejects (`0x14157662E`, [§12.2](#122-the-clientrules-message)).
 * **Elements** (`0x141579690`): at 970812 at most one parameter (`0x14157973D`); `0x00EA` is read as `0x00EB` (`0x141579830`); any other unknown ID fails with `0x00380069` (`0x141579860`). The element list (`0x1415754C0`) writes `0xFFFF` and the class name for the first element (`0x1415755F1`), `0x8001` for the others (`0x14157572C`), and the null tag for an empty slot (`0x14157555D`).
-* **Saving** (`0x1415742B8`). The save loop deletes a rule when its state bit `0x2` is set (`0x1415744E4`), when the junk-mail test (`0x1415769E8`: Flags `& 0x38`, or condition `0x00E9`, `0x00EB` or `0x00EC`) matches, or when its name starts with `#NET` (`0x141574509`–`0x141574514`, through `Mso30Win32Client.dll` ordinal 1357).
+* **Saving** (`0x1415742B8`). The save loop deletes a rule when its state bit `0x2` is set (`0x1415744E4`), when the junk-mail test (`0x1415769E8`: Flags `& 0x38`, or condition `0x00E9`, `0x00EB` or `0x00EC`) matches, or when its name is `#NET FOLDERS#` (`0x141574509`–`0x141574514`, through `Mso30Win32Client.dll` ordinal 1357 in the mode `4`, which compares the whole text).
 * **Modes.** The store's rules are loaded in mode `0` (`0x1407CFC45`) and saved in mode `0` (`0x14157467C`). Import Rules loads in mode `2` (`0x1415AB17A`, after `OpenStreamOnFileW`) and Export Rules saves in mode `4` (`0x1415AAE6B`). **New:** the `ClientRules` message is saved in mode `8` (`0x141574A8D`) ([§12.2](#122-the-clientrules-message)).
 * **Export** (`0x1415AAAD0`). Four file types, as before: 970812, 980413, 1000000, and the stamp at WriterVersion's index, capped at `0x140000` (`0x1415AAD02`). It has the same five trace tags as Outlook 2016's and the same messages, including the one for an incomplete description (`0x38003F`, `0x1415AAB60`) and `0x380030` (`0x1415AACBF`). Where Outlook 2016 calls its `#NET` name test and a debug assertion (`0x14101A668`), Outlook 2019 inlines the test and calls the assertion through `Mso20Win32Client.dll` ordinal 154 (`0x1415AABC0`–`0x1415AABCF`).
 * **Upgrades.** The upgrade routine (`0x141576E84`) has `0x140000` built in. A routine calls it (`0x1415A3A90`), and a test next to it checks whether WriterVersion is `0x140000` or above (`0x1415A3A74`). These are "Upgrade Now" in Options (dialog 2322, constructor `0x1415AC070`) and the test that disables it, as in Outlook 2016: its set-up function `0x1415A3A40` turns buttons 3203 and 3202 off (`0x1415A3B78`). The prompt for rules below 1000000 (`0x1415C2AB8`, message `0x390030` at `0x1415C2B04`) works as before: Yes (`6`) raises the rules, and Cancel fails with `MAPI_E_USER_CANCEL` (`0x80040113`). It has three callers.
@@ -5955,7 +5958,7 @@ The routine that creates a rules message (`0x1402B2EDC`, cold part `0x1407CFCB0`
   * The builder (`0x14157FC10`) gives a new rule the lowest free number first (`0x141580271`–`0x1415802AB`), and otherwise the next number, which it then increases (`0x1415802E4`).
   * If the result is `0`, it sets the rule's sequence field to −1 (`0x1415802F7`).
   * Outlook 2016 always took the next number after the highest ID, so gaps left by deleted rules were never reused.
-* **Provider data** (`0x141577440`, called from the builder at `0x14158061E`). `RuleOrganizer` (`0x141B68A48`), then `2` from 1000000 (`0x141577562`–`0x14157757A`), as before. **New:** if the rule's name starts with `#NET` (`0x1415776DB`), it calls `Mso20Win32Client.dll` ordinal 154 with tag `0x64336538` (`0x1415776EA`) and carries on. That is a ship assertion (`0x180191D20` → `0x180281DE0` → `0x180182340`, which logs "SHIP ASSERT FAILED!"). It should never happen, because the save loop deletes such rules first. Outlook 2016's routine (`0x14101AD90`) had no such check.
+* **Provider data** (`0x141577440`, called from the builder at `0x14158061E`). `RuleOrganizer` (`0x141B68A48`), then `2` from 1000000 (`0x141577562`–`0x14157757A`), as before. **New:** if the rule's name is `#NET FOLDERS#` (`0x1415776DB`), it calls `Mso20Win32Client.dll` ordinal 154 with tag `0x64336538` (`0x1415776EA`) and carries on. That is a ship assertion (`0x180191D20` → `0x180281DE0` → `0x180182340`, which logs "SHIP ASSERT FAILED!"). It should never happen, because the save loop deletes such rules first. Outlook 2016's routine (`0x14101AD90`) had no such check.
 * **Timestamp comparison** (method `+0x38` of the server-rules object, `0x1402455C0`; vtable `0x141B7E0D8`, object built by `0x1402B4118`). The same branches as Outlook 2016's: it counts the enabled rules that could go to the server, tests bit `0x1` (`0x14078EF44`), checks for the main thread (trace tag `0x6F787077`, `0x14078EE9F`), tests bit `0x10` (`0x14078EF9D`), shows the prompt (`0x1415A3FE8`), and turns answer 1 (Client) into result `4` and answer 3 (Server) into result `2`.
 * **Acting on the result** (`0x1402B3F38`, the counterpart of Outlook 2016's `0x14019F7D0`; called from the store load at `0x1402B2D3D` and from saving at `0x14157447F`). The state is at `+0x88` of the rules object (Outlook 2016: `+0x80`), and `E_NOINTERFACE` from the rules table still sets it to `0x10` (`0x1402B40FA`). Outlook 2016 compared the state with single values; Outlook 2019 tests its bits:
   * **Server wins** (`0x2`): Outlook 2016 deleted its rules and read the server's (`0x141016620`). Outlook 2019's routine (`0x1415723A0`) deletes its rules (`0x1415723DB`), loads `ClientRules` in mode `8` (`0x14157241C`), and then reads the server's rules (method `+0x28`, `0x141572442`), with the same error handling as Outlook 2016 (messages `0x380049` and `0x380065`).
@@ -6031,10 +6034,10 @@ The files were the 4,195 samples that Outlook 2016 was given, and they were load
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2016. Outlook 2019 reads each file to the same place, and the files that fail give the same errors.
 
-* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
 
-**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). As in Outlook 2016:
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). As in Outlook 2016:
 
 * The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file.
 * The three `Outlook2007_AddToRelevance` samples load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`.
@@ -6075,7 +6078,7 @@ The files were the 4,195 samples that Outlook 2016 was given, and they were load
 
 **Exporting to older formats.** Outlook 2019 read back every export at 970812, 980413, 1000000 and `0x140000`. The exports are the same as Outlook 2016's, apart from the differences above ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 
-**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)).
+**Files stamped 0.** 57 samples were exported at version 0. None of the 16 with document properties could be imported again (`0x800300FD`), and all of the other 41 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)).
 
 ### 12.10 Evidence for each element
 
@@ -6173,7 +6176,7 @@ Where the code for the Outlook 2019 rows is, for the pages whose rows link here.
   * Server: Condition builder `0x14157F614`: `0x14157FBDC` → `0x141582324` (`CharUpperA` `0x1415823D3` and `0x141582465`, no test of the address type). Read-back: `0x1415652E5`, equality `0x141565421`.
   * Wizard: Record `0x141B83DD0`, masks `0x10001`, client-only 0, text 3227; exception record `0x141B83170`, text 3527 (every field and text is the same as in Outlook 2016). Warning string `0x380066` at `0x1415B472B` (`0x1415B44D0`), shown when the server test `0x141576A80` fails and the wizard's field `+0x1094` is 0; `0x1415C2F21` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141590344`, `0x1415AA939`).
 * **[`0x00E7`](Elements/0x00E7.md).**
-  * Server: Condition builder `0x14157F614`: default case `0x14157FB20`. Saving deletes the rules at `0x141574509`–`0x141574514`. Reading passes over a server rule so named and removes it: `0x1415814EB`–`0x14158152D` (`PR_RULE_NAME` as Unicode or 8-bit text, first 4 characters of "#NET FOLDERS#", then `0x1415778F8` with the rule's ID), and `0x14078F051`–`0x14078F099`.
+  * Server: Condition builder `0x14157F614`: default case `0x14157FB20`. Saving deletes the rules at `0x141574509`–`0x141574514`. Reading passes over a server rule so named and removes it: `0x1415814EB`–`0x14158152D` (`PR_RULE_NAME` as Unicode or 8-bit text, compared with "#NET FOLDERS#", then `0x1415778F8` with the rule's ID), and `0x14078F051`–`0x14078F099`.
   * Wizard: Record `0x141B84040`, masks `0x0`, client-only 0, text 31102 (every field and text is the same as in Outlook 2016). The mask test is the rule method +`0x88`, called for each element on the wizard's pages (`0x14158EAB4`, `0x14158EC21`).
 * **[`0x00E8`](Elements/0x00E8.md).**
   * Running: Condition switch `0x14155BBF8`. `0x14155BFC3` → `0x14156F160`: no headers `0x14156F195`, `wcsstr` `0x14156F1E7`.
@@ -6359,7 +6362,7 @@ Where the code for the Outlook 2019 rows is, for the pages whose rows link here.
 
 **Reading server rules back** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 
-* **Which rules.** `0x141581630` reads every row and passes them to `0x141581410`. A row's `PR_RULE_PROVIDER` (`0x6681001E`) must start with `RuleOrganizer`, ignoring case (`0x141581499`–`0x1415814DF`), and the row must have at least 16 bytes of `PR_RULE_PROVIDER_DATA` (`0x66840102`) (`0x14158157A`–`0x141581590`).
+* **Which rules.** `0x141581630` reads every row and passes them to `0x141581410`. A row's `PR_RULE_PROVIDER` (`0x6681001E`) must start with `RuleOrganizer`, in the same case (`0x141581499`–`0x1415814DF`, compared by `Mso30Win32Client.dll` ordinal 563 with mode `4`), and the row must have at least 16 bytes of `PR_RULE_PROVIDER_DATA` (`0x66840102`) (`0x14158157A`–`0x141581590`).
 * **A property without a name.** A server rule that tests the property tag `0x0E24001E` or `0x0E24001F` is read back as `0x00D7`, after an assertion (`0x141564E49`–`0x141564E5B`, `0x1415654B3`). Microsoft's `MAPITags.h` has no name for this property ID. Outlook 2016 has the same case (`0x141009400`).
 
 **Running** ([Running](Running.md)).
@@ -6571,10 +6574,10 @@ The files were the 4,195 samples that Outlook 2019 was given, and they were load
 
 **Loading.** The files that load and those that don't are the same as for Outlook 2019. Outlook 2021 reads each file to the same place, and the files that fail give the same errors.
 
-* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2021-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)). First names of 0, 256, 269, 271, 4096, 4097, 4111 and 4352 characters failed. Names of 1, 100, 254, 255, 272, 4095, 4112 and 4351 loaded.
 * `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
 
-**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2021-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file. The three `Outlook2007_AddToRelevance` samples with the action load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`. Outlook 2019 does the same.
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file. The three `Outlook2007_AddToRelevance` samples with the action load, and each stops before the end of the file: 146 of 148 bytes, and 168 of 169 in the other two. Saving them writes an empty String in place of the number `1`. Outlook 2019 does the same.
 
 **Saving.** The saved files are the same as Outlook 2019's, byte for byte, for 4,146 of the 4,147 files. The other is `Bug_Outlook97_SearchKeyPastItsBlock.rwz`, which has an address value outside its block, so 5 of its saved bytes are whatever the memory there held.
 
@@ -6589,7 +6592,7 @@ The files were the 4,195 samples that Outlook 2019 was given, and they were load
 
 **Exporting to older formats.** Outlook 2021 read back every export at 970812, 980413, 1000000 and `0x140000`. The exports are the same as Outlook 2019's, apart from that one file's ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 
-**Files stamped 0.** 64 samples were exported at version 0. None of the 8 with document properties could be imported again, and all of the other 56 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2021-cant-import-a-version-0-file-with-document-properties)). Seven of the 8 failed with `0x800300FD`. For the last, `Outlook97_FormFieldsNotTested.rwz`, the load ended in a processor exception instead of an error, in Outlook 2019 as well. What it misread wasn't traced.
+**Files stamped 0.** 64 samples were exported at version 0. None of the 8 with document properties could be imported again, and all of the other 56 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)). Seven of the 8 failed with `0x800300FD`. For the last, `Outlook97_FormFieldsNotTested.rwz`, the load ended in a processor exception instead of an error, in Outlook 2019 as well. What it misread wasn't traced.
 
 ### 13.10 Evidence for each element
 
@@ -6688,7 +6691,7 @@ Where the code for the Outlook 2021 rows is, for the pages whose rows link here.
   * Server: Condition builder `0x1415B7908`: `0x1415B7ED4` → `0x1415BA5D8` (`CharUpperA` `0x1415BA67F` and `0x1415BA712`, no test of the address type). Read-back: `0x1415774B7`, equality `0x141577623`.
   * Wizard: Record `0x141BC8BC0`, masks `0x10001`, client-only 0, text 3227; exception record `0x141BC7F60`, text 3527 (every field and text is the same as in Outlook 2019). Warning string `0x380066` at `0x1415A0E47` (`0x1415A0C80`), shown when the server test `0x141591180` fails and the wizard's field `+0x10C4` is 0; `0x1415B1815` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x14155A116`, `0x141596D24`).
 * **[`0x00E7`](Elements/0x00E7.md).**
-  * Server: Condition builder `0x1415B7908`: default case `0x1415B7E18`. Saving deletes the rules at `0x14158EFE1`–`0x14158EFF6`. Reading passes over a server rule so named and removes it: `0x1415B9516`–`0x1415B9559` (`PR_RULE_NAME` as Unicode or 8-bit text, first 4 characters of "#NET FOLDERS#", then `0x141591F1C` with the rule's ID), and `0x1407FFC13`–`0x1407FFC5B`.
+  * Server: Condition builder `0x1415B7908`: default case `0x1415B7E18`. Saving deletes the rules at `0x14158EFE1`–`0x14158EFF6`. Reading passes over a server rule so named and removes it: `0x1415B9516`–`0x1415B9559` (`PR_RULE_NAME` as Unicode or 8-bit text, compared with "#NET FOLDERS#", then `0x141591F1C` with the rule's ID), and `0x1407FFC13`–`0x1407FFC5B`.
   * Wizard: Record `0x141BC8E30`, masks `0x0`, client-only 0, text 31102 (every field and text is the same as in Outlook 2019). The mask test is `0x141590ED0`, called for each element on the wizard's pages (`0x1415589CF`, `0x141558B05`).
 * **[`0x00E8`](Elements/0x00E8.md).**
   * Running: Condition switch `0x141561DCC`. `0x1415620EE` → `0x141582F38`: no headers `0x141582F5C`–`0x141582F66` and `0x141582F96`, `wcsstr` `0x141582FB6`.
@@ -6884,8 +6887,8 @@ Where the code for the Outlook 2021 rows is, for the pages whose rows link here.
 
 **Reading server rules back** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). `0x1415B93D0` goes through every row.
 
-* **Which rules.** `PR_RULE_PROVIDER` (`0x6681001E`) must start with `RuleOrganizer`, ignoring case (`0x1415B947A`–`0x1415B950A`), and the row must have at least 16 bytes of `PR_RULE_PROVIDER_DATA` (`0x66840102`) (`0x1415B95AE`–`0x1415B95C8`). A first u32 of `1` goes to the rebuild from a server rule (`0x1415B8F20`, called at `0x1415B9756`). Any other value is read as a rule (`0x1415B95D7`–`0x1415B970F`).
-* **Net Folders.** A rule whose name starts with `#NET` is passed over, and its server rule is removed (`0x1415B950C`–`0x1415B95A2` → `0x141591F1C`). Outlook reports an assertion when it isn't the first row (tags `0x64336575` and `0x64336576`).
+* **Which rules.** `PR_RULE_PROVIDER` (`0x6681001E`) must start with `RuleOrganizer`, in the same case (`0x1415B947A`–`0x1415B950A`, compared by `Mso30Win32Client.dll` ordinal 563 with mode `4`), and the row must have at least 16 bytes of `PR_RULE_PROVIDER_DATA` (`0x66840102`) (`0x1415B95AE`–`0x1415B95C8`). A first u32 of `1` goes to the rebuild from a server rule (`0x1415B8F20`, called at `0x1415B9756`). Any other value is read as a rule (`0x1415B95D7`–`0x1415B970F`).
+* **Net Folders.** A rule named `#NET FOLDERS#` is passed over, and its server rule is removed (`0x1415B950C`–`0x1415B95A2` → `0x141591F1C`). Outlook reports an assertion when it isn't the first row (tags `0x64336575` and `0x64336576`).
 
 **Running** ([Running](Running.md)).
 
@@ -6962,7 +6965,9 @@ Outlook 2024's code is arranged differently from Outlook 2021's: many small help
 
 Functions were matched by their trace tags and compared by their reachable code and constants; where a 2021 function had become part of a larger one, the larger one was compared.
 
-The behaviour is the same as Outlook 2021's, with two exceptions: **the `ClientRules` features can no longer be turned off** ([§14.2](#142-the-clientrules-message)), and **the ServerRuleId repair no longer depends on an Office setting** ([§14.4](#144-exchange-server-rules)).
+The behaviour is the same as Outlook 2021's, but several things can no longer be turned off: **the `ClientRules` features** ([§14.2](#142-the-clientrules-message)), **the ServerRuleId repair** ([§14.4](#144-exchange-server-rules)), and three changes that Outlook 2021 asks a change gate about ([§14.10](#1410-evidence-for-each-element)).
+
+A later build, 16.0.17932.21222, was run ([§14.9](#149-running-its-load-and-save-functions)) and read ([§14.10](#1410-evidence-for-each-element)). It behaves in the same way. The addresses in §14.1 to §14.8 are those of 16.0.17932.21140, and [§14.11](#1411-the-same-addresses-in-build-21222) gives them for 16.0.17932.21222.
 
 ### 14.1 Format
 
@@ -6989,7 +6994,6 @@ The behaviour is the same as Outlook 2021's, with two exceptions: **the `ClientR
   * Its `FIsFeatureEnabled` (`0x180071D40`, then `0x180071DE0`) first looks the ID up in a table of four ranges (`0x18063BEC0`); an ID inside a range gets the answer of that range's own gate (`0x180071E92`–`0x180071F85`).
   * `0x1000003E` and `0x1000003F` are in the range `0x10000000`–`0x100000BB`, whose gate is `0x28393C19`, and the gate routine (`0x180075580`) returns true for that gate at once (`0x18007559D`, `0x180075665`).
   * So both features are always on in Outlook 2024, and Office's settings can no longer turn them off.
-  * **[Inferred]** The features were finished and the switch removed; Office keeps such features on through a gate that is always true.
 * **The rest is unchanged:** the store load (`0x1403D9030`: on `MAPI_E_NOT_FOUND` at `0x1403D9372`, and flag `0x20` not set, it retries with `0x20` added at `0x1403D940C`), the rules-message search (`0x1403D9910`), the routine that creates the message (`0x1403D94C4`), the comparison's caller (`0x1403D9C0C`), "server wins" (`0x140B77F98`), and the save routine's bits `0x40` and `0x20`.
 
 ### 14.3 Definitions and parameters
@@ -7037,7 +7041,7 @@ Every rules dialog in `OUTLLIBR.DLL` (234, 2300–2307, 2310, 2321, 2322, 2326, 
 
 ### 14.8 Unchanged from Outlook 2021
 
-Everything in [§13](#13-outlook-2021) was checked again and is the same in Outlook 2024, apart from the feature IDs and their removed switch ([§14.2](#142-the-clientrules-message)) and the ServerRuleId repair running without its setting ([§14.4](#144-exchange-server-rules)). The two searches were repeated afterwards, at the same time as Microsoft 365's ([§15.1](#151-format)):
+Everything in [§13](#13-outlook-2021) was checked again and is the same in Outlook 2024, apart from the feature IDs and their removed switch ([§14.2](#142-the-clientrules-message)), the ServerRuleId repair running without its setting ([§14.4](#144-exchange-server-rules)) and the three removed change gates ([§14.10](#1410-evidence-for-each-element)). The two searches were repeated afterwards, at the same time as Microsoft 365's ([§15.1](#151-format)):
 
 * **Other uses of the header fields.** In 104 functions of `OUTLOOK.EXE`, one register is used both with WriterVersion (`+0x74`) and with `+0x3C`, `+0x40` or `+0x48`.
   * Most use `+0x38` or `+0x48` as 4- or 8-byte values, or `+0x40` as a byte, where the rules object has a byte, a byte and a 4-byte value, so they work on other objects.
@@ -7066,6 +7070,536 @@ Everything in [§13](#13-outlook-2021) was checked again and is the same in Outl
 | `0x1415633C0` / `0x14156309C` / `0x1415626E0` | `0x14098EBD0` / `0x14098DBDC` / `0x140B367B0` | Run entry / run / action loop |
 | `0x141562EDC` / `0x141567490` / `0x141566174` | `0x141728D4C` / `0x140AF1680` / `0x140A27B88` | Retest / deferred actions / `HrCleanupDAM` |
 | `0x141596E90` / `0x141591568` / `0x1415AFC2C` | `0x14174CE90` / `0x14174823C` / `0x141764CE0` | Export / upgrade / below-1000000 prompt |
+
+### 14.9 Running its load and save functions
+
+Outlook 2024's own functions that load and save rules were called without starting Outlook, as Outlook 2021's were ([§13.9](#139-running-its-load-and-save-functions)). This used a later build than the sections above, `OUTLOOK.EXE` 16.0.17932.21222, so its addresses differ from theirs. The file was loaded with the libraries it uses, and the run-time library's set-up and the program's static constructors were run. The same three steps of Outlook's start-up were then run. They tell Office's shared code where Outlook's resources are (`0x1404DA730`), load `OUTLLIBR.DLL` (`0x140398CA0`) and set up the shared code (`0x1404197C0`). A collection of rules was created (`0x140487B90`), loaded (`0x140B2D030`) and saved (`0x141747C78`) on streams in memory. This shows what the two functions do with a file, and not what Outlook asks or shows around them.
+
+The files were the 4,195 samples that Outlook 2021 was given, and they were loaded and saved in the same way. 4,147 files loaded, and all 20,735 saves of them reported success.
+
+**Loading.** The files that load and those that don't are the same as for Outlook 2021. Outlook 2024 reads each file to the same place, and the files that fail give the same errors.
+
+* The unsigned (G0) files with a long or empty first rule name fail ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)).
+* `NoSignatureFromOutlook2003.rwz` and `Outlook2002_Junk_2002.rwz` fail as Outlook's own copy and load as an import.
+
+**Relevance** ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)). The three `Outlook2007_RelevanceInSpecificRange` samples fail with `0x800300FD`, at the end of the file. The three `Outlook2007_AddToRelevance` samples with the action load, and saving them writes an empty String in place of the number `1`. Outlook 2021 does the same.
+
+**Saving.** The saved files are the same as Outlook 2021's, byte for byte, for 4,146 of the 4,147 files. The other is `Bug_Outlook97_SearchKeyPastItsBlock.rwz`, which has an address value outside its block, so 5 of its saved bytes are whatever the memory there held.
+
+**The questions put to Outlook 2021.** These were put to both versions again, on the same files, and Outlook 2024 gave Outlook 2021's answer to each ([§13.9](#139-running-its-load-and-save-functions) has the details).
+
+* **Unknown elements.** Of the 168 identifiers tried, the same 105 loaded.
+* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)).
+* **Unsafe actions** ([Running §6](Running.md#6-unsafe-actions)). `EnableUnsafeClientMailRules` has the same effect on `0x0149` and `0x014B`, and none on `0x013F`.
+* **Element order** ([Rules §5.4](Rules.md#54-element-order)). Conditions are saved first, then actions and then exceptions, whatever the order of the file.
+* **Address values outside their block** ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)). The same values loaded and the same values failed with `0x8004011B`.
+* **Property types MAPI refuses** ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses)). The same types failed with `0x80070057`.
+
+**Exporting to older formats.** Outlook 2024 read back every export at 970812, 980413, 1000000 and `0x140000`. The exports are the same as Outlook 2021's, apart from that one file's.
+
+**Files stamped 0.** 64 samples were exported at version 0. None of the 8 with document properties could be imported again, and all of the other 56 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)). Seven of the 8 failed with `0x800300FD`. For the last, `Outlook97_FormFieldsNotTested.rwz`, the load ended in a processor exception instead of an error, in both versions. What it misread wasn't traced.
+
+### 14.10 Evidence for each element
+
+Where the code for the Outlook 2024 rows is, for the pages whose rows link here. Texts and other strings are given by their number in `OUTLLIBR.DLL`, and addresses are in `OUTLOOK.EXE` 16.0.17932.21222 unless another file is named.
+
+* **[`0x0064`](Elements/0x0064.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D5E8` goes to `0x14098D5B8`, which answers "match" without a test.
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`, which writes nothing. The exist restriction is made at `0x14176BFA9`–`0x14176BFB9` by `0x14176CB10`.
+* **[`0x00C8`](Elements/0x00C8.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D70F` → `0x14173E914` (bit 1), recipient method `0x14173C240` (the same instructions as Outlook 2021's `0x1415811C0` apart from addresses): own addresses `0x140C05AE8`, recipient table `0x140A75EB8`, byte comparison of `PR_SEARCH_KEY` `0x14173C31B`; an unreadable table gives no match (`0x14098D531`).
+  * Server: Condition builder `0x14176B150`: `0x14176B297`. Read-back: `0x140BFEE80`, true `0x140BFF56F`–`0x140BFF637`, false `0x140BFF663`.
+  * Wizard: Record `0x141FAC650`, masks `0x10001`, client-only 0, text 3200; exception record `0x141FAB9C0`, text 3500 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00C9`](Elements/0x00C9.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D702` → `0x14173E93C` (bit 4), recipient method `0x14173C240` (the same instructions as Outlook 2021's `0x1415811C0` apart from addresses): own addresses `0x140C05AE8`, recipient table `0x140A75EB8`, byte comparison of `PR_SEARCH_KEY` `0x14173C31B`; an unreadable table gives no match (`0x14098D531`); To `0x14173C334`, Cc `0x14173C348`, test for one row `0x14173C383`.
+  * Server: Condition builder `0x14176B150`: `0x14176B3C0` → `0x14176D8F8` (";" `0x14176D9A2`, `RES_NOT` `0x14176D9E6`, empty Cc `0x14176DA12`). Read-back: `0x1409875E0` at `0x140987CE3`–`0x140987D23`.
+  * Wizard: Record `0x141FAC620`, masks `0x10001`, client-only 0, text 3201; exception record `0x141FAB990`, text 3501 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CA`](Elements/0x00CA.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D6F5` → `0x14173E844` (the opposite of bit 1), recipient method `0x14173C240` (the same instructions as Outlook 2021's `0x1415811C0` apart from addresses): own addresses `0x140C05AE8`, recipient table `0x140A75EB8`, byte comparison of `PR_SEARCH_KEY` `0x14173C31B`; an unreadable table gives no match (`0x14098D531`).
+  * Server: Condition builder `0x14176B150`: `0x14176B393`. Read-back: `0x140BFF663`.
+  * Wizard: Record `0x141FAC770`, masks `0x10001`, client-only 0, text 3202; exception record `0x141FABAE0`, text 3502 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CB`](Elements/0x00CB.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D608` → `0x14098C460` → `0x14088B500`: key `0x14088B4BD`–`0x14088B6FC`, type and address `0x14088B88C` (called at `0x14088B5F0`), name `0x14088B780`–`0x14088B7D2`, which is reached only when the type or the address is missing (`0x14088B5AA`, `0x14088B5C3`). The address comparison is `0x1405F1DA0`, which converts international domain names first: `0x1401B9E08` → `0x1401B9FE4` → `0x141ABDF04`, with `IdnToAscii` and `IdnToUnicode` loaded by `0x141ABDFF4`. The converted addresses are compared by `0x1405F1E84` (`CompareStringOrdinal`, ignoring case).
+  * Server: Condition builder `0x14176B150`: `0x14176B428` → `0x1417704F4` → `0x14176FF94` for each address: `OpenEntry` `0x141770112`, Exchange provider test `0x1417701C7`–`0x1417701EB`, `RELOP_MEMBER_OF_DL` `0x1417701FD`–`0x141770215`, comment `0x14176FD20`. When the entry can't be opened: own search key and entry ID `0x141770166`–`0x1417701B7`, otherwise the name `0x1417703D1`–`0x14177048D` → `0x14176FC64` (flags `0x50001`). Read-back: equality `0x140BFFDE2`, content `0x140BFFC53`.
+  * Wizard: Record `0x141FAC560`, masks `0x10001`, client-only 0, text 3203; exception record `0x141FAB900`, text 3503 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CC`](Elements/0x00CC.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D650`: To `0x140A757C0`, then Cc `0x140A75808`, both `0x140A75964` → `0x140A75CE0` (`CCMAIL` `0x140A75DD5`–`0x140A75EB0`). Names `0x14173EABC`, reached only without a key and without a type or an address (called at `0x140A75B61`). The address comparison is `0x1405F1DA0`, which converts international domain names first: `0x1401B9E08` → `0x1401B9FE4` → `0x141ABDF04`, with `IdnToAscii` and `IdnToUnicode` loaded by `0x141ABDFF4`. The converted addresses are compared by `0x1405F1E84` (`CompareStringOrdinal`, ignoring case).
+  * Server: Condition builder `0x14176B150`: `0x14176B370` → `0x14176DB20` (`PR_MESSAGE_RECIPIENTS` `0x14176DBA6`) → `0x1417704F4` → `0x14176FF94`, as for `0x00CB` but without the membership test. Read-back: `0x140C00309`; content in a subrestriction `0x140987967`–`0x1409879D3`.
+  * Wizard: Record `0x141FAC7A0`, masks `0x50001`, client-only 0, text 3204; exception record `0x141FABB10`, text 3504 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CD`](Elements/0x00CD.md).**
+  * Server: Condition builder `0x14176B150`: `0x14176B34B` → `0x14176D694` (flags `0x10001`). Read-back: `0x140BFEF5C`.
+  * Wizard: Record `0x141FAC590`, masks `0x50001`, client-only 0, text 3205; exception record `0x141FAB930`, text 3505 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CE`](Elements/0x00CE.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D61E`. Word test `0x140AE40C4`, which calls `Mso30Win32Client.dll` ordinal 45716 with the ignore-case argument 1 (`0x140AE41B5`); an empty text gives no match (`0x140AE4157`–`0x140AE41C5`).
+  * Server: Condition builder `0x14176B150`: `0x14176B326` → `0x14176D694`. Read-back: `0x140C003B0`.
+  * Wizard: Record `0x141FAC7D0`, masks `0x50001`, client-only 0, text 3206; exception record `0x141FABB40`, text 3506 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00CF`](Elements/0x00CF.md).**
+  * Running: Condition switch `0x14098D4F0`. Subject `0x14098D690`, then body `0x14098D6BD`, both through `0x140AE40C4`.
+  * Server: Condition builder `0x14176B150`: `0x14176B3DC` → `0x14176E308`. Read-back: `0x140BE5218`: counts `0x140BE5741`–`0x140BE57CB`, condition `0x140BE59CD`–`0x140BE5A57`, question string `0x38004D` at `0x140BE59FC`, No `0x140BE5A12`.
+  * Wizard: Record `0x141FAC800`, masks `0x50001`, client-only 0, text 3207; exception record `0x141FABB70`, text 3507 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00D0`](Elements/0x00D0.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D71C` → `0x14173C9D0`: status 2 `0x14173CA3E`, empty text `0x14173CA4B`, "Any" (string `0x28A0`) before `0x14173CA82`, comparisons `0x14173CAAB` and `0x14173CAC4` (`0x14065C890`, which calls `_wcsicmp`).
+  * Server: Condition builder `0x14176B150`: `0x14176B402` → `0x14176B4D7` → `0x14176CEC8` (Any `0x14176CF55`–`0x14176CF76`, both tests `0x14176CF8F`–`0x14176D011`). Read-back: `0x140BFFF66` and `0x140C0013B`–`0x140C00167`.
+  * Wizard: Record `0x141FAC6E0`, masks `0x10001`, client-only 0, text 3208; exception record `0x141FABA50`, text 3508 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00D2`](Elements/0x00D2.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D7F7`, compared in the switch itself. The message reader `0x14088C860` sets the default for a missing property at `0x14088CB97`–`0x14088CBAD` (1 for list index 9, which is `PR_IMPORTANCE` in the list at `0x14255B634`).
+  * Server: Condition builder `0x14176B150`: `0x14176B4A4`. Read-back: `0x140BFF2CA`.
+  * Wizard: Record `0x141FAC680`, masks `0x50001`, client-only 0, text 3209; exception record `0x141FAB9F0`, text 3509 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00D3`](Elements/0x00D3.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D7D5`, compared in the switch itself. The message reader `0x14088C860` sets the default for a missing property at `0x14088CB97`–`0x14088CBAD` (0 for list index `0x16`, which is `PR_SENSITIVITY` in the list at `0x14255B634`).
+  * Server: Condition builder `0x14176B150`: `0x14176B471`. Read-back: `0x140BFEFB0`.
+  * Wizard: Record `0x141FAC6B0`, masks `0x50001`, client-only 0, text 3210; exception record `0x141FABA20`, text 3510 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00D4`](Elements/0x00D4.md).**
+  * Running: Condition switch `0x14098D4F0`. Default case, no match (`0x14098D531`). No record in the definition tables; loading stops at `0x14098B0B8` (string `0x380069`).
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`, which writes nothing. No record in the definition tables; loading stops at `0x14098B0B8`.
+* **[`0x00D5`](Elements/0x00D5.md).**
+  * Running: Condition switch `0x14098D4F0`. Default case, no match (`0x14098D531`). No record in the definition tables; loading stops at `0x14098B0B8` (string `0x380069`).
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`, which writes nothing. No record in the definition tables; loading stops at `0x14098B0B8`.
+* **[`0x00D7`](Elements/0x00D7.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D7B6` → `0x14173C6DC` with argument 0: split at ";" `0x14173C79A`–`0x14173C7E8`, comparison `0x14173C847` (`0x14065C890`, which calls `_wcsicmp`).
+  * Wizard: Record `0x141FAC8C0`, masks `0x50001`, client-only 1, text 3214; exception record `0x141FABC30`, text 3514 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00DA`](Elements/0x00DA.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D7A9`, Cc only (`0x140A75808`). No record in the definition tables; loading stops at `0x14098B0B8` (string `0x380069`).
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`, which writes nothing. No record in the definition tables; loading stops at `0x14098B0B8`.
+* **[`0x00DB`](Elements/0x00DB.md).**
+  * Running: Condition switch `0x14098D4F0`. Same case as `0x00CC`, `0x14098D650`. No record in the definition tables; loading stops at `0x14098B0B8` (string `0x380069`).
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`, which writes nothing. No record in the definition tables; loading stops at `0x14098B0B8`.
+* **[`0x00DC`](Elements/0x00DC.md).**
+  * Wizard: Record `0x141FAC920`, masks `0x10001`, client-only 0, text 3217; exception record `0x141FABC90`, text 3517 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00DE`](Elements/0x00DE.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D78F` → `0x14173BB7C`: the bit `0x10` of `PR_MESSAGE_FLAGS` is tested first (`0x14173BB88`) and is enough for a match. Only when it is clear does the function test for a header-only message (`0x140340B98`, called at `0x14173BB98`) and read the named property with list index `0x2F`. `0x14088CD94` fills that entry (`0x14255B6F0`, written at `0x14088D223`) with the ID of the name `0x8F07` in the set at `0x141DAE6F8` (`0x14088D05D`) and the type `PT_BOOLEAN`.
+  * Server: Condition builder `0x14176B150`: `0x14176B5F2`. Read-back: `0x141737578`, set `0x1417375F0`–`0x14173760D`, clear `0x141737639`–`0x141737654`.
+  * Wizard: Record `0x141FAC950`, masks `0x50001`, client-only 0, text 3219; exception record `0x141FABCC0`, text 3519 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E0`](Elements/0x00E0.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D819` → `0x14173EB5C`: division by 1,024, both bounds inclusive, a bound of 0 passed over, and for a header-only message the size from the named property.
+  * Server: Condition builder `0x14176B150`: `0x14176B5D7` → `0x14176DFBC` (relations 2 and 0, times 1,024). Read-back: `0x140BFF9D6`.
+  * Wizard: Record `0x141FAC980`, masks `0x50001`, client-only 0, text 3221; exception record `0x141FABCF0`, text 3521 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E1`](Elements/0x00E1.md).**
+  * Server: Condition builder `0x14176B150`: `0x14176B5BC` → `0x14176D804` → `0x14176CC2C` (`LocalFileTimeToFileTime` `0x14176CC54`). Read-back: `0x140BFFB00` (`FileTimeToLocalFileTime` `0x140BFFBDE`).
+  * Wizard: Record `0x141FAC9B0`, masks `0x10001`, client-only 0, text 3222; exception record `0x141FABD20`, text 3522 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E2`](Elements/0x00E2.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D906` → `0x14173A20C` (Cc only, bit 2), recipient method `0x14173C240` (the same instructions as Outlook 2021's `0x1415811C0` apart from addresses): own addresses `0x140C05AE8`, recipient table `0x140A75EB8`, byte comparison of `PR_SEARCH_KEY` `0x14173C31B`; an unreadable table gives no match (`0x14098D531`).
+  * Server: Condition builder `0x14176B150`: `0x14176B5A4` → `0x14176CA1C`. Read-back: `0x140BFF841`, first in a `RES_AND` `0x140987D4D`–`0x140987D70`.
+  * Wizard: Record `0x141FAC710`, masks `0x10001`, client-only 0, text 3223; exception record `0x141FABA80`, text 3523 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E3`](Elements/0x00E3.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D8F9` → `0x14173E7CC` (bits 1 and 2), recipient method `0x14173C240` (the same instructions as Outlook 2021's `0x1415811C0` apart from addresses): own addresses `0x140C05AE8`, recipient table `0x140A75EB8`, byte comparison of `PR_SEARCH_KEY` `0x14173C31B`; an unreadable table gives no match (`0x14098D531`).
+  * Server: Condition builder `0x14176B150`: `0x14176B578`. Read-back: `0x140BFF7CA`, `RES_OR` `0x140BE53FF`–`0x140BE5689`.
+  * Wizard: Record `0x141FAC740`, masks `0x10001`, client-only 0, text 3224; exception record `0x141FABAB0`, text 3524 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E4`](Elements/0x00E4.md).**
+  * Server: Condition builder `0x14176B150`: `0x14176B233` → `0x14176D05C` (flags `0x50002`; a `RES_OR` even for one form, `0x14176D0CD`–`0x14176D136`). Read-back: `0x140BFF085`; empty string `0x140BFF0C4` → `0x14173748C` (version `0x124F80` at `0x141737530`).
+  * Wizard: Record `0x141FAC9E0`, masks `0x50001`, client-only 0, text 3225; exception record `0x141FABD50`, text 3525 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E5`](Elements/0x00E5.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D8C1` → `0x14173DD6C`: `CharUpperA` `0x14173DE14`, content test with `OLMAPI32.DLL` ordinal 78 (`0x14173DE62`).
+  * Wizard: Record `0x141FAC860`, masks `0x50001`, client-only 1, text 3226; exception record `0x141FABBD0`, text 3526 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E6`](Elements/0x00E6.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D8A5` → `0x140B0E410`: `CharUpperA` `0x140B0E477`, content test `0x140B0E4A4`.
+  * Server: Condition builder `0x14176B150`: `0x14176B639` → `0x14176D508` (`CharUpperA` `0x14176D5AF` and `0x14176D63F`, no test of the address type). Read-back: `0x140BFFC53`, equality `0x140BFFDE2`.
+  * Wizard: Record `0x141FAC890`, masks `0x10001`, client-only 0, text 3227; exception record `0x141FABC00`, text 3527 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00E7`](Elements/0x00E7.md).**
+  * Server: Condition builder `0x14176B150`: default case `0x14176B611`. Saving deletes the rules at `0x141747301`–`0x141747338`: the name is compared by `0x140A7394C` (called at `0x141747323`), which calls `wcscmp` on the whole name (`0x140A73976`). Reading passes over a server rule so named and removes it: `0x14098745A`–`0x14098753E` (`PR_RULE_NAME` as Unicode with `wcscmp` at `0x14098747B`, or as 8-bit text with `0x1405C9BE0` at `0x140987563`, then `0x141749378` with the rule's ID), and `0x140273B21`–`0x140273B73`. Outlook 2021 compares the whole name too: its `Mso30Win32Client.dll` ordinal 1357 compares two whole strings, and the argument 4 only asks for an exact comparison.
+  * Wizard: Record `0x141FACB00`, masks `0x0`, client-only 0, text 31102 (every field and text is the same as in Outlook 2021). The mask test is `0x141748638`, called for each element on the wizard's pages (`0x141721D50`, `0x141721E79`).
+* **[`0x00E8`](Elements/0x00E8.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D889` → `0x14173DB58`: no headers `0x14173DB86` and `0x14173DBB9`, `wcsstr` `0x14173DBD9`.
+  * Server: Condition builder `0x14176B150`: `0x14176B6EF`. Read-back: `0x140BFF70E`.
+  * Wizard: Record `0x141FAC830`, masks `0x10001`, client-only 0, text 3228; exception record `0x141FABBA0`, text 3528 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00EB`](Elements/0x00EB.md).**
+  * Wizard: Records `0x141FACA70` and `0x141FACAA0`, masks `0x0`, text 31102 ("(none)"). The mask test is `0x141748638`, called for each element on the wizard's pages (`0x141721D50`, `0x141721E79`).
+* **[`0x00EC`](Elements/0x00EC.md).**
+  * Wizard: Records `0x141FACA70` and `0x141FACAA0`, masks `0x0`, text 31102 ("(none)"). The mask test is `0x141748638`, called for each element on the wizard's pages (`0x141721D50`, `0x141721E79`).
+* **[`0x00EE`](Elements/0x00EE.md).**
+  * Wizard: Record `0x141FAC5C0`, masks `0x50001`, client-only 1, text 60107; exception record `0x141FAB960`, text 60108 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x38004F` at `0x1417655BA`. The page handler `0x14174A1F0` tests the identifier with `0x14176443C` (table `0x142111930`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`) and adds `0xEF` through `0x1417562A0`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00EF`](Elements/0x00EF.md).**
+  * Server: The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The test of a returned message, `0x14172949C`, asks for the client-only conditions again, apart from this one (`0x141729553`–`0x141729564`).
+  * Wizard: Record `0x141FACC20`, masks `0x50001`, client-only 1, text 60109 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x38004F` at `0x1417655BA`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00F0`](Elements/0x00F0.md).**
+  * Wizard: Record `0x141FACB30`, masks `0x10001`, client-only 1, text 60110; exception record `0x141FABDB0`, text 60111 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x38004F` at `0x1417655BA`. The page handler `0x14174A1F0` tests the identifier with `0x14176443C` (table `0x142111930`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`) and adds `0xEF` through `0x1417562A0`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00F1`](Elements/0x00F1.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098D96C` → `0x14173B0D0`, which calls `Mso98Win32Client.dll` ordinal 4284 for each of the two classes (`0x14173B0F5`, `0x14173B110`).
+  * Server: Condition builder `0x14176B150`: `0x14176B6D6` → `0x14176D368` (flags `0x10002`). None of the read-back routines (`0x140BFEE80`, `0x1409875E0`, `0x140BE5218`, `0x14173748C`, `0x1417373A0`, `0x141737578`) makes the identifier `0xF1`.
+  * Wizard: Record `0x141FACB60`, masks `0x50001`, client-only 0, text 60114; exception record `0x141FABDE0`, text 60115 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00F3`](Elements/0x00F3.md).**
+  * Server: Condition builder `0x14176B150`: `0x14176B278` → `0x14176E470` (flags `0x10001`). None of the read-back routines makes the identifier `0xF3`.
+* **[`0x00F5`](Elements/0x00F5.md).**
+  * Wizard: Record `0x141FACB90`, masks `0x50001`, client-only 0, text 60119; exception record `0x141FABE10`, text 60120 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). RSS question `0x14176529C`, called by the editor at `0x1417505CF`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00F6`](Elements/0x00F6.md).**
+  * Server: Condition builder `0x14176B150`: `0x14176B691` writes the test itself: the tag of the named property from `0x1409871FC` (`0x14176B699`), and the type 8 (`RES_EXIST`) at `0x14176B6B4`. Read-back: `0x140987B74`–`0x140987BB7` → `0x1417373A0` (version `0x124F80` at `0x141737444`).
+  * Wizard: Record `0x141FAC8F0`, masks `0x50001`, client-only 0, text 3215; exception record `0x141FABC60`, text 3515 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x00F7`](Elements/0x00F7.md).**
+  * Wizard: Record `0x141FACBC0`, masks `0x50001`, client-only 0, text 60121; exception record `0x141FABE40`, text 60122 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). RSS question `0x14176529C`, called when the box is clicked (`0x14174A9C9`) or ticked with the keyboard (`0x14174A75F`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x012C`](Elements/0x012C.md).**
+  * Wizard: Record `0x141FABEA0`, masks `0x10001`, client-only 0, text 3300 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. `0x14174FA94` asks the folder's method `+0x18` at `0x14174FBD0` and adds `0xEF` at `0x14174FCDC` when the folder is in another store. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x012D`](Elements/0x012D.md).**
+  * Wizard: Record `0x141FABF00`, masks `0x10001`, client-only 0, text 3301 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x012E`](Elements/0x012E.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37482` → `0x14173C460`. Meeting request or cancellation → `0x14173C564` (`0x14173C493`). Filter `0x14173BE00` with the `Mobile` loop `0x14173BE3A`–`0x14173BE8A`; report classes `0x14173E86C`; subject prefix `0x14173BC7F`–`0x14173BC8A`; last 20 characters of the subject `0x14173BCAB`–`0x14173BCB4` and `0x14173BD15`–`0x14173BD1E`; list of what was forwarded `0x141765B34`; a filtered message is a success at `0x14173C4CD`–`0x14173C4D5`. "::FForwardFg" `0x14173ADE0`.
+  * Wizard: Record `0x141FABF90`, masks `0x10001`, client-only 0, text 3302 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. `0x14174FA94` calls `0x1417276EC` at `0x14174FBAE`, which compares each `PR_ADDRTYPE` with "Mobile", ignoring case, and adds `0xEF` at `0x14174FCDC`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x012F`](Elements/0x012F.md).**
+  * Server: Client-only field 1 in the record `0x141FAC050`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC050`, masks `0x10001`, client-only 1, text 3303 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0130`](Elements/0x0130.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37509` → `0x14173DC18` → `0x14173F4C4` → "::FNotifyMeWithFg" `0x14173ECC0`; window `0x1417408DC`.
+  * Wizard: Record `0x141FAC2F0`, masks `0x10001`, client-only 1, text 3304 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Dialogs 2313 and 2321 are the same as Outlook 2021's. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0131`](Elements/0x0131.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B3758A` → `0x14173CEF8`: text `0x14173CF74`, PidLidFlagString `0x14173CF94`, meeting test `0x14173CFC1`, status, reminder and reply flags `0x14173CFD8`–`0x14173CFFC`, days as minutes `0x14173D00C`, `LocalFileTimeToFileTime` `0x14173D02B`, three times `0x14173D034`–`0x14173D0AF`.
+* **[`0x0132`](Elements/0x0132.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B375DC` → `0x14173A238`: meeting test `0x14173A245`, `PR_TODO_ITEM_FLAGS` `0x14173A2A2`. The function matches Outlook 2021's `0x14157D40C` call for call, with the same properties.
+  * Server: Client-only field 1 in the record `0x141FAC110`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC110`, masks `0x10001`, client-only 1, text 3306 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0133`](Elements/0x0133.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37548` → `0x14173C6DC` with argument 1. Associated item `0x14173E690` (called at `0x14173C967`) → "::FUpdateCategoriesOnAssociatedItemFg" `0x14173B7C0`, only for a meeting request or cancellation (`0x14173E6E7` → `0x14173B0D0`).
+  * Server: Client-only field 1 in the record `0x141FABED0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FABED0`, masks `0x50001`, client-only 1, text 3307 (every field and text is the same as in Outlook 2021). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0136`](Elements/0x0136.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B375E9` → `0x140C1485C`: `MSO.DLL` ordinal 34957 `0x140C14873`, `0x100` characters `0x140C148E6` and `0x140C1498C`, 10,000 ms `0x140C14905`, same file `0x140C14923`, `_wfopen_s` `0x140C149AB`, play `0x140A10860`. Error string `0x1E0233` at `0x140B37630`.
+  * Wizard: Record `0x141FAC1D0`, masks `0x10001`, client-only 1, text 3310 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. The page handler `0x14174A1F0` tests the identifier with `0x14176443C` (table `0x142111930`: `0x136`, `0x149`, `0x14B`, `0xEE`, `0x214`, `0xF0`, `0x215`) and adds `0xEF` through `0x1417562A0`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0137`](Elements/0x0137.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B376E1` → `0x14173E7F8`.
+* **[`0x0138`](Elements/0x0138.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B376F1`.
+  * Wizard: Record `0x141FAC350`, masks `0x40001`, client-only 1, text 3312 (every field and text is the same as in Outlook 2021). The server test `0x14098E02C` refuses event bit 4 (`0x14098E0B2`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0139`](Elements/0x0139.md).**
+  * Wizard: Record `0x141FABF60`, masks `0x50001`, client-only 0, text 3313 (every field and text is the same as in Outlook 2021). `0x14174FA94` asks the folder's method `+0x18` at `0x14174FBD0` and adds `0xEF` at `0x14174FCDC` when the folder is in another store. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x013A`](Elements/0x013A.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B3772A` → `0x14173E4F0` (property index `0x11`).
+  * Server: Client-only field 1 in the record `0x141FAC380`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC380`, masks `0x40001`, client-only 1, text 3314 (every field and text is the same as in Outlook 2021). The server test `0x14098E02C` refuses event bit 4 (`0x14098E0B2`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x013B`](Elements/0x013B.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37731` → `0x14173E4F0` (property index `0x10`).
+  * Server: Client-only field 1 in the record `0x141FAC3B0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC3B0`, masks `0x40001`, client-only 1, text 3315 (every field and text is the same as in Outlook 2021). The server test `0x14098E02C` refuses event bit 4 (`0x14098E0B2`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x013C`](Elements/0x013C.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37746` → `0x14173A194`: the value 2 is written into the rule's own rows at `0x14173A1DB`, and `ModifyRecipients` is called at `0x14173A203`.
+  * Server: Client-only field 0 in the record `0x141FAC3E0`, so the element isn't skipped by the test at `0x14176BA29`–`0x14176BA47`. The action switch `0x14176BAA9` has no case for it, and the default case of `0x14176B150` (`0x14176B611`) writes nothing.
+  * Wizard: Record `0x141FAC3E0`, masks `0x40001`, client-only 0, text 3316 (every field and text is the same as in Outlook 2021). `0x14174FA94` calls `0x1417276EC` at `0x14174FBAE`, which compares each `PR_ADDRTYPE` with "Mobile", ignoring case, and adds `0xEF` at `0x14174FCDC`. The server test `0x14098E02C` refuses event bit 4 (`0x14098E0B2`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x013E`](Elements/0x013E.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37756` → `0x14173E968`: delivery time `0x14173E9BF`–`0x14173E9F4` (only when missing or "no date"), send time `0x14173EA03`.
+  * Server: Client-only field 1 in the record `0x141FAC410`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC410`, masks `0x40001`, client-only 1, text 3318 (every field and text is the same as in Outlook 2021). The server test `0x14098E02C` refuses event bit 4 (`0x14098E0B2`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x013F`](Elements/0x013F.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. Default case `0x140B37776`. The test before the loop (`0x140B37153`–`0x140B37294`, string `0x380043`) and the default case both ask the method `0x140AB26B0` whether the action may be used, and it says no for `0x13F` (`0x140AB26C9`, `0x140AB26FE`).
+  * Server: Client-only field 1 in the record `0x141FAC2C0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+* **[`0x0140`](Elements/0x0140.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. Default case `0x140B37776`. The method `0x140AB26B0` allows the action, so the case ends without an error.
+  * Server: Client-only field 0 in the record `0x141FAC440`, so the element isn't skipped by the test at `0x14176BA29`–`0x14176BA47`. The action switch `0x14176BAA9` has no case for it, and the default case of `0x14176B150` (`0x14176B611`) writes nothing.
+  * Wizard: Record `0x141FAC440`, masks `0x0`, client-only 0, text 3320 (every field and text is the same as in Outlook 2021). The mask test is `0x141748638`, called for each element on the wizard's pages (`0x141721D50`, `0x141721E79`).
+* **[`0x0141`](Elements/0x0141.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B373F0`, shared with `0x143` and `0x145`: the assertion with the tag `0x64336569`, then success.
+  * Server: Client-only field 1 in the record `0x141FAC470`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC470`, masks `0x0`, client-only 1, text 31102 (every field and text is the same as in Outlook 2021). The mask test is `0x141748638`, called for each element on the wizard's pages (`0x141721D50`, `0x141721E79`).
+* **[`0x0142`](Elements/0x0142.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B371BC` sets the stop flag, which the callers test.
+  * Server: Rebuild of a server rule `0x140988C84`: the bit `0x10` (`ST_EXIT_LEVEL`) of the state is tested at `0x140988E2A`, and the action is made with the identifier `0x142` at `0x140988E7B`.
+  * Wizard: Record `0x141FAC290`, masks `0x50001`, client-only 0, text 3321 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Question string `0x38003D` at `0x14174F2DB`, once for each save (`0x14174F2F5`), not offline (`0x14174F29F`–`0x14174F2A6`); `0x141746840` (called at `0x14174F294`) finds a client-only condition or exception together with `0x142`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0143`](Elements/0x0143.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B373F0`, shared with `0x141` and `0x145`: the assertion with the tag `0x64336569`, then success.
+  * Server: Client-only field 1 in the record `0x141FAC4A0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+* **[`0x0144`](Elements/0x0144.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B374C4`, string `0x38001A`, then the failure path.
+* **[`0x0145`](Elements/0x0145.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B373F0`, shared with `0x141` and `0x143`: the assertion with the tag `0x64336569`, then success.
+  * Server: Client-only field 1 in the record `0x141FAC320`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+* **[`0x0146`](Elements/0x0146.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B374E5`, the same case as `0x12F`, which calls `0x14173DEB0`.
+* **[`0x0147`](Elements/0x0147.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B374A3` → `0x14173C564` → "::FForwardAsAttachFg" `0x14173A910`. Same filter as `0x012E` (`0x14173BE00`, called at `0x14173C5AF`).
+  * Wizard: Record `0x141FABFC0`, masks `0x10001`, client-only 0, text 60102 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x380050` at `0x1417655C1`. `0x14174FA94` calls `0x1417276EC` at `0x14174FBAE`, which compares each `PR_ADDRTYPE` with "Mobile", ignoring case, and adds `0xEF` at `0x14174FCDC`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0148`](Elements/0x0148.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B37464` → `0x14173F758` → "::FPrintFg" `0x14173ED40`. `0x14020129C`, which calls `MSO.DLL` ordinal 56838 (`0x1402012C3`), is asked about the right `0x10` at `0x14173EEDA`, and without the right the printing is skipped with success (`0x14173EEE3`). Printing `0x14173EF46`.
+  * Server: Client-only field 1 in the record `0x141FAC1A0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC1A0`, masks `0x10001`, client-only 1, text 60104 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x380050` at `0x1417655C1`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0149`](Elements/0x0149.md).**
+  * Server: Client-only field 1 in the record `0x141FAC200`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+* **[`0x014A`](Elements/0x014A.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B3741E`: setting `0xAF` read at `0x140B3742D`. Its record `0x142443498` in the table of settings (`0x142440360`, `0x48` bytes each, `0x1403722E0`), filled at `0x14008B11E`–`0x14008B186`, has the name "Receipt Response" (`0x141FBB340`) and the default 2. Mark as read `0x140BE3D40`, then `0x14173C100`: "::FDeletePermFg" `0x14173A7A0`, `DeleteMessages` `0x14173C1C2`, partial completion (`0x40680`) turned into `0x80070005` at `0x14173C1CA`–`0x14173C1D5`. Stop flag `0x140B3745B`.
+  * Server: Client-only field 1 in the record `0x141FABF30`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FABF30`, masks `0x10001`, client-only 1, text 60106 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x380050` at `0x1417655C1`. Question string `0x380052` at `0x14177AB33` (`0x14177AB10`); `0x142` is added at `0x14174A326`–`0x14174A37B` (table `0x1421109C8`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x014C`](Elements/0x014C.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B376D4` → `0x140BE3D40` (`SetReadFlag` with 9, then with `0x68`).
+  * Server: Client-only field 1 in the record `0x141FAC230`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC230`, masks `0x10001`, client-only 1, text 60113 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x38004F` at `0x1417655BA`. Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x014F`](Elements/0x014F.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B3752A` → `0x14173F3F4` → `0x1416EE62C`, which posts the request `0x12` to the main window (`0x1416EE6B2` → `0x1400BE550`). The window procedure `0x1400BE768` passes it to `0x1400BE856`, which shows the alert (`0x1400BE881` → `0x1406DCDF0`) without reading an option. The alert for new mail, `0x1405F29F0`, calls the same function (`0x1405F2D30`) only after it has read setting `0x15B` (`0x1405F2C80`); its record `0x1424464F8` has the name "NewmailDesktopAlerts" (`0x141FC21E0`) and the default 1.
+  * Server: Client-only field 1 in the record `0x141FAC4D0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC4D0`, masks `0x10001`, client-only 1, text 3325 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0150`](Elements/0x0150.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B375CC` → `0x14173BF0C`: colour 0 `0x14173BF6D`, `PR_FLAG_ICON` `0x14173BF7E`, meeting test `0x14173BFAD`, default text string `0x1A008A` or `0x36000F` (`0x140973A78`).
+  * Server: Client-only field 1 in the record `0x141FAC0B0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+* **[`0x0151`](Elements/0x0151.md).**
+  * Server: Client-only field 1 in the record `0x141FAC0E0`. The builder `0x14176B720` asks the element's method `+0x48` at `0x14176BA29`–`0x14176BA47`, skips an element the server can't run and marks the rule as needing the client. The action switch (`0x14176BAA9`) has no case for it.
+  * Wizard: Record `0x141FAC0E0`, masks `0x10001`, client-only 1, text 3327 (every field and text is the same as in Outlook 2021). Templates `0x14177820C`. Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0152`](Elements/0x0152.md).**
+  * Running: Action function `0x140B370F0`, table `0x140B37808`. `0x140B3756C` → `0x14173C09C` (Keywords marked for removal at `0x14173C0E9`; associated item `0x14173E690`).
+  * Wizard: Record `0x141FAC140`, masks `0x50001`, client-only 0, text 3308 (every field and text is the same as in Outlook 2021). Version question `0x1417654DC`, called by the definition's method `0x14177A7A0` (`0x14177A7FD`) when the box is ticked (`0x14174A298`); string `0x390031` when the server can run the rule (`0x1417655AC`), `0x390032` when it can't (`0x1417655B3`). Warning string `0x380066` at `0x14175626E` (`0x1417560A0`), shown when the server test `0x14098E02C` fails and the wizard's field `+0x10C4` is 0; `0x14176622D` sets the field, and the callers pass 1 when the rules object's state is `0x10` (`0x141723264`, `0x14174D474`).
+* **[`0x0190`](Elements/0x0190.md).**
+  * Running: Condition switch `0x14098D4F0`. `0x14098DA4B` → `0x14098C480`: event 1 matches the run modes 0 and 4, event 4 the run modes 2 and 4. Mode 0 is a received message and mode 2 a sent one.
+  * Server: `0x140B9EDBC` (called by the upload at `0x14176EA5C`) answers yes for a stamp above `0x140000` (`0x140B9EDCE`–`0x140B9EDD3`), for a flag `0x1` in the event parameter (`0x140B9EDD5`–`0x140B9EDDC` → `0x14098C4CC`) and for a rule that the test `0x14098E02C` says can run on the server (`0x140B9EDEC`).
+  * Wizard: Templates and blank rules `0x14177820C` (blank rules `0x4E32` and `0x4E2F`, events 1 at `0x141778DF7` and 4 at `0x141778EE8`); choice to event `0x141739186`–`0x1417391B9`; question string `0x380038` at `0x141739202`.
+* **[AccountParameter](Parameters/AccountParameter.md).**
+  * Wizard: Edit `0x141742710`, dialog 2333; accounts from the account manager with the GUID at `0x141D17970` (`0x1417427A6`); properties `0x0002001F` at `0x14174285A` and `0x00030003` at `0x1417428B8`; the name is stored at `0x1417429DC` and the account number at `0x1417429FA`.
+* **[AddressBookParameter](Parameters/AddressBookParameter.md).**
+  * Wizard: Edit `0x141727D40`, dialog 2998; list filled at `0x141728DE8`, stored at `0x141727B38`.
+* **[AddressParameter](Parameters/AddressParameter.md).**
+  * Wizard: Edit `0x141727EE0`; box `0x1417280C0`–`0x14172812D` (strings `0xE75D` "From" for `0xCB`, `0xD6`, `0xD8` and `0x1F7`, and `0xE75C` "To"); `0x141728378`: public group question string `0x410003` at `0x1417286C7`, No (7) keeps the groups (`0x1417286E2`); contact group question string `0x370077` at `0x1417287D2`, answer 6 (Yes) at `0x1417288FF`, clearing `0x140A11F3C`. Description `0x141727890`: limit 10 at `0x1417278F0`, "[...]" `0x14211DD28`.
+* **[AlertParameter](Parameters/AlertParameter.md).**
+  * Wizard: Dialogs 2302, 2334 and 2335 in `OUTLLIBR.DLL` have the same controls and texts as Outlook 2021's. The record of `0x00F3` has its shown field 0, and the definition's method `0x14177AA50` hides it.
+* **[ApplicationParameter](Parameters/ApplicationParameter.md).**
+  * Wizard: Edit `0x14172F0C0`; filter string `0x1A0056` at `0x14172F0C4`, title `0x180068` at `0x14172F0CC`, dialog and storing of the whole path `0x14172F1C4`.
+* **[CategoryParameter](Parameters/CategoryParameter.md).**
+  * Wizard: Edit `0x14172A530`, prompt string `0x3702BD` at `0x14172A59C`; the ticked categories are joined by `0x14166481C` with ";" only when the dialog answers 1 (`0x14172A5CB`); description `0x14172A360`, string `0xE716`.
+* **[EventParameter](Parameters/EventParameter.md).**
+  * Wizard: Templates and blank rules `0x14177820C` (blank rules `0x4E32` and `0x4E2F`, events 1 at `0x141778DF7` and 4 at `0x141778EE8`); choice to event `0x141739186`–`0x1417391B9`; question string `0x380038` at `0x141739202`.
+* **[FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md).**
+  * Wizard: Dialog 2337 (the same as Outlook 2021's), shown from `0x14103D310`; filled at `0x14103D470`: texts `0x1A0088`–`0x1A0091`, or `0x36000D`–`0x360016` in the other branch, the third being the one kept (`0x14103D586`); "For:" table `0x142554E50` (values 1, 2, 3, 4, 7 and 10). OK `0x14103D750` uses the kept text when the box is empty (`0x14103D7DB`–`0x14103D7F9`).
+* **[FolderParameter](Parameters/FolderParameter.md).**
+  * Wizard: Edit `0x141730780` → `0x1417308EC`, title string `0x180055` at `0x141730A8B`; `PR_ACCESS` (`0x0FF40003`) bit `0x10` at `0x141730B65` (string `0x380033` at `0x141730F22`); read-only `0x141730BBD` (`0x39007F`); special `0x141730C14` (`0x1F0036`); work data `0x141730C73`–`0x141730CB9`; Unicode `0x141730E28`–`0x141730E90` (`0x39003C`). SecondaryStore: `0x140987110` compares the entry IDs of the two stores with `CompareEntryIDs` (`0x1409871E8`), and the answer is stored at `0x140986823`. The answer is 0 when the rules' store has no saved entry ID (`0x14098716E`). The work data check: `0x142458C47` is set at `0x1401103AE` when Windows Information Protection is on for Outlook (`0x140110274`) together with the gate "Microsoft.Office.Outlook.EDP.CopyMove" or the registry override `EnableWIP`. `0x141641CA8` then gets the identity of the rules' store and of the folder with `HrCreateEDPIdentity` and asks Windows through `0x141AC00F4`. A "no" ends the dialog without storing a folder and logs `Edp_OutllibEvtClientSideRuleCreationFailedEdpCheck` (`0x1417306DC`).
+* **[FormTypeParameter](Parameters/FormTypeParameter.md).**
+  * Wizard: Editor `0x14174FD94` (title string 60000 at `0x1417501F2`, `SelectMultipleForms` `0x141750235`; question string `0x380050` at `0x14175025C`). The parameter of `0x00F4` has the kind `0x28`; the factory `0x14098C52C` gives it the method table `0x141F43028` (`0x14098CE2B`), whose edit method (`+0x28`) is `0x140495B10`, which only returns `0x80004001` ("not implemented"). The editor returns that code at `0x141750045`–`0x14175004F`, and `0x141753EC4` leaves the parameter as it was. The finish test `0x141755ED0` refuses a rule with a missing value (string `0x380030`).
+* **[ImportanceParameter](Parameters/ImportanceParameter.md).**
+  * Wizard: Edit `0x141737090`, dialog 2312, label string `0x2E0137` ("&Specify the importance to set:") set at `0x14173723C` for an action.
+* **[MessageParameter](Parameters/MessageParameter.md).**
+  * Wizard: Edit `0x14173FAD0`, dialog 2313 (the same as Outlook 2021's).
+* **[ProfileStampParameter](Parameters/ProfileStampParameter.md).**
+  * Wizard: Table `0x142111930`, tested by `0x14176443C` at `0x14174A2EE`; folder and `Mobile` recipient tests `0x14174FA94`; the value is this computer's ID (`0x14248B0B0`), written into the new parameter at `0x14174FD66`–`0x14174FD72`. Removal `0x14174FC08`–`0x14174FC5C` (`0x141748888` takes the element away when no element of the table is left).
+* **[ScriptParameter](Parameters/ScriptParameter.md).**
+  * Wizard: Edit `0x141739CD0`, dialog 3001; list `0x141739E18`, copy `0x141739A3C`; both strings cleared when the list is empty (`0x141739DA5`–`0x141739DB8`).
+* **[SendersListParameter](Parameters/SendersListParameter.md).**
+  * Wizard: Records `0x141FACA70` (`0x00EB`) and `0x00EC` have the masks `0x0` and the text "(none)". `OUTLLIBR.DLL` has none of the strings "Junk Senders", "Adult Content Senders" and "Exception List", and no dialogs 23000 to 23002.
+* **[SensitivityParameter](Parameters/SensitivityParameter.md).**
+  * Wizard: Edit `0x141769230`, dialog 2314 (the same as Outlook 2021's).
+* **[ServerReplyParameter](Parameters/ServerReplyParameter.md).**
+  * Wizard: Edit `0x1417452D0` → `0x141745590`; new message `0x141744F80` (`CreateMessage` with `0x48`, associated, `0x141744FF9`; class at `0x1421107F8`); editing `0x1417457D0`; subject `0x141745697`–`0x1417456C5` or string `0x1A019C` at `0x1417456D7`; an abandoned new message (`0x80004004`, `0x14174570A`) goes to the deletion and clearing at `0x141745716`, an abandoned existing one (`0x141745712`) doesn't, and any other error does.
+* **[SizeParameter](Parameters/SizeParameter.md).**
+  * Wizard: Edit `0x1417699B0`, dialog 2315; `EM_LIMITTEXT` with 6 at `0x141769AF0` and `0x141769B4D`; limits `0x141769910` → `0x141764F84` (999,999, string `0x380068`); empty box string `0x7618` (`0x141CA7C0F`).
+* **[SoundParameter](Parameters/SoundParameter.md).**
+  * Wizard: Edit `0x1417242A0`; filter string `0x1A0055`, title `0x180069` (`0x141724316`), storing of the whole path `0x141724332`.
+* **[StringParameter](Parameters/StringParameter.md).**
+  * Wizard: `0x00F5` editor `0x141750478` (`0x1417505C6`); question string `0x160044` in `0x14176529C`, called at `0x1417505CF`. The question is skipped when setting `0x1E0` is already on (`0x1417652C6`), by a policy (`0x1417652D3`) or because it was dismissed for good (`0x1417652E1`).
+* **[TemplateParameter](Parameters/TemplateParameter.md).**
+  * Wizard: Edit `0x141779080`, title string `0x18006A`; path stored at `0x141779187`, folder global `0x14247B588` set at `0x1417791B3`–`0x1417791F0` (cut at the last "\").
+* **[TimeParameter](Parameters/TimeParameter.md).**
+  * Wizard: Edit `0x141779860`, dialog 2318; times `0x141779928`–`0x14177995A` (23:59 for After, 0:00 for Before); refusal string `0x38004C` at `0x141779C4A`–`0x141779CB2`; a date that isn't valid gives "Enter a valid date." (`0x380034`, `0x141779D00`).
+* **[WordParameter](Parameters/WordParameter.md).**
+  * Wizard: Editor `0x141750478`, dialog 2331; question string `0x38004E` at `0x141750641`; comparison and raise `0x140BE61F8`.
+
+**Uploading** ([Server rules §2](ServerRules.md#2-uploading-rules)). Neither way of writing has a second try.
+
+* The batch way (`0x14176E530`) writes a list of rows with `0x1417492DC` at most twice, once to remove every rule (`0x14176E8E6`) and once for the changes (`0x14176F42F`). A failure of the first ends the upload. The result of the second isn't tested. Outlook then prepares the table again, and a failure of that ends the upload (`0x14176F452`–`0x14176F45D`). It reads the table back (`0x14176F485`) and turns off each rule that has a ServerRuleId and isn't there (`0x14176F506`–`0x14176F5A8`).
+* The older way (`0x14176F6B0`, `HrUpdateServerRulesWithOriginalLogic`, called at `0x14176E59B`) is used only when feature `0x1000003E` is off (`0x14176E57A`). That feature is always on ([§14.2](#142-the-clientrules-message)), so this build never uses it. It writes rule by rule (`0x14176FA1B`), turns off each rule whose write fails (`0x14176FAF2`–`0x14176FAF5`) and goes on with the next.
+* Both then show string `0x380041` (`0x14176F677`, `0x14176FBE9`), or return `0x8007000E` when the caller asked for no message (`0x14176F661`, `0x14176FBC5`).
+* **Edited rules.** Every rule starts with the state `9` (`0x14098A5AF`). Bit `0x4` marks a rule that was edited: Modify (`0x14174D50E`), Rename (`0x14174E98F`), the check box (`0x14174ED32`), the commands that change one action (`0x14174CBB0`) and editing a value in the description box (`0x141753EED`). In the batch way, a rule with a server copy and without the bit gets only its new order and refreshed provider data (`0x14176F1D9` → `0x14176DD58`).
+* **Timestamps.** A rule with a server copy and without the bit keeps the timestamp that the caller passed in (`0x14176F1D4`–`0x14176F210` → `0x14176DD58`). A rule built whole gets the current time (`0x14176F23E`). After the upload, Outlook takes the newest timestamp of the rows it has read back (`0x14176C794`, called at `0x14176F4D4`) and gives it to its caller in place of its own (`0x14176F4EC`). The value `0x5AE980E0` means none (`0x14176F4E1`).
+
+**Change gates.** The function that asks a gate is still there (`0x141213468`), but the rules code no longer calls it.
+
+| Gate in Outlook 2021 | What it switches | Outlook 2024 |
+|---|---|---|
+| `0x3956E2` | The current time only for a rule built whole | Removed: the number isn't in the file, and the newer behaviour always runs |
+| `0x3DCB0C` | The newest timestamp read back goes to the caller | Removed in the same way |
+| `0x4DE948` | How the work identity of a store is found | Removed in the same way (`0x141641CA8`, `0x141641B40`) |
+| `0x39728D` | The ServerRuleId repair | Not asked: the number is only passed to a call that records the use (`0x14176EB6D`–`0x14176EB80`) |
+| `0x30A93D` | The time zone of "received in a specific date span" | Still asked, as `Microsoft.Office.Outlook.Ripcord.OfficeMain.3189053` (`0x14173BA70`) |
+| `372564` | Unsafe actions | Still asked (`0x140AB2732`) |
+
+**Deferred action messages** ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `0x140AF1FE0` tests that the message's data is longer than one byte (`0x140AF218A`–`0x140AF218D`), reads the rule from it (`0x140AF2298`), accepts versions 1000000 to `0x140000` (`0x140AF22A5`–`0x140AF22B8`) and runs that rule alone (`0x140AF23B1` → `0x14172949C`). When the run has turned the copy off, Outlook turns off the stored rule with the same ServerRuleId and marks it as having an error (`0x140AF23CF`–`0x140AF23EB` → `0x141746F68`, state written at `0x141746FB5`). Data of one byte, or a rule of another version, runs the stored rules once for each delivered message (`0x140AF2408`–`0x140AF247F` → `0x14098E0C0`; `0x140AF2472` stops a second run).
+
+**Reading server rules back** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). `0x140987378` goes through every row.
+
+* **Which rules.** `PR_RULE_PROVIDER` (`0x6681001E`) must start with `RuleOrganizer`, in the same case (`0x1409873CD`–`0x14098744A`, compared with `memcmp` at `0x140987443`), and the row must have at least 16 bytes of `PR_RULE_PROVIDER_DATA` (`0x66840102`) (`0x14098748A`–`0x1409874A0`). A first u32 of `1` goes to the rebuild from a server rule (`0x140988C84`, called at `0x1409874B8`). Any other value is read as a rule (`0x14176C840`, called at `0x14098757D`). The matching of server rules in an upload is another function (`0x140A7353C`), and it ignores case (`0x140A73661`).
+* **Net Folders.** A rule named exactly `#NET FOLDERS#` is passed over, and its server rule is removed (compared at `0x14098747B` as Unicode or `0x140987563` as 8-bit text, removed at `0x14098752B`–`0x14098753E` → `0x141749378`). Outlook reports an assertion when it isn't the first row (tags `0x64336575` and `0x64336576`).
+
+**Running** ([Running](Running.md)).
+
+* **When the body is read.** As in Outlook 2021, for `0x00CE`, `0x00CF`, `0x014F`, `0x01FA` and `0x01FB` (`0x14088CD61`–`0x14088CD85`).
+* **A move or copy that times out** is tried again later as a `DeferredCopyAction` (`0x140855058`, `0x14173A4D3`).
+* **Work content.** The two messages for a refused move or copy are at `0x140B372D1` and `0x140B3738E`.
+* **Actions without a handler** ([Running §5](Running.md#5-errors)). Before it runs any action, Outlook asks of each whether it may be used (`0x140B37153`–`0x140B37178`), and the default case asks again (`0x140B37776`–`0x140B3778B`). `0x140AB26B0` answers. `0x013F` is refused (`0x140AB26C9` → `0x140AB26FE`) and gets string `0x380043` (`0x140B3727D`). `0x0149` and `0x014B` are refused unless the change gate `372564` is on (`0x140AB2732`) or the registry value `EnableUnsafeClientMailRules` allows them (`0x140AB2749`). `0x0141`, `0x0143` and `0x0145` share a case that does nothing (`0x140B373F0`), and `0x0140` goes to the default case, which allows it and does nothing.
+* **Diagnostic events for unsafe actions.** `0x140AD8020` tests for `0x013F`, `0x0149` and `0x014B`. Outlook logs `Outllib_LoadUnsafeRuleAction` (`0x4FBC`, `0x1417465B8`, called at `0x14098A443`) when a rule with one is loaded, `Outllib_SaveUnsafeRuleAction` (`0x4FBB`, `0x141746638`, called at `0x140989F7B`) when it is saved, `Outllib_EditUnsafeRuleAction` (`0x4FBD`, `0x14174F820`, called at `0x14174FB13`) when its value is edited, and `Outllib_ExecuteUnsafeRuleAction` (`0x4FBA`, `0x141729408`) when it runs, saying whether it was refused (`0x140B37278`) or allowed (`0x140B372A8`).
+* **Domain names** ([Running §3](Running.md#3-condition-tests)). The address comparison converts international names (`0x1405F1DA0` → `0x1401B9E08` → `0x1401B9FE4` → `0x141ABDF04`, which loads `IdnToAscii` and `IdnToUnicode` at `0x141ABDFF4`) and compares the results (`0x1405F1E84`).
+
+**The wizard and its dialogs** ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
+
+* **Templates** (`0x14177820C`, called at `0x141738DA8`; events of the blank rules `0x141778DF7` and `0x141778EE8`). The elements and texts of all eight are Outlook 2021's.
+* **InfoPath form value.** The parameter kind `0x28` of `0x00F4` gets the class with the method table `0x141F43028` (`0x14098CD98`–`0x14098CE32`), whose editor (slot `+0x28`, `0x140495B10`) returns `E_NOTIMPL`. The caller leaves the parameter as it was (`0x141750045`–`0x14175004F`), and Finish refuses the rule (`0x141755ED0`, string `0x380030` at `0x141755F1F`).
+* **Questions and warnings.** The two blocks of rule texts (99 strings from `0x380000` and 103 from `0x390000`) are the same as Outlook 2021's. The RSS question (`0x14176529C`, string `0x160044`) has the same five callers, and the warning about client-only rules (`0x1417560A0`) the same three. Finish's tests are at `0x141755ED0`, the version questions at `0x1417654DC`, and the question for several words or phrases at `0x141750641`.
+* **Folders with work content.** The test in the dialog that chooses a folder (`0x1417308EC`) is at `0x141730C73`–`0x141730CB9`. The function that asks Windows (`0x141AC048C`) calls `Mso30Win32Client.dll` ordinal 13488 (`0x141AC0658`). The Office libraries' ordinals were renumbered in Outlook 2024.
+* **Rules with work content.** The Rules and Alerts window checks each client-only rule with `0x012C` or `0x0139` (`0x141748668`, called at `0x14174C6EA`; string `0x2E00CC` at `0x14174C78F`).
+
+**Flags bits `0x01` and `0x02`** ([Rules §5.2](Rules.md#52-rule-flags)). Outlook 2024 doesn't set them. The constructor clears Flags (`0x14098A5C1`). They are read from the file (`0x140989D57`–`0x140989D61`) and from the server's copy (`0x140988ECA`), and copied between rules (`0x14098ABB5`). All Flags are cleared when a rule with either bit is edited (`0x14174D524`–`0x14174D52D`) or a rule is copied (`0x14174D2E4`).
+
+**Element order** ([Rules §5.4](Rules.md#54-element-order)). Each rule is read into a temporary rule in the order of the file (`0x14098953D`, elements added at the end at `0x14098B51C`) and then copied (`0x14098957F` → `0x14098AA88`). The copy puts each element before the first one whose definition has a higher number (`0x14098AB70` → `0x14098B240` → `0x14098BEF4`, comparison `0x14098BF25`–`0x14098BF33`). The rules in the `ClientRules` message go through the same code.
+
+**Outlook bugs** ([Outlook bugs](OutlookBugs.md)). What Outlook 2024's code shows for each bug whose section mentions it.
+
+* **§4.** Element list `0x14098B3B0`: a slot with no element (`0x14098B898`–`0x14098B89B`) writes a zero word at `0x14098B9B3`–`0x14098B9D9`. The reader compares the tag with `0xFFFF` only, at `0x14098B489`–`0x14098B493`. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§5.** `0x14173EC08` converts the time first, unless an Office setting is on ([§14.5](#145-running-client-rules)).
+* **§6.** The builder `0x14176B720`.
+* **§7.** `0x140AF23B1`; older data `0x140AF2193` and `0x140AF2408`–`0x140AF247F`. New mail: the bit is tested at `0x140548014`, and the run is `0x140548038` → `0x14098DF94` → `0x14098A67C` → `0x14098E0C0` (`0x14098A9A2`).
+* **§8.** Type test `0x141733E6F`–`0x141733E92` (types 2, 3, `0xB`, `0x1F` and `0x40`) after the multi-value bit is cleared. Type `0x1003` takes the default case (`0x141734AA9`–`0x141734C13`), and the list is turned off at `0x141734C3C`–`0x141734C43`. Add to List `0x141735640` has no case for it (`0x14173571B`–`0x141735740`).
+* **§9 and §37.** `0x013F` goes to the default case `0x140B37776`, where the test of allowed actions refuses it.
+* **§10.** `0x140A75DD5`–`0x140A75EB0`.
+* **§12.** Modify passes 1 (`0x14174D474`), kept at wizard field `+0xFD8` and tested at `0x141766509`. The choice: `0x141738D7B`–`0x141738D8D`.
+* **§13.** `0x14098748A`–`0x1409874A0`; provider test `0x1409873CD`–`0x14098744A`.
+* **§16.** The loader calls `ScRelocPropsEx` with the size of the converted block (`0x140A112DE`), and with the start of the block moved by 8 bytes for each property (`0x140A112C3`–`0x140A112C7`). The result is tested at `0x140A112E7`. In `OLMAPI32.DLL`, `ScRelocPropsEx` is `0x180169DC0`: the array's size `0x180169E00`, offset tests `0x180169D00` and `0x18016A028`, length test `0x180169D8C`, string tests `0x180169F5C` and `0x1805B56B8`. The converter (`0x1406CBA60`) also refuses a list of values that starts inside the array of properties (`0x1406CBC03`). New in Outlook 2024, it refuses a list whose count would overflow a 32-bit size, with the same error. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§17.** `OLMAPI32.DLL`: type 0 goes to the error `0x80070057` (`0x180169F00`–`0x180169F20` → `0x1802008A4`–`0x1802008CD`), and types 1 to 8 pass there. `ScDupPropset` (`0x180054B10`), called at `0x140A11795` and tested at `0x140A1179B`, counts the values with `0x180056790`, where a value of type 1 gives `0x80070057` (`0x18005682A` → `0x1800569AB`) unless its property number is 0. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§18.** `0x1405B120E`–`0x1405B1212`, `0x1405B1230`.
+* **§20.** `0x141732C9F`–`0x141732CAE` (empty box), `0x141732CC2` (`_wtoi`), `0x141732CCC`–`0x141732D02` (string `0x380035`).
+* **§21.** `0x141735F10`: string `0x380037` at `0x141735F57`; on Yes `0x141735F6F`–`0x141735F7E` calls the routine that picking a field uses (`0x1417349F8`), and doesn't close the dialog.
+* **§22.** As for §12.
+* **§23.** Version table `0x1420171D8` (first entry 970102); export `0x14174D5E0`.
+* **§24.** Element made without a parameter at `0x140BFFDE2`–`0x140BFFE53`. The upload calls `0x1417704F4`, which reads the number of entries without a test for a missing list (`0x141770523`).
+* **§25, §26, §34, §35.** `OUTLOOK.EXE` has no string with ".rwz".
+* **§27.** Export `0x14174D5E0`: string `0x380067` at `0x14174D8B3`, failed write `0x14174D9A3`–`0x14174D9F3`. Import's error handler `0x141CE5524`: the three errors `0x80030104`, `0x8007000E` and `0x8004010F` (`0x141CE553F`–`0x141CE5565`), string `0x380040` at `0x141CE557A`.
+* **§28.** The write `0x14176F42F` → `0x1417492DC`, the next step `0x14176F452`, reading back `0x14176F485`, turning off `0x14176F506`–`0x14176F5A8`. Neither upload function turns a rule on.
+* **§29.** Reader `0x140A2C088`; run `0x14172B9C0` (called at `0x140A2C35C` and `0x140A2C4B6`), deletion `0x140A2C0F2`–`0x140A2C1AE`, network errors `0x140A2C29B`–`0x140A2C2C7`.
+* **§30.** Loop `0x140987378`: result `0x00040380` is kept and the loop goes on (`0x1409874C7`–`0x1409874CE`), an error ends it (`0x1409874C1`). Message string `0x380049` at `0x140B78493`.
+* **§32.** `0x14098E553` calls `0x140A5D868` and doesn't test its result; `SaveChanges` `0x140A5DA59` is tried again only for `0x80040109` (`0x140A5DA6F`, second call `0x140A5DB54`).
+* **§33.** `0x141734826`–`0x141734836` and `0x14173484A`–`0x14173485B`.
+* **§36.** String `0x380066`.
+* **§38.** The two forms of the name (`0x141D48EE0`, `0x14211E528`) are only compared with.
+* **§39.** Records of `0x00EB` and `0x00EC`.
+* **§40.** `0x14176D508`.
+* **§41.** `CONTAB32.DLL` `0x180017844`: tests `0x180017970`–`0x18001797F`, type test of the address type alone `0x180017985`; the conversion `0x18001BEF0` reads the text without a test.
+* **§42.** In the export mode the rule's own version is passed over: `0x140989933`–`0x140989937`. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§43.** `0x140989741`–`0x14098977E` → `0x1417466B8`, for the count `0x14098965C`–`0x140989697`. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§44.** `0x140B2D0D5`–`0x140B2D0DC`. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§45.** `0x14098950C`–`0x140989522` (at least 970102), `0x140989937`–`0x140989944` takes the rule's version, `0x141731E2C`–`0x141731E3C` reads the field from 970102. Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+* **§46.** The record of `0x0145` gives parameter kind 0, which takes the default case of the parameter factory `0x14098C52C` (`0x14098CCF2`). Seen by running it too ([§14.9](#149-running-its-load-and-save-functions)).
+
+**Not settled.**
+
+* Which messages the Exchange store marks with the message flag `0x10000` (§7).
+* Which step clears AlignPad for an ANSI string.
+* Which values `CONTAB32.DLL` gets for a contact that is gone (§41).
+* Whether anything catches an access violation from a missing list of people (§24).
+* What sets the Flags bits `0x01` and `0x02`.
+* How the change gates and Windows Information Protection are set on a user's computer.
+
+### 14.11 The same addresses in build 21222
+
+Where the code of §14.1 to §14.8 is in `OUTLOOK.EXE` 16.0.17932.21222. Most of it moved in blocks. An address was found again by matching the function with Outlook 2021's, or by moving it as far as a matched neighbour and checking that the instruction there does the same.
+
+| Section | 16.0.17932.21140 | 16.0.17932.21222 | What |
+|---|---|---|---|
+| §14.1 | `0x142016258` | `0x1420171D8` | Version table |
+| §14.1 | `0x140B2C6F0` | `0x140B2D030` | Header loader |
+| §14.1 | `0x140B2CAD4`, `0x140B2CB29` | `0x140B2D414`, `0x140B2D469` | The Inbox Assistant bytes kept as `0` or `1` |
+| §14.1 | `0x140B2CBCA` | `0x140B2D50A` | The footer's Unknown as a byte |
+| §14.1 | `0x140B2D154` | `0x140B2DA94` | TemplateDirectory's limit of `0x104` characters |
+| §14.1 | `0x141747528` | `0x141747C78` | Saver |
+| §14.1 | `0x1417463A8` | `0x141746AF8` | Copy routine |
+| §14.1 | `0x14098A3E4` | `0x1409898D4` | Rule serializer |
+| §14.1 | `0x14098BEC0` | `0x14098B3B0` | Element list |
+| §14.1 | `0x140989F78` | `0x140989468` | Rule list |
+| §14.1 | `0x1417469A8` | `0x1417470F8` | Save routine |
+| §14.1 | `0x14174CE90` | `0x14174D5E0` | Export Rules |
+| §14.1 | `0x14174823C` | `0x14174898C` | Upgrade routine |
+| §14.1 | `0x141764CE0`, `0x141764D2C` | `0x141765430`, `0x14176547C` | Prompt for rules below 1000000, and its message `0x390030` |
+| §14.1 | `0x140487C40`, `0x140487C80` | `0x140487B90`, `0x140487BD0` | New-profile constructor, and the Inbox Assistant bytes |
+| §14.1 | `0x14098B790` | `0x14098AC80` | Element reader |
+| §14.1 | `0x14098B819` | `0x14098AD09` | `0x00EA` read as `0x00EB` |
+| §14.1 | `0x14098BB81` | `0x14098B071` | At most one parameter at 970812 |
+| §14.1 | `0x14098BBC8` | `0x14098B0B8` | Error `0x00380069` |
+| §14.1 | `0x14098B0BF` | `0x14098A5AF` | A new rule's state `9` |
+| §14.1 | `0x14098A320` | `0x140989810` | A new rule's first two elements |
+| §14.2 | `0x140B78230` | `0x140B78640` | Both-features helper (still seven callers) |
+| §14.2 | `0x1403D9030` | `0x1403D8F70` | Store load |
+| §14.2 | `0x1403D935E` | `0x1403D929E` | Its call of the helper |
+| §14.2 | `0x1403D9372`, `0x1403D940C` | `0x1403D92B2`, `0x1403D934C` | `MAPI_E_NOT_FOUND`, and flag `0x20` added |
+| §14.2 | `0x14176DE2A` | `0x14176E57A` | The server write asks `0x1000003E` alone |
+| §14.2 | `0x1403D9910` | `0x1403D9850` | Search for the rules message |
+| §14.2 | `0x1403D94C4` | `0x1403D9404` | Routine that creates the message |
+| §14.2 | `0x1403D9C0C` | `0x1403D9B4C` | The comparison's caller |
+| §14.2 | `0x140B77F98` | `0x140B783A8` | "Server wins" |
+| §14.3 | `0x141FAA450`, `0x141FAB7A0` | `0x141FAB900`, `0x141FACC50` | First and last definition record |
+| §14.3 | `0x141DC6A38` | `0x141DC7A08` | Definition vtable |
+| §14.3 | `0x14177A300` | `0x14177AA50` | Hide test |
+| §14.3 | `0x14177A2E0` | `0x14177AA30` | "Any RSS feed" |
+| §14.3 | `0x140AB1D50` | `0x140AB26B0` | "May this element be used" |
+| §14.3 | `0x140AD76C0` | `0x140AD8020` | Unsafe elements |
+| §14.3 | `0x14177A3C0` | `0x14177AB10` | The `0x014A` check |
+| §14.3 | `0x14177ADC0` | `0x14177B510` | "Version needed" |
+| §14.3 | `0x14177A320` | `0x14177AA70` | "Available" |
+| §14.3 | `0x14177A148` | `0x14177A898` | Its test for `0x0137` |
+| §14.3 | `0x1401B9970`, `0x1401B9A46` | `0x1401B4650`, `0x1401B4726` | The function that asks for the interface, and where it uses the GUID |
+| §14.3 | `0x14098D03C`, `0x14098D05F` | `0x14098C52C`, `0x14098C54F` | Parameter factory, and its tree |
+| §14.3 | `0x141742460` | `0x141742BB0` | Retention-policy class |
+| §14.3 | `0x1416B5FE0` | `0x1416B6740` | Its policy lookup |
+| §14.3 | `0x140A10D90` | `0x141736820` | List of document properties |
+| §14.3 | `0x141731280` | `0x1417319D0` | One document property |
+| §14.3 | `0x141735870`, `0x1417330C0` | `0x141735FC0`, `0x141733810` | Dialog functions for document properties |
+| §14.3 | `0x14172E514` | `0x14172EC64` | The wizard's element list |
+| §14.3 | `0x141744303`, `0x14174BD6F`, `0x14174E555`, `0x14174ED3C` | `0x141744A53`, `0x14174C4BF`, `0x14174ECA5`, `0x14174F48C` | Tests of state `0x10` |
+| §14.4 | `0x14176AFD0` | `0x14176B720` | Builder |
+| §14.4 | `0x140988910` | `0x140987E00` | Read-back |
+| §14.4 | `0x140989794` | `0x140988C84` | Rebuild from a server rule |
+| §14.4 | `0x140A71CDC` | `0x140A7353C` | Match |
+| §14.4 | `0x141748760` | `0x141748EB0` | Provider data |
+| §14.4 | `0x14174CDB3`, `0x14174DED8` | `0x14174D503`, `0x14174E628` | Flags cleared on edit (control `0x3025`) |
+| §14.4 | `0x14211E918` | `0x14211F8F0` | `ExchangeMailboxRules14` |
+| §14.4 | `0x14211C568`, `0x14211C580` | `0x14211D538`, `0x14211D550` | The two TDX names |
+| §14.4 | `0x141D1D850` | `0x141D1E8D0` | Class name in the server form of `0x00DC` |
+| §14.4 | `0x14031F830` | `0x14031F770` | Timestamp comparison |
+| §14.4 | `0x140278B18`, `0x140278CE4` | `0x1402737F8`, `0x1402739C4` | Read pass |
+| §14.4 | `0x14031F89F`, `0x14031F921` | `0x14031F7DF`, `0x14031F861` | The inlined test of rules that could go to the server |
+| §14.4 | `0x14031F9C4` | `0x14031F904` | Trace tag `0x6F787077` |
+| §14.4 | `0x1417429A8` | `0x1417430F8` | Prompt |
+| §14.4 | `0x14176DDE0` | `0x14176E530` | Server write |
+| §14.4 | `0x14176DE79`, `0x14176E341` | `0x14176E5C9`, `0x14176EA91` | Bits `0x20` and `0x40` |
+| §14.4 | `0x14176E5F4`, `0x14176E70D` | `0x14176ED44`, `0x14176EE5D` | Rules being removed, and the failure tag `0x1055419` |
+| §14.4 | `0x14176E6AD` | `0x14176EDFD` | The repair's failure tag `0x23698389` |
+| §14.4 | `0x141748574` | `0x141748CC4` | Diagnostic event `0x4FB6` |
+| §14.4 | `0x14176E40A`, `0x14176E415` | `0x14176EB5A`, `0x14176EB65` | The repair's two conditions |
+| §14.4 | `0x14090DA50` | `0x14090C6C0` | Call that records the setting's use |
+| §14.4 | `0x142110AB8` | `0x142111B18` | Name "Rules conflict server bug fix" |
+| §14.4 | `0x14176E46E`, `0x14176E4E0` | `0x14176EBBE`, `0x14176EC30` | The inlined allocator |
+| §14.4 | `0x14176E510` | `0x14176EC60` | State bit `0x1` set |
+| §14.5 | `0x14098E032` | `0x14098D522` | Condition switch |
+| §14.5 | `0x140B36857` | `0x140B37197` | Action switch |
+| §14.5 | `0x140B36D13` | `0x140B37653` | "Start *application*" |
+| §14.5 | `0x140B36D3B`, `0x14173F0A8` | `0x140B3767B`, `0x14173F7F8` | "Run *a script*" and its handler |
+| §14.5 | `0x140B36D71` | `0x140B376B1` | Error `0x1E025C` |
+| §14.5 | `0x140B36E26` | `0x140B37766` | `0x0153` |
+| §14.5 | `0x140B36E36` | `0x140B37776` | Default case |
+| §14.5 | `0x14098EBD0` | `0x14098E0C0` | Run entry (still four callers) |
+| §14.5 | `0x14069F460` | `0x1406A0770` | Mode `2`, sent message |
+| §14.5 | `0x14092DD7A` | `0x140863826` | Mode `4`, folder run |
+| §14.5 | `0x14098B490` | `0x14098A980` | Mode `0`, new mail |
+| §14.5 | `0x140AF1AA8`, `0x140AF1AB1` | `0x140AF2408`, `0x140AF2411` | Modes `0` and `4`, deferred action messages |
+| §14.5 | `0x14098DBDC` | `0x14098D0CC` | Run |
+| §14.5 | `0x14098DD5F` | `0x14098D24F` | "Newer than `0x140000`, or state bit `0x20`/`0x40`" |
+| §14.5 | `0x14098DD08` | `0x14098D1F8` | Message `0x370062` |
+| §14.5 | `0x140B367B0` | `0x140B370F0` | Action loop |
+| §14.5 | `0x140B36F68`, `0x140B3680E` | `0x140B378A8`, `0x140B3714E` | Event `0x4FB9`, and its call |
+| §14.5 | `0x14098CF90` | `0x14098C480` | Event test |
+| §14.5 | `0x140B366CC` | `0x140B3700C` | RunError |
+| §14.5 | `0x141728D4C` | `0x14172949C` | Retest |
+| §14.5 | `0x140AF1680` | `0x140AF1FE0` | Deferred action handler |
+| §14.5 | `0x140A27B88` | `0x140A2BD08` | `HrCleanupDAM` |
+| §14.5 | `0x140AE3764` | `0x140AE40C4` | Tests for words |
+| §14.5 | `0x14173AA98` | `0x14173B1E8` | Tests for accounts |
+| §14.5 | `0x14173C4B0` | `0x14173CC00` | Tests of the address book |
+| §14.5 | `0x14173AA2D` | `0x14173B17D` | Alert E-mail, `PR_TRANSPORT_MESSAGE_HEADERS` (`0x007D001F`) |
+| §14.5 | `0x14173D338` | `0x14173DA88` | `0x00E4` |
+| §14.5 | `0x14173CE48` | `0x14173D598` | Matcher |
+| §14.5 | `0x14173C984` | `0x14173D0D4` | Follow-up action |
+| §14.5 | `0x14173E4B8`, `0x14098E423` | `0x14173EC08`, `0x14098D913` | Date-span test, and its case |
+| §14.5 | `0x14173E519` | `0x14173EC69` | Kill switch `0x30A93D` |
+| §14.5 | `0x140BEBE54`, `0x1405B0918` | `0x140BEB6D4`, `0x1405AF5A0` | Conversion from UTC, and the function it calls |
+| §14.5 | `0x141D50C88`, `0x14248BD40` | `0x141D51D28`, `0x14248CD50` | The two time zones it passes |
+| §14.8 | `0x1418E7060` | `0x1418E77B0` | Layout code |
+| §14.8 | `0x14192A21C` | `0x14192A99C` | Property getter |
+| §14.8 | `0x14098B070` | `0x14098A560` | A rule's constructor |
+| §14.8 | `0x1405C0ACF` | `0x1405C1DBF` | Numbering table |
+| §14.8 | `0x14192A7EC` | `0x14192AF6C` | Object that holds a `VARIANT` |
+| §14.8 | `0x141A281EC` | `0x141A2896C` | Dialog state |
+| §14.8 | `0x1408E857A` | `0x1408E71EA` | Another object's constructor |
+| §14.8 | `0x140968A77` | `0x140967F67` | Object whose `+0x90` is a pointer |
+| §14.8 | `0x14172CDA5` | `0x14172D4F5` | The store set aside in Outlook 2021 |
+| §14.8 | `0x140158F4D` | not found again | The other object whose `+0x90` is a pointer |
+
+In `OLMAPI32.DLL`, `FIsFeatureEnabled` is still `0x180071D40` and `0x180071DE0`, its range test `0x180071E92`–`0x180071F85` and the gate routine `0x180075580`. The table of ranges moved from `0x18063BEC0` to `0x18063CE60` and has the same four ranges and gates.
+
+The two searches of §14.8 weren't repeated in full in this build. A search for instructions that store a constant with bit `0x1` or `0x2` at `+0xA8` found 28 outside the stack. Only one is in a function of the rules code (`0x14172D4F5`), and it is on another object.
 
 ## 15. Microsoft 365
 

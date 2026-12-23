@@ -57,7 +57,8 @@ The wizard fills it in from a file dialog.
 | Outlook 2016 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
 | Outlook 2019 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
 | Outlook 2021 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
-| Outlook 2024–Microsoft 365 | Not checked |  |
+| Outlook 2024 | Read the code | A file dialog, "Select a Sound to Play", shows sounds (`*.wav`) or all files. The parameter stores the whole path, and the rule's description shows it whole ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
+| Microsoft 365 | Not checked |  |
 
 ## Evidence
 
