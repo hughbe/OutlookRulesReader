@@ -512,7 +512,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 
 ## 4. Outlook 2002
 
-Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 4.1 Reading and writing
 
@@ -544,9 +544,10 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Read the code | [Running §5](Running.md#5-errors) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts and deferred action messages | Read the code | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
-| Building local rules from another client's server rules | Read the code | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 
 ### 4.4 Bugs
 
@@ -572,10 +573,12 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§42 Outlook 2002 writes Outlook 97's rules so that nothing can read them](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them) | Ran it |
 | [§43 Outlook 2002 leaves rules out of its Outlook 2000 export](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 5. Outlook 2003
 
-Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)). Its functions that load and save rules were run on their own, on this library's samples. So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 5.1 Reading and writing
 
@@ -599,7 +602,10 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Read the code | [Running §5](Running.md#5-errors) |
 | Cached Exchange Mode | Read the code | [Running §1.1](Running.md#11-cached-exchange-mode) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 5.3 Bugs
 
@@ -621,10 +627,12 @@ The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 6. Outlook 2007
 
-Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 6.1 Reading and writing
 
@@ -646,7 +654,10 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 6.3 Bugs
 
@@ -668,10 +679,13 @@ Every earlier bug except §7, §15, §19 and §31 was looked for, and its sectio
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 7. Outlook 2010
 
-Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 7.1 Reading and writing
 
@@ -693,7 +707,9 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 7.3 Bugs
 
@@ -715,10 +731,13 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 8. Outlook 2013
 
-Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 8.1 Reading and writing
 
@@ -739,7 +758,9 @@ Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once 
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 8.3 Bugs
 
@@ -760,10 +781,13 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 9. Outlook 2016
 
-Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
+Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
 
 ### 9.1 Reading and writing
 
@@ -784,7 +808,9 @@ Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 9.3 Bugs
 
@@ -805,10 +831,13 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 10. Outlook 2019
 
-Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 10.1 Reading and writing
 
@@ -829,7 +858,9 @@ Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 10.3 Bugs
 
@@ -849,10 +880,13 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 11. Outlook 2021
 
-Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 11.1 Reading and writing
 
@@ -873,7 +907,9 @@ Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 11.3 Bugs
 
@@ -893,10 +929,13 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 12. Outlook 2024
 
-Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 12.1 Reading and writing
 
@@ -917,7 +956,9 @@ Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 12.3 Bugs
 
@@ -937,10 +978,12 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 13. Microsoft 365
 
-Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions)). So were its functions that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). So were its functions that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
 
 ### 13.1 Reading and writing
 
@@ -962,7 +1005,9 @@ Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.2
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| The server form of each element | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 
 ### 13.3 Bugs
 
@@ -982,6 +1027,8 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
+| [§49 Outlook 2002 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-2002-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
+| [§51 Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 
 ## 14. Elements and parameters
 

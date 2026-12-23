@@ -170,6 +170,11 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [18.2 Addresses](#182-addresses)
   * [18.3 Conditions](#183-conditions)
   * [18.4 Actions](#184-actions)
+* [19. Server rules in Outlook 2002 to Microsoft 365](#19-server-rules-in-outlook-2002-to-microsoft-365)
+  * [19.1 Method](#191-method)
+  * [19.2 Addresses](#192-addresses)
+  * [19.3 Uploading](#193-uploading)
+  * [19.4 Reading back](#194-reading-back)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2952,10 +2957,10 @@ Server rules are built at `0x34AC6B1C`. Each condition becomes a MAPI restrictio
 * **Provider name.** `PR_RULE_PROVIDER` is `RuleOrganizer`, followed by `2` when the rule's version is 1000000 or later. For "on this machine only" (`0x00EF`), the machine's GUID follows as 32 uppercase hex digits. When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID. The Inbox Assistant's rules use the provider `MSFT:TDX Rules`.
 * **Timestamp.** Each upload sets the provider-data timestamp to the current local time and then stores that same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)).
 * **Reading server rules back** (`0x34AC7EBF`). A rule created by Outlook comes back from the copy embedded in its provider data. Any other server rule, such as an Inbox Assistant rule, is rebuilt from its restriction and actions (`0x34AAFAF1`, `0x34AAFEC9`):
-  * `OP_MOVE` and `OP_COPY` become move or copy to folder, or "delete it" when the target is Deleted Items;
+  * `OP_MOVE` and `OP_COPY` become move or copy to folder, also when the folder is Deleted Items ([§19.4](#194-reading-back));
   * `OP_REPLY` becomes "have server reply using";
   * `OP_FORWARD` becomes forward, redirect or forward as attachment, depending on its flags;
-  * `OP_TAG` on `PR_IMPORTANCE` or `PR_SENSITIVITY` becomes "mark it as"; a flag tag becomes "flag message";
+  * `OP_TAG` on `PR_IMPORTANCE` or `PR_SENSITIVITY` becomes "mark it as", and any other tag nothing ([§19.4](#194-reading-back));
   * `OP_DELETE` becomes "delete it";
   * the Inbox Assistant's `OP_DEFER_ACTION`, whose data starts with `n`, becomes an alert or sound action;
   * `ST_ENABLED` becomes Enabled, and `ST_EXIT_LEVEL` adds "stop processing more rules";
@@ -8829,6 +8834,54 @@ From Outlook 2007 on, the program is `OUTLOOK.EXE`. In Outlook 2002 the place is
 * **`0x0147`.** Outlook 2010 asks for the Application object that Outlook's start makes, without making it if it is missing (`0x3002CF66`, which calls `0x30026538`). Without it, the action fails, and the message is the one about a data file. The function where the runs were ended (`0x300264DB`) calls the same getter to make the object. Outlook 2013 (`0x4325A5`) and 2016 (`0x1400432F8`) were seen to do the same. In the other versions only the message was seen.
 * **`0x0147` in Microsoft 365** also needs a step of Outlook's start that it describes as "Required for opening DRM messages" (`0x14048B520`). The step gets an object from `MSO.DLL` (ordinal 55027) and stores it at `0x1427F5868`. A new mail item (`0x140131D28`) ends Outlook if it isn't there. The step was run by itself before the rules. It read only settings about rights management and sensitivity labels, and it doesn't start Office.
 * **`0x014B`** opens the message as an item and then needs objects that Outlook's start stores. They weren't there, so it failed before it called VBA: Outlook 2002 in `0x348A4CE2`, Outlook 2003 in `0x303F1215` (the globals `0x306FBB90` and `0x306FBB94`) and Outlook 2010 in `0x30648679` (`0x30D0DC5C` and `0x30D0DCB0`). The other versions weren't traced.
+
+## 19. Server rules in Outlook 2002 to Microsoft 365
+
+Each version's own function that brings a rules collection and the server's rules table together was called without starting Outlook, on the builds of [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365). The code is unmodified.
+
+### 19.1 Method
+
+* The rules were made with this library and loaded with Import Rules' mode of the load function. "On this computer only" was also loaded as Outlook's own copy, which keeps its GUID.
+* The folder was the Inbox of a new Personal Folders file, made and opened by the version's own MAPI. Its `OpenProperty` was answered for `PR_RULES_TABLE` (`0x3FE1000D`) with a model of `IExchangeModifyTable`, and by the real folder for everything else. The model keeps the rows it is given and returns them. No Exchange server and no Exchange client took part, so nothing here shows what a server does with a rule.
+* The function takes a session. It asks that session for the store's Deleted Items folder and for a folder's name, through an interface of Outlook's own (`{00067263-0000-0000-C000-000000000046}`). The version's own function that wraps a MAPI session in such an object made it. The global where Outlook's start keeps its main session was left empty, and no run reached the code that starts Office.
+* To upload, the collection's state was set to `8` and the flags to `2`. To read back, an empty collection was given state `0` and flags `1`.
+
+### 19.2 Addresses
+
+| Version | Bring together | State at | Wrap a session |
+|---|---|---|---|
+| Outlook 2002 (`OUTLLIB.DLL`) | `0x3463F220` | `+0x50` | `0x3493465E` |
+| Outlook 2003 (`OUTLLIB.DLL`) | `0x300C4936` | `+0x5C` | `0x30491401` |
+| Outlook 2007 | `0x309BB0C3` | `+0x5C` | `0x300382DD` |
+| Outlook 2010 | `0x3015C4D8` | `+0x5C` | `0x30055E61` |
+| Outlook 2013 | `0x57154C` | `+0x5C` | `0x4481BD` |
+| Outlook 2016 | `0x14019F7D0` | `+0x80` | `0x140145DF4` |
+| Outlook 2019 | `0x1402B3F38` | `+0x88` | `0x14020B848` |
+| Outlook 2021 | `0x1402D2378` | `+0x88` | `0x140181FF4` |
+| Outlook 2024 | `0x1403D9B4C` | `+0x88` | `0x1404C0BC8` |
+| Microsoft 365 | `0x14016145C` | `+0x88` | `0x1403F9C9C` |
+
+The code that builds and reads the restrictions and actions is in [§6.3](#63-exchange-server-rules), [§7.3](#73-exchange-server-rules), [§8.4](#84-exchange-server-rules), [§9.3](#93-exchange-server-rules), [§10.3](#103-exchange-server-rules), [§11.3](#113-exchange-server-rules), [§15.4](#154-exchange-server-rules) and the evidence for each element ([§8.10](#810-evidence-for-each-element), [§9.9](#99-evidence-for-each-element), [§10.9](#109-evidence-for-each-element), [§11.10](#1110-evidence-for-each-element), [§12.10](#1210-evidence-for-each-element), [§13.10](#1310-evidence-for-each-element), [§14.10](#1410-evidence-for-each-element), [§15.10](#1510-evidence-for-each-element)).
+
+### 19.3 Uploading
+
+* One rule for each condition and exception, with "mark it as read" as its action, and one for each action, with no condition, was uploaded by each version whose format can hold it. Each action was also run with a second rule below it. The forms are on the elements' pages.
+* Outlook 2010 to Microsoft 365 uploaded the same rows, apart from ServerRule in the deferred action's rule (`0` from Outlook 2019) and a rule that is turned off.
+* The search keys and entry IDs of people were those of one-off addresses. Distribution lists and Exchange users weren't run.
+* `0x00ED` and `0x0145` weren't uploaded by Outlook 2013 and later, which couldn't load the files. `0x014D` couldn't be loaded by Outlook 2003 or 2007. `0x014E` was gone from the rule after loading, so its upload wasn't seen.
+* An alert (`0x00F3`) named "Stock alert" with no U+0001 wasn't uploaded. With U+0001 and an identifier, the restriction looked for the identifier in the headers.
+* The value of `PR_RETENTION_PERIOD` for `0x0153` was `0`. The runs had no retention policies.
+
+### 19.4 Reading back
+
+* Every uploaded rule was read back into an empty collection. The restriction of each condition and exception was then put in a row with provider `RuleOrganizer`, provider data version `1` and the action `OP_DELETE`, and read again. 50 more rows had conditions, actions and states that Outlook doesn't write itself.
+* **The empty message class.** Outlook 2007 (`0x303ACAF5`), 2010 (`0x309F3991`), 2013 (`0xEE5C30`), 2016 (`0x1410086A3`), 2019 (`0x1415648AD`) and 2021 (`0x141576A07`) test only whether the text's pointer is null. Outlook 2024 (`0x140BFF096`–`0x140BFF0B9`) and Microsoft 365 also test whether the first character is null. MAPI gives an empty text as a pointer to an empty text, so only these two make `0x00F7` from it.
+* **The read flag.** With `MSGFLAG_READ` in a `RES_BITMASK` on `PR_MESSAGE_FLAGS`, set or clear, each version read through a null pointer: Outlook 2002 at `0x34AC0216`, 2003 at `0x30617FE4`, 2007 at `0x309AC0AA`, 2010 at `0x3015DC91`, 2013 at `0xEF00A4`, 2016 at `0x141016FBB`, 2019 at `0x141573054`, 2021 at `0x14158DC88`, 2024 at `0x14098BF2D` and Microsoft 365 at `0x140B98533`.
+* **No condition.** A row without `PR_RULE_CONDITION` ended Outlook 2002 at `0x34AAFB0D` and Outlook 2003 at `0x3060D630`. The later versions gave a rule with no condition, as every version did for a null restriction.
+* **`OP_TAG`** on `PR_FLAG_STATUS`, on `PidLidFlagRequest`, on `PR_CONVERSATION_TOPIC` and on `Keywords` with a value gave no action.
+* Rules rebuilt by Outlook 2002 are written in Outlook 97's layout, with rule version `0`.
+* A `RuleOrganizer2` row with no actions at all gave no rule in Microsoft 365. The other versions read whatever memory followed, and the result varied.
+* Rules of provider `MSFT:TDX Rules` weren't read by this function in Outlook 2002 to 2010.
 
 ## Appendix. Open questions
 
