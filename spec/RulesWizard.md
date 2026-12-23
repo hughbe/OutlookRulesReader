@@ -310,7 +310,7 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 * An element ID Outlook 97 doesn't define, such as `0x0213`, `0x00E8` or `0x00D4`, is refused with the same message, and the window's rules are kept.
 * A file of only the rule count `00 00` is accepted with no message: nothing is added, and the selected rule stays selected.
-* Import Rules opens the file for reading and lets other programs read and write it while it reads. A file part of which another program has locked can't be read, and is refused with the same message, so Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)). The window's rules are kept.
+* Import Rules opens the file for reading and lets other programs read and write it while it reads. A file part of which another program has locked can't be read, and is refused with the same message, so Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)). The window's rules are kept.
 * A file that another program has open in a way that stops Import Rules opening it, as when that program shares nothing, is refused by the Open dialog itself, before Import Rules opens it.
 * Rule names in MFC's other string forms load ([Rules §2.2](Rules.md#22-string)). Every Outlook 97 sample, imported and exported again, comes back byte for byte when its folders resolve (below).
 
@@ -337,7 +337,7 @@ A mailbox folder is treated the same way while the Exchange server can't be reac
 * An existing file asks "*NAME*.RWZ already exists. Do you want to replace it?". No returns to the dialog.
 * A file that can't be written, such as a read-only one, is refused after that question: "Unable to write to *path*; it is read-only or opened by someone else." The file is left as it was.
 * Export Rules opens the file for writing and lets other programs read it, but not write it, while it writes. So a file another program has open without letting others write it, as when that program has it open for reading and shares only reading, passes the Save As dialog and is then refused with the same message. The file is left as it was.
-* Export Rules writes the file directly, with no temporary file. It empties the file first and writes the export in blocks of 4096 bytes as each fills. If a write fails, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by a description of the error, for a full disk "Disk full while accessing C:\FULL.RWZ.". The message says "file open" although the write failed ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)).
+* Export Rules writes the file directly, with no temporary file. It empties the file first and writes the export in blocks of 4096 bytes as each fills. If a write fails, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by a description of the error, for a full disk "Disk full while accessing C:\FULL.RWZ.". The message says "file open" although the write failed ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)).
 * The file is then left with only the whole blocks written before the failure. A 108-byte export with no room on the disk left 0 bytes, and a 4450-byte export with room for one block left its first 4096 bytes, which end inside a rule's name. An export cut in this way can't be read as a rules file.
 * On Windows 95 a write to a full disk writes what fits and reports success. Export Rules finds that fewer bytes were written than it asked for, and shows the same message. The file is left with the part that fit: 0 bytes with no room, and 4096 bytes with room for one block.
 * A path longer than 255 characters is refused, and the dialog stays open: "The filename you entered is too long. Please enter a shorter one."
@@ -872,6 +872,7 @@ Create Rule is on the Actions menu of the window of a received message. It opens
 
 * The page lists first the conditions that hold the message's own values: its sender, its recipients, its subject in the subject, and its subject in the subject or body. A message with a flag, an importance, a sensitivity or categories also gives the conditions that hold those. The other conditions follow.
 * "sent to" holds the To and Cc recipients of the message, for example "Kim Ellis or Bob Jones or Zoë Ångström" for a message to Kim and Bob with Zoë on Cc.
+* The actions page lists first "move it to the *folder* folder" (`0x012C`) and `0x0139` with the folder the message is in, unless that folder is named "Inbox" (read from the code).
 * The subject is used as it is, with its "RE:": "with RE: Budget review in the subject".
 * The rule's default name is the first value ticked, such as "RE: Budget review", "high importance", "private", "Call" for a message flagged Call, or "Business; Personal" for two categories.
 * A message with no subject can be used.
@@ -1025,6 +1026,10 @@ These parts weren't run in Outlook 2000. Its functions were compared with Outloo
 
 * **The wizard's pages.** The same: the question about changing the type, the message about a value that isn't set, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change. The message about a value that isn't set has a warning icon, where Outlook 98's has an error icon.
 * **Rename.** The same.
+* **Create Rule.** The same as in Outlook 98 ([§12.10](#1210-create-rule)): the same conditions with the message's own values, on the conditions page. It is on the Actions menu of a received message's window. There are two differences:
+  * Finish first checks whether the server's rules conflict with Outlook's. When that check fails or the user cancels it, the new rule isn't added.
+  * While Outlook works offline, the command shows "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." and does nothing else.
+* **Back.** The same. The elements ticked and the name typed are kept. "Turn on this rule" is stored only by Finish, so for a new rule it is ticked again each time the last page is shown. Picking another type empties the name.
 * **Copy** and **Delete.** The same names and question. Outlook 98 shortens a long name in the Delete question to 22 characters. Outlook 2000's code for this is different, and what it does with a long name wasn't settled.
 * **Move Up, Move Down and the check boxes.** The same.
 * **OK.** It asks the same question about "stop processing more rules" (`0x0142`). When the server doesn't have room for all the rules, it says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", where Outlook 98 has two messages.

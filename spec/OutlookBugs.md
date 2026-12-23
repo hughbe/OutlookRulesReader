@@ -27,15 +27,15 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [24. Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people)
 * [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
 * [26. Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)
-* [27. Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)
-* [28. Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload)
+* [27. Export Rules and Import Rules misreport file errors](#27-export-rules-and-import-rules-misreport-file-errors)
+* [28. Outlook 97 to 2016 turn rules off when the server goes down during an upload](#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)
 * [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
 * [30. Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)
 * [31. The Exchange assistants write an unset reply template GUID](#31-the-exchange-assistants-write-an-unset-reply-template-guid)
-* [32. Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)
+* [32. Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)
 * [33. Outlook 97 crashes choosing document properties in a profile with no default store](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)
 * [34. Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)
-* [35. Outlook 97, 98 and 2000 can split a double-byte character in their rules file's name](#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name)
+* [35. Outlook 97 and 98 can split a double-byte character in their rules file's name](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)
 * [36. Outlook 98's client-only warning has mismatched quotes](#36-outlook-98s-client-only-warning-has-mismatched-quotes)
 * [37. A custom action that raises an exception ends Outlook 97 to 2010](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010)
 * [38. After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)
@@ -247,7 +247,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 15. Outlook 97 asks about the conflict again after Client
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2000 didn't ask again at the next start; opening the window again in the same session wasn't run.
+**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. The later versions keep their rules in the store and weren't checked.
 
 **What happens.** When the user picks Client in the conflict dialog ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads the local rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the file stays as it was, so the next time the window opens Outlook makes the same comparison and asks again. Each Client answer uploads the rules again.
 
@@ -255,7 +255,9 @@ The access violation needs the error value not to be a readable address, as on W
 
 **In Outlook 98.** With the rules file of a profile whose rules had been uploaded, and a server that had none of them, Client uploaded the rules. After OK with nothing changed, the window opened again without asking.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**In Outlook 2000.** It didn't ask again at the next start. Read from the code, it doesn't ask again in the same session either: after Client, OK uploads the rules and saves the file even when nothing changed, and gives both the same time. Outlook 2000 uploads only at OK, where Outlook 98 uploads as soon as the user picks Client. So Cancel after Client leaves the server and the file as they were, and the question comes again.
+
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The server's rules when the window opens", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000).
 
 ## 16. Outlook 97, 98 and 2000 read an address value from outside its block
 
@@ -500,7 +502,7 @@ The window's OK is safe. It finds the empty value and turns the rule off, with a
 
 ## 25. Outlook 97 empties its rules file on a full disk
 
-**Versions.** Outlook 97. Outlook 98 shows a message and leaves the file cut short. It can't happen in the same way in Outlook 2007, which keeps its rules in the store and reads an old rules file only to import it, or in Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't read one at all. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and leaves the file cut short. It can't happen in the same way in Outlook 2007, which keeps its rules in the store and reads an old rules file only to import it, or in Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't read one at all. Outlook 2000 shows an error, and the file is left empty. It can't happen in the same way in Outlook 2002 and 2003, which keep their rules in the store and only read an old rules file.
 
 **What happens.** Outlook 97 saves its own copy of the rules by deleting the rules file, creating it again and writing the whole stream in one write, with no temporary file ([Storage §3](Storage.md#3-outlook-97s-rules-file)). It doesn't check whether the save worked, and shows no message when it fails. On a full disk, deleting the old file frees its space, so a save that needs no more disk clusters than the old file works. A save that needs more, such as the first save of a profile or a save after rules were added, creates the file and then can't write to it. The file is left with 0 bytes, and the rules saved before are lost. At the next start, Outlook 97 reports the empty file as a stream that ends early and starts with no rules.
 
@@ -519,13 +521,17 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 
 **In Outlook 98.** OK on a full disk said "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." and left the window open. The file held the first 3,950 of 4,514 bytes, and Outlook 98 can't read such a file ([Storage §4](Storage.md#4-outlook-98s-rules-file)). The rules are lost unless the user makes room and saves again while the window is open.
 
+**In Outlook 2000.** Its own save function was run without starting Outlook. On a full disk a save of the same size worked, and one that had to grow the file gave an error and left a file of 0 bytes. Read from the code, OK ends with that error and the window stays open, as in Outlook 98. So the rules can still be saved while the window is open, once there is room.
+
+**In Outlook 2002 and 2003** (read from the code). A file that Outlook 97 or 98 left empty can only be met when the store has no rules yet and Outlook takes over the old file. Outlook then starts with no rules and shows no message.
+
 **For a reader or writer.** A rules file of 0 bytes in the Windows directory can be what is left of Outlook 97's rules after a full disk. It holds no rules to recover. On Windows 95 the file can instead end after a multiple of 4096 bytes, part of the way through a rule. Readers SHOULD refuse it as a file that ends early.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
 ## 26. Outlook 97, 98 and 2000 start with no rules when another program has their rules file open
 
-**Versions.** Outlook 97, 98 and 2000. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 weren't checked.
+**Versions.** Outlook 97, 98 and 2000. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 keep their rules in the store too, but they are affected while they take over an older version's file.
 
 **What happens.** When Outlook 97 can't open or read its rules file at start-up, it reads the rules from the profile instead, where it never writes them ([Storage §3](Storage.md#3-outlook-97s-rules-file)). So a rules file that another program has open for writing, or has locked part of, gives Outlook 97 no rules, and it shows no message. Outlook 97 opens the file letting others only read it, so this happens even when the other program lets others write the file.
 
@@ -547,13 +553,15 @@ Either way, the rules that were in the file are lost if the window saves after t
 
 **In Outlook 2000.** Its own load function was run without starting Outlook. It gave no rules, no error and no message when another program had the file open for reading and writing, whether that program shared both or nothing. The file was kept. When the other program had the file open only for reading and shared reading, the rules loaded.
 
+**In Outlook 2002 and 2003** (read from the code). When the store has no rules yet, they read the older version's rules file. If it can't be opened, or part of it is locked, Outlook starts with no rules, or with the rules before the locked part, and shows no message. The file is kept and is tried again the next time the rules load, but only until Outlook has saved any rules in the store. After that it isn't read again. Import Rules can still read it.
+
 **For a reader or writer.** None. The file itself is unchanged until the next save.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "File errors", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
-## 27. Export Rules and Import Rules in Outlook 97 and 98 misreport file errors
+## 27. Export Rules and Import Rules misreport file errors
 
-**Versions.** Outlook 97, and in part Outlook 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, Export Rules names the right error, but Import Rules still says "The file you are trying to import has an improper format. No rules were added." for any error but a few, such as running out of memory (read from the code). The other later versions weren't checked.
+**Versions.** Outlook 97, and in part Outlook 98, 2000, 2002 and 2003. In Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, Export Rules names the right error, but Import Rules still says "The file you are trying to import has an improper format. No rules were added." for any error but a few, such as running out of memory (read from the code).
 
 **What happens.** Two of the Rules Wizard's file messages name the wrong error ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)):
 
@@ -573,13 +581,17 @@ Either way, the rules that were in the file are lost if the window saves after t
 * Export Rules to a file another program has open says "Unable to write to ; it is read-only or someone else has it open.", with no file name.
 * Import Rules still says "The file you are trying to import has an improper format. No rules were added." for a file that another program has locked, has open for writing, or doesn't share.
 
+**In Outlook 2000** (read from the code). As in Outlook 98. A full disk has an error text of its own, whose words weren't found. When the chosen file can't be opened, the message has no file name. A failed export has already emptied the file. Import Rules gives the improper-format message for a locked file.
+
+**In Outlook 2002 and 2003** (read from the code). When a write fails, the message says only "The operation failed.", and doesn't name a full disk. The file has already been emptied, and what was written to it is left. When the file can't be opened, the message is "Unable to write to *name*; it is read-only or someone else has it open.", with the name. Import Rules gives the improper-format message for any error in opening or reading the file but a few, such as running out of memory.
+
 **For a reader or writer.** A file that ends after a multiple of 4096 bytes, part of the way through a rule, can be an export cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The Rules Wizard dialog, Import Rules and Export Rules", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The Rules Wizard dialog, Import Rules and Export Rules", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
-## 28. Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload
+## 28. Outlook 97 to 2016 turn rules off when the server goes down during an upload
 
-**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2002, 2007, 2010, 2013 and 2016 also turn a rule off after any error while uploading it, without telling a lost connection from a refusal (read from the code). Whether Outlook 2013 and 2016 later upload the rules again wasn't followed. Outlook 2019's, 2021's, 2024's and Microsoft 365's default way of writing does this only in part. They don't look at the result of the write, and read the server's table back after it. When the table can't be read, the upload ends and no rule is turned off. When it can, each rule that has a ServerRuleId and isn't in the table is turned off. The older way of Outlook 2019 and 2021 does as Outlook 2016. Outlook 2024 and Microsoft 365 never use it. The other later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2002, 2003, 2007, 2010, 2013 and 2016 also turn a rule off after any error while uploading it, without telling a lost connection from a refusal (read from the code). Whether Outlook 2013 and 2016 later upload the rules again wasn't followed. Outlook 2019's, 2021's, 2024's and Microsoft 365's default way of writing does this only in part. They don't look at the result of the write, and read the server's table back after it. When the table can't be read, the upload ends and no rule is turned off. When it can, each rule that has a ServerRuleId and isn't in the table is turned off. The older way of Outlook 2019 and 2021 does as Outlook 2016. Outlook 2024 and Microsoft 365 never use it.
 
 **What happens.** When the Exchange server can't be reached while the Rules Wizard window's OK uploads the rules, every rule's write fails. Outlook 97 treats this as the server refusing the rules for lack of space ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)):
 
@@ -595,7 +607,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **In Outlook 2000** (read from the code). The function that uploads the rules is the same as Outlook 98's: it turns off each rule whose upload fails, whatever the error was. The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads.
 
-**In Outlook 2002** (read from the code). The rule is turned off for any error, with a message. Outlook 2002 keeps its rules in a message in the same mailbox. While the server is down, saving that message fails too, so the rules stored there keep their old state. Only the rules in memory are off.
+**In Outlook 2002 and 2003** (read from the code). The rule is turned off for any error, with a message. Both keep their rules in a message in the same mailbox. While the server is down, saving that message fails too, so the rules stored there keep their old state. Only the rules in memory are off.
 
 **In Outlook 2007 and 2010** (read from the code). The rule is turned off for any error, and the message is "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules." When the server's table can't be opened at all, the save ends before that, and no rule is turned off.
 
@@ -603,17 +615,19 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **For a reader or writer.** A rules file with ServerRulesOutOfDate `0` and rules turned off with ServerRule `0` can mean that the server has none of the rules.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 29. Outlook 97 deletes a deferred action message after a server outage without running it
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this either. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98, 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this.
 
 **What happens.** While Outlook 97 runs, it runs its rules on new mail when it is told of the mail, and deletes the server's deferred action message for that mail without running anything ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). When the server goes down after the mail is delivered and before Outlook is told of it, Outlook never runs its rules on the mail. When the server comes back, the Exchange client connects again and Outlook reads the Deferred Action Folder again. That rescan deletes the deferred action message without running any rules, as it does for a message whose mail Outlook has already handled. The client-only actions of the rules that matched the mail never run, and nothing is shown.
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client and an uploaded client-only rule that shows the New Item Alert window. Mail that matched it was delivered, the server was stopped before Outlook was told of the mail, and the server was started again. The deferred action message was deleted, the mail stayed in the Inbox, and the New Item Alert window was never shown.
 
 **In Outlook 98.** With an uploaded client-only rule that assigns a category, the server was stopped after the mail was delivered and before Outlook was told of it. Outlook 98 showed "The operation failed." When the server was back, the mail got its category.
+
+**In Outlook 2000** (read from the code). It runs the rules before it deletes the message, also when it reads the folder again after an outage. The deletion doesn't depend on whether the run worked, so a run that fails while the server accepts the deletion still loses the message.
 
 **In Outlook 2002 and 2003** (read from the code). Both run the message's rule before they delete the deferred action message, also when they read the folder again after an outage. In Outlook 2002 a run that fails keeps the message, and a mail that can't be opened deletes it. In Cached Exchange Mode, Outlook 2003 looks on the server for a mail that it can't open on the computer, and keeps the message when the mail is there.
 
@@ -625,11 +639,11 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **For a reader or writer.** None.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 30. Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy
 
-**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion. The other later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
 
 **What happens.** Outlook 97 reads a server rule's condition and actions by copying them, with code that refuses some restrictions and actions that MS-OXCDATA and MS-OXORULE allow: an empty `RES_OR` or `RES_AND`, a `RES_COMMENT` with no restriction, a value of type `PtypServerId`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The CD's Exchange client also can't read a rule with a `RES_COUNT`. When one rule fails in this way, Outlook stops reading rules there, with no message:
 
@@ -645,9 +659,11 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **In Outlook 2000** (read from the code). It stops at the same rules as Outlook 98, with no message. When at least one rule was converted, OK deletes the Inbox Assistant's rules from the server, including the one that stopped the conversion and those after it, which weren't converted. Those rules are lost. How many are deleted depends on whether the server's table drops a deleted row at once.
 
+**In Outlook 2002 and 2003** (read from the code). A rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name. Outlook then goes on with the next rule. Two things still end the reading, and the rules after it aren't read: an ordinary error, such as running out of memory, and a rule of Outlook's own whose embedded copy can't be read.
+
 **For a reader or writer.** A program that writes server rules for Outlook 97 or 98 to read SHOULD avoid these forms. A `RES_OR` with no restrictions can be left out, and a `RES_COMMENT` can hold the restriction it describes.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Server rules Outlook 97 can't copy", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Server rules Outlook 97 can't copy", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
 ## 31. The Exchange assistants write an unset reply template GUID
 
@@ -661,15 +677,17 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97).
 
-## 32. Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs
+## 32. Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs
 
-**Versions.** Outlook 97, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 98 doesn't do this. The other later versions weren't checked.
+**Versions.** Outlook 97, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 98 and 2000 don't do this.
 
 **What happens.** Outlook 97 collects the changes a rule's actions make to the message, such as "assign it to the *category* category" ([0x0133](Elements/0x0133.md#running)), and writes them once when the run ends ([Running §2](Running.md#2-processing-the-rules)). When the message is in the Exchange mailbox and the server can't be reached, that save fails with `MAPI_E_NETWORK_ERROR` (`0x80040115`), and Outlook 97 ignores the failure. The message keeps no category, no row is added to Rules in Error, no message is shown, and the rule stays on. When the server comes back, nothing runs the rule on the message again.
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client. With "sent to Bob Jones, assign it to Business", the server was stopped as Outlook read the message's recipients. The rule still matched, and the save at the end of the run failed. With "with Budget in the subject, assign it to Business", the server was stopped at the save itself. In both runs the mail had no category and Outlook showed nothing. With the server up, the first rule gave the mail the Business category.
 
 **In Outlook 98.** With "with Budget in the subject, assign it to the Business category", the server was stopped as Outlook 98 started on the rule's actions. Outlook showed "The operation failed." When the server was back, the mail got its category.
+
+**In Outlook 2000** (read from the code). The code is Outlook 98's. The result of saving the message is ignored and nothing is added to Rules in Error, but the deferred action message stays in its folder, so the rule runs again later. Whether "The operation failed." is shown, as in Outlook 98, wasn't settled. When a rule has moved a message and the original then can't be removed, Outlook 2000 adds "Cannot remove messages from the folder." to Rules in Error and turns the rule off. Outlook 98 ignores that failure.
 
 **In Outlook 2002 and 2003** (read from the code). As in Outlook 2010: the result of saving the message is ignored and nothing is shown. For a deferred action message, deleting that message also needs the server. If that fails too, the message is found again later and the rule runs again. So the category is lost only when the save fails and the deletion works.
 
@@ -681,17 +699,19 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **For a reader or writer.** None. The rules file is unchanged.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 33. Outlook 97 crashes choosing document properties in a profile with no default store
 
-**Versions.** Outlook 97. Outlook 98 shows a message and goes on. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't crash. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and goes on. Outlook 2000, 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't crash.
 
 **What happens.** The chooser of "with selected properties of documents or forms" ([0x00DF](Elements/0x00DF.md)) opens the profile's default store. When the profile has no default store, the open fails with `MAPI_E_NOT_FOUND` (`0x80040107`), and Outlook 97 uses the store it didn't get. The access violation ends Outlook 97. The chooser of "uses the *form name* form" ([0x00E4](Elements/0x00E4.md)) doesn't open the default store and works.
 
 **Checked.** This was seen by running Outlook 97 with two profiles. In the first, the Exchange service had been removed, and the Personal Folders left weren't the default store. In the second, the only Personal Folders service was removed while Outlook ran, which left the stores table empty. In both, opening the condition's Document or Form Properties dialog ended Outlook 97.
 
 **In Outlook 98.** In the first of these profiles, with the Exchange service removed, clicking the condition's underlined value showed "The operation failed.", and the wizard stayed open. The second profile wasn't tried.
+
+**In Outlook 2000** (read from the code). As in Outlook 98: when the store can't be opened, the dialog isn't shown and Outlook goes on.
 
 **In Outlook 2002 and 2003** (read from the code). The wizard checks that it has a store before it edits a value. Without one, clicking the underlined value does nothing.
 
@@ -703,11 +723,11 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **For a reader or writer.** Nothing in the rules file causes this.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 34. Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section
 
-**Versions.** Outlook 97, 98 and 2000. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 weren't checked.
+**Versions.** Outlook 97, 98 and 2000. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 keep theirs in the store too.
 
 **What happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all. Outlook 97 then behaves in these ways:
 
@@ -721,25 +741,29 @@ The rules aren't uploaded again unless the user turns them on. When Outlook next
 
 **In Outlook 2000.** Its own load and save functions were run without starting Outlook. With the section read-only, the save wrote no file and reported no error, and the load gave no rules and reported no error. With the section writable again, the save wrote the file.
 
+**In Outlook 2002 and 2003** (read from the code). Saving the rules doesn't open the profile section. Taking over an older version's rules file does, for writing, so with a read-only section the old rules aren't taken over and no message is shown. Outlook tries again each time it loads the rules, until the store has rules of its own.
+
 **For a reader or writer.** None. The rules file is unchanged.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
-## 35. Outlook 97, 98 and 2000 can split a double-byte character in their rules file's name
+## 35. Outlook 97 and 98 can split a double-byte character in their rules file's name
 
-**Versions.** Outlook 97, 98 and 2000 (Outlook 2000 read from the code). It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 weren't checked.
+**Versions.** Outlook 97, and Outlook 98 when the user's language isn't Japanese, Korean or Chinese. Outlook 2000 doesn't do this (read from the code). It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. Outlook 2002 and 2003 make the name of an older version's file correctly when they look for it.
 
 **What happens.** Outlook 97 names its rules file after the profile, and replaces the characters a file name can't hold ([Storage §3](Storage.md#3-outlook-97s-rules-file)). On a double-byte code page such as 932 (Japanese), it means to keep each lead byte with its trail byte. Its test of whether a byte is a lead byte looks at the low byte of the string's address in memory instead of the character. So whether a trail byte is kept or replaced depends on where the name is in memory, not on the name. A trail byte with the value of a character a file name can't hold, such as `|` (`0x7C`), can be replaced with a space, which leaves a lead byte followed by a byte that doesn't make a character.
 
 **Checked.** This was seen by running English Outlook 97 on Japanese Windows NT 4.0 (code page 932), with the profile 漾烟 (`E0 40 E0 7C`). Outlook 97 created the rules file `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`: the trail byte `7C` of 烟 was replaced with a space. The rules in the file were written correctly.
 
-**In Outlook 98.** The same profile, 漾烟 on Japanese Windows NT 4.0, had the rules file `E0 40 E0 20` and `.RWZ` in the application data folder. The code passes the string's address to the same test ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+**In Outlook 98.** The same profile, 漾烟 on Japanese Windows NT 4.0, had the rules file `E0 40 E0 20` and `.RWZ` in the application data folder. The user's language in that run was US English. Outlook 98's test reads the character, but Outlook uses it only when the user's language is Japanese, Korean or Chinese, and doesn't look at the code page (read from the code, [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). With one of those languages it should keep the character, which wasn't run.
 
-**In Outlook 2000** (read from the code). The function that changes the name passes the string's address to the same test.
+**In Outlook 2000** (read from the code). It uses the test when either the user's language or the ANSI code page is Japanese, Korean or Chinese. So on such a code page it keeps both bytes of the character.
+
+**In Outlook 2002 and 2003** (read from the code). They make the name only to find an older version's rules file, and keep both bytes. A file whose name Outlook 97 or 98 split isn't found, so its rules aren't taken over, and no message is shown.
 
 **For a reader or writer.** On a double-byte code page, the name of Outlook 97's rules file can differ from the profile's name in more characters than [Storage §3](Storage.md#3-outlook-97s-rules-file) lists.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003).
 
 ## 36. Outlook 98's client-only warning has mismatched quotes
 
@@ -935,7 +959,7 @@ Few files have these elements. Outlook 2000 to 2007 offer them only with a regis
 
 ## 47. Outlook 97, 98 and 2000 delete a rules file they can't read
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002 keeps its rules in the store. Its load function returns an error for rules it can't read, and deletes nothing (read from the code). The later versions weren't checked.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002, 2003 and 2007 keep their rules in the store, and don't delete an older version's file they can't read (read from the code). Outlook 2010 and later don't read that file.
 
 **What happens.** When Outlook can't read its rules file, it says "There was an error reading your rules:", with "bad schema" after it in Outlook 98 and 2000, and deletes the file. The message doesn't say so. The user can't get the rules back from the file, even the ones before the damage. Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although Import Rules reads every rule in it ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
@@ -944,6 +968,8 @@ Few files have these elements. Outlook 2000 to 2007 offer them only with a regis
 * **Outlook 2000**'s own load function deletes the file.
 
 A file with a version stamp of 1000000 or more is treated differently in Outlook 2000, which asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
+
+**In Outlook 2002 and 2003** (read from the code). They read the older version's file only while the store has no rules, and never change it. When it can't be read to its end, the rules before the damage and the damaged one stay in the list, and no message says that the rest is missing. The next save writes them to the store, and the file isn't read again. When the rules in the store can't be read, Outlook gets an error and leaves them as they are.
 
 **In Outlook 2007** (read from the code). It keeps the rules file. Outlook 2007 keeps its rules in the store, and reads an older version's rules file only while the store has no rules, without changing the file. When it can't read the file to its end, it shows no message, and the rules it read before the damage stay in the list. On most paths it then saves that list to the store, so the user gets the first part of the rules and isn't told that the rest is missing. From then on it doesn't read the file again. Import Rules can still read it.
 
@@ -955,4 +981,4 @@ A file with a version stamp of 1000000 or more is treated differently in Outlook
 
 **For a reader or writer.** Copy a damaged rules file somewhere else before Outlook opens it.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007).

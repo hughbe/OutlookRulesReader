@@ -1870,7 +1870,7 @@ Uploaded, `0x00DF` and `0x0138` are handed back as client-only; the hidden actio
   * EMSMDB32's `IExchangeRuleAction` load (`0x6C0F240D`) refuses a `PR_RULE_IDS` that is empty or not 8 bytes for each action (`0x6C0F257A`–`0x6C0F2589`, read in the code), so `GetAction(0)` (`0x6C0F260D`) always has an action and `0x10015F7E` and `0x10015F83` aren't taken. Its action parser (`0x6C0CA32B`) takes ActionType 1 to 11, all of MS-OXORULE 2.2.5.1's types.
   * `R6c_DAM_OriginalMoved`: another client moved the mail from the Inbox to Deleted Items before Outlook started, with a waiting deferred action message for "move it to Archive" (Personal Folders). Rules in Error listed "Server-Requested Client Action" and "  MoveCopy, Unable to create dest msg.", the mail stayed in Deleted Items, Archive stayed empty, and the deferred action message was deleted. The move used `PR_DAM_ORIGINAL_ENTRYID`, which still named the Inbox copy.
 
-**When the server can't be reached** ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached), [Outlook bugs §28 and §29](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload)). Run in Outlook 97 with the CD's Exchange client (the corpus's `R6B_*` cases), with the server model stopped at a set point and started again. While it was down, every RPC bind gave `RPC_S_SERVER_UNAVAILABLE`.
+**When the server can't be reached** ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached), [Outlook bugs §28 and §29](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)). Run in Outlook 97 with the CD's Exchange client (the corpus's `R6B_*` cases), with the server model stopped at a set point and started again. While it was down, every RPC bind gave `RPC_S_SERVER_UNAVAILABLE`.
 
 * **At start-up** (`R6B_Start_WorkOffline`, `R6B_Start_WorkOffline_ServerBack`, `R6B_Start_Retry`). EMSMDB32 tried `ncacn_ip_tcp` twice and `ncacn_np` twice, then showed its dialog "Microsoft Exchange Server" with Retry, Work Offline and Help. Retry while down showed it again; Retry after the server was back connected, and the Rules Wizard set up its deferred action handling as usual.
   * Work Offline: Outlook opened on Personal Folders. `0x10041812` opened each store from the stores table, found no Exchange mailbox, and cached that answer (`0x100880A0` = `1`, `0x100880A8` = `0`). `Install` made its handler and skipped the deferred action set-up (`0x1000BA20`, `0x1004190A`). No message was shown, and ServerRulesOutOfDate stayed `0`.
@@ -1885,7 +1885,7 @@ Uploaded, `0x00DF` and `0x0138` are handed back as client-only; the hidden actio
   * `R6B_DAM_DownAtRow`: at start-up with a deferred action message waiting, the server was stopped at `0x10017942`. The `PR_CLIENT_ACTIONS` open failed, no rule ran, and the message stayed on the server. The window, opened with the server still down, emptied the "move it to Projects" rule's folder and turned it off with RunError (the folder check above). OK showed "A value in the Rule Description box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard." and the window stayed open; the rules file still had the rule on, with Projects and ServerRule `1`.
   * `R6B_Start_DownAtDeferredSetUp`: the server stopped at the start of `0x10017E08`. `GetProps(PR_IPM_DAF_ENTRYID)`, `OpenEntry`, `GetContentsTable` and `SetColumns` all returned `0`, because EMSMDB32 defers its errors, so the set-up succeeded and the outage showed later, as a `QueryRows` failure in `0x10017D4C`. With the server back, the window opened as usual.
 * **Rules running** (`R6B_Move_DownAtAction`, `R6B_Alert_OpenWhileDown`). With the server stopped as a "move it to Projects" rule's actions started (`0x100127F2`), Rules in Error listed "To Projects" and "Cannot move to the 'Projects' folder.", and the mail stayed in the Inbox; the rule was off in memory and on in the rules file. Open in New Messages of Interest with the server down showed `0xE74D` (`0x100319BA`), and the row stayed.
-* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
+* **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. A "sent to Bob, assign it to Business" rule then left the mail without the category and added no Rules in Error row (`R7F_Run_Category_DownAtRecipients`). The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`; the save returned it (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result. Recipients are read from that copy, so `0x1002C891` isn't taken.
 * **"From" by name** (`R6B_Run_FromName_NoMatch`, `R6B_Run_FromName_NoSenderName`). For an address with a display name and no search key, `0x1002C847` tests `PR_SENDER_NAME` for the display name with `FL_SUBSTRING | FL_IGNORECASE | FL_LOOSE`. Mail from another sender took `0x1002C86D`, and mail with no `PR_SENDER_NAME` took `0x1002C859`; neither matched.
 * Sides left untaken, and why:
   * the Deferred Action Folder's open (four sides): answered from the logon, or deferred;
@@ -2204,7 +2204,7 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
   * Client: the window's start-up uploaded both rules (`0x100382B3` → `0x1003A9AF`, two calls of `0x10042E2F`) and cleared ServerRulesOutOfDate in memory (`0x1003AB7B`), so the start-up's out-of-date upload (`0x10038886`) didn't run. OK with nothing changed wrote no file.
   * Server: the start-up's out-of-date upload (`0x10038886`) uploaded the rules read back, and OK uploaded again (`0x1003842B`, in `0x100383C2`) and saved ServerRulesOutOfDate `0`. The server ended with three `RuleOrganizer` rows.
 * **Two Rules Wizard windows** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). `R7F_TwoWindows_RulesWizard`: while the window was open, both explorers were disabled (`EnableWindow` from `OUTLLIB.DLL`, among others at `0x6E0CEBBA`). The command's path in `RULESWIZ.DLL` (`0x1000C54C`) has no check of its own (read in the code). `R7F_TwoComputers_RulesWizard`: another computer's Outlook 97 on the same mailbox uploaded "Beta" while this one's window was open, and this one's OK then removed it with the other `RuleOrganizer` rows. No conflict question came at OK.
-* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
+* **A category lost** ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). `R7F_Run_Category_DownAtRecipients` and `R7F_Run_Category_DownAtSave` ("When the server can't be reached", above).
 * **Profiles** ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). `0x10018F3A` finds the default store and `0x1001910E` walks the stores table; both read MAPI32's own table, which is local.
   * `R7g_Profile_MailboxRemoved`: the Exchange service removed (`IMsgServiceAdmin::DeleteMsgService`). No store has `PR_DEFAULT_STORE` (`0x10019090`). The Document or Form Properties dialog's `OpenMsgStore` at `0x1001DC77` returned `MAPI_E_NOT_FOUND`, and `0x1001DC97` read address `0`; the access violation ended Outlook ([Outlook bugs §33](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)). "Uses the form" (`0x00E4`) doesn't call `0x10018F3A`.
   * `R7g_Profile_StoresRemovedWhileRunning`: another MAPI program on Outlook's session removed the only Personal Folders service. MAPI32's `QueryRows` on the empty stores table returned `MAPI_E_INVALID_PARAMETER`, not zero rows (`0x10019029`, `0x100191D5`, `0x100191D9`), and the same dialog ended Outlook.
@@ -2217,7 +2217,7 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
 * **Converting a `PtypGuid` test** ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). `R7g_Convert_GuidValue`: `0x10019201`, which sizes a property value array, met `PT_CLSID` (`0x100192D9`).
 * **Forwarding from a deferred action message** ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `R7g_Forward_MailboxNotDefault`. The forward is made in the source message's own store, so its `CopyTo` (`0x1002EFA4`) never crossed providers, and returned `S_OK` with no problem array in every run; `0x1002EFAA` wasn't taken. MSPST32 refused `IMAPIFolder::DeleteFolder` with `DEL_MESSAGES` (`MAPI_E_UNKNOWN_FLAGS`).
 * **Code page 932** ([Rules §2.2](Rules.md#22-string), [Storage §3](Storage.md#3-outlook-97s-rules-file), [Server rules §2](ServerRules.md#2-uploading-rules)). `R7g_CP1252_Latin` and `R7g_CP932_Latin` gave identical files (424 and 480 bytes, export and own copy). `R7g_CP932_Japanese` differs from `R7g_CP932_Latin` only in the strings and the numbers that follow from their lengths: the address block's length at `0x7C` (`0x00FE` against `0x0100`) and its property offsets at `0xAD`, `0xB9`, `0xCD` and `0xD9`, each 2 less. Typed through the input method (`WM_IME_CHAR`, two `WM_CHAR`s), the words and names behaved as on 1252.
-  * The file name. `0x1003EC60` reads `PR_PROFILE_NAME` and the Windows folder and calls `0x1003EFB0`. Its double-byte step (`0x1003F00B`, `0x1003F030`) tests `_mbctype` indexed by the low byte of the pointer (`mov al, dl`, `mov bl, al`), not by the character. `R7g_CP932_Profile`: for 漾烟 the name passed to `CreateFile` was `C:\WINDOWS\` `E0 40 E0 20` `.RWZ`, with the `7C` replaced at `0x1003F061` ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name)).
+  * The file name. `0x1003EC60` reads `PR_PROFILE_NAME` and the Windows folder and calls `0x1003EFB0`. Its double-byte step (`0x1003F00B`, `0x1003F030`) tests `_mbctype` indexed by the low byte of the pointer (`mov al, dl`, `mov bl, al`), not by the character. `R7g_CP932_Profile`: for 漾烟 the name passed to `CreateFile` was `C:\WINDOWS\` `E0 40 E0 20` `.RWZ`, with the `7C` replaced at `0x1003F061` ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)).
   * Profile names. `IProfAdmin::CreateProfile` and `RenameProfile` refused the bytes listed in [Storage §3](Storage.md#3-outlook-97s-rules-file) with `MAPI_E_INVALID_PARAMETER`, the same on 932 and 1252; the message is MAPI32's string `0x82`.
   * With the Exchange server (`R7g_CP932_Exchange_Local`, `_Upload`, `_ReadBack`, `_Delivered`, `R7g_CP932_Undefined1252`): `EcDoConnect` had `ulCpid` 932, and `RopCreateMessage` had `CodePageId` `0x0FFF`. The read-back file was 299 bytes against 130, from the move to Deleted Items in place of delete.
   * Code run only on 932: the C run-time's multibyte set-up (`_setmbcp`, its table at `0x100864E0`, `0x1000D1A1`–`0x1000D257`, and the lookups at `0x10003399` and `0x10053471`), the double-byte paths of the `_mbs` functions (`0x10052404`–`0x1005257C`, `0x10052D37`–`0x10052DA0`, `_mbsrchr` at `0x1000DA75`, `_mbsnbicmp` at `0x10053032`–`0x100531FF`, and `_mbschr`'s lead-byte step at `0x10052430` and `0x10052438`), and `0x1003F017` and `0x1003F061`. Outlook showed no message on 932 that it doesn't show on 1252.
@@ -2523,7 +2523,7 @@ The corpus's third round made and changed rules in every way the Rules Wizard of
 
 **The rules file** ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
-* `0x6E453D80` changes the characters a file name can't hold. The device names are in a table at `0x6E453FD0`. Its test for a double-byte character, `0x6E3F9CDB`, passes its argument to the system's test, and the caller gives it the string's address instead of the character ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name)).
+* `0x6E453D80` changes the characters a file name can't hold. The device names are in a table at `0x6E453FD0`. Its test for a double-byte character, `0x6E3F9CDB`, reads the character at the address the caller gives it (`0x6E4F0F53`) and passes it to the system's test. It is used only when `GetUserDefaultLangID` gives Japanese, Korean or Chinese (`0x6E45D792`–`0x6E45D7D3`); otherwise the test always answers no ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)).
 * `0x6E4546C7`, which builds the path (§4.5), also copies Outlook 97's file from the Windows folder when there is no file at that path.
 * The file written when the window first opens has 162 bytes and holds only `#NET FOLDERS#`.
 * `0x6E769D82` deletes the file when it can't be read. Running `Files_Startup_CutRule` again with the file calls logged showed one `DeleteFileA` of the 280-byte file, which succeeded, as the Rules Wizard opened ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
@@ -2816,7 +2816,7 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 | Restamped `0`, 960705, 970813, 980415 or 999999, or with 11 more bytes | One rule | Kept |
 | Open for reading and writing in another program that shared both, or nothing | No rules, no message | Kept |
 
-* **The path** (`0x3A4968E7`) comes from `PR_PROFILE_NAME` (`0x3D12001E`). `0x3A45605C` changes the characters a file name can't hold, and passes the string's address to the double-byte test (`0x3A4430DA`), as Outlook 98 does (§4.7).
+* **The path** (`0x3A4968E7`) comes from `PR_PROFILE_NAME` (`0x3D12001E`). `0x3A45605C` changes the characters a file name can't hold, with a double-byte test (`0x3A4430DA` → `0x3A4430EC`) that reads the character. The test is used when the user's language or the ANSI code page is Japanese, Korean or Chinese (`0x3A42336D`–`0x3A4233B7`).
 * **Saves that failed.** A read-only file and one that another program had open without sharing writing gave errors ending in `0x80040102`, and the file was as before. On a full disk, a save of the same size worked, and one that had to grow the file gave an error and left 0 bytes.
 * **The profile section** (`f86ed2903a4a11cfb57e524153480001`, at `0x3A8E3B68`). The save opens it for writing (`OpenProfileSection` at `0x3A4F6CF8`) before the file. When that fails, it goes to its end (`0x3A4F6D54`) with no error. Run with the section's registry key read-only, the save returned `0` and wrote no file, and the load gave no rules.
 
@@ -2848,12 +2848,13 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 | Finish | `0x6E78CFF4` | `0x3A896DFE` |
 | Rename, and its OK | `0x6E785093`, `0x6E78517D` | `0x3A88F2DB`, `0x3A88F3AE` |
 
-* **Messages.** A value that isn't set, `0x17016D` or `0x17016E`. The question about changing the type, `0x17016C`. No action, `0x170176`. Applied to every message, `0x170175`. Changes that aren't saved, `0x170169`. Empty names, `0x17016F` and `0x17017B`. "stop processing more rules", `0x17017D`. Nothing to export, `0x170180`. A bad import, `0x170181`. A full server, `0x170182`.
+* **Messages.** A value that isn't set, `0x17016D` or `0x17016E`. The question about changing the type, `0x170175`. No action, `0x170176`. Applied to every message, `0x17016C`. Changes that aren't saved, `0x170169`. Empty names, `0x17016F` and `0x17017B`. "stop processing more rules", `0x17017D`. Nothing to export, `0x170180`. A bad import, `0x170181`. A full server, `0x170182`.
 * **Names.** "Copy of *name*" is `0x180098`, the Delete question `0x180093`, the title of Rename `0x180094`, and "Unable to write to *name*; it is read-only or someone else has it open." `0x1800A8`.
 * **`#NET FOLDERS#`.** OK's save adds the rule at the head of the window's rules (`0x3A4983CE`, called at `0x3A885FB9`) before it uploads and saves, as Outlook 98's does (`0x6E454F76`, called at `0x6E77BF78`). So the rows and the rules no longer match after a save that fails ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
-* **Create Rule.** The string "Create &Rule..." (`0xE739`) is in the program, but no code that uses it was found, so Create Rule wasn't compared.
+* **Create Rule.** The rules extension asks for a built-in command by the name "createrule" (`0x3A87B76F`), which is `0x899` in the name table (`0x3A437538`), so the string "Create &Rule..." (`0xE739`) isn't used by this code. The command is `0x3A87B789` (Outlook 98 `0x6E7737FB`), the message's own conditions and actions `0x3A86CBD4` (`0x6E7691A3`) and their values `0x3A87532D` (`0x6E76DE0A`). The Inbox is left out by name at `0x3A8757C6`–`0x3A87580E`. The conflict check at Finish is `0x3A872178`, called at `0x3A87B9CF`. Offline: string `0x1700C5`, `0x3A87B7E3`–`0x3A87B7FD`.
+* **Back.** Names: `0x3A888F9F` (`0x6E77F19B`). The name is copied from its box at `0x3A894A73`–`0x3A894A82`, and "Turn on this rule" by Finish only (`0x3A894B69`–`0x3A894B8A`). A new type empties the name (`0x3A8962BB`).
 
-**The server** ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)). The loop that uploads the rules (`0x3A871099`) makes the same calls in the same order as Outlook 98's (`0x6E76AE28`). One rule's upload is `0x3A4F7331`. A rule whose upload gives any error is turned off.
+**The server** ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)). The loop that uploads the rules (`0x3A871099`) makes the same calls in the same order as Outlook 98's (`0x6E76AE28`). One rule's upload is `0x3A4F7331`. A rule whose upload gives any error is turned off. When the server's rules can't be opened, the window's opening goes on at `0x3A8844E2` and OK sets ServerRulesOutOfDate (`0x3A8860B0`). At start, `0x3A49712C` (Outlook 98 `0x6E454E86`) opens them only when the state of `#NET FOLDERS#` has to change (`0x3A4971DC`), and clears ServerRulesOutOfDate when that fails (`0x3A4972B5`; Outlook 98 `0x6E4AC66C`).
 
 **The size conditions** ([`0x00E0`](Elements/0x00E0.md)). Outlook's own test (`0x3A877FFE`) divides `PR_MESSAGE_SIZE` by 1,024, drops the remainder and includes both bounds. A bound of `0` isn't tested. The server's restriction (`0x3A87DD2F`) has `RELOP_GT` and `RELOP_LT` with the bounds times 1,024.
 
@@ -2861,7 +2862,31 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 
 * The loop over a rule's actions (`0x3A873C7C`, one action `0x3A873D3D`) sets RunError and Enabled after each action, and adds a rule that failed to Rules in Error, as Outlook 98's does (`0x6E408F3B`).
 * The files of the `RulesInError` cases (§5.3) were exported before the rules ran, so they have Enabled `1` and RunError `0`.
-* The functions that run rules on sent mail (`0x3A87C4C5`, `0x3A87C583`, `0x3A87C657`, `0x3A87C809`, `0x3A87C206`, `0x3A87C0EF`, `0x3A87BF24`) match Outlook 98's (`0x6E774845`, `0x6E774903`, `0x6E7749D8`, `0x6E774BA7`, `0x6E774592`, `0x6E774479`, `0x6E7742A9`).
+* Sent mail goes through `0x3A50176C` and `0x3A500578`. The functions for deferred action and deferred error messages (`0x3A87C4C5`, `0x3A87C583`, `0x3A87C657`, `0x3A87C809`, `0x3A87C206`, `0x3A87C0EF`, `0x3A87BF24`) match Outlook 98's (`0x6E774845`, `0x6E774903`, `0x6E7749D8`, `0x6E774BA7`, `0x6E774592`, `0x6E774479`, `0x6E7742A9`).
+
+**Outlook 97's and 98's bugs** ([Outlook bugs](OutlookBugs.md)), as read from the code. The address in brackets is Outlook 98's.
+
+* **§6.** The condition and the exception share the case `0x3A87E5B9`. The exception's RES_NOT is made at `0x3A87E36E`, for kind `0x58`.
+* **§7.** `0x3A4D122E` (`0x6E407E44`) compares the store's `PR_MDB_PROVIDER` with the Exchange mailbox's (`0x3A4D12FC`) and leaves new mail there alone (`0x3A4D1259`). Deferred action messages run the rules with argument 1 (`0x3A87C546`), which skips a rule with ServerRule 0 (`0x3A8734ED`–`0x3A87350E`).
+* **§8.** Listing `0x3A89209E`, which clears the multi-value bit first (`0x3A892317`). Boxes `0x3A892985` (`0x6E788ADE`), with no case for `0x1003` (`0x3A892A33`–`0x3A892A66`). Add to List `0x3A892D8E` (`0x6E788EFA`), with no case for `0x1F` either (`0x3A892E34`–`0x3A892E5A`).
+* **§9.** `0x3A88680D` (`0x6E4090B7`) writes the NUL at `0x3A8868A7` in the string's own buffer (`0x3A886822`). With no second ";" the number is 1 (`0x3A886962`).
+* **§12.** `0x3A895C2D` (`0x6E78BE70`) sets the choice at `0x3A895C8A` and `0x3A895DB5` only. It is read at `0x3A895FF7`.
+* **§13.** The size is taken from the row with no test of the column's type (`0x3A88970C`–`0x3A889715`, in `0x3A889633`), and the error ends the loop `0x3A87E7AC` at `0x3A87E898`. The conversion `0x3A87EE1B` is called with no question at `0x3A88452B`.
+* **§15.** Client sets a flag (`0x3A8842B7`, `0x3A88455B`), and with it OK uploads and saves (`0x3A884569`) even when nothing changed (`0x3A885557`). Equal times give no question (`0x3A884364`–`0x3A884368`).
+* **§16 and §17.** Loading `0x3A8805E9` doesn't test the result of the relocation (`0x3A880846`). Saving tests neither the copy (`0x3A880696`) nor the relocation (`0x3A8806AF`).
+* **§18.** The read `0x3A4602B3` returns `0x800300FD` when it gets fewer bytes (`0x3A4602D6`). An import reads nothing after the rules (`0x3A86D8A8`).
+* **§20.** `0x3A891982` (`0x6E787B02`): the message at `0x3A891A6B`, and `atoi` of the same text stored either way (`0x3A891A4E`).
+* **§21.** `0x3A89340F` (`0x6E7895B2`) calls `0x3A892985` after Yes, which fills the boxes again.
+* **§22.** The last page is chosen at `0x3A888A98` (`0x6E77EBE5`), and the button is used with no test at `0x3A8949BC` (`0x6E78AD40`), before it is made (`0x3A888AD9`).
+* **§23.** The version kept is at least 970102 (`0x3A86CDEC`–`0x3A86CDF9`), also after an import (`0x3A88556F`–`0x3A88557A`).
+* **§24.** `0x3A88A68D` makes the conditions with no list (`0x3A88AE76`, `0x3A88057A`), and the upload reads through it at `0x3A87F489` (`0x6E7780C1`). OK looks for unset values only after an edit (`0x3A885489`).
+* **§25.** `0x3A4F6CAA` (`0x6E7692E2`) empties the file as it opens it and writes straight into it. The error is thrown again at `0x3A86CE14`, and `0x3A885593`, which closes the window, isn't reached.
+* **§27.** Import `0x3A885C5D` (`0x6E77BC08`), message at `0x3A885E66`. Export `0x3A885940` (`0x6E77B914`): the empty name is made at `0x3A88595F`, and the text for a full disk is `0x1C000A` in the table at `0x3A8E25A8`.
+* **§28.** `0x3A885EE1` (`0x6E77BF10`) clears ServerRulesOutOfDate at `0x3A886085` whether or not a rule failed. The window tests it at `0x3A884A94`.
+* **§29.** `0x3A87C657` (`0x6E7749D8`) runs the rules at `0x3A87C77E` and deletes the message at `0x3A87C7DC`. The folder is read again by `0x3A87C809`.
+* **§30.** `0x3A889633` copies the condition and the actions, and a failure ends the loop at `0x3A87E898`. The tables of what can be copied are `0x3A4F80B0` and `0x3A4F8084`. OK removes every row of `MSFT:TDX Rules` (`0x3A8855E3`, `0x3A889595`).
+* **§32.** The end of the run drops the result of the save (`0x3A8735BD`; the save is `0x3A876620`). An original that can't be removed: `0x3A873583` and `0x3A8735AA`.
+* **§33.** `0x3A89143F` (`0x6E7875E3`) leaves at `0x3A89149B` when the store can't be opened.
 
 **The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). `0x3A874252` builds the hidden rule, with `0x013F` and the location `4.0;<Office path>\outlas9.dll;1;00000101001100`. `0x3A874188` tests whether to run it: rules with `0x00E9`, `0x00EB` or `0x00EC`, the feature's switch and `Disable`. It runs before the user's rules (`0x3A8733E8`). Outlook 98's functions are `0x6E408934`, `0x6E4087C7` and `0x6E408847`. The keyword list was compared entry by entry with the one in Outlook 98's `OUTLAS.DLL`.
 
@@ -3208,19 +3233,41 @@ Where the code for each page's Outlook 2002 rows is. The dispatcher for conditio
 * **[TemplateParameter](Parameters/TemplateParameter.md).**
   * Wizard: `0x34AC9292`; title `0x1800A7`; folder to the global at `0x34B85F18` (`0x34AC937B`–`0x34AC93AE`).
 
+**The earlier versions' bugs** ([Outlook bugs](OutlookBugs.md)), as read from the code:
+
+* **Taking over an older rules file** (§25, §26, §34, §35 and §47). `0x3463ECF3`, called at `0x3463EAFD`, whose result is only kept as yes or no (`0x3463EB02`–`0x3463EB08`). It opens the profile section for writing (`0x3463ED51`) and the file for reading (`0x3463ED98`), and reads it with `0x34ABA37B`. The setting and the mark for saving come after the test of the read (`0x34ABA38B`–`0x34ABA3B3`). A rule is added to the list (`0x34AB977B`) before it is read (`0x34AB9798`).
+* **§6.** `0x34AC6D27`–`0x34AC6D58` makes the RES_NOT. Both elements go to `0x34AC704C`.
+* **§7.** Deferred action messages: `0x34AA4525`. The run `0x34A9FDCA` skips a rule with ServerRule 0 (`0x34A9FE7B`–`0x34A9FE84`). New mail: `0x34768A43`.
+* **§8.** Type test `0x34AABB7B`, called after the multi-value bit is cleared (`0x34AAC2D5`). Picking a field: `0x34AACB2C`, default case `0x34AACD9E`. Add to List: `0x34AACF65`.
+* **§9.** `0x34AA38D5` writes the NUL at `0x34AA397C`. It is called for a run (`0x34AA3AF6`) and for Change (`0x34AA3BA6`).
+* **§10.** `0x34AB2489`, tests `0x34AB2584` and `0x34AB2589`.
+* **§12.** Page set-up `0x34AB09C4`–`0x34AB09DA`. The constructor `0x34AB07FC` doesn't set the choice. Next and Finish: `0x34AB0C2C`–`0x34AB0C7B`.
+* **§16, §17 and §18.** Load: only the relocation's result is tested (`0x34A9E7F3`). Save: the copy and the relocation are both tested (`0x34A9E5FC`, `0x34A9E61F`). Reads: `0x3460507A`.
+* **§20 and §21.** `0x34AAB9C3`, one `_wtoi` for the check and the saved value (`0x34AABA60`). Yes to string `0x1701C4` calls `0x34AACB2C` (`0x34AAD4AC`).
+* **§22.** The button's pointer is set to zero at `0x34AC37EF` and tested at `0x34AC42B9`, `0x34AC42EC` and `0x34AC4326`.
+* **§24.** The conditions are made at `0x34AAEDE2`–`0x34AAEE08` with no list (`0x34A9E458`). OK's test at `0x34ABDBA8` is skipped when no value was edited (`0x34ABDB9C`). The upload reads through the null list at `0x34AC7B04`.
+* **§27.** Export `0x34ABE0D0`, name at `0x34ABE2B8`, a failed write `0x34ABE34C`. Import errors `0x34ABE52C`–`0x34ABE57D`.
+* **§28.** `0x34AC82F6`–`0x34AC8305` turns the rule off, message `0x34AC834A`. The store's message is saved at `0x34AB9C41`.
+* **§29 and §32.** The rescan `0x34AA48CD` runs the rule and deletes the message only after that (`0x34AA4A52`). The end of the run `0x34AA13EB` drops the result of the save (`0x34AB1ECA`).
+* **§30.** Each rule is read by `0x34AC7EBF`, turned off at `0x34AC80D7`–`0x34AC80DA` with the result `0x40380` (`0x34AC818C`), which the loop accepts (`0x34AC7DC0`). Own rules: `0x34AC7E00`.
+* **§33.** `0x34ABF9C5` tests for a store at `0x34ABF9FC`–`0x34ABFA25`, and the caller ignores the error (`0x34AC0EAB`).
+* **§37.** `OUTLLIB.DLL` has no exception handlers. `MSMAPI32.DLL` delivers the notification from the window procedure `0x3553293B` with none either.
+* **§38.** OK's copy of the list `0x34AB9F95`. The name is only compared (`0x34ABA730`, `0x34AB56A3`, `0x34AC7D49`, `0x34AC7D5C`).
+* **§41.** `CONTAB32.DLL` (base `0x34170000`): `PR_NULL` is put in at `0x3417A36B`, the type is tested at `0x3417F34A` and `0x3417F354`, and the string is measured at `0x3417F3E1`.
+* `PR_RULE_PROVIDER_DATA` of a `RuleOrganizer` rule is read with no test that it is there (`0x34AC7D73`–`0x34AC7D79`). Outlook 2003 tests it (`0x3062B339`–`0x3062B34D`).
+
 Not settled:
 
 * The names of the two properties that items downloaded as headers only use for size and attachments (`0x8F05` and `0x8F07` in Outlook's numbering).
 * What the item property number 5, set on a forwarded message before it is sent, does.
-* Whether a caller above the rules code catches an exception from a custom action ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010)).
-* Whether `CONTAB32.DLL` gives `PT_NULL` for a missing contact ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)), and whether a converted Inbox Assistant rule can have a person condition without people ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people)).
+* Whether a store opens a contact that isn't there, and refuses new IDs for named properties. Outlook 2002 and 2003 end when they forward to one only then ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)).
 * Whether the actions list shows "assign it to the *category* category" and "notify me using *a specific message*" twice, because their records are in the table twice.
 * What Exchange returns for a missing `PR_RULE_PROVIDER_DATA` ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 * Which procedures of the VBA project the script list takes. The routine `0x348A4D1D` in the VBA support code wasn't read to the end.
 
 ## 7. Outlook 2003
 
-The DVD image (`en_microsoft_office_2003_dvd.iso`, Office 2003 Professional, August 2003) is a plain ISO 9660 image. `L2561403.CAB` holds `OUTLLIB.DLL` (9 August 2003), which contains the code, and `OUTLLIBR.DLL` (English resources). Both were extracted with `cabextract` and disassembled with `objdump`. Addresses below are in `OUTLLIB.DLL` (image base `0x30040000`).
+The DVD image (`en_microsoft_office_2003_dvd.iso`, Office 2003 Professional, August 2003) is a plain ISO 9660 image. `L2561403.CAB` holds `OUTLLIB.DLL` (9 August 2003, version 11.0.5608.0), which contains the code, and `OUTLLIBR.DLL` (English resources). Both were extracted with `cabextract` and disassembled with `objdump`. Addresses below are in `OUTLLIB.DLL` (image base `0x30040000`).
 
 Outlook 2003 itself wasn't run. Like Outlook 2002, it asks for a product key on its first start: `MSO.DLL` (image base `0x30C90000`) calls Windows Installer's `MsiCollectUserInfoW` (through `0x311634AD`), and when that fails, `0x30F9CE59` calls `TerminateProcess`. Its functions that load and save rules were run on their own ([§7.10](#710-running-its-load-and-save-functions)).
 
@@ -3337,9 +3384,9 @@ The property each restriction tests, and the element it becomes, are in [Server 
 
 **How a run works.** **[O2003]** Every trigger first builds a run context (`0x305FC972`) and then calls the run (`0x305FD62E`), which goes through the rules in list order (`0x305FD3EA`).
 
-* The context's mode (`+0x18`) depends on the trigger: Cached Exchange Mode passes `4` (`0x30625584`), one caller passes `2` (`0x30300BDE`), and the others `0` (`0x30300B17`, `0x306016D1`).
+* The context's mode (`+0x18`) depends on the trigger: the run on a folder, 500 messages at a time (`0x306254E5`), passes `4` (`0x30625584`), one caller passes `2` (`0x30300BDE`), and the others `0` (`0x30300B17`, `0x306016D1`).
 * The run copies the mode into the rule-evaluation object (`+0x13C`, at `0x305FD424` and in the deferred path `0x305FD2D1`).
-* The mode says which kind of message is being processed. The event test (`0x30610131`) matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. So `0` is a received message, `2` a sent one, and `4` (Cached Exchange Mode) runs both kinds of rule.
+* The mode says which kind of message is being processed. The event test (`0x30610131`) matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. So `0` is a received message, `2` a sent one, and `4` (a folder's messages) runs both kinds of rule.
 * In mode `2` the run first saves the message (`SaveChanges(KEEP_OPEN_READWRITE)`, `0x305FD677`).
 * The move/copy helper (`0x30613960`) checks the message's store (`PR_MDB_PROVIDER`, `0x30237D10`) and may read an undocumented `PSETID_Common` named property (`0x8578`, `0x30611642`), but only in modes `0` and `4`.
 
@@ -3447,7 +3494,7 @@ It loads what it found in import mode, which clears every ServerRuleId, and rais
 
 **Cached Exchange Mode.** `HrTriggerCachedExchangeRules` (exported, `0x30623A77`) is new in Outlook 2003.
 
-* It takes a structure whose first field must be `1`. It queues a job on Outlook's main thread and waits for it (`0x306239C0`). The job opens the default store's Inbox (`GetReceiveFolder`) and runs the client rules on newly arrived items (`0x306021E4`).
+* It takes a structure whose first field must be `1`. It queues a job on Outlook's main thread and waits for it (`0x306239C0`). The job (`0x306021E4`) opens the default store's Inbox (`GetReceiveFolder`), and then goes through the rows of the deferred action folder in mode `0` (`0x30602109` → `0x30601D30` → `0x30601828`), as the notification for that folder does.
 * The caller is the Exchange store provider, `EMSMDB32.DLL` (Office 2003, version 11.0.5604). It finds the loaded `outllib.dll`, looks up `HrTriggerCachedExchangeRules` and calls it (`0x35C020ED`).
 * It also loads `HrGetRulesMachineID` to get this computer's 33-character ID, and uses it to restrict the server's rules table to three providers (`0x35C04E98`): Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
 * For each provider it matches the plain name as a prefix, or the name (`RuleOrganizer2` for Outlook's rules) followed by the computer ID exactly.
@@ -3692,6 +3739,26 @@ The definitions are three tables of 12-dword records: conditions `0x300C1B38`, a
   * Wizard: Dialog 2318; edit `0x30630BE9`: field +`0x10` gets 23:59 (`0x30630C46`–`0x30630C60`) and +`0x14` gets 0:00 (`0x30630C5E`–`0x30630C76`); the description `0x30630A59` shows +`0x10` as "after" (`0x30630AAA`, string `0x180078`) and +`0x14` as "before" (`0x30630B55`, string `0x180079`).
 * **[WordParameter](Parameters/WordParameter.md).**
   * Wizard: Dialog 2331; edit `0x3061F342`; question `0x32005A`.
+
+**The earlier versions' bugs** ([Outlook bugs](OutlookBugs.md)), as read from the code:
+
+* **Taking over an older rules file** (§25, §26, §34, §35 and §47). `0x300C4294`, called at `0x300C3D39`, whose result is only kept as yes or no (`0x300C3D3E`–`0x300C3D44`). Profile section `0x300C431B`, file `0x300C4364`, read `0x302AF490`, setting and mark `0x302AF4A3`–`0x302AF4CF`. The name is changed as UTF-16 (`0x30078D51`). A rule is added to the list (`0x30619240`) before it is read (`0x30619261`).
+* **§6.** `0x3062BACD`–`0x3062BB07` makes the RES_NOT. Both elements go to `0x3062B5EB`.
+* **§7.** Deferred action messages: `0x30601438`. The run `0x305FD3EA` skips a rule with ServerRule 0 (`0x305FD495`–`0x305FD49E`). New mail: `0x3026EC4C`.
+* **§8.** Type test `0x30607AE8`, called at `0x30609A93`. Picking a field: `0x3060A247`, default case `0x3060A491`. Add to List: `0x3060AA9B`.
+* **§10.** `0x30610A28`, test `0x30067850`.
+* **§12.** Page set-up `0x3060F86F`–`0x3060F885`. The constructor `0x3014A894` doesn't set the choice. Next and Finish: `0x3060ED01`–`0x3060ED54`.
+* **§16, §17 and §18.** Load: only the relocation's result is tested (`0x305FAD43`). Save: `0x305FAB37` and `0x305FAB5A`. Reads: `0x3005EC48`.
+* **§20 and §21.** `0x3060916D`, one `_wtoi` (`0x3060920A`). Yes to string `0x320042` calls `0x3060A247` (`0x3060A802`).
+* **§22.** The button's pointer is set to zero at `0x30624632` and tested at `0x306249FD`, `0x30624A29` and `0x30624A5D`.
+* **§24.** The values are checked as the window opens (`0x3061E678`, `0x3061DDE2`), and OK turns the marked rules off (`0x3061E456`–`0x3061E473`).
+* **§27.** Export `0x3061CBE2`–`0x3061CC0F`, a failed write `0x3061CC69`–`0x3061CC90`. Import errors `0x3061DCF3`–`0x3061DD3D`.
+* **§28.** `0x3062C061`–`0x3062C069` turns the rule off, message `0x3062C0B2`. The store's message is saved at `0x30619D84`.
+* **§29 and §32.** `0x30601828` runs the rule before the deletion at `0x30601C8A`. The end of the run `0x305FC8A2` drops the result of the save (`0x306107B5`).
+* **§30.** Each rule is read by `0x3062A856`, with the result `0x40380` (`0x3062AB5D`), which the loop accepts (`0x3062B395`). Own rules: `0x30629CF8`.
+* **§33.** `0x3061F4B6` tests for a store at `0x3061F4F8`–`0x3061F554`.
+* **§37.** `0x30600C77` queues the rule as an idle routine, `0x306017D7`, which `MSMAPI32.DLL` calls at `0x35FA3FD5` with no handler.
+* **§41.** `CONTAB32.DLL` (11.0.5510.0, base `0x35440000`): `PR_NULL` is put in at `0x3544659E`, and the string is measured at `0x35450E5F`–`0x35450E7F`.
 
 Not settled:
 
