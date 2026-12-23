@@ -2770,7 +2770,7 @@ The corpus's second round ran the rules Outlook 2000 made: on mail that arrived,
 
 **Bugs.**
 
-* **A forward to a contact that isn't there** ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)). `OldBugs_Run_Forward_NoContact` ended with `0xC0000005` in `CONTAB32.DLL` (`0x3A02FA5B`–`0x3A02FA68`). That code takes the length of `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` and checks only for `PT_ERROR`; both values were `PT_NULL`. The contact was missing because Outlook had been ended before `MSPST32.DLL` wrote it to the file.
+* **A forward to a contact that isn't there** ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)). `OldBugs_Run_Forward_NoContact` ended with `0xC0000005` in `CONTAB32.DLL` (`0x3A02FA5B`–`0x3A02FA68`). That code takes the length of `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` and checks only for `PT_ERROR`; both values were `PT_NULL`. The contact was missing because Outlook had been ended before `MSPST32.DLL` wrote it to the file. The provider asks for the IDs of the contact's names with `MAPI_CREATE` (`0x3A027AD3`), and again with flags 0 if that fails (`0x3A027AE0`–`0x3A027AEE`). Only the second call can leave a `PT_ERROR` ID, for which it puts in `PR_NULL` (`0x3A027B0D`). With its `MSPST32.DLL` and `CONTAB32.DLL` run on their own, the first call succeeded, so an entry ID that belonged to a message gave no address and no crash. The entry IDs of a deleted contact and of one never written gave `0x8004010F`.
 * **AdContac** ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010)). In the mailbox, Outlook ended with "Runtime Error! … abnormal program termination" and exit code 3, after the contact Bob Jones had been made. On sent mail the sample ended with an access violation at `ADCONTAC.DLL+0x1C29`, where it compares a string through a pointer it never set, because the message has no sender yet. In Personal Folders its call to `Save` (`+0x2780`) didn't return in 30 seconds, and no contact was seen. The cause wasn't found, and it may be the emulator.
 * **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
 
@@ -3253,14 +3253,14 @@ Where the code for each page's Outlook 2002 rows is. The dispatcher for conditio
 * **§33.** `0x34ABF9C5` tests for a store at `0x34ABF9FC`–`0x34ABFA25`, and the caller ignores the error (`0x34AC0EAB`).
 * **§37.** `OUTLLIB.DLL` has no exception handlers. `MSMAPI32.DLL` delivers the notification from the window procedure `0x3553293B` with none either.
 * **§38.** OK's copy of the list `0x34AB9F95`. The name is only compared (`0x34ABA730`, `0x34AB56A3`, `0x34AC7D49`, `0x34AC7D5C`).
-* **§41.** `CONTAB32.DLL` (base `0x34170000`): `PR_NULL` is put in at `0x3417A36B`, the type is tested at `0x3417F34A` and `0x3417F354`, and the string is measured at `0x3417F3E1`.
+* **§41.** `CONTAB32.DLL` (base `0x34170000`): `PR_NULL` is put in at `0x3417A36B`, the type is tested at `0x3417F34A` and `0x3417F354`, and the string is measured at `0x3417F3E1`. The IDs are asked for with `MAPI_CREATE` (`0x341743A2`), and with flags 0 only if that fails (`0x341743AD` → `0x3417A34A`). `MSPST32.DLL` and `CONTAB32.DLL`, run on their own, gave `0x8004010F` for a contact that was deleted or never written, and no address for a message.
 * `PR_RULE_PROVIDER_DATA` of a `RuleOrganizer` rule is read with no test that it is there (`0x34AC7D73`–`0x34AC7D79`). Outlook 2003 tests it (`0x3062B339`–`0x3062B34D`).
 
 Not settled:
 
 * The names of the two properties that items downloaded as headers only use for size and attachments (`0x8F05` and `0x8F07` in Outlook's numbering).
 * What the item property number 5, set on a forwarded message before it is sent, does.
-* Whether a store opens a contact that isn't there, and refuses new IDs for named properties. Outlook 2002 and 2003 end when they forward to one only then ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)).
+* When a store refuses to make IDs for named properties. Outlook 2002 and 2003 end only then, and only when the contact's entry ID belongs to another item ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)).
 * Whether the actions list shows "assign it to the *category* category" and "notify me using *a specific message*" twice, because their records are in the table twice.
 * What Exchange returns for a missing `PR_RULE_PROVIDER_DATA` ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 * Which procedures of the VBA project the script list takes. The routine `0x348A4D1D` in the VBA support code wasn't read to the end.
@@ -3758,7 +3758,7 @@ The definitions are three tables of 12-dword records: conditions `0x300C1B38`, a
 * **§30.** Each rule is read by `0x3062A856`, with the result `0x40380` (`0x3062AB5D`), which the loop accepts (`0x3062B395`). Own rules: `0x30629CF8`.
 * **§33.** `0x3061F4B6` tests for a store at `0x3061F4F8`–`0x3061F554`.
 * **§37.** `0x30600C77` queues the rule as an idle routine, `0x306017D7`, which `MSMAPI32.DLL` calls at `0x35FA3FD5` with no handler.
-* **§41.** `CONTAB32.DLL` (11.0.5510.0, base `0x35440000`): `PR_NULL` is put in at `0x3544659E`, and the string is measured at `0x35450E5F`–`0x35450E7F`.
+* **§41.** `CONTAB32.DLL` (11.0.5510.0, base `0x35440000`): `PR_NULL` is put in at `0x3544659E`, and the string is measured at `0x35450E5F`–`0x35450E7F`. The IDs are asked for with `MAPI_CREATE` (`0x35445BBF`), and with flags 0 only if that fails (`0x35445BCD` → `0x35446587`). Run on their own, its `MSPST32.DLL` and `CONTAB32.DLL` did as Outlook 2002's.
 
 Not settled:
 
@@ -4195,7 +4195,7 @@ Where the code for the Outlook 2007 rows is, for the pages whose rows link here.
 * **§38.** Every use of the rule's name: `0x304F0448`, `0x304F03AE`, `0x30659616`, `0x308B32EE`, `0x308B32CA`, `0x3099DF5D` and `0x30665FD7`.
 * **§39.** `0x303B09E8`–`0x303B0A1A`.
 * **§40.** The rows of [`0x00E6`](Elements/0x00E6.md).
-* **§41.** `CONTAB32.DLL` `0x3835BAA3`–`0x3835BAF2`. `0x38365D43` asks for the IDs of `0x2B` names without `MAPI_CREATE` and puts `PR_NULL` in place of those with none (`0x38365DBD`, `0x38354315`). The contact is opened before that, at `0x383554BC`. Outlook 2010's is at `0x3FC0A323`–`0x3FC0A349`, and its length function `0x3FC16723` gives `0x80070057` for a null pointer.
+* **§41.** `CONTAB32.DLL` `0x3835BAA3`–`0x3835BAF2`. `0x38365D43` asks for the IDs of `0x2B` names without `MAPI_CREATE` and puts `PR_NULL` in place of those with none (`0x38365DBD`, `0x38354315`). The contact is opened before that, at `0x383554BC`. Outlook 2010's is at `0x3FC0A323`–`0x3FC0A349`, and its length function `0x3FC16723` gives `0x80070057` for a null pointer. `MSPST32.DLL` and `CONTAB32.DLL`, run on their own, gave `0x8004010F` for a contact that was deleted or never written. For a message in a file that had never held a contact, they ended with `0xC0000005` at `0x3835B947`. Outlook 98's ended there too, in `MSVCRT.DLL` (`0x7802CA70`).
 * **§47.** `0x309BB332` opens the old file with flags `0` (`0x309BB3F8`–`0x309BB40C`) and reads it with `0x3078BA67`. A failure goes to `0x309BB420`, which only logs it, and the load goes on at `0x309EBD60` and saves at `0x309EBDC6`. The reader adds each rule to the list before it reads it (`0x308B2970`, `0x308B29A8`). What the save does with the last, half-read rule wasn't followed.
 
 **Outlook 2003.** These were read while comparing the two versions.
@@ -4211,7 +4211,7 @@ Where the code for the Outlook 2007 rows is, for the pages whose rows link here.
 * What happens to an address value that lies outside its block, after loading.
 * What the server does with an action of type 0 (`0x0140`).
 * Which program calls `HrImportRules`, and which registers the COM object that `IMPMAIL.DLL` creates.
-* Whether a store opens a contact that was never written ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)), and what saving a message returns in Cached Exchange Mode when the server is down (§32).
+* What saving a message returns in Cached Exchange Mode when the server is down ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
 
 ## 9. Outlook 2010
 
@@ -4756,7 +4756,7 @@ Where the code for the Outlook 2010 rows is, for the pages whose rows link here.
 * **§38.** All uses of the name: `0x3015E0B0`, `0x303D2C34`, `0x30A22F73` and `0x30A22FC9`.
 * **§39.** `0x30A0E88E`: the ids `0xE9` to `0xEC` only raise a debug assertion (`0x30A0E8D3`).
 * **§40.** The rows of [`0x00E6`](Elements/0x00E6.md); own test `0x309FBCA2`.
-* **§41.** `CONTAB32.DLL` (base `0x3FC00000`) `0x3FC12DB9`–`0x3FC12E92`; length function `0x3FC16791` → `0x3FC16723`, which returns `0x80070057` for a null pointer (`0x3FC1672D`). Only `PT_ERROR` is tested for (`0x3FC12DC1`–`0x3FC12DCD`). A `PR_ADDRTYPE` that isn't `PT_UNICODE` has its value read as a string pointer at `0x3FC15D03`; with a `PT_UNICODE` one, a null `PR_EMAIL_ADDRESS` is read at `0x3FC15668`. What fills the values for a missing contact (`0x3FC13636`) wasn't followed. Outlook 2007's `0x3835B941`–`0x3835B95F` has plain loops instead.
+* **§41.** `CONTAB32.DLL` (base `0x3FC00000`) `0x3FC12DB9`–`0x3FC12E92`; length function `0x3FC16791` → `0x3FC16723`, which returns `0x80070057` for a null pointer (`0x3FC1672D`). Only `PT_ERROR` is tested for (`0x3FC12DC1`–`0x3FC12DCD`). A `PR_ADDRTYPE` that isn't `PT_UNICODE` has its value read as a string pointer at `0x3FC15D03`; with a `PT_UNICODE` one, a null `PR_EMAIL_ADDRESS` is read at `0x3FC15668`. What fills the values for a missing contact (`0x3FC13636`) wasn't followed. Outlook 2007's `0x3835B941`–`0x3835B95F` has plain loops instead. `MSPST32.DLL` and `CONTAB32.DLL`, run on their own, gave `0x8004010F` for a contact that was deleted or never written. For a message in a file that had never held a contact, `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` came back as errors (`0x80004005`). Outlook 2013's and 2016's gave the same.
 
 **Not settled.**
 
@@ -4768,7 +4768,6 @@ Where the code for the Outlook 2010 rows is, for the pages whose rows link here.
 * Whether the Exchange store sets the message flag `0x10000` on mail that the server's rules have already handled (§7).
 * Whether OK refuses a rule with a missing list of people before the upload (§24).
 * What saving a message returns in Cached Exchange Mode when the server can't be reached (§32).
-* Which values `CONTAB32.DLL` gets for a contact that is gone (§41).
 
 ## 10. Outlook 2013
 
@@ -5288,7 +5287,6 @@ Where the code for the Outlook 2013 rows is, for the pages whose rows link here.
 
 * Which messages the Exchange store marks with the message flag `0x10000` (§7).
 * Whether rules turned off by a failed upload are uploaded again later (§28).
-* Which values `CONTAB32.DLL` gets for a contact that is gone (§41).
 * Whether anything catches an access violation from an address value outside its block (§16).
 * What calls `HrEasCreateFromOLC`.
 * What sets Flags bits `0x01` and `0x02`, and which rules the `ExchangeMailboxRules14` interface reports.
@@ -5916,7 +5914,6 @@ Where the code for the Outlook 2016 rows is, for the pages whose rows link here.
 
 * Which messages the Exchange store marks with the message flag `0x10000` (§7).
 * Whether rules turned off by a failed upload are uploaded again later (§28).
-* Which values `CONTAB32.DLL` gets for a contact that is gone (§41).
 * Whether anything catches an access violation from an address value outside its block (§16) or a missing list of people (§24).
 * What calls `HrEasCreateFromOLC`.
 * What sets Flags bits `0x01` and `0x02`, and which rules the `ExchangeMailboxRules14` interface reports.

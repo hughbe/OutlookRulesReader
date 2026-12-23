@@ -4,12 +4,12 @@ OutlookRulesReader reads and writes Outlook rules (.rwz) files, the files made b
 
 ## Features
 
-- **Every format:** Outlook 97 through Outlook 2019 and Microsoft 365, which still writes the Outlook 2010 format. Files can be converted between formats; like Outlook, converting to an older format leaves out rules that format can't store.
+- **Every format:** Outlook 97 through Outlook 2024 and Microsoft 365. Outlook 2013 and later still write the Outlook 2010 format. Files can be converted between formats; like Outlook, converting to an older format leaves out rules that format can't store.
 - **Every condition, action and exception** Outlook defines (115 kinds), with typed parameters.
 - **Readable rules:** `rule.text` describes a rule in the Rules Wizard's own words.
 - **Exact round trips:** every file that reads is written back byte for byte, so rules can be edited without disturbing anything else.
 - **Safe on any input:** malformed files throw a specific error and never crash. This is checked by fuzzing every sample file. Rules from newer versions of Outlook that the library can't read are kept rather than failing the file.
-- **Tested** on macOS and Linux against 330 sample files exported from real versions of Outlook.
+- **Tested** on macOS and Linux against more than 300 sample files exported from Outlook, and more than 3,800 that Outlook 97, 98 and 2000 wrote while running in an emulator.
 
 ## Outlook Rules Wizard File (.rwz) Specification
 The specification for Outlook rules (.rwz) files is in [spec/](spec). It was worked out from sample files written by Outlook and from Outlook's own code, and it says how each detail is known: checked against the samples, seen by running Outlook's code, read from the code, inferred, or still unknown. Where you start depends on what you want to do.
