@@ -549,7 +549,7 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 
 ### 4.4 Bugs
 
-The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. Whether it has §41 wasn't settled. These are the ones it has.
+The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -601,7 +601,7 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 
 ### 5.3 Bugs
 
-The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. Whether it has §41 wasn't settled. These are the ones it has.
+The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -647,7 +647,7 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 
 ### 6.3 Bugs
 
-Every earlier bug except §7, §15, §19 and §31 was looked for, and its section says what was found. Whether Outlook 2007 has §41 wasn't settled. These are the ones it has.
+Every earlier bug except §7, §15, §19 and §31 was looked for, and its section says what was found. It has §41's fault, seen by running its address book and Personal Folders provider on their own. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -693,7 +693,7 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 
 ### 7.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24, §32 and §41 weren't settled ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §24 and §32 weren't settled ([Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -738,7 +738,7 @@ Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once 
 
 ### 8.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §28 and §41 weren't settled ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7 and §28 weren't settled ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -782,7 +782,7 @@ Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0
 
 ### 9.3 Bugs
 
-Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7, §28 and §41 weren't settled ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §15, §19 and §31 was looked for, and its section says what was found. Parts of §7 and §28 weren't settled ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element)). These are the ones it has, §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|

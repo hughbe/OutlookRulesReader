@@ -864,15 +864,28 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 41. Outlook 2000 ends when it forwards to a contact that isn't there
 
-**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. The `CONTAB32.DLL` of Outlook 2002, 2003 and 2007 has the same code, but whether a store opens a contact that isn't there, which it needs, wasn't settled. Outlook 2010's gives an error in Outlook 2000's case. It and Outlook 2013's, 2016's, 2019's, 2021's, 2024's and Microsoft 365's still read a bad pointer in two other cases, and whether a missing contact gives either wasn't settled.
+**Versions.** Outlook 2000. The `CONTAB32.DLL` of Outlook 98, 2002, 2003 and 2007 has the same fault. In every one of these versions a missing contact is harmless on its own: the fault needs the contact's entry ID to belong to another item by then, in a file with no IDs for the names of a contact's properties. Outlook 2010, 2013 and 2016 give an error in that case. They and Outlook 2019, 2021, 2024 and Microsoft 365 still read a bad pointer in two other cases, which weren't seen.
 
 **What happens.** When Outlook runs "forward it to *people or public group*" ([`0x012E`](Elements/0x012E.md)) for a contact that is no longer in Personal Folders, it ends with an access violation (`0xC0000005`) in `CONTAB32.DLL`, the Outlook Address Book provider. The provider takes the length of the contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS`. It checks for a property that came back as an error (`PT_ERROR`), but these came back as `PT_NULL`.
 
-**Checked.** Seen by running Outlook 2000 (`OldBugs/Outlook2000_OldBugs_Run_Forward_NoContact.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). The contact was missing because Outlook had ended before the contact was written to the Personal Folders file. A contact that the user deletes wasn't run. The cause was read from the code.
+**Checked.** Seen by running Outlook 2000 (`OldBugs/Outlook2000_OldBugs_Run_Forward_NoContact.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)). The contact was missing because Outlook had ended before the contact was written to the Personal Folders file. The cause was read from the code.
 
-**In Outlook 2002 and 2003** (read from the code). As in Outlook 2007, below: a contact's named property with no ID in the store gives `PT_NULL`, and the string's length is then read through a null pointer. Outlook 2003 asks the store to make a missing ID, so it gets `PT_NULL` only when the store refuses.
+The address book and Personal Folders provider of Outlook 98, 2000, 2002, 2003, 2007, 2010, 2013 and 2016 were also run on their own, without Outlook. Each was asked for a contact's address by the contact's entry ID:
 
-**In Outlook 2007** (read from the code). `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` of a contact are kept in named properties. When the store has no ID for one of those names, the provider gets `PT_NULL` for it, tests only for `PT_ERROR`, and reads the string through a null pointer. A contact that can't be opened gives an error before that. So Outlook ends only when the contact opens in a store that has never had those names. Whether a store opens a contact that was never written wasn't checked.
+| The entry ID | Outlook 98 and 2007 | Outlook 2000, 2002 and 2003 | Outlook 2010, 2013 and 2016 |
+| --- | --- | --- | --- |
+| Of a contact that was deleted | `MAPI_E_NOT_FOUND` (`0x8004010F`) | The same | The same |
+| Of a contact that was never written | `MAPI_E_NOT_FOUND` | The same | The same |
+| Of a message, in a file that has never held a contact | Access violation (`0xC0000005`) | No address, and no crash | No address, and no crash |
+| Of a message, in a file that has held a contact | No address, and no crash | The same | The same |
+
+After `MAPI_E_NOT_FOUND`, `IAddrBook::PrepareRecips` succeeds and leaves the recipient as the rule has it.
+
+**When an entry ID belongs to another item.** An entry ID in Personal Folders holds the file's ID and the item's number. A deleted contact's number wasn't given to another item in these runs. It can be when the contact's number was never saved, because Outlook ended first, or when the file was replaced with an older copy.
+
+**In Outlook 2002 and 2003** (read from the code). As in Outlook 2007, below: a contact's named property with no ID in the store gives `PT_NULL`, and the string's length is then read through a null pointer. Like Outlook 2000, both ask the store to make a missing ID, and ask again without that only when the store refuses. So they get `PT_NULL` only when the store refuses. A Personal Folders file made the IDs when these versions' files were run, and a file marked read-only didn't open at all.
+
+**In Outlook 2007** (read from the code). `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` of a contact are kept in named properties. When the store has no ID for one of those names, the provider gets `PT_NULL` for it, tests only for `PT_ERROR`, and reads the string through a null pointer. A contact that can't be opened gives an error before that. So Outlook ends only when the entry ID opens an item in a store that has never had those names. A Personal Folders file doesn't open an item that isn't there, so the entry ID has to belong to another item.
 
 **In Outlook 2010** (read from the code). The provider tests only for `PT_ERROR`. A name that the store has no ID for gives `PT_NULL`, as in Outlook 2007. When both properties are `PT_NULL`, the function that measures the strings refuses the null pointer, and the provider says that the address has no search key. It would read through a bad pointer when `PR_ADDRTYPE` isn't text and its value isn't empty, or when `PR_ADDRTYPE` is Unicode text and `PR_EMAIL_ADDRESS` is `PT_NULL`.
 
