@@ -8,13 +8,8 @@
 import DataStream
 
 /// A length-prefixed UTF-16 little-endian string (StringW in spec §2.2).
-/// The length is measured in UTF-16 code units.
+/// The length is measured in UTF-16 code units. Only Outlook 2002 and later write one.
 internal struct UTF16String {
-    var dataSize: UInt32 {
-        let length = value.utf16.count
-        return StringLength.size(of: length) + UInt32(length) * 2
-    }
-    
     var value: String
     
     init(value: String) {
@@ -22,8 +17,8 @@ internal struct UTF16String {
     }
     
     init(dataStream: inout DataStream) throws {
-        /// Length (1, 3 or 7 bytes)
-        let length = try StringLength.read(from: &dataStream)
+        /// Length (1 or 3 bytes)
+        let length = try StringLength.read(from: &dataStream, version: .outlook2002)
         guard length <= dataStream.remainingCount / 2 else {
             throw OutlookRulesReadError.lengthOutOfRange
         }
@@ -34,11 +29,16 @@ internal struct UTF16String {
     
     func write(to dataStream: inout OutputDataStream) {
         /// The length is measured in UTF-16 code units, not in Characters (e.g. "\r\n" is one Character
-        /// but two code units).
-        /// Length (1, 3 or 7 bytes)
-        StringLength.write(value.utf16.count, to: &dataStream)
+        /// but two code units). A string that is too long isn't cut between the halves of a surrogate pair.
+        var units = value.utf16.prefix(StringLength.maximum(version: .outlook2002))
+        if units.endIndex != value.utf16.endIndex, let last = units.last, UTF16.isLeadSurrogate(last) {
+            units = units.dropLast()
+        }
+
+        /// Length (1 or 3 bytes)
+        StringLength.write(units.count, to: &dataStream, version: .outlook2002)
         
         /// Value (variable)
-        dataStream.write(value, encoding: .utf16LittleEndian)
+        dataStream.write(String(units) ?? "", encoding: .utf16LittleEndian)
     }
 }

@@ -7,12 +7,14 @@
 
 import DataStream
 
-/// The length prefix of a length-prefixed string. This is the encoding MFC's `CArchive` uses for `CString`:
-/// one byte if the length is less than 0xFF, otherwise 0xFF followed by two bytes if the length is less than 0xFFFE,
-/// otherwise 0xFF 0xFFFF followed by four bytes. Two bytes of 0xFFFE would be MFC's Unicode marker, so a length of
-/// 65534 is written with four. See spec §2.2.
+/// The length prefix of a length-prefixed string: one byte if the length is less than 0xFF, otherwise 0xFF followed by
+/// two bytes. See spec §2.2.
+///
+/// Outlook 97 writes and reads strings with MFC's `CArchive`, in which two bytes of 0xFFFF mean that four bytes with the
+/// length follow. MFC uses 0xFFFE as a marker, so 65534 also takes four bytes. Outlook 98 and later have only the two
+/// bytes, and to them 0xFFFF is a length of 65535.
 internal enum StringLength {
-    static func read(from dataStream: inout DataStream) throws -> Int {
+    static func read(from dataStream: inout DataStream, version: OutlookRulesVersion) throws -> Int {
         /// Length (1 byte)
         let length8: UInt8 = try dataStream.read()
         if length8 < 0xFF {
@@ -21,7 +23,7 @@ internal enum StringLength {
 
         /// Length16 (2 bytes)
         let length16: UInt16 = try dataStream.read(endianess: .littleEndian)
-        if length16 < 0xFFFF {
+        if length16 < 0xFFFF || !version.isWrittenByMFC {
             return Int(length16)
         }
 
@@ -30,10 +32,10 @@ internal enum StringLength {
         return Int(length32)
     }
 
-    static func write(_ length: Int, to dataStream: inout OutputDataStream) {
+    static func write(_ length: Int, to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
         if length < 0xFF {
             dataStream.write(UInt8(length))
-        } else if length < 0xFFFE {
+        } else if length < 0xFFFE || !version.isWrittenByMFC {
             dataStream.write(0xFF as UInt8)
             dataStream.write(UInt16(length), endianess: .littleEndian)
         } else {
@@ -43,14 +45,9 @@ internal enum StringLength {
         }
     }
 
-    static func size(of length: Int) -> UInt32 {
-        if length < 0xFF {
-            return 1
-        } else if length < 0xFFFE {
-            return 3
-        } else {
-            return 7
-        }
+    /// The longest string the format can hold. The library cuts a longer one, so that Outlook can load the file.
+    static func maximum(version: OutlookRulesVersion) -> Int {
+        return version.isWrittenByMFC ? Int(UInt32.max) : Int(UInt16.max)
     }
 }
 
@@ -60,7 +57,7 @@ internal enum VersionedString {
         if version >= .outlook2002 {
             return try UTF16String(dataStream: &dataStream).value
         } else {
-            return try ASCIIString(dataStream: &dataStream).value
+            return try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
 
@@ -68,7 +65,7 @@ internal enum VersionedString {
         if version >= .outlook2002 {
             UTF16String(value: value).write(to: &dataStream)
         } else {
-            ASCIIString(value: value).write(to: &dataStream)
+            ASCIIString(value: value).write(to: &dataStream, version: version)
         }
     }
 }

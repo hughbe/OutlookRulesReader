@@ -113,20 +113,39 @@ final class BuildingTests: XCTestCase {
         }
     }
 
-    /// Strings of 255 characters or more have the longer length prefixes (spec Rules §2.2), and the sizes the library
-    /// gives count them. From 65534 characters the prefix is the 7-byte form: a Length16 of `0xFFFE` is MFC's Unicode
-    /// marker.
+    /// Strings of 255 characters or more have the longer length prefixes (spec Rules §2.2). Outlook 97's formats have the
+    /// 7-byte form from 65534 characters, because a Length16 of `0xFFFE` is MFC's Unicode marker. Later formats have no
+    /// such form: Outlook 2000 to Microsoft 365 read `0xFFFE` and `0xFFFF` as lengths, and refuse a file that has it.
     func testLongStringsCountTheirLengthPrefix() throws {
-        for count in [254, 255, 0xFFFD, 0xFFFE, 0xFFFF, 70_000] {
+        for count in [254, 255, 0xFFFD, 0xFFFE, 0xFFFF] {
             let message = String(repeating: "x", count: count)
-            let prefix = count < 0xFF ? 1 : count < 0xFFFE ? 3 : 7
-            for version in [OutlookRulesVersion.outlook98, .outlook2010] {
+            for version in [OutlookRulesVersion.outlook97, .outlook97Profile, .outlook98, .outlook2000, .outlook2002, .outlook2010] {
+                let isMFC = version < .outlook98
                 let read = try roundTrip(MessageParameter(message: message), version) as! MessageParameter
                 XCTAssertEqual(message, read.message)
+                let prefix = count < 0xFF ? 1 : count < 0xFFFE || !isMFC ? 3 : 7
                 let width = version >= .outlook2002 ? 2 : 1
                 XCTAssertEqual(UInt32(4 + prefix + count * width), MessageParameter(message: message).dataSize(version: version))
             }
         }
+    }
+
+    /// Only Outlook 97's formats can hold more than 65535 characters. The library cuts a longer string in the others, and
+    /// not between the halves of a surrogate pair.
+    func testStringsTooLongForTheFormatAreCut() throws {
+        let long = String(repeating: "x", count: 70_000)
+        XCTAssertEqual(long, (try roundTrip(MessageParameter(message: long), .outlook97) as! MessageParameter).message)
+        for version in [OutlookRulesVersion.outlook98, .outlook2010] {
+            var output = OutputDataStream()
+            MessageParameter(message: long).write(to: &output, version: version)
+            var input = DataStream(output.data)
+            XCTAssertEqual(0xFFFF, try MessageParameter(dataStream: &input, version: version).message.count)
+        }
+
+        var output = OutputDataStream()
+        MessageParameter(message: String(repeating: "x", count: 0xFFFE) + "😀").write(to: &output, version: .outlook2010)
+        var input = DataStream(output.data)
+        XCTAssertEqual(String(repeating: "x", count: 0xFFFE), try MessageParameter(dataStream: &input, version: .outlook2010).message)
     }
 
     /// The whole file: an Outlook 2000 file with "start an application" keeps its path, and an Outlook 2010 file with
@@ -151,6 +170,33 @@ final class BuildingTests: XCTestCase {
         let parameter = try XCTUnwrap(read.rules[0].elements.last?.parameter as? RetentionPolicyParameter)
         XCTAssertEqual(policy, parameter.policyId)
         XCTAssertEqual("One year", parameter.name)
+    }
+
+    /// No version of Outlook defines these elements, so none loads a file that has one (spec §7.6), and a conversion
+    /// leaves the rule out. A file that has one is still read, and written back in its own format.
+    func testElementsNoVersionDefinesAreLeftOutOfConversions() throws {
+        for identifier in [RuleElementIdentifier.nameInToBoxMeetingCondition, .nameNotInToBoxMeetingCondition,
+                           .nameInToBoxMeetingException, .nameNotInToBoxMeetingException] {
+            let element = RuleElement(identifier: identifier)
+            let isException = identifier.rawValue >= 500
+            let file = OutlookRules(rules: [Rule(eventFlags: .afterReceived, name: "Meeting", conditions: isException ? [] : [element],
+                                                 exceptions: isException ? [element] : [])])
+            for version in Self.versions {
+                XCTAssertFalse(identifier.isSupported(in: version))
+                XCTAssertEqual(1, file.unsupportedRules(in: version).count)
+            }
+            let converted = try OutlookRules(data: file.getData(version: .outlook2003))
+            XCTAssertEqual(0, converted.rules.count)
+        }
+    }
+
+    /// Outlook keeps ClearCategoriesRuleCreated in every format it exports to (spec §4.3).
+    func testConversionKeepsClearCategoriesRuleCreated() throws {
+        var file = OutlookRules(rules: [Rule(eventFlags: .afterReceived, name: "R")])
+        file.header.clearCategoriesRuleCreated = 1
+        for version in Self.versions where version != .outlook97 {
+            XCTAssertEqual(1, try OutlookRules(data: file.getData(version: version)).header.clearCategoriesRuleCreated, "\(version)")
+        }
     }
 
     /// A number test keeps its value where Outlook does: NumberValue1 for a 16-bit (`PT_I2`) property, NumberValue2

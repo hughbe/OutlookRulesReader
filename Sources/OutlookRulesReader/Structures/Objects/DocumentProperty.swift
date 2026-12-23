@@ -139,7 +139,7 @@ public struct DocumentProperty {
         if version >= .outlook2002 {
             self.field = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.field = try ASCIIString(dataStream: &dataStream).value
+            self.field = try ASCIIString(dataStream: &dataStream, version: version).value
         }
 
         /// Tag (4 bytes)
@@ -152,7 +152,7 @@ public struct DocumentProperty {
         if version >= .outlook2002 {
             self.stringValue = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.stringValue = try ASCIIString(dataStream: &dataStream).value
+            self.stringValue = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         /// Number Match Type (4 bytes)
@@ -187,7 +187,7 @@ public struct DocumentProperty {
         if version >= .outlook2002 {
             UTF16String(value: field).write(to: &dataStream)
         } else {
-            ASCIIString(value: field).write(to: &dataStream)
+            ASCIIString(value: field).write(to: &dataStream, version: version)
         }
 
         /// Tag (4 bytes)
@@ -200,7 +200,7 @@ public struct DocumentProperty {
         if version >= .outlook2002 {
             UTF16String(value: stringValue).write(to: &dataStream)
         } else {
-            ASCIIString(value: stringValue).write(to: &dataStream)
+            ASCIIString(value: stringValue).write(to: &dataStream, version: version)
         }
         
         /// Number Match Type (4 bytes)

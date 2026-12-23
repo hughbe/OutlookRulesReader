@@ -25,11 +25,11 @@ public struct FormTypeParameter: RuleParameter {
         if version >= .outlook2002 {
             self.name = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.name = try ASCIIString(dataStream: &dataStream).value
+            self.name = try ASCIIString(dataStream: &dataStream, version: version).value
         }
 
         /// Class Name (variable)
-        self.messageClass = try ASCIIString(dataStream: &dataStream).value
+        self.messageClass = try ASCIIString(dataStream: &dataStream, version: version).value
     }
     
     public func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
@@ -40,10 +40,10 @@ public struct FormTypeParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: name).write(to: &dataStream)
         } else {
-            ASCIIString(value: name).write(to: &dataStream)
+            ASCIIString(value: name).write(to: &dataStream, version: version)
         }
 
         /// Class Name (variable)
-        ASCIIString(value: messageClass).write(to: &dataStream)
+        ASCIIString(value: messageClass).write(to: &dataStream, version: version)
     }
 }

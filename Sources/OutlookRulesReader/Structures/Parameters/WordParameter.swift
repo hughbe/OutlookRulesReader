@@ -25,7 +25,7 @@ public struct WordParameter: RuleParameter {
         if version >= .outlook2002 {
             self.value = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.value = try ASCIIString(dataStream: &dataStream).value
+            self.value = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -37,7 +37,7 @@ public struct WordParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: value).write(to: &dataStream)
         } else {
-            ASCIIString(value: value).write(to: &dataStream)
+            ASCIIString(value: value).write(to: &dataStream, version: version)
         }
     }
 }

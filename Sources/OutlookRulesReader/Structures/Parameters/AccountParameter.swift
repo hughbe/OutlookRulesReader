@@ -26,7 +26,7 @@ public struct AccountParameter: RuleParameter {
         self.accountName = try VersionedString.read(from: &dataStream, version: version)
         
         /// Account Stamp (variable)
-        self.accountStamp = try ASCIIString(dataStream: &dataStream).value
+        self.accountStamp = try ASCIIString(dataStream: &dataStream, version: version).value
     }
     
     public func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {        
@@ -37,6 +37,6 @@ public struct AccountParameter: RuleParameter {
         VersionedString.write(accountName, to: &dataStream, version: version)
 
         /// Account Stamp (variable)
-        ASCIIString(value: accountStamp).write(to: &dataStream)
+        ASCIIString(value: accountStamp).write(to: &dataStream, version: version)
     }
 }

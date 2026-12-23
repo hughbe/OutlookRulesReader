@@ -35,7 +35,7 @@ public struct CategoryParameter: RuleParameter {
         if version >= .outlook2002 {
             self.rawCategories = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.rawCategories = try ASCIIString(dataStream: &dataStream).value
+            self.rawCategories = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -47,7 +47,7 @@ public struct CategoryParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: rawCategories).write(to: &dataStream)
         } else {
-            ASCIIString(value: rawCategories).write(to: &dataStream)
+            ASCIIString(value: rawCategories).write(to: &dataStream, version: version)
         }
     }
 }

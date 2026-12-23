@@ -151,7 +151,7 @@ Like Outlook's own Export Rules, writing to an older format leaves out every rul
 
 ### Errors
 
-A file that can't be read throws an `OutlookRulesReadError` saying why, such as `unknownElement(identifier:)` or `dataSizeMismatch(dataSize:actualSize:)`, or `DataStreamError.noSpace` if it ends early. Malformed input throws; it never crashes.
+A file that can't be read throws an `OutlookRulesReadError` saying why, such as `unknownElement(identifier:)` or `lengthOutOfRange`, or `DataStreamError.noSpace` if it ends early. Malformed input throws; it never crashes.
 
 In the Outlook 2002 and later formats, each rule records its size, so a rule whose elements this library can't read (for example, one using an element from a later version of Outlook) is kept rather than failing the whole file. Its `unparsedReason` says why, and it is written back unchanged.
 
