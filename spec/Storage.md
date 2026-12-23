@@ -33,7 +33,7 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 1. It reads the profile name (`PR_PROFILE_NAME`) from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep.
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
-It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message.
+It loads what it found in import mode, which clears every ServerRuleId, and Outlook 2003 raises the stream's stamp to at least 1100000. Outlook 2002 raises it to at least 1000000, and WriterVersion keeps the file's stamp. It then sets the "migrated" setting and marks the rules to be saved into the store's rules message. When the old file can't be opened or read, Outlook 2002 and 2003 show no message and leave the setting clear, so they try again the next time the rules load ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
 
 Outlook 2010 and 2013 no longer migrate. When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 2013 no longer contains the `.RWZ` file name at all, and neither do Outlook 2016–2024 and Microsoft 365.
 
@@ -105,7 +105,7 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 ### 2.3 Outlook 98's junk filter
 
-Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move". What follows was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says it was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown in the runs: Outlook was given the commands that the page's links send. The colors that "color" gives the messages weren't seen either.
+Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move". What follows was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says it was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown in the runs: Outlook was given the commands that the page's links send. The page itself was read from the CD.
 
 **The rules it makes.** Turning the feature on adds these rules to Outlook's own, turned on, with the Flags of [Rules §5.2](Rules.md#52-rule-flags):
 
@@ -124,6 +124,23 @@ Outlook 98 can look for junk e-mail and adult content in the mail that arrives, 
 * With an Exchange mailbox, they are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` is `0`, and the Flags are in the copy of the rule in the provider data.
 
 What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules).
+
+**The Junk E-mail page** (read from the page and the code). It has one sentence for each kind, with a Turn on button that becomes Turn off:
+
+* "Automatically *color* **Junk** messages *Gray*", and "Automatically *color* **Adult Content** messages *Maroon*". These are the values the page starts with.
+* The first list has "move" and "color". With "move", the sentence ends in a list of folders: "Junk E-Mail", "Deleted Items" and "Other Folder...". "Junk E-Mail" is the value it starts with.
+* The colors are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text color. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
+* When a kind is on, the page says "New **Junk** messages will appear *Gray*." or "New **Junk** messages will be moved to *'Junk E-Mail'*."
+* "For more options click here" leads to the links "Edit Junk Senders", "Edit Adult Content Senders" and "Outlook Web Site".
+
+**What "color" does** (read from the code). Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen color. It isn't one of the user's rules, and the rules file doesn't hold it. The two are:
+
+| Name | Condition |
+|---|---|
+| Commercial e-mail | "Junk E-mail Type" equals "Junk E-mail" |
+| Adult Content | "Junk E-mail Type" equals "Adult Content" |
+
+"Junk E-mail Type" is the field for the junk-mail property (`0x10830003`), which the filter sets.
 
 **What it marks.** The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
 
@@ -177,7 +194,7 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
-On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
+On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
 
 MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`, with "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too. So on Japanese Windows a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused). Kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
 

@@ -206,7 +206,7 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 | The Folder Assistant's actions, states and numbering, and the moderator rules in its list | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders), [§3](ExchangeAssistants.md#3-rule-properties) |
 | The Folder Assistant's rules on mail sent to a public folder: Delete, Return to Sender, Forward and Reply with | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | A post made in a moderated folder by Outlook 97 | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
-| Which posts a moderated folder's rules match | Not checked | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
+| Which posts a moderated folder's rules match | Not run: taken from Microsoft's articles | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | The assistants on Windows 95 | Ran it | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
 
 ### 1.6 Making and editing rules
@@ -252,25 +252,25 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run bo
 |---|---|
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
-| [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Ran it |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§19 Outlook 97 gives a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
-| [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 | [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
 | [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§29 Outlook 97 deletes a deferred action message after a server outage without running it](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it) | Ran it |
-| [§30 Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
 | [§33 Outlook 97 crashes choosing document properties in a profile with no default store](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
-| [§35 Outlook 97, 98 and 2000 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
+| [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 
 ## 2. Outlook 98
@@ -296,12 +296,13 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 |---|---|---|
 | The rules file in the application data folder, made when the Rules Wizard window opens and read at the next start | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | How the file's name is made from the profile's, and a second profile's file | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
-| A profile name with double-byte characters | Ran it | [Outlook bugs §35](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name) |
+| A profile name with double-byte characters | Ran it | [Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) |
 | Outlook 97's file taken over when Outlook 98 has none | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 | The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| The Organize pane's Junk E-mail page, and the colors it gives messages | Not checked | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The Organize pane's Junk E-mail page, and the colors it gives messages | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| Rules made on the Organize pane's Using Folders page | Read the code | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The rules after a failed save | Ran it | [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) |
@@ -324,7 +325,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | The question about "stop processing more rules" | Ran it | [Rules Wizard §12.8](RulesWizard.md#128-the-question-about-stop-processing-more-rules) |
 | Renaming and modifying | Ran it | [Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule) |
 | Create Rule, from a message | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule) |
-| Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) |
+| Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) |
 
 ### 2.4 The Rules Wizard window
 
@@ -346,7 +347,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | The Inbox Assistant and the Out of Office Assistant opened from Outlook 98's menu, and the Rules Wizard with their rules | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) |
 | Choosing between the Rules Wizard and the Inbox Assistant in the Add-In Manager | Ran it | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
 | Uploading, reading back and converting against a server whose rules table keeps its rows, and one whose table drops them at once | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) |
-| Whether Exchange 5.5's rules table drops a deleted row at once, and what it gives for missing provider data | Not checked | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Outlook bugs §13](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) |
+| Whether Exchange 5.5's rules table drops a deleted row at once, and what it gives for missing provider data | Not checked | [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) |
 
 ### 2.5 Running rules
 
@@ -387,25 +388,25 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 
 | Bug | Checked |
 |---|---|
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Ran it |
-| [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Ran it |
-| [§13 Outlook 97 and 98 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) | Ran it |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
+| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Ran it |
+| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) | Ran it |
-| [§20 Outlook 97 and 98 save a number they refuse](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
-| [§22 Outlook 97 and 98 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event) | Ran it |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Ran it |
+| [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
+| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Ran it |
 | [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Ran it |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
-| [§30 Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
-| [§35 Outlook 97, 98 and 2000 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
+| [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
 | [§36 Outlook 98's client-only warning has mismatched quotes](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes) | Ran it |
-| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 
@@ -449,7 +450,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | The relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |
 | Unset values, a rule with no action, names, Cancel, renaming and modifying | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
-| Create Rule, and what Back keeps | Not checked | |
+| Create Rule, and what Back keeps | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
 
 ### 3.4 The Rules Wizard window
 
@@ -478,19 +479,31 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | Starting with the same rules on the server, with none, and with others: the client and server conflict | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Building local rules from another client's server rules | Read the code | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | The Exchange server going down during an upload | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
-| The Exchange server unavailable at other times | Not checked | |
+| The Exchange server unavailable at other times | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 
 ### 3.6 Bugs
 
-Of Outlook 97's and 98's bugs, §7, §9, §10, §15, §26, §34, §36, §37 and §47 were tried in Outlook 2000, and §28, §35 and §38 were read from its code. Their sections say what it does. The others haven't been checked. These are the ones Outlook 2000 has.
+Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its own load and save functions, or in its code. Their sections say what it does. §19 wasn't looked for, and §31 is about the Exchange assistants. These are the ones Outlook 2000 has.
 
 | Bug | Checked |
 |---|---|
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
+| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) (in part) | Ran it |
+| [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
 | [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Read the code |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
-| [§35 Outlook 97, 98 and 2000 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name) | Read the code |
-| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Ran it |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Read the code |
 | [§39 Outlook 2000 repeats the junk list's name in a junk-mail condition](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) | Ran it |
 | [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
@@ -536,13 +549,25 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 
 ### 4.4 Bugs
 
-Of the earlier versions' bugs, §5, §12, §13, §24, §36, §37, §39, §40 and §41 were looked for in Outlook 2002's code, and their sections say what was found. The others weren't. These are the ones it has.
+The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. Whether it has §41 wasn't settled. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
+| [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Read the code |
-| [§13 Outlook 97 and 98 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-and-98-cant-convert-the-inbox-assistants-own-rules) (a different fault) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
+| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (a different fault) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§42 Outlook 2002 writes Outlook 97's rules so that nothing can read them](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them) | Ran it |
 | [§43 Outlook 2002 leaves rules out of its Outlook 2000 export](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
@@ -576,14 +601,23 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 
 ### 5.3 Bugs
 
-Of the earlier versions' bugs, §4, §5, §9, §12, §13, §24 and §36 to §44 were looked for, and their sections say what was found. The others weren't. These are the ones it has.
+The earlier versions' bugs except §15, §19 and §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. Whether it has §41 wasn't settled. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
-| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§26 Outlook 97, 98 and 2000 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 
 ## 6. Outlook 2007
@@ -613,18 +647,22 @@ Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. 
 
 ### 6.3 Bugs
 
-Every earlier bug except §7, §15, §19 and §31 was looked for, and its section says what was found. Whether Outlook 2007 has §8, §20, §21, §22, §24, §29, §32, §33, §37 and §41 wasn't settled. These are the ones it has, §17, §27 and §28 only in part.
+Every earlier bug except §7, §15, §19 and §31 was looked for, and its section says what was found. Whether Outlook 2007 has §41 wasn't settled. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
-| [§12 Modify in Outlook 97 and 98 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) (in part) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 
@@ -661,16 +699,16 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§9 Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
-| [§37 A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 
@@ -706,14 +744,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
@@ -750,14 +788,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
@@ -793,14 +831,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
@@ -836,14 +874,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
@@ -879,14 +917,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |
@@ -923,14 +961,14 @@ Every earlier bug except §15, §19 and §31 was looked for, and its section say
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back) | Read the code |
-| [§8 Outlook 97 and 98 can't test some form fields](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields) | Read the code |
-| [§16 Outlook 97 and 98 read an address value from outside its block](OutlookBugs.md#16-outlook-97-and-98-read-an-address-value-from-outside-its-block) | Ran it |
-| [§17 Outlook 97 and 98 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
-| [§21 Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 and 98 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
-| [§27 Export Rules and Import Rules in Outlook 97 and 98 misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors) | Read the code |
-| [§28 Outlook 97, 98 and 2000 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-98-and-2000-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
-| [§32 Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
+| [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§24 Outlook 97, 98, 2000, 2002 and 2007 crash uploading a converted person test with no people](OutlookBugs.md#24-outlook-97-98-2000-2002-and-2007-crash-uploading-a-converted-person-test-with-no-people) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Read the code |
+| [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Read the code |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
 | [§46 Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) | Ran it |

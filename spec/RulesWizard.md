@@ -36,6 +36,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [12.12 What Export Rules and Import Rules say](#1212-what-export-rules-and-import-rules-say)
   * [12.13 The junk filter's rules](#1213-the-junk-filters-rules)
   * [12.14 The limits Microsoft lists](#1214-the-limits-microsoft-lists)
+  * [12.15 Rules made on the Organize pane](#1215-rules-made-on-the-organize-pane)
 * [13. The Rules Wizard in Outlook 2000](#13-the-rules-wizard-in-outlook-2000)
   * [13.1 Making a rule](#131-making-a-rule)
   * [13.2 Questions and warnings](#132-questions-and-warnings)
@@ -309,7 +310,7 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 * An element ID Outlook 97 doesn't define, such as `0x0213`, `0x00E8` or `0x00D4`, is refused with the same message, and the window's rules are kept.
 * A file of only the rule count `00 00` is accepted with no message: nothing is added, and the selected rule stays selected.
-* Import Rules opens the file for reading and lets other programs read and write it while it reads. A file part of which another program has locked can't be read, and is refused with the same message, so Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)). The window's rules are kept.
+* Import Rules opens the file for reading and lets other programs read and write it while it reads. A file part of which another program has locked can't be read, and is refused with the same message, so Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)). The window's rules are kept.
 * A file that another program has open in a way that stops Import Rules opening it, as when that program shares nothing, is refused by the Open dialog itself, before Import Rules opens it.
 * Rule names in MFC's other string forms load ([Rules §2.2](Rules.md#22-string)). Every Outlook 97 sample, imported and exported again, comes back byte for byte when its folders resolve (below).
 
@@ -336,7 +337,7 @@ A mailbox folder is treated the same way while the Exchange server can't be reac
 * An existing file asks "*NAME*.RWZ already exists. Do you want to replace it?". No returns to the dialog.
 * A file that can't be written, such as a read-only one, is refused after that question: "Unable to write to *path*; it is read-only or opened by someone else." The file is left as it was.
 * Export Rules opens the file for writing and lets other programs read it, but not write it, while it writes. So a file another program has open without letting others write it, as when that program has it open for reading and shares only reading, passes the Save As dialog and is then refused with the same message. The file is left as it was.
-* Export Rules writes the file directly, with no temporary file. It empties the file first and writes the export in blocks of 4096 bytes as each fills. If a write fails, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by a description of the error, for a full disk "Disk full while accessing C:\FULL.RWZ.". The message says "file open" although the write failed ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-in-outlook-97-and-98-misreport-file-errors)).
+* Export Rules writes the file directly, with no temporary file. It empties the file first and writes the export in blocks of 4096 bytes as each fills. If a write fails, as on a full disk, Outlook 97 shows "Export:file open failed due to: " followed by a description of the error, for a full disk "Disk full while accessing C:\FULL.RWZ.". The message says "file open" although the write failed ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)).
 * The file is then left with only the whole blocks written before the failure. A 108-byte export with no room on the disk left 0 bytes, and a 4450-byte export with room for one block left its first 4096 bytes, which end inside a rule's name. An export cut in this way can't be read as a rules file.
 * On Windows 95 a write to a full disk writes what fits and reports success. Export Rules finds that fewer bytes were written than it asked for, and shows the same message. The file is left with the part that fit: 0 bytes with no room, and 4096 bytes with room for one block.
 * A path longer than 255 characters is refused, and the dialog stays open: "The filename you entered is too long. Please enter a shorter one."
@@ -459,9 +460,9 @@ What they accept:
 * Categories accepts ";;", which it tidies to an empty value; Finish then counts it as not set. A leading space in a flag is kept (" Call back"). A blank "By" is saved as 1 day.
 * Deferred Delivery takes "+5" as 5, and a number with spaces around it as the number. The Message Size boxes take at most six digits.
 * Date Received takes a date with a weekday ("Sat 3/15/97") or with text after it ("3/15/97 xyz") as the date. "1/1/10000" is taken without a message, and the box keeps its previous date. Dates before 1900 can be After: after 12/1/1899 was saved as -29. With it, Before 12/15/1899 and Before 1/1/1900 were both refused, with After's date shown as "12/1/99", a two-digit year; Before 1/1/2000 was accepted. After 1/1/1850 with Before 1/1/1851 was refused in the same way, with "after 1/1/50 .".
-* Document or Form Properties saves only the whole number at the start of a number box ([FormParameter](Parameters/FormParameter.md)): "1.5", "1e", "1e3", "1e+x", "1e-005", "1e05" and "1e-320" are saved as 1, and "-7", "+7", " 7" and "07" as -7, 7, 7 and 7. "0.99999999999999999999", ".5" and "0.05" are accepted and saved as 0, a value the dialog otherwise refuses ([Outlook bugs §20](OutlookBugs.md#20-outlook-97-and-98-save-a-number-they-refuse)). **[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point. A form's 16-bit field takes the same range, so 40000 is accepted for it.
-* A form's yes/no field has the Condition choices Yes and No, and keeps its text box. A field with a list of values offers the list, and is saved as text. Fields of type double and currency aren't offered. A Unicode text field's value was saved as an empty string, and a multi-valued number field, offered with an empty Condition list, saved "3" as 0 ([Outlook bugs §8](OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields)).
-* Closing Document or Form Properties with a criterion typed but not added asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". No keeps only the criteria added. Yes sets the boxes up again for the field, emptying the value, so what was typed is lost ([Outlook bugs §21](OutlookBugs.md#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)).
+* Document or Form Properties saves only the whole number at the start of a number box ([FormParameter](Parameters/FormParameter.md)): "1.5", "1e", "1e3", "1e+x", "1e-005", "1e05" and "1e-320" are saved as 1, and "-7", "+7", " 7" and "07" as -7, 7, 7 and 7. "0.99999999999999999999", ".5" and "0.05" are accepted and saved as 0, a value the dialog otherwise refuses ([Outlook bugs §20](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse)). **[Inferred]** The check reads the box as a floating-point number, which rounds this one to 1, while the save reads only the digits before the point. A form's 16-bit field takes the same range, so 40000 is accepted for it.
+* A form's yes/no field has the Condition choices Yes and No, and keeps its text box. A field with a list of values offers the list, and is saved as text. Fields of type double and currency aren't offered. A Unicode text field's value was saved as an empty string, and a multi-valued number field, offered with an empty Condition list, saved "3" as 0 ([Outlook bugs §8](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields)).
+* Closing Document or Form Properties with a criterion typed but not added asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". No keeps only the criteria added. Yes sets the boxes up again for the field, emptying the value, so what was typed is lost ([Outlook bugs §21](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)).
 * Choosing a personal distribution list in the address book asks, in a dialog of the Rules Wizard's own (2320, "Add Personal Distribution List"): "'*name*' is a personal distribution list that may not be used with this feature. Would you like to use the individual members of '*name*' instead?". Yes puts in the list's members; No puts in nothing.
 
 **Moving on.** Next refuses to leave the conditions, actions or exceptions page while an element of that page or an earlier one has a value that isn't set, with the message below. So every value is set before the last page is shown. Elements of later pages aren't checked. Next on the conditions page with no condition ticked asks "This rule will be applied to every message you receive. Is this correct?". For a rule for sent messages it asks "This rule will be applied to every message you send. Is this correct?" instead. For a rule without `0x0064` ("for each *message*"), made by hand and imported, the item's word is missing: "This rule will be applied to every  you receive. Is this correct?", with two spaces. No keeps the wizard on the conditions page, and Next there asks again. Yes moves on, and Finish on a later page didn't ask again. Finish on the first page or the conditions page asks it, even after Yes, for a rule with an action and no condition or exception; No there keeps the wizard open. A file `rulewiz.ini` in Outlook's current directory whose `[RulesWizard]` section has `DontResolve=1` turns Next's question off, and Finish on the last page then asks it instead; `DontResolve=0` leaves it on.
@@ -502,7 +503,7 @@ Next on the first page asks the same question, "Changing the event type will rem
 Modify keeps only one kind of message.
 
 * A rule whose `0x0190` ("apply this rule *after the message arrives*") flags have `0x1` is shown as received and saved with `1`; otherwise one with `0x4` is shown as sent and saved with `4`.
-* With neither bit, such as flags `0` or `8`, Outlook 97 never sets the start page's choice, so which button is chosen depends on whatever was left in memory ([Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set)).
+* With neither bit, such as flags `0` or `8`, Outlook 97 never sets the start page's choice, so which button is chosen depends on whatever was left in memory ([Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set)).
   * When "received" or "sent" is chosen, Finish saves `1` or `4`.
   * When neither is chosen, no condition is offered. Next or Finish asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?". After Yes, the description shows the placeholder "after arrival", and Finish refuses the rule because a value isn't set.
 * Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever it was.
@@ -871,6 +872,7 @@ Create Rule is on the Actions menu of the window of a received message. It opens
 
 * The page lists first the conditions that hold the message's own values: its sender, its recipients, its subject in the subject, and its subject in the subject or body. A message with a flag, an importance, a sensitivity or categories also gives the conditions that hold those. The other conditions follow.
 * "sent to" holds the To and Cc recipients of the message, for example "Kim Ellis or Bob Jones or Zoë Ångström" for a message to Kim and Bob with Zoë on Cc.
+* The actions page lists first "move it to the *folder* folder" (`0x012C`) and `0x0139` with the folder the message is in, unless that folder is named "Inbox" (read from the code).
 * The subject is used as it is, with its "RE:": "with RE: Budget review in the subject".
 * The rule's default name is the first value ticked, such as "RE: Budget review", "high importance", "private", "Call" for a message flagged Call, or "Business; Personal" for two categories.
 * A message with no subject can be used.
@@ -948,6 +950,15 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 | §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | Not run |
 | §7.8 | Words in the body aren't found in mail signed with S/MIME. | Not run |
 
+### 12.15 Rules made on the Organize pane
+
+The Organize pane's "Using Folders" page can make a rule without the Rules Wizard. This was read from the page and the code. The page is a web page that needs Internet Explorer 4, and it wasn't shown in the runs.
+
+* The sentence is "**Create a rule** to move new messages *from* / *sent to* [name] into [folder]", with a Create button. "Rules Wizard..." on the same page opens the Rules Wizard.
+* The rule has the condition [`0x00CB`](Elements/0x00CB.md) for "from" or [`0x00CC`](Elements/0x00CC.md) for "sent to", with the name, and the action [`0x012C`](Elements/0x012C.md) with the folder.
+* Its name is "Move messages sent from *name* to *folder*" or "Move messages sent to *name* to *folder*".
+* When such a rule already exists for the name, Outlook asks "There is already a rule to move messages sent from *name*. Would you like to have them moved to *folder* instead?", or the same with "sent to".
+
 ## 13. The Rules Wizard in Outlook 2000
 
 This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Rename, Modify, Copy and the errors were compared with Outlook 98 in the code ([§13.5](#135-the-parts-read-from-the-code)). Create Rule wasn't checked.
@@ -1015,6 +1026,10 @@ These parts weren't run in Outlook 2000. Its functions were compared with Outloo
 
 * **The wizard's pages.** The same: the question about changing the type, the message about a value that isn't set, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change. The message about a value that isn't set has a warning icon, where Outlook 98's has an error icon.
 * **Rename.** The same.
+* **Create Rule.** The same as in Outlook 98 ([§12.10](#1210-create-rule)): the same conditions with the message's own values, on the conditions page. It is on the Actions menu of a received message's window. There are two differences:
+  * Finish first checks whether the server's rules conflict with Outlook's. When that check fails or the user cancels it, the new rule isn't added.
+  * While Outlook works offline, the command shows "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." and does nothing else.
+* **Back.** The same. The elements ticked and the name typed are kept. "Turn on this rule" is stored only by Finish, so for a new rule it is ticked again each time the last page is shown. Picking another type empties the name.
 * **Copy** and **Delete.** The same names and question. Outlook 98 shortens a long name in the Delete question to 22 characters. Outlook 2000's code for this is different, and what it does with a long name wasn't settled.
 * **Move Up, Move Down and the check boxes.** The same.
 * **OK.** It asks the same question about "stop processing more rules" (`0x0142`). When the server doesn't have room for all the rules, it says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", where Outlook 98 has two messages.
