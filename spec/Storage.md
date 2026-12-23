@@ -24,7 +24,9 @@ From Outlook 2002 the rules live in a hidden message in each store ([Rules §1.2
 
 **Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved.
 
-**Saving** (Outlook 2002). Outlook updates the Exchange server first, then drops the rules marked as deleted and writes the stream.
+**Saving** (Outlook 2002). Outlook updates the Exchange server first, then drops the rules marked as deleted and writes the stream. An error at any step ends the save. So when the update fails, the message isn't written. When the stream or the message can't be written, the server already has the new rules ([Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept)).
+
+**Rules that can't be read** (Outlook 2002). The load function gives an error and leaves the message as it is. Outlook looks for an older version's rules only when there is no rules message. What Outlook shows for the error wasn't followed.
 
 **Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear (kept for each store by Outlook 2003 and 2007, and once for the profile by Outlook 2002), Outlook looks for older rules to import:
 
@@ -158,6 +160,14 @@ The feature's switch is a true or false property (`0x0371000B`) in the profile s
 
 The file `filters.txt` on the CD describes the same lists in prose.
 
+**Outlook 2000 and 2002.** This was read from the code ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)). Both build the same hidden rule and run it before the user's rules, with the same tests of whether to run it. These things are different:
+
+* The DLL is `OUTLAS9.DLL` in Outlook 2000 and `OUTLAS.DLL` in Outlook 2002.
+* The keyword lists are strings in `OUTLLIBR.DLL`. They have 97 entries where Outlook 98's have 98: `BODY:Dear friend` is gone. Outlook 2002's entries are the same as Outlook 2000's.
+* Outlook 2002 reads `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\10.0\Outlook\JunkEmail`.
+
+The files with the lists of senders have the same names.
+
 ## 3. Outlook 97's rules file
 
 Outlook 97 keeps its rules in a file in the **Windows directory**, named after the profile: `<Windows directory>\<profile name>.RWZ`, for example `C:\WINDOWS\Outlook.RWZ` for the profile `Outlook`. The file holds Outlook 97's own copy, a G1 stream at version 970102 ([Rules §3.1](Rules.md#31-generations)). What follows was seen by running Outlook 97's Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
@@ -167,11 +177,11 @@ Outlook 97 keeps its rules in a file in the **Windows directory**, named after t
 1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
-On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
+On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-98-and-2000-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
 
 MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`, with "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too. So on Japanese Windows a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused). Kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
 
-**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-and-98-start-with-no-rules-when-another-program-has-their-rules-file-open)):
+**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read it does Outlook 97 read the rules from the profile instead: the profile's rules property (`0x60030102`) of the profile section. Outlook 97 never writes that property (see Saving, below), so a file it can't open or read gives no rules, with no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)):
 
 * A file another program has open for writing can't be opened, even when that program lets others write it too.
 * A file part of which another program has locked can be opened but not read.
@@ -189,7 +199,7 @@ Outlook 97 then goes on as if the profile had no rules, and the Rules Wizard win
 * It makes the section the first time it saves rules. From then on the file is read.
 * This was run on Windows Messaging's own MAPI.
 * MAPI opens a profile's registry key, and each profile section's key, with full access (`KEY_ALL_ACCESS`), whatever Outlook asks for. A profile whose key the user can read but not write can't be used at all: Outlook 97 says "An unexpected error has occurred." and then "Unable to open the Outlook window. You don't have appropriate permission to perform this operation.", and ends.
-* When only the Rules Wizard's section can't be written, Outlook 97 starts but can't open the section. The Rules Wizard window asks about the conflict with the server's rules every time it opens, and its OK doesn't write the rules file ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
+* When only the Rules Wizard's section can't be written, Outlook 97 starts but can't open the section. The Rules Wizard window asks about the conflict with the server's rules every time it opens, and its OK doesn't write the rules file ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
 **Saving.** Outlook 97 saves the rules file only when the Rules Wizard window's OK saves changed rules and when Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)). It doesn't save when it starts or exits, or after rules run ([Running §5](Running.md#5-errors)).
 
@@ -247,7 +257,7 @@ Outlook 98 keeps its rules in a file in the user's application data folder, name
 * In the runs, the copies without it were exactly those the window's OK wrote with "Update Exchange server" set to Manually, which uploaded none of the user's rules. That was so with Personal Folders as the default store and with the mailbox, so the update mode decided it, not the store. Every other copy had it: those OK wrote with Automatically, those written after Update Now or a return to Automatically, and those of a second session that started from a copy with it ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 * The server's rules table had a row for the rule in every run, including those with Manually: turned off, testing for `#NET FOLDERS#` at the start of the subject, with one deferred action ([Server rules §2](ServerRules.md#2-uploading-rules)).
 * A copy that already starts with it doesn't get a second one. Outlook 98's code looks only at the name of the first rule, and adds the rule when that name isn't `#NET FOLDERS#`.
-* Export Rules leaves it out, and the Rules Wizard window doesn't show it, except after a save that failed. The rule then stays at the head of the window's rules, and the next export holds it ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)).
+* Export Rules leaves it out, and the Rules Wizard window doesn't show it, except after a save that failed. The rule then stays at the head of the window's rules, and the next export holds it ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
 * A rule the user names `#NET FOLDERS#` takes its place. Outlook doesn't add its own, and its file holds the user's rule turned off.
 * Apart from this rule, every copy of the corpus's first round was byte for byte the export made in the same run, except for ServerRule and the footer's Timestamp in exports made before the window's OK. The upload at OK sets those two fields (below).
 * In the second round the exports were made after mail had arrived. Apart from this rule, each copy was byte for byte its export, except when the export showed what had happened since: a failed action ([Running §5](Running.md#5-errors)), a recipient that a forward or a Cc had changed ([AddressParameter](Parameters/AddressParameter.md)), Update Now ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)) or the start-up conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
@@ -266,7 +276,7 @@ A rule that is turned off isn't uploaded, and has ServerRule `0`. OK with nothin
 **A file that is missing or can't be read.**
 
 * Missing: Outlook shows no message, and the Rules Wizard window opens empty. When the server has rules, the conflict dialog comes first ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
-* Unreadable: Outlook shows nothing when it starts or when mail arrives, runs no client rules, and leaves the file alone. Opening the Rules Wizard says "There was an error reading your rules: bad schema", and then shows the conflict dialog when the server has rules. The window has none of the file's rules, and the next save replaces the file.
+* Unreadable: Outlook shows nothing when it starts or when mail arrives, runs no client rules, and leaves the file alone. Opening the Rules Wizard says "There was an error reading your rules: bad schema", deletes the file ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)), and then shows the conflict dialog when the server has rules. The window has none of the file's rules, and the next save makes a new file.
 * Open for writing in another program, or open in one that shares nothing, when Outlook starts: Outlook has no rules and shows no message. OK then fails (below) and the file is kept.
 * Read-only: the rules load, and OK fails.
 
@@ -291,16 +301,50 @@ Outlook 98 takes the stamps 960706 to 970812 ([Rules §3.2](Rules.md#32-identify
 
 * **The file is read-only, or another program has it open without sharing it for writing.** The window's OK says "The operation failed. An object could not be found." and the file is kept as it was. When the other program shares reading and writing, the save works.
 * **The disk is full.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used.", and the window stays open. The file is left cut short, at 3,950 of 4,514 bytes in the run, so Outlook can't read it if it is closed then. The rules had been uploaded to the server all the same. A save that needs no more disk clusters than the old file works on a full disk.
-* **The profile's settings can't be written.** OK doesn't write the file and says nothing ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
+* **The profile's settings can't be written.** OK doesn't write the file and says nothing ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
-After a failed save, the rules in the window take each other's on/off states ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)).
+After a failed save, the rules in the window take each other's on/off states ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
 
 ## 5. Outlook 2000's rules file
 
-Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running it with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). What it does with a missing or damaged file, or when a save fails, wasn't run.
+Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running it with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). Missing and damaged files and saves that fail were run with Outlook 2000's own load and save functions, without starting Outlook ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
 
 * **The layout.** A G1 stream, stamped 970812 or, once the rules need it, with a later stamp ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). For the same rules at 970812, the file is the same as Outlook 98's byte for byte, except for the footer's Timestamp and values that belong to the mailbox, such as entry IDs.
 * **The `#NET FOLDERS#` rule.** Every copy saved with "Update Exchange server" set to Automatically started with it, as in Outlook 98, and none saved with Manually had it ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)): turned off, for received messages, with [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) and no values. Export Rules leaves it out, and the Rules Wizard window doesn't show it. A copy that already has it doesn't get a second one.
 * **Saving.** OK in the Rules Wizard window writes the file. With automatic updates, every rule for received messages in it had ServerRule `1`, the `#NET FOLDERS#` rule included, and every rule for sent messages `0`. With Manually, every rule had `0`. The footer's Timestamp was the time of the upload. Exports made before OK had ServerRule `0` and the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)).
 * **Reading.** Outlook 2000 started with a copy that an earlier run had written, and the Rules Wizard window showed its rules.
 * **Other stamps.** Outlook 2000 started with its own file restamped 980412 or 980414 and read it without asking about versions. The export and its own copy then had that stamp.
+
+**A file that is missing or can't be read.**
+
+* Missing: there are no rules and no message. The first save writes a file of 162 bytes with only the `#NET FOLDERS#` rule, as Outlook 98 does.
+* Damaged: Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
+* Stamped 1000000 or later: Outlook says "Outlook has detected existing rules created by an unsupported version.", and asks whether to delete the rules. Yes deletes the file without another message. No keeps the file, and Outlook has no rules. A text file gets the same question, because its first four characters are read as the stamp.
+* Open for writing in another program, whether or not it shares the file: there are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-98-and-2000-start-with-no-rules-when-another-program-has-their-rules-file-open)).
+* Read-only: the rules load.
+
+**Damaged files.** The files of [§4](#4-outlook-98s-rules-file)'s table were given to the load function, both as an import and as Outlook's own file. "Refused" for an import is an error, for which Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" is the "bad schema" message and the loss of the file.
+
+| Damage | Import | Outlook's own file |
+|---|---|---|
+| Empty | Refused | Deleted |
+| Text in place of the stream | Refused | The question about an unsupported version |
+| Cut in the header, after the count of rules, in a rule, or in a rule's name | Refused | Deleted |
+| VersionStamp 970813 on a file otherwise at 970812 | Loaded | Loaded |
+| VersionStamp 1000000 | Refused | The question about an unsupported version |
+| VersionStamp `0`, 960705 or 970102 on a file otherwise at 970812 | Refused | Deleted |
+| Footer missing, or its last 4 bytes missing | All the rules loaded | Deleted |
+| RuleCount one too few | That many rules loaded | Deleted |
+| RuleCount one too many | The rules loaded, and an extra rule read from the footer's bytes | Deleted |
+| 11 more bytes at the end | Loaded | Loaded |
+| An element Outlook 2000 doesn't define | Refused | Deleted |
+
+A low stamp isn't refused for itself. A file with one rule, "where my name is in the To box", loaded as Outlook's own with the stamps `0` and 960705. The stamp changes how some fields are read, so a file is refused when one of its rules has such a field.
+
+**Saves that fail.**
+
+* **The file is read-only, or another program has it open without sharing it for writing.** The save function gives an error and the file is kept. When the other program shares reading and writing, the save works.
+* **The disk is full.** When the file has to grow, the save function gives an error and leaves the file with 0 bytes. A save of the same size works.
+* **The profile's settings can't be written.** The save function writes nothing and gives no error ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
+
+What the Rules Wizard window says for these errors wasn't seen.

@@ -41,6 +41,7 @@ As in the format specification, a statement about an Outlook version was read fr
   * [13.2 Questions and warnings](#132-questions-and-warnings)
   * [13.3 How Outlook 2000 describes a rule](#133-how-outlook-2000-describes-a-rule)
   * [13.4 Export and import](#134-export-and-import)
+  * [13.5 The parts read from the code](#135-the-parts-read-from-the-code)
 
 ## 1. Element definitions
 
@@ -889,7 +890,7 @@ Create Rule is on the Actions menu of the window of a received message. It opens
 * **Client-only rules** have "(client-only)" after their names in the list.
 * **OK** writes the file when something changed. With nothing changed it doesn't write it.
 * **Cancel** discards every change made since the window opened, new, renamed and deleted rules included, without asking.
-* The window doesn't normally show Outlook's own `#NET FOLDERS#` rule. After a failed save, the first row is described as that rule ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-gives-each-rule-the-onoff-state-of-the-rule-below-it)).
+* The window doesn't normally show Outlook's own `#NET FOLDERS#` rule. After a failed save, the first row is described as that rule ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
 
 What the window says when it can't read or write Outlook's rules file is in [Storage §4](Storage.md#4-outlook-98s-rules-file).
 
@@ -949,7 +950,7 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 
 ## 13. The Rules Wizard in Outlook 2000
 
-This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Rename, Modify, Copy and Create Rule weren't run.
+This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). The runs made rules, exported and imported them, and pressed OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Rename, Modify, Copy and the errors were compared with Outlook 98 in the code ([§13.5](#135-the-parts-read-from-the-code)). Create Rule wasn't checked.
 
 ### 13.1 Making a rule
 
@@ -1007,3 +1008,16 @@ The new actions read "redirect it to Alice Example (E-mail)", "forward it to Ali
 * Outlook 97's export of every element and five of Outlook 98's exports imported with no message, and the exports written afterwards held the same rules at version 970812.
 * A file with "through the *specified* account" (`0x00EE` or `0x0214`) imported after the question about Outlook 2000's rules, without its value ([AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard)).
 * The question before importing a file with a newer stamp, and what OK then does, are in [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp).
+
+### 13.5 The parts read from the code
+
+These parts weren't run in Outlook 2000. Its functions were compared with Outlook 98's, whose behavior was seen by running it ([§12.5](#125-the-types-of-rule-on-the-first-page) to [§12.12](#1212-what-export-rules-and-import-rules-say)). They make the same tests in the same places and show the same messages, apart from the differences listed here ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
+
+* **The wizard's pages.** The same: the question about changing the type, the message about a value that isn't set, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change. The message about a value that isn't set has a warning icon, where Outlook 98's has an error icon.
+* **Rename.** The same.
+* **Copy** and **Delete.** The same names and question. Outlook 98 shortens a long name in the Delete question to 22 characters. Outlook 2000's code for this is different, and what it does with a long name wasn't settled.
+* **Move Up, Move Down and the check boxes.** The same.
+* **OK.** It asks the same question about "stop processing more rules" (`0x0142`). When the server doesn't have room for all the rules, it says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated.", where Outlook 98 has two messages.
+* **Opening the window.** Outlook 2000 has its own messages for server rules it can't read, and a warning about HTTP accounts that Outlook 98 doesn't have.
+* **Export Rules.** The message for a file that can't be written is Outlook 98's, "Unable to write to *name*; it is read-only or someone else has it open." Whether Outlook 2000 fills in the name wasn't settled.
+* **Import Rules.** For any error it says "The file you are trying to import has an improper format. No rules were added." Which damaged files give an error is in [Storage §5](Storage.md#5-outlook-2000s-rules-file).
