@@ -49,7 +49,8 @@ The wizard fills it in from the Flag Message dialog.
 | Outlook 2013 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
 | Outlook 2016 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
 | Outlook 2019 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021–Microsoft 365 | Not checked |  |
+| Outlook 2021 | Read the code | The "Flag Message" dialog (2337) has "Flag to:", ten texts from "Call" to "Review" that starts at "Follow up" and also takes typed text, and "For:", which offers Today, Tomorrow, This Week, Next Week, No Date and Complete. An empty text becomes "Follow up" ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
+| Outlook 2024–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

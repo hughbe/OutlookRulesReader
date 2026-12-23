@@ -58,7 +58,8 @@ The wizard sets it from the kind of message the rule is for.
 | Outlook 2002 | Read the code | The first page's type of rule sets it: "Check messages when they arrive" gives `0x1` and "Check messages after sending" gives `0x4`. A rule that has neither bit leaves the page's choice unset ([Outlook bugs §12](../OutlookBugs.md#12-modify-in-outlook-97-and-98-reads-an-event-choice-it-never-set)) ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui)). |
 | Outlook 2003–2016 | Read the code | Offer only "after the message arrives" and "after I send the message". Outlook 2010 and 2013 name their blank-rule templates "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2019 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021–Microsoft 365 | Not checked |  |
+| Outlook 2021 | Read the code | Offers only "after the message arrives" and "after I send the message". The blank-rule templates are named "Apply rule on messages I receive" and "Apply rule on messages I send" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)) ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
+| Outlook 2024–Microsoft 365 | Not checked |  |
 
 ## Evidence
 

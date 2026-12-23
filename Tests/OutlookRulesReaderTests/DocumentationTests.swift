@@ -221,12 +221,12 @@ final class DocumentationTests: XCTestCase {
         }
     }
 
-    /// Coverage.md §11 lists exactly the pages in the layout, with the gaps their tables show. Its tables' column
+    /// Coverage.md §12 lists exactly the pages in the layout, with the gaps their tables show. Its tables' column
     /// headings are the pages' section titles.
     func testCoverageListsEveryPage() throws {
         let expected = try gaps()
         let coverage = try read("Coverage.md")
-        let grid = coverage.components(separatedBy: "\n## 11. Elements and parameters\n")[1]
+        let grid = coverage.components(separatedBy: "\n## 12. Elements and parameters\n")[1]
 
         var listed: [String: [String: String]] = [:]
         var columns: [String] = []

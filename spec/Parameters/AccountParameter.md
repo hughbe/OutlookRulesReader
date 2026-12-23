@@ -55,7 +55,8 @@ The wizard fills it in from the Account dialog.
 | Outlook 2013 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
 | Outlook 2016 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
 | Outlook 2019 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021–Microsoft 365 | Not checked |  |
+| Outlook 2021 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
+| Outlook 2024–Microsoft 365 | Not checked |  |
 
 ## Evidence
 
