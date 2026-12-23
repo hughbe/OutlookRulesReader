@@ -45,6 +45,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [5.3 Running rules and the Exchange server](#53-running-rules-and-the-exchange-server)
   * [5.4 The remaining elements](#54-the-remaining-elements)
   * [5.5 The rules file, errors and the junk filter](#55-the-rules-file-errors-and-the-junk-filter)
+  * [5.6 Running its functions without starting Outlook](#56-running-its-functions-without-starting-outlook)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
   * [6.2 Definitions and parameters](#62-definitions-and-parameters)
@@ -2916,6 +2917,48 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 
 **The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). `0x3A874252` builds the hidden rule, with `0x013F` and the location `4.0;<Office path>\outlas9.dll;1;00000101001100`. `0x3A874188` tests whether to run it: rules with `0x00E9`, `0x00EB` or `0x00EC`, the feature's switch and `Disable`. It runs before the user's rules (`0x3A8733E8`). Outlook 98's functions are `0x6E408934`, `0x6E4087C7` and `0x6E408847`. The keyword list was compared entry by entry with the one in Outlook 98's `OUTLAS.DLL`.
 
+### 5.6 Running its functions without starting Outlook
+
+The functions of the English build (`OUTLLIB.DLL` 9.0.0.2711) that run rules on a message, write rules to the server and read them back were called by themselves, as in [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) and [§19](#19-server-rules-in-outlook-2002-to-microsoft-365). Outlook wasn't started, and no user was registered. The rules were made with this library in the format of 980413. The messages were in a new Personal Folders file made with the CD's own MAPI. The profile had no user address, so the conditions on the user (`0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`) matched nothing.
+
+| What | Address |
+|---|---|
+| Make the job, run it, free it | `0x3A872E9F`, `0x3A87312B`, `0x3A872F23` |
+| Line in Rules in Error | `0x3A86D03D` |
+| Open the server's rules table | `0x3A4F6FD0` |
+| Upload the rules | `0x3A871099` |
+| Read back the rules of Outlook's provider | `0x3A87E7AC` |
+| Convert the Inbox Assistant's rules | `0x3A87EE1B` |
+
+**Conditions.**
+
+* Rules for every condition and exception that loads were run on 61 messages. What matched is on each element's page.
+* **`0x00EE` and `0x0214`.** The test (`0x3A87730F`) compares only the message's account stamp (`0x8581`), cut at its first U+0001, with the parameter's AccountStamp.
+
+**Actions.**
+
+* Each was run by itself and with a rule below it that sets the importance to low. That rule didn't run after "delete it", "stop processing more rules" and Net Folders (`0x0141`). It ran after the others, also after one that failed.
+* **`0x0141`** (`0x3A879C15`, `0x3A86D660`) reads the folder's entry ID from `0x60010102` in the profile section `{03BE1060-D870-11D0-B892-6CB2C6000000}`.
+* **`0x0144`, `0x0145` and `0x0146`** are tested first by `0x3A874DC0`, `0x3A874E62` and `0x3A441CE0`. Where one isn't available, Rules in Error gets "This action is not available in the current mode.".
+* **Kinds of run.** On a message that was already in a folder (mode 4), rules for received messages with a subject condition, delete, category, importance and redirect did what they do on new mail. On a sent message (mode 2), they didn't run.
+* **After a failure** the rules were saved. The failed rule was off, with RunError `1`, and the rule below it was on.
+
+**The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). `OUTLAS9.DLL` ran inside the run of the rules, on messages made for each entry of the keyword list.
+
+* All 36 ways to match the junk list gave `1`, and all 22 ways to match the adult list gave `2`, in the list's letters, in capitals and in small letters. One half of a test that needs two words gave nothing.
+* The scan (`0x3A35142A`) tests Exception List (`0x3A3515DA`), Junk Senders (`0x3A3515E8`), Adult Content Senders (`0x3A3515F6`), the words for junk e-mail (`0x3A351604`) and the words for adult content (`0x3A351659`), in that order. Before the words it asks for a COM object (class `{5A1F1ED6-2586-11D2-BCA4-00A0C9C9E2F1}`), and goes on without it.
+* The test for a missing sender's address is at `0x3A351604`–`0x3A351650`. It was run with the property missing and with an empty text.
+* Outlook 98's `OUTLAS.DLL` counts the digits at the start of the sender's address with `isdigit` (`0x6E241399`–`0x6E2413AE`). `OUTLAS9.DLL` doesn't import `isdigit`, and an address that starts with 8 or 9 digits wasn't marked.
+* `Disable` is setting `0xF1`. The name is at `0x3A428D2C`. Set to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\9.0\Outlook\JunkEmail` it stopped the filter. `0` there, and `1` under `8.0` or under `HKEY_LOCAL_MACHINE`, did nothing.
+
+**The server.** 132 rules files were uploaded to a model of the server's rules table and read back. The function that finds the default store and says whether it is an Exchange mailbox (`0x3A4969E2`) was answered with the test store and yes.
+
+* A rule with only `0x0140`, or with "Cc the message", which is for sent messages, gave `0x80004005` and no row. The next rule was still uploaded.
+* A rule with `0x00EE` or `0x0214` gave no row, and the upload returned `0`. The upload tests for the account condition at `0x3A871104`.
+* The size range became `RES_AND` of `PR_MESSAGE_SIZE` with `RELOP_GT` 10240 and `RELOP_LT` 102400, for 10 to 100 KB.
+
+**The bugs** ([Outlook bugs](OutlookBugs.md)). These were run by themselves too: [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (the access violation is at `0x3A87F489`), [§28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) and [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy). §13, §24 and §28 gave the same results when new memory was filled with `0xCD` instead of zeros.
+
 ## 6. Outlook 2002
 
 The CD image (`OFFICE10.mdf`, an English Outlook 2002 from April 2001) stores raw 2448-byte sectors with 2048 data bytes at offset 16. `OFFICE1.CAB` holds `OUTLLIB.DLL` (version of 7 March 2001), which contains the code, and `OUTLLIBR.DLL`, which holds the resources. Addresses below are in `OUTLLIB.DLL` (10.0.2627.1, base `0x345F0000`).
@@ -3041,7 +3084,9 @@ Resources in `OUTLLIBR.DLL`.
 
 ### 6.6 Outlook Express rule import
 
-How Outlook 2002 imports Outlook Express rules, and how each code maps to an element, is in [Import](Import.md). In Outlook 2002, `OUTLLIB.DLL`'s `HrImportRules` export builds the table of callbacks it passes to `IMPMAIL.DLL`'s `ImportRules` at `0x34AA2E96`. For Outlook Express 5, Outlook 2003's `IMPMAIL.DLL` creates Outlook Express's rules manager (CLSID `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`) at `0x356BD08E`.
+How Outlook 2002 imports Outlook Express rules, and how each code maps to an element, is in [Import](Import.md). In Outlook 2002, `OUTLLIB.DLL`'s `HrImportRules` export builds the table of callbacks it passes to `IMPMAIL.DLL`'s `ImportRules` at `0x34AA2E96`. For Outlook Express 5, `IMPMAIL.DLL` creates Outlook Express's rules manager, at `0x343085EE` in Outlook 2002's and `0x356BD08E` in Outlook 2003's. The class is `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}` and the interface asked for is `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`.
+
+**Run.** Outlook 2002's `HrImportRules` was called by itself with its real `IMPMAIL.DLL` (10.0.2627), without starting Outlook, for 87 imports: Outlook Express 4 rules in the registry, and Outlook Express 5 rules from a model of its rules manager. The same `IMPMAIL.DLL` was then given the callbacks of Outlook 2003 (table made at `0x305FF821`) and Outlook 2007 (`0x304DDF31`). Outlook Express itself, and the `IMPMAIL.DLL` of Outlook 2003 and 2007, weren't run. The results are in [Import](Import.md).
 
 ### 6.7 Running its load and save functions
 
@@ -3864,7 +3909,7 @@ The client condition switch is at `0x302C459F` (IDs `0x0064`–`0x00F4`, later I
 `HrImportRules` (`0x304DDDF6`) maps the import codes to the same elements as Outlook 2002 and 2003 ([§6.6](#66-outlook-express-rule-import)).
 
 * The Import and Export Wizard now offers "Outlook Express 4.x, 5.x, 6.x or Windows Mail".
-* `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key, and creates the same Outlook Express rules-manager COM object as Outlook 2003's `IMPMAIL.DLL` (CLSID `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`, at `0x38630799` through the wrapper `0x386384BB`) and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`).
+* `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key, and creates the same Outlook Express rules-manager COM object as Outlook 2003's `IMPMAIL.DLL` (CLSID `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}`, at `0x38630799` through the wrapper `0x386384BB`) and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`).
 * The naming string is "Outlook Express or Windows Mail rule #" (string `0xC52` of `OUTLLIBR.DLL`). No use of it was found in `OUTLOOK.EXE`, and `IMPMAIL.DLL` wasn't searched for one.
 * **[Inferred]** Outlook Express 6 and Windows Mail provide that object, which is how their rules are read.
 * `HrImportRules` opens the user's rules, loads `IMPMAIL.DLL` (`0x304DDE89`), looks up its export `ImportRules` (`0x304DDECE`, string `0x304DDF00`) and calls it (`0x304DDF2B`) with a table of 16 of Outlook's own functions (`0x304DDF31`–`0x304DDFA7`), which build the rules.
@@ -4399,7 +4444,7 @@ Outlook 2010 reads and writes the same layout as Outlook 2007; stamp `0x140000` 
 ### 9.5 Import
 
 * `HrImportRules` (exported, `0x309E5E40`) now gets an `ImportRules` function from `IMPMAIL.DLL` itself (`0x309E5D9A`): it loads the DLL through Office's component ID `0x170018`, which is `IMPMAIL.DLL` (the same ID is used next to the message "Failed loading impmail.dll!", `0x30383E0C`), and calls `GetProcAddress` for `ImportRules`, failing with `CO_E_ERRORINDLL` (`0x800401F9`) if it is missing.
-* Outlook 2010's `IMPMAIL.DLL` (14.0.4760.1000) no longer exports `ImportRules` and no longer contains the Outlook Express rules-manager CLSID (`{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`); it still has the identity manager's CLSID and still names `outlook.exe` and `HrImportRules`.
+* Outlook 2010's `IMPMAIL.DLL` (14.0.4760.1000) no longer exports `ImportRules` and no longer contains the Outlook Express rules-manager CLSID (`{626BAFE1-E5D6-11D1-B1DD-006097D503D9}`); it still has the identity manager's CLSID and still names `outlook.exe` and `HrImportRules`.
   * So the RTM build can't import Outlook Express or Windows Mail rules, even though the Import and Export Wizard still offers "Outlook Express 4.x, 5.x, 6.x or Windows Mail" and the resources keep the rule-naming string "Outlook Express or Windows Mail rule #".
   * The dialog "Importing Inbox Rules" (2325) and the message "%1 rules imported. Go to Tools | Rules and Alerts…" are gone.
 * `HrImportRules` still passes `ImportRules` a table of 16 callbacks (built at `0x309E5D21`), and they map the import codes exactly as in Outlook 2002 ([§6.6](#66-outlook-express-rule-import)): conditions 0–9 at `0x309E57F4` and actions 1, 2, 3, 7, 9, 10 and 100 at `0x309E592E`. Around the call it loads the rules (`0x3015A022`) and saves them afterwards (`0x3015DDBD`). The table is built only after `ImportRules` has been found (`0x309E5E04`), so with `ImportRules` missing from `IMPMAIL.DLL` this mapping code is never reached.
@@ -8815,15 +8860,17 @@ From Outlook 2007 on, the program is `OUTLOOK.EXE`. In Outlook 2002 the place is
 
 ### 18.3 Conditions
 
-* Rules for 37 conditions and 28 exceptions were run on 58 messages in each version that has the element, and rules for `0x00DF` and its exception on 22 more. The junk-mail, Net Folders, alert, relevance and "on this computer only" exceptions weren't run. What matched is on each element's page.
+* Rules for 37 conditions and 28 exceptions were run on 58 messages in each version that has the element, and rules for `0x00DF` and its exception on 22 more. The junk-mail, Net Folders, relevance and "on this computer only" exceptions weren't run. What matched is on each element's page.
 * Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. Outlook 2013 differs from them only for `0x00F4` and its exception, and Outlook 2010 from Outlook 2013 only for `0x00ED`.
 * **The message header (`0x00E8`)** was also run on a header with the word in capitals. No version matched it.
 * **This computer's ID (`0x00EF`).** Each rule was run with another computer's ID and with the ID the version had made.
   * Outlook 2002's test only compares with the global `0x34B85EF8`, so its function that reads or makes the ID (`0x346405E2`, [§6.4](#64-running-client-rules)) was called first.
   * Outlook 2003 and later make the ID when the first rule with the condition is tested. They store it in the rules' profile section as `0x60020048`, and Outlook 2007 and later also as the registry value `RulesMachineID` in Outlook's `UserInfo` key. A rule imported before any ID existed got an ID of zeros and didn't match, and one imported afterwards got the new ID and matched. Whether Outlook has made the ID by the time a user can import rules wasn't checked.
-* **RSS (`0x00F5`, `0x00F7`).** Outlook 2007 reads "Enable rules on all RSS Feeds" with `0x3028453B`, which asks for Outlook's setting `0x23D`. That function's result was replaced with "on" to test the two conditions. With its own result, "off", the run left out every message whose class starts with `IPM.Post.Rss` before it tested any rule. The later versions were run only with the setting off.
+* **RSS (`0x00F5`, `0x00F7`).** "Enable rules on all RSS Feeds" is the DWORD value `EnableRulesOnAllRss` under `HKEY_CURRENT_USER\Software\Microsoft\Office\<version>\Outlook\Options\RSS`. Its number among Outlook's settings is `0x23D` in Outlook 2007 (read by `0x3028453B`), `0x1FD` in Outlook 2010, `0x1E0` in Outlook 2013 and 2021, and `0x1E1` in Outlook 2016 and 2019. The runs had it on, off and missing in Outlook 2007–2024 and Microsoft 365. A value under another version's number did nothing. Off or missing, the run left out every message whose class starts with `IPM.Post.Rss` before it tested any rule.
 * **Selected properties (`0x00DF`, `0x020B`).** 24 rules were run with the condition and 24 with the exception. The messages had named properties in `PS_PUBLIC_STRINGS`, with the names of Office document properties and one other name, as a form's own field has. The properties were `PT_UNICODE` or `PT_STRING8`, `PT_MV_UNICODE`, `PT_LONG`, `PT_I2`, `PT_BOOLEAN` and `PT_SYSTIME`. All ten versions gave the same results. A test of `PT_DOUBLE` wasn't run on a message that has such a property.
-* `0x00F3` was run only on messages that aren't alerts, and matched none.
+* **Alerts (`0x00F3`)** were run with the alert's text in the message's headers, in other letters' case, cut short, and with no headers.
+* **Address books (`0x00F0`, `0x0215`).** The Outlook Address Book service (`CONTAB`) was added to the profile with one Contacts folder, and the profile opened again, so that the version's own `CONTAB32.DLL` listed the folder.
+* **Relevance (`0x00ED`)** was also run in Outlook 2013 and later, in a file that has the parameter as those versions read it.
 
 ### 18.4 Actions
 
@@ -8832,6 +8879,8 @@ From Outlook 2007 on, the program is `OUTLOOK.EXE`. In Outlook 2002 the place is
 * **`0x013C`** was run by itself and followed by the second rule in Outlook 2002, 2007 and 2016, and the message was read again from the store. The recipient was there only when the second rule had run.
 * **`0x0149` and `0x014B` in Outlook 2019 and later.** `EnableUnsafeClientMailRules` wasn't set, so the actions were refused ([Running §6](Running.md#6-unsafe-actions)). With it set to `1` in `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Security`, `0x0149` started the program and `0x014B` failed with "An unexpected error has occurred."
 * **`0x0145` in Outlook 2013 and later.** The rule didn't load ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+* **`0x0153`** was run in Outlook 2010 and later with a policy the mailbox doesn't have.
+* **`0x014F`** starts a thread that shows the alert. In Outlook 2003 (`0x314AF18C` in `MSO.DLL`) that thread was run, with the version's `MSOINTL.DLL` loaded and Windows XP reported. It opened a window named "Desktop Alert" and drew its background and icon. It ended at `0x30F75DF9`, where the text is drawn, because a structure that Office's start makes (`0x315F86EC`) wasn't there.
 * **Actions that reached the end point in the table above:** `0x012E` and `0x0148` in every version, `0x014A` from Outlook 2007 on, and `0x0139` from Outlook 2010 on.
 * **`0x0136`.** The file was a real `.wav` file. Outlook 2002 and 2003 played it with the flags `SND_FILENAME` and `SND_ASYNC` (`0x20001`), and the later versions with `0x30001`. Outlook 2021 and later first asked for the path's security zone (`MapUrlToZone`).
 * **`0x012F`.** Each version asks COM for `Outlook.Application` (`CLSIDFromProgID`) and fails if it can't have it. A real template, made with the version's own MAPI, gave the same error as a missing one.

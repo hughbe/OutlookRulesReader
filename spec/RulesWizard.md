@@ -181,7 +181,7 @@ How the user interface changed, version by version. Dialog numbers are resource 
 
 **Outlook 2007.** Compared with Outlook 2003:
 
-* The main window (2300) adds a "Rule List" and an "Enable rules on all RSS Feeds" checkbox. That is the RSS setting the conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") check.
+* The main window (2300) adds a "Rule List" and an "Enable rules on all RSS Feeds" checkbox. That is the RSS setting the conditions `0x00F5` ("from RSS feeds with *specified text* in the title") and `0x00F7` ("from any RSS feed") check. It is the DWORD value `EnableRulesOnAllRss` under `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Options\RSS`. Later versions keep it under their own number: `14.0`, `15.0`, and `16.0` from Outlook 2016 on.
 * A new "Flag Message" dialog (2337, "Flag to:" and "For:") edits the follow-up action `0x0151` ("flag message for *follow up at this time*").
 * "Document or Form Properties" (2311) gains an "Add to List" button.
 * The junk-mail list editors are gone ("Edit Junk Senders" 23000, "Edit Exception List" 23001, and the sender dialog 23002), matching the removal of the old junk-mail conditions.

@@ -59,6 +59,9 @@ public struct DocumentProperty {
         return DocumentPropertyBoolMatchType(rawValue: rawBoolMatchType)
     }
     
+    /// Whether the property was read from a format older than Outlook 2002's. Its tag is then written back as it was.
+    private var isFromAnsiFormat = false
+
     /// Unknown. Outlook 97 defaults it to 1 and never reads it (spec §8.9).
     public var unknown1: UInt32 = 1
     public var rawDateMatchType: UInt32
@@ -144,6 +147,7 @@ public struct DocumentProperty {
 
         /// Tag (4 bytes)
         self.rawPropTag = try dataStream.read(endianess: .littleEndian)
+        self.isFromAnsiFormat = version < .outlook2002
 
         /// String Match Type (4 bytes)
         self.rawStringMatchType = try dataStream.read(endianess: .littleEndian)
@@ -191,7 +195,10 @@ public struct DocumentProperty {
         }
 
         /// Tag (4 bytes)
-        dataStream.write(rawPropTag, endianess: .littleEndian)
+        // Outlook 2002 and later write a `PT_UNICODE` property as `PT_STRING8` in an older format (spec §8.9).
+        let isUnicode = rawPropTag & 0xFFFF == 0x001F
+        let isConverted = version < .outlook2002 && !isFromAnsiFormat && isUnicode
+        dataStream.write(isConverted ? rawPropTag & 0xFFFF0000 | 0x001E : rawPropTag, endianess: .littleEndian)
 
         /// String Match Type (4 bytes)
         dataStream.write(rawStringMatchType, endianess: .littleEndian)
