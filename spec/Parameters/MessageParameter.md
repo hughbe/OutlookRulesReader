@@ -56,7 +56,7 @@ The wizard fills it in from a dialog for the alert's text.
 | Outlook 2019 | Read the code | The "Alert Message" dialog (2313) takes the text, under "Specify an alert message" ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
 | Outlook 2021 | Read the code | The "Alert Message" dialog (2313) takes the text, under "Specify an alert message" ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
 | Outlook 2024 | Read the code | The "Alert Message" dialog (2313) takes the text, under "Specify an alert message" ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | The "Alert Message" dialog (2313) takes the text, under "Specify an alert message" ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 

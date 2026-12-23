@@ -6,7 +6,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## Contents
 
-* [4. Outlook 2002–2024 write an empty slot they can't read back](#4-outlook-20022024-write-an-empty-slot-they-cant-read-back)
+* [4. Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back](#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back)
 * [5. Outlook 2002 to 2016 compare the date span in UTC](#5-outlook-2002-to-2016-compare-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
@@ -21,7 +21,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [18. Outlook 97 reads past the end of a rules file](#18-outlook-97-reads-past-the-end-of-a-rules-file)
 * [19. Outlook 97 gives a document property's copy another property's tag](#19-outlook-97-gives-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97 and 98 save a number they refuse](#20-outlook-97-and-98-save-a-number-they-refuse)
-* [21. Outlook 97, 98 and 2010 to 2024 lose an unfinished criterion they offer to finish](#21-outlook-97-98-and-2010-to-2024-lose-an-unfinished-criterion-they-offer-to-finish)
+* [21. Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](#21-outlook-97-98-2010-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)
 * [22. Outlook 97 and 98 crash modifying a rule with no event](#22-outlook-97-and-98-crash-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 * [24. Outlook 97 and 98 crash uploading a converted person test with no people](#24-outlook-97-and-98-crash-uploading-a-converted-person-test-with-no-people)
@@ -32,7 +32,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [29. Outlook 97 deletes a deferred action message after a server outage without running it](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)
 * [30. Outlook 97 and 98 stop converting and reading back server rules at one they can't copy](#30-outlook-97-and-98-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)
 * [31. The Exchange assistants write an unset reply template GUID](#31-the-exchange-assistants-write-an-unset-reply-template-guid)
-* [32. Outlook 97 and 2010 to 2024 lose a category when the server goes down as a rule runs](#32-outlook-97-and-2010-to-2024-lose-a-category-when-the-server-goes-down-as-a-rule-runs)
+* [32. Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs](#32-outlook-97-2010-to-2024-and-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)
 * [33. Outlook 97 crashes choosing document properties in a profile with no default store](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)
 * [34. Outlook 97 and 98 don't save their rules file when they can't write their profile section](#34-outlook-97-and-98-dont-save-their-rules-file-when-they-cant-write-their-profile-section)
 * [35. Outlook 97 and 98 can split a double-byte character in their rules file's name](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)
@@ -44,23 +44,23 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [41. Outlook 2000 ends when it forwards to a contact that isn't there](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)
 * [42. Outlook 2002 writes Outlook 97's rules so that nothing can read them](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)
 * [43. Outlook 2002 leaves rules out of its Outlook 2000 export](#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)
-* [44. Outlook 2002 to 2024 can't load some Outlook 97 files](#44-outlook-2002-to-2024-cant-load-some-outlook-97-files)
-* [45. Outlook 2007 to 2024 can't import a version 0 file with document properties](#45-outlook-2007-to-2024-cant-import-a-version-0-file-with-document-properties)
-* [46. Outlook 2013 to 2024 can't load a relevance range, and lose the number of "add to relevance"](#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)
+* [44. Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)
+* [45. Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)
+* [46. Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)
 
-## 4. Outlook 2002–2024 write an empty slot they can't read back
+## 4. Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back
 
-**Versions.** Written by Outlook 2002–2024. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 refuse it when reading ([Rules §2.5](Rules.md#25-object-tag)). Later versions' reading wasn't checked.
+**Versions.** Written by Outlook 2002–2024 and Microsoft 365. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 refuse it when reading ([Rules §2.5](Rules.md#25-object-tag)).
 
 **What happens.** When Outlook writes a rule whose element list has an empty slot, it writes the null object tag `0x0000` with nothing after it. When Outlook reads, it takes any tag other than `0xFFFF` as the start of an element. It reads the bytes after the empty slot as that element's fields, finds an identifier it doesn't know, and refuses the file. No sample contains an empty slot.
 
-**Checked.** Refusing was seen by running the nine versions' own functions that load rules, without starting Outlook, on a file with an empty slot between its two elements. Writing was read from the code.
+**Checked.** Refusing was seen by running the ten versions' own functions that load rules, without starting Outlook, on a file with an empty slot between its two elements. Writing was read from the code.
 
 **Evidence.** [Rules §2.5](Rules.md#25-object-tag), [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions).
 
 ## 5. Outlook 2002 to 2016 compare the date span in UTC
 
-**Versions.** Outlook 2002, 2003, 2007, 2010 and 2013, when Outlook runs the rule itself (read from the code; the condition they upload to the server is right). Outlook 2016 before its update 16.0.5149.1000. The update fixes it when an Office update switch is on, and Outlook 2019–2024 fix it unless an Office setting turns the fix off.
+**Versions.** Outlook 2002, 2003, 2007, 2010 and 2013, when Outlook runs the rule itself (read from the code; the condition they upload to the server is right). Outlook 2016 before its update 16.0.5149.1000. The update fixes it when an Office update switch is on, and Outlook 2019–2024 and Microsoft 365 fix it unless an Office setting turns the fix off.
 
 **What happens.** "Received *in a specific date span*" (`0x00E1`) compares the message's received time, as stored in UTC, with dates the user entered in local time. The span is off by the time zone's offset. The dates are local times: the condition that Outlook 2016 uploads to the server converts them from local time to UTC.
 
@@ -68,7 +68,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## 6. Outlook 97's size exception misses the bounds
 
-**Versions.** Outlook 97, on the Exchange server. Outlook 98 doesn't do this. Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't either: they upload the exception as `RES_NOT` around the whole condition. The other later versions weren't checked.
+**Versions.** Outlook 97, on the Exchange server. Outlook 98 doesn't do this. Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't either: they upload the exception as `RES_NOT` around the whole condition. The other later versions weren't checked.
 
 **What happens.** On the server, "with a size *in a specific range*" (`0x00E0`) becomes "`PR_MESSAGE_SIZE` at least the minimum and at most the maximum". Its exception, `0x020C` ("except if it has a size *in a specific range*"), should be the opposite. Instead Outlook 97 uploads it as the opposite of "more than the minimum and less than the maximum". So a message whose size is exactly the minimum or the maximum matches the condition, but the exception doesn't exclude it. On the client, an exception is its condition's test inverted ([Running §3](Running.md#3-condition-tests)), so the same rule can treat such a message differently on the server and on the client.
 
@@ -80,7 +80,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 ## 7. Outlook 97 forwards a message twice
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2000 forwarded such a message once, with ServerRule `1` on the rule; `0`, which the bug needs, wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Outlook 2010, 2013, 2016, 2019, 2021 and 2024 run only the deferred action message's own rule, so the message doesn't cause a second forward ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2000 forwarded such a message once, with ServerRule `1` on the rule; `0`, which the bug needs, wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 run only the deferred action message's own rule, so the message doesn't cause a second forward ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). The other later versions weren't checked.
 
 **What happens.** Outlook 97 gives the Exchange server its rules: a rule the server can run by itself, such as "forward it to", goes up with its own actions, and a rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
@@ -98,13 +98,13 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **In Outlook 2010** (read from the code). A deferred action message from a rule of version 1000000 or later holds the whole rule, and Outlook runs that rule alone. For an older rule it runs the stored rules below version 1000000, and leaves out those whose ServerRule is `0`. On new mail Outlook doesn't look at ServerRule at all. It runs its rules there only on messages that the mail store marks with the message flag `0x10000`. Whether the Exchange store marks mail that the server's rules have already handled wasn't checked.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). They handle deferred action messages and new mail as Outlook 2010 does, including the message flag `0x10000`. Which messages the Exchange store marks wasn't found.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). They handle deferred action messages and new mail as Outlook 2010 does, including the message flag `0x10000`. Which messages the Exchange store marks wasn't found.
 
-**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 8. Outlook 97 and 98 can't test some form fields
 
-**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 can't test lists of numbers, but they can test Unicode text. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 can't test lists of numbers, but they can test Unicode text. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), Outlook 97 offers a form's fields of several types, but two of them can't be tested:
 
@@ -117,15 +117,15 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **In Outlook 2010** (read from the code). The dialog lists a form's `PT_MV_LONG` field, because it ignores the bit that marks a list when it chooses which fields to show. Picking the field gives no conditions and no value box. Add to List still adds it, with StringMatch `-1`. A `PT_UNICODE` field gets the text conditions, and its text is kept.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). A form's `PT_MV_LONG` field is treated as in Outlook 2010: picking it gives no conditions and no value box, and Add to List still adds it.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). A form's `PT_MV_LONG` field is treated as in Outlook 2010: picking it gives no conditions and no value box, and Add to List still adds it.
 
 **For a reader or writer.** A DocumentProperty record from Outlook 97 or 98 can have StringMatch `-1`, outside the values in [FormParameter](Parameters/FormParameter.md#layout).
 
-**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [FormParameter: Forms' fields](Parameters/FormParameter.md#forms-fields), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 9. Outlook 97, 98, 2003, 2007 and 2010 lose a custom action's export number
 
-**Versions.** Outlook 97 and 98. Outlook 2000's files also name the custom action with no export number, but an action with a number other than 1 wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Outlook 2003, 2007 and 2010 have Outlook 97's fault (read from the code). It can't happen in Outlook 2013, 2016, 2019, 2021 and 2024, which don't run a custom action. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2000's files also name the custom action with no export number, but an action with a number other than 1 wasn't run ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Outlook 2003, 2007 and 2010 have Outlook 97's fault (read from the code). It can't happen in Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't run a custom action. The other later versions weren't checked.
 
 **What happens.** A custom action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([0x013F](Elements/0x013F.md#the-custom-action-interface)).
 
@@ -156,7 +156,7 @@ The repository's Outlook 97 sample shows it: in `Actions/PerformCustomActionActi
 
 ## 10. Outlook 97 crashes on a recipient with no address type
 
-**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't either. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't either. The other later versions weren't checked.
 
 **What happens.** "Sent to *people or public group*" (`0x00CC`) compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([0x00CC](Elements/0x00CC.md#running)). It doesn't check that the recipient has an address type. When neither the recipient table nor the address book gives one, Outlook 97 reads the error value MAPI returns in its place as the address of a string, and the access violation ends Outlook 97. This happened even when an earlier recipient had already matched.
 
@@ -174,7 +174,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 12. Modify in Outlook 97 and 98 reads an event choice it never set
 
-**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 never show the page that reads the choice in Modify. The code of Outlook 2002, 2003 and 2007 doesn't set the choice, and what the user then sees there wasn't checked. Other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 never show the page that reads the choice in Modify. The code of Outlook 2002, 2003 and 2007 doesn't set the choice, and what the user then sees there wasn't checked. Other later versions weren't checked.
 
 **What happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"): `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, so it is whatever was left in memory.
 
@@ -187,15 +187,15 @@ The access violation needs the error value not to be a readable address, as on W
 
 **In Outlook 2010** (read from the code). Modify opens the wizard on the conditions page, with only a Next button, so the start page can't be reached. For a rule whose event has neither flag, that page lists only the conditions the rule already has. Next and Finish both say that a value in the rule description wasn't set, and stay on the page. What the description box shows for the event, and whether clicking it can set one, wasn't checked.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). Modify always opens the wizard on the conditions page, as in Outlook 2010.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). Modify always opens the wizard on the conditions page, as in Outlook 2010.
 
 **For a reader or writer.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 13. Outlook 97 and 98 can't convert the Inbox Assistant's own rules
 
-**Versions.** Outlook 97 and 98. Outlook 2002 has a different fault, below. Outlook 2003 has neither: it skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others. Outlook 2007 and 2010 have neither: they check that the server gave the provider data, and a conversion doesn't need it. Outlook 2013, 2016, 2019, 2021 and 2024 have neither: they make the same check and don't convert Inbox Assistant rules. Other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2002 has a different fault, below. Outlook 2003 has neither: it skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others. Outlook 2007 and 2010 have neither: they check that the server gave the provider data, and a conversion doesn't need it. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 have neither: they make the same check and don't convert Inbox Assistant rules. Other later versions weren't checked.
 
 **What happens.** When the user agrees to convert the Inbox Assistant's rules, Outlook 97 reads each rule's `PR_RULE_PROVIDER_DATA` without checking that the rule has it. The Inbox Assistant doesn't write it ([Exchange assistants §3](ExchangeAssistants.md#3-rule-properties)), and the server keeps provider data only when a client sets it (MS-OXORULE). For a rule property with no value, the server gives either a default value or an error, as its implementation chooses (MS-OXORULE 3.1.4.1).
 
@@ -232,7 +232,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 ## 16. Outlook 97 and 98 read an address value from outside its block
 
-**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013 and 2016 stop loading when MAPI's `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block. They load a wrong offset with no error, and the next save writes other memory in the value's place. Outlook 2019, 2021 and 2024 compare them with a size that is too large, so only values a little outside the block still load. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013 and 2016 stop loading when MAPI's `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block. They load a wrong offset with no error, and the next save writes other memory in the value's place. Outlook 2019, 2021, 2024 and Microsoft 365 compare them with a size that is too large, so only values a little outside the block still load. The other later versions weren't checked.
 
 **What happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`, which doesn't check them, and Outlook 97 doesn't check them either. A value whose offset or length takes it past the end of the block points at whatever memory follows the block. Outlook 97 shows no message. Running the rule compares that memory, and the next save writes it into the file in the value's place, with its offset made good. A value far enough outside the block points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-and-98-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
 
@@ -240,11 +240,11 @@ The access violation needs the error value not to be a readable address, as on W
 
 **In Outlook 98.** In a rule "from Bob Jones" with an address block of `0xEC` bytes, the offset of `PR_SEARCH_KEY` (`0x300B0102`), a value of 43 bytes, was changed. The rules loaded with no message, and the description still showed Bob Jones. After the rule was renamed, both the export and OK wrote 43 bytes of other memory in the key's place. With the offset `0xE0`, they were the last 12 bytes of the block, `ENTS/CN=BOB` and a NUL, and 31 bytes that weren't in the file. With the offset `0x1000000` they were zeros.
 
-**In Outlook 2007 to 2024** (seen by running their own functions that load and save rules, without starting Outlook). In the same file, `PR_SEARCH_KEY` was moved to `0xF0`.
+**In Outlook 2007 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). In the same file, `PR_SEARCH_KEY` was moved to `0xF0`.
 
-* Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
+* Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
 * At offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, Outlook 2007 and 2016 also loaded and saved the value.
-* Outlook 2019, 2021 and 2024 give MAPI the size of the block, and MAPI refuses a value that ends past it and a string that starts past it. Their code also refuses a string without its ending zero. But the 64-bit versions have by then made the block larger, by 8 bytes for each property, and the offsets still count from the smaller block. In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did a string at `0x140`.
+* Outlook 2019, 2021, 2024 and Microsoft 365 give MAPI the size of the block, and MAPI refuses a value that ends past it and a string that starts past it. Their code also refuses a string without its ending zero. But the 64-bit versions have by then made the block larger, by 8 bytes for each property, and the offsets still count from the smaller block. In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did a string at `0x140`.
 
 **Samples.** In `Bugs/`:
 
@@ -253,11 +253,11 @@ The access violation needs the error value not to be a readable address, as on W
 
 **For a reader or writer.** Readers SHOULD reject a value that doesn't lie inside its block. A rules file saved by Outlook 97 can hold values made of other memory, where the file it loaded had such a value.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
 ## 17. Outlook 97 and 98 can't save an address list with a property type MAPI refuses
 
-**Versions.** Outlook 97 and 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 a value of type `PT_UNSPECIFIED` stops the rules from loading, because Outlook checks the result of MAPI's relocation. With `PT_NULL`, Outlook 2007, 2010, 2013 and 2016 load the rules and can't save them, and Outlook 2019, 2021 and 2024 don't load them. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 a value of type `PT_UNSPECIFIED` stops the rules from loading, because Outlook checks the result of MAPI's relocation. With `PT_NULL`, Outlook 2007, 2010, 2013 and 2016 load the rules and can't save them, and Outlook 2019, 2021, 2024 and Microsoft 365 don't load them. The other later versions weren't checked.
 
 **What happens.** MAPI's property helpers refuse an entry with a string or binary they can't read ([§16](#16-outlook-97-and-98-read-an-address-value-from-outside-its-block)), and some property types, among them `PT_UNSPECIFIED` (`0x0000`) and `PT_NULL` (`0x0001`) ([AddressParameter](Parameters/AddressParameter.md)). When an address list in the file holds a property of such a type, Outlook 97 loads the rules with no message, though MAPI fails to relocate or copy the entry; Outlook 97 doesn't check either result, and keeps the entry with no properties. When it saves, it copies the entry again, which fails again, and it doesn't check that either. It then writes the entry's BlockSize and block from a size and pointer that were never set: whatever an earlier call left on the stack. What follows depends on those bytes.
 
@@ -273,21 +273,21 @@ The access violation needs the error value not to be a readable address, as on W
 * Describing the rule ends Outlook 98 with an access violation, as in Outlook 97. Importing such a rule as the last one in the file does this at once.
 * When another rule is the one described, OK uploads the other rules and refuses this one, with the message Outlook 97 shows about the server's space. The save then fails with "The operation failed." The rules file is left cut short inside this rule, at 395 bytes in the run, and Outlook 98 goes on.
 
-**In Outlook 2007 to 2024** (seen by running their own functions that load and save rules, without starting Outlook). The same property was given the types `0`, `1`, `9` and `0x1000`.
+**In Outlook 2007 to 2024 and Microsoft 365** (seen by running their own functions that load and save rules, without starting Outlook). The same property was given the types `0`, `1`, `9` and `0x1000`.
 
-* With `0`, `9` and `0x1000`, Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 refused to load the file, with `0x80070057`.
-* With `PT_NULL` (`1`), Outlook 2007, 2010, 2013 and 2016 loaded it, and the next save failed with the same error. Outlook 2019, 2021 and 2024 refused to load it.
+* With `0`, `9` and `0x1000`, Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 refused to load the file, with `0x80070057`.
+* With `PT_NULL` (`1`), Outlook 2007, 2010, 2013 and 2016 loaded it, and the next save failed with the same error. Outlook 2019, 2021, 2024 and Microsoft 365 refused to load it.
 * A property with the tag `0x00000001`, which is `PT_NULL` with the property number 0, loaded and was saved in all seven.
 
 **Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` (`0x0C150003`) made `PT_UNSPECIFIED`.
 
 **For a reader or writer.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "Address lists", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007 to 2019), [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
 ## 18. Outlook 97 reads past the end of a rules file
 
-**Versions.** Outlook 97. Outlook 98 does this in one case. Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't: a read that gives fewer bytes than it asked for ends the load with an error. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 does this in one case. Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't: a read that gives fewer bytes than it asked for ends the load with an error. The other later versions weren't checked.
 
 **What happens.** Outlook 97 reads the rules file through MFC's archive, which fills its buffer from the file in blocks. When the file ends early, a fill copies nothing and reports no error, so the archive goes on reading the bytes it already had. Outlook 97 doesn't check for the end of the file either. So a file that ends early isn't always refused: according to where it ends, Outlook 97 refuses it with a message, loads it with values that aren't in the file, or ends with an access violation. A file it loads is then saved with those values. A count read from those bytes can be large: Outlook 97 then makes that many rules or values, which can take a long time and a lot of memory.
 
@@ -328,7 +328,7 @@ The copy then tests that other property, with the criterion's condition and valu
 
 ## 20. Outlook 97 and 98 save a number they refuse
 
-**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 refuse every number they would save as 0. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 refuse every number they would save as 0. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** In the Document or Form Properties dialog of "with *selected properties* of documents or forms" (`0x00DF`), a number box is checked one way and saved another.
 
@@ -344,15 +344,15 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **In Outlook 2010** (read from the code). The check and the save use the same whole number, taken from the start of the box. So "0.5" and "0.99999999999999999999" are refused, as "0" is. Other changes are still made without a message: "1.5" and "1e3" are saved as 1, a number outside -2147483648 to 2147483647 is saved as the nearest of those two, and an empty box is saved as 0.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). As in Outlook 2010: the check and the save use the same whole number, and an empty box isn't checked.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). As in Outlook 2010: the check and the save use the same whole number, and an empty box isn't checked.
 
 **For a reader or writer.** A number criterion from Outlook 97 or 98 can have the value `0`, and its value can differ from what was typed ([FormParameter](Parameters/FormParameter.md)).
 
-**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
-## 21. Outlook 97, 98 and 2010 to 2024 lose an unfinished criterion they offer to finish
+## 21. Outlook 97, 98, 2010 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish
 
-**Versions.** Outlook 97, 98, 2010, 2013, 2016, 2019, 2021 and 2024. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97, 98, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** Closing the Document or Form Properties dialog with a criterion typed but not added to the list asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?". Yes keeps the dialog open, but first sets its boxes up again for the field, as picking the field does: the condition goes back to the field's first, and the value box is emptied. What was typed is lost, and Add to List then saves the criterion with an empty value.
 
@@ -362,15 +362,15 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **In Outlook 2010** (read from the code). It asks the same question, and Yes sets the boxes up again in the same way.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). As in Outlook 2010.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). As in Outlook 2010.
 
-**For a reader or writer.** A criterion from Outlook 97, 98, 2010, 2013, 2016, 2019, 2021 or 2024 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
+**For a reader or writer.** A criterion from Outlook 97, 98, 2010, 2013, 2016, 2019, 2021, 2024 or Microsoft 365 can have an empty value ([FormParameter](Parameters/FormParameter.md)).
 
-**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 22. Outlook 97 and 98 crash modifying a rule with no event
 
-**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 don't do this. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule Outlook writes always has the event `0x0190` ("apply this rule *after the message arrives*"), and it opens on the start page. A rule with no `0x0190` and no element with a parameter, such as "sent directly to me" and "delete it" alone, opens on the last page instead. That page's set-up uses the wizard's own Finish button, which Outlook adds to the window only after the first page is shown. So it reads through a null pointer, and the access violation ends Outlook 97.
 
@@ -380,15 +380,15 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **In Outlook 2010** (read from the code). Modify always opens the wizard on the conditions page, whatever elements the rule has. The last page still uses the Finish button without testing for it, but it is never the first page shown.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). As in Outlook 2010, Modify always opens the wizard on the conditions page.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). As in Outlook 2010, Modify always opens the wizard on the conditions page.
 
 **For a reader or writer.** Write `0x0190` in every rule.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024, which can't load a file stamped 970101. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which can't load a file stamped 970101. The other later versions weren't checked.
 
 **What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
 
@@ -402,7 +402,7 @@ The check reads the box as a floating-point number, while the save reads only th
 
 ## 24. Outlook 97 and 98 crash uploading a converted person test with no people
 
-**Versions.** Outlook 97 and 98. In Outlook 2010, 2013, 2016, 2019, 2021 and 2024 fewer rules can cause it. The code of Outlook 2002, 2003 and 2007 reads the list of people without testing for a missing one, but whether a converted rule can reach the upload without one wasn't settled. Later versions weren't checked.
+**Versions.** Outlook 97 and 98. In Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 fewer rules can cause it. The code of Outlook 2002, 2003 and 2007 reads the list of people without testing for a missing one, but whether a converted rule can reach the upload without one wasn't settled.
 
 **What happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). A `RES_PROPERTY` test with neither around it still gives the element, but with no address list. The Rules Wizard window shows the rule, and OK then uploads it. Building the element's server form, Outlook counts the entries of the missing address list, reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
 
@@ -412,15 +412,15 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **In Outlook 2010** (read from the code). It doesn't convert Inbox Assistant rules. It makes these conditions with no address list when it reads back a rule whose provider starts with `RuleOrganizer`, whose provider data starts with `1` and whose test has no `RES_COMMENT` around it. Outlook always writes the comment, so another program has to have made the rule. Uploading such a rule while it is on reads the missing list through a null pointer. Whether OK refuses the rule first, and whether anything catches the access violation, wasn't checked.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). As in Outlook 2010, for the same narrow case.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). As in Outlook 2010, for the same narrow case.
 
 **For a reader or writer.** A `0x00CB` or `0x00CC` with no address list can't be uploaded by Outlook 97 or 98.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 25. Outlook 97 empties its rules file on a full disk
 
-**Versions.** Outlook 97. Outlook 98 shows a message and leaves the file cut short. It can't happen in the same way in Outlook 2007, which keeps its rules in the store and reads an old rules file only to import it, or in Outlook 2010, 2013, 2016, 2019, 2021 and 2024, which don't read one at all. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and leaves the file cut short. It can't happen in the same way in Outlook 2007, which keeps its rules in the store and reads an old rules file only to import it, or in Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't read one at all. The other later versions weren't checked.
 
 **What happens.** Outlook 97 saves its own copy of the rules by deleting the rules file, creating it again and writing the whole stream in one write, with no temporary file ([Storage §3](Storage.md#3-outlook-97s-rules-file)). It doesn't check whether the save worked, and shows no message when it fails. On a full disk, deleting the old file frees its space, so a save that needs no more disk clusters than the old file works. A save that needs more, such as the first save of a profile or a save after rules were added, creates the file and then can't write to it. The file is left with 0 bytes, and the rules saved before are lost. At the next start, Outlook 97 reports the empty file as a stream that ends early and starts with no rules.
 
@@ -445,7 +445,7 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 
 ## 26. Outlook 97 and 98 start with no rules when another program has their rules file open
 
-**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024, which keep their rules in the store. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. The other later versions weren't checked.
 
 **What happens.** When Outlook 97 can't open or read its rules file at start-up, it reads the rules from the profile instead, where it never writes them ([Storage §3](Storage.md#3-outlook-97s-rules-file)). So a rules file that another program has open for writing, or has locked part of, gives Outlook 97 no rules, and it shows no message. Outlook 97 opens the file letting others only read it, so this happens even when the other program lets others write the file.
 
@@ -471,7 +471,7 @@ Either way, the rules that were in the file are lost if the window saves after t
 
 ## 27. Export Rules and Import Rules in Outlook 97 and 98 misreport file errors
 
-**Versions.** Outlook 97, and in part Outlook 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024, Export Rules names the right error, but Import Rules still says "The file you are trying to import has an improper format. No rules were added." for any error but a few, such as running out of memory (read from the code). The other later versions weren't checked.
+**Versions.** Outlook 97, and in part Outlook 98. In Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, Export Rules names the right error, but Import Rules still says "The file you are trying to import has an improper format. No rules were added." for any error but a few, such as running out of memory (read from the code). The other later versions weren't checked.
 
 **What happens.** Two of the Rules Wizard's file messages name the wrong error ([Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97)):
 
@@ -497,7 +497,7 @@ Either way, the rules that were in the file are lost if the window saves after t
 
 ## 28. Outlook 97 and 98 turn rules off when the server goes down during an upload
 
-**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013 and 2016 also turn a rule off after any error while uploading it, without telling a lost connection from a refusal (read from the code). Whether they later upload the rules again wasn't followed. Outlook 2019's, 2021's and 2024's default way of writing does this only in part. They don't look at the result of the write, and read the server's table back after it. When the table can't be read, the upload ends and no rule is turned off. When it can, each rule that has a ServerRuleId and isn't in the table is turned off. The older way of Outlook 2019 and 2021 does as Outlook 2016. Outlook 2024 never uses it. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013 and 2016 also turn a rule off after any error while uploading it, without telling a lost connection from a refusal (read from the code). Whether they later upload the rules again wasn't followed. Outlook 2019's, 2021's, 2024's and Microsoft 365's default way of writing does this only in part. They don't look at the result of the write, and read the server's table back after it. When the table can't be read, the upload ends and no rule is turned off. When it can, each rule that has a ServerRuleId and isn't in the table is turned off. The older way of Outlook 2019 and 2021 does as Outlook 2016. Outlook 2024 and Microsoft 365 never use it. The other later versions weren't checked.
 
 **What happens.** When the Exchange server can't be reached while the Rules Wizard window's OK uploads the rules, every rule's write fails. Outlook 97 treats this as the server refusing the rules for lack of space ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)):
 
@@ -513,11 +513,11 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **For a reader or writer.** A rules file with ServerRulesOutOfDate `0` and rules turned off with ServerRule `0` can mean that the server has none of the rules.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 29. Outlook 97 deletes a deferred action message after a server outage without running it
 
-**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 don't do this either. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 doesn't do this. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this either. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** While Outlook 97 runs, it runs its rules on new mail when it is told of the mail, and deletes the server's deferred action message for that mail without running anything ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). When the server goes down after the mail is delivered and before Outlook is told of it, Outlook never runs its rules on the mail. When the server comes back, the Exchange client connects again and Outlook reads the Deferred Action Folder again. That rescan deletes the deferred action message without running any rules, as it does for a message whose mail Outlook has already handled. The client-only actions of the rules that matched the mail never run, and nothing is shown.
 
@@ -527,15 +527,15 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **In Outlook 2010** (read from the code). It runs the message's rule before it deletes the deferred action message, also when it reads the folder again after an outage. If the message can't be opened because of a network error, it is kept. It is still deleted without its actions having been done when it can't be opened for another reason, when the run fails, when the mail it refers to can't be found, and when it is an old message for another computer's or profile's rule.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). They also run the message's rule before they delete the deferred action message, and keep the message when the mail can't be opened because of a network error. A run that fails for another reason still deletes it.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). They also run the message's rule before they delete the deferred action message, and keep the message when the mail can't be opened because of a network error. A run that fails for another reason still deletes it.
 
 **For a reader or writer.** None.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "When the server can't be reached", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 30. Outlook 97 and 98 stop converting and reading back server rules at one they can't copy
 
-**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't stop at a condition or action they can't convert: they go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion. The other later versions weren't checked.
 
 **What happens.** Outlook 97 reads a server rule's condition and actions by copying them, with code that refuses some restrictions and actions that MS-OXCDATA and MS-OXORULE allow: an empty `RES_OR` or `RES_AND`, a `RES_COMMENT` with no restriction, a value of type `PtypServerId`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The CD's Exchange client also can't read a rule with a `RES_COUNT`. When one rule fails in this way, Outlook stops reading rules there, with no message:
 
@@ -565,9 +565,9 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97).
 
-## 32. Outlook 97 and 2010 to 2024 lose a category when the server goes down as a rule runs
+## 32. Outlook 97, 2010 to 2024 and Microsoft 365 lose a category when the server goes down as a rule runs
 
-**Versions.** Outlook 97, 2010, 2013, 2016, 2019, 2021 and 2024. Outlook 98 doesn't do this. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 98 doesn't do this. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** Outlook 97 collects the changes a rule's actions make to the message, such as "assign it to the *category* category" ([0x0133](Elements/0x0133.md#running)), and writes them once when the run ends ([Running §2](Running.md#2-processing-the-rules)). When the message is in the Exchange mailbox and the server can't be reached, that save fails with `MAPI_E_NETWORK_ERROR` (`0x80040115`), and Outlook 97 ignores the failure. The message keeps no category, no row is added to Rules in Error, no message is shown, and the rule stays on. When the server comes back, nothing runs the rule on the message again.
 
@@ -577,15 +577,15 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **In Outlook 2010** (read from the code). It writes a rule's changes at the end of the run and ignores the result, so nothing is shown, no row is added to Rules in Error and the rule stays on. It tries again only when the message was changed by something else (`0x80040109`). With Cached Exchange Mode the message is saved in the copy on the computer. What that save returns when the server can't be reached wasn't checked.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). As in Outlook 2010: they ignore the result of saving the message, and try again only for `0x80040109`.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). As in Outlook 2010: they ignore the result of saving the message, and try again only for `0x80040109`.
 
 **For a reader or writer.** None. The rules file is unchanged.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 33. Outlook 97 crashes choosing document properties in a profile with no default store
 
-**Versions.** Outlook 97. Outlook 98 shows a message and goes on. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 don't crash. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
+**Versions.** Outlook 97. Outlook 98 shows a message and goes on. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't crash. Whether Outlook 2007 does this wasn't settled. The other later versions weren't checked.
 
 **What happens.** The chooser of "with selected properties of documents or forms" ([0x00DF](Elements/0x00DF.md)) opens the profile's default store. When the profile has no default store, the open fails with `MAPI_E_NOT_FOUND` (`0x80040107`), and Outlook 97 uses the store it didn't get. The access violation ends Outlook 97. The chooser of "uses the *form name* form" ([0x00E4](Elements/0x00E4.md)) doesn't open the default store and works.
 
@@ -595,15 +595,15 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 **In Outlook 2010** (read from the code). It checks whether it got a store. Without one, the dialog doesn't open, no message is shown, and clicking the condition's underlined value does nothing.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). They also check whether they got a store.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). They also check whether they got a store.
 
 **For a reader or writer.** Nothing in the rules file causes this.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it), "The corpus's seventh round", [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 34. Outlook 97 and 98 don't save their rules file when they can't write their profile section
 
-**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024, which keep their rules in the store. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. The other later versions weren't checked.
 
 **What happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all. Outlook 97 then behaves in these ways:
 
@@ -621,7 +621,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 35. Outlook 97 and 98 can split a double-byte character in their rules file's name
 
-**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024, which keep their rules in the store. The other later versions weren't checked.
+**Versions.** Outlook 97 and 98. It can't happen in the same way in Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which keep their rules in the store. The other later versions weren't checked.
 
 **What happens.** Outlook 97 names its rules file after the profile, and replaces the characters a file name can't hold ([Storage §3](Storage.md#3-outlook-97s-rules-file)). On a double-byte code page such as 932 (Japanese), it means to keep each lead byte with its trail byte. Its test of whether a byte is a lead byte looks at the low byte of the string's address in memory instead of the character. So whether a trail byte is kept or replaced depends on where the name is in memory, not on the name. A trail byte with the value of a character a file name can't hold, such as `|` (`0x7C`), can be replaced with a space, which leaves a lead byte followed by a byte that doesn't make a character.
 
@@ -635,7 +635,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 36. Outlook 98's client-only warning has mismatched quotes
 
-**Versions.** Outlook 98. Outlook 2000's warning doesn't name the rule, so it has no quotes ([Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings)), and neither does Outlook 2002's, 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's or 2024's. Later versions weren't checked.
+**Versions.** Outlook 98. Outlook 2000's warning doesn't name the rule, so it has no quotes ([Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings)), and neither does Outlook 2002's, 2003's, 2007's, 2010's, 2013's, 2016's, 2019's, 2021's, 2024's or Microsoft 365's.
 
 **What happens.** When the user finishes a client-only rule, the Rules Wizard warns: `This rule, "<name>,' is a client-only rule, and will process only when Outlook is running.` The rule's name opens with a double quote and closes with a single one. Outlook 97's warning closes it with a double quote ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)).
 
@@ -647,7 +647,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 ## 37. A custom action that raises an exception ends Outlook 97, 98, 2000 and 2010
 
-**Versions.** Outlook 97, 98, 2000 and 2010. The rules code of Outlook 2002, 2003 and 2007 doesn't catch the exception either; whether something that calls it does wasn't settled. It can't happen in Outlook 2013, 2016, 2019, 2021 and 2024, which don't run a custom action. Later versions weren't checked.
+**Versions.** Outlook 97, 98, 2000 and 2010. The rules code of Outlook 2002, 2003 and 2007 doesn't catch the exception either; whether something that calls it does wasn't settled. It can't happen in Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which don't run a custom action.
 
 **What happens.** Outlook runs "perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) by calling the custom action's DLL, and doesn't catch a C++ exception that comes out of it. Microsoft's Exchange 5.5 sample AdContac ("Add Sender to Contacts") makes a contact through Outlook's object model and then moves it to the folder picked. With the default Contacts folder picked, the contact is already there, Move fails with "Can't move the items." (`DISP_E_EXCEPTION`), and the sample's MFC wrapper throws `COleDispatchException`, which nothing catches. Outlook then ends, and the mail the rule was running on stays where it was.
 
@@ -671,7 +671,7 @@ An exception that nothing catches brings up Office's crash window, and then Outl
 
 ## 38. After a failed save, Outlook 98 gives each rule the on/off state of the rule below it
 
-**Versions.** Outlook 98. It can't happen in the same way in Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024, which never make the `#NET FOLDERS#` rule. The other later versions weren't checked.
+**Versions.** Outlook 98. It can't happen in the same way in Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365, which never make the `#NET FOLDERS#` rule. The other later versions weren't checked.
 
 **What happens.** To save its rules file, Outlook 98 puts its own `#NET FOLDERS#` rule at the head of the window's rules ([Storage §4](Storage.md#4-outlook-98s-rules-file)). When the save fails, because the file is read-only, another program has it open or the disk is full, the window stays open or is opened again with that rule still at the head. The list's rows and check boxes don't change, so each row now stands for the rule that was above it. The first row is described as `#NET FOLDERS#`'s, "Apply this rule after the message arrives" with "(none)" twice.
 
@@ -692,7 +692,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 39. Outlook 2000 repeats the junk list's name in a junk-mail condition
 
-**Versions.** Outlook 2000. Outlook 98 doesn't: its files and its window have the name once. Outlook 2002 fixed it: it adds the name only when the condition has none. Outlook 2003 and 2007 do the same. Outlook 2010, 2013, 2016, 2019, 2021 and 2024 no longer add the name of a junk list to a condition. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 doesn't: its files and its window have the name once. Outlook 2002 fixed it: it adds the name only when the condition has none. Outlook 2003 and 2007 do the same. Outlook 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 no longer add the name of a junk list to a condition.
 
 **What happens.** The conditions "suspected to be junk e-mail or from *Junk Senders*" ([`0x00EB`](Elements/0x00EB.md)) and "containing adult content or from *Adult Content Senders*" ([`0x00EC`](Elements/0x00EC.md)) hold one value, the list's name, which Outlook fills in itself. Each time the Rules Wizard puts one of these conditions in a list box, it adds the name to the condition again, without checking whether it already has one. The rule's description then reads "suspected to be junk e-mail or from 'Junk Senders' or 'Junk Senders' or 'Junk Senders' …".
 
@@ -708,7 +708,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 40. Outlook 2000 and the server disagree on words in an Exchange sender's address
 
-**Versions.** Outlook 2000. Outlook 98 doesn't do this. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't either: the condition they upload no longer needs an address type. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 doesn't do this. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't either: the condition they upload no longer needs an address type.
 
 **What happens.** "with *specific words* in the sender's address" ([`0x00E6`](Elements/0x00E6.md)) and its exception `0x0212` can give one result when Outlook runs the rule and another when the Exchange server does.
 
@@ -724,7 +724,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 41. Outlook 2000 ends when it forwards to a contact that isn't there
 
-**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. The `CONTAB32.DLL` of Outlook 2002, 2003 and 2007 has the same code, but whether a missing contact reaches it wasn't settled. Outlook 2010's, 2013's, 2016's, 2019's, 2021's and 2024's read the values in the same way in two cases, and whether a missing contact gives either wasn't settled. Later versions weren't checked.
+**Versions.** Outlook 2000. Outlook 98 sends the forward to the address kept in the rule. The `CONTAB32.DLL` of Outlook 2002, 2003 and 2007 has the same code, but whether a missing contact reaches it wasn't settled. Outlook 2010's, 2013's, 2016's, 2019's, 2021's, 2024's and Microsoft 365's read the values in the same way in two cases, and whether a missing contact gives either wasn't settled.
 
 **What happens.** When Outlook runs "forward it to *people or public group*" ([`0x012E`](Elements/0x012E.md)) for a contact that is no longer in Personal Folders, it ends with an access violation (`0xC0000005`) in `CONTAB32.DLL`, the Outlook Address Book provider. The provider takes the length of the contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS`. It checks for a property that came back as an error (`PT_ERROR`), but these came back as `PT_NULL`.
 
@@ -732,15 +732,15 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 **In Outlook 2010** (read from the code). The provider tests only for `PT_ERROR`. When both properties are `PT_NULL` with nothing in their value, it says that the address has no search key. It would read through a bad pointer when `PR_ADDRTYPE` isn't text and its value isn't empty, or when `PR_ADDRTYPE` is Unicode text and `PR_EMAIL_ADDRESS` is `PT_NULL`.
 
-**In Outlook 2013, 2016, 2019, 2021 and 2024** (read from the code). The provider's code is the same in this respect: only `PT_ERROR` counts as a missing value.
+**In Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365** (read from the code). The provider's code is the same in this respect: only `PT_ERROR` counts as a missing value.
 
 **For a reader or writer.** The rule is stored as any forward is, with the contact's address in it. The failure comes only when the rule runs on a message.
 
-**Evidence.** [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024).
+**Evidence.** [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server), [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [Decompilation §10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 42. Outlook 2002 writes Outlook 97's rules so that nothing can read them
 
-**Versions.** Outlook 2002. Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't do this. Later versions weren't checked.
+**Versions.** Outlook 2002. Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this.
 
 **What happens.** A rule imported from an Outlook 97 file keeps that file's version, 970102 ([Rules §9.2](Rules.md#92-a-rules-own-version)). When Outlook exports it as "Outlook 98 Compatible" or "Outlook 2000 Compatible", the file's stamp is 970812 or 980413, but the rule is still laid out for 970102. Its header has no Flags field, which every reader expects from 970812 ([Rules §3.4](Rules.md#34-version-dependent-fields)). Nothing in the file says so: these formats have no stamp for each rule. A reader then takes the first 4 bytes of the element list for the Flags, and everything after them is misread.
 
@@ -755,7 +755,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 43. Outlook 2002 leaves rules out of its Outlook 2000 export
 
-**Versions.** Outlook 2002. Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 don't do this. Later versions weren't checked.
+**Versions.** Outlook 2002. Outlook 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 don't do this.
 
 **What happens.** "Outlook 2000 Compatible Rules Wizard rules" should leave out only the rules Outlook 2000 can't hold ([Rules §9.4](Rules.md#94-exporting-to-older-formats)). Outlook 2002 also leaves out every rule at version 1000000 that has an element Outlook 2000 added: `0x00ED` ("with a relevance *in a specific range*"), or one of `0x0144` to `0x014A`, such as "print it" and "permanently delete it". Before checking the elements, Outlook puts the target's stamp in the rule's version word but not the stamp's index ([Rules §9.1](Rules.md#91-version-words)), and the check uses the index. With index 0, the target counts as 970102.
 
@@ -769,46 +769,46 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 **Evidence.** [Decompilation §6.1](Decompilation.md#61-format), [§6.7](Decompilation.md#67-running-its-load-and-save-functions).
 
-## 44. Outlook 2002 to 2024 can't load some Outlook 97 files
+## 44. Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files
 
-**Versions.** Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024. Later versions weren't checked.
+**Versions.** Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365.
 
-**What happens.** An Outlook 97 export has no stamp. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021 and 2024 recognise one by its first 4 bytes being `0x10000000` or more. Those bytes are the number of rules, then the length and first character of the first rule's name, so they can be lower:
+**What happens.** An Outlook 97 export has no stamp. Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 recognise one by its first 4 bytes being `0x10000000` or more. Those bytes are the number of rules, then the length and first character of the first rule's name, so they can be lower:
 
 * When the name has 255 characters or more, the third byte is `0xFF` and the fourth is the low byte of the name's length. That byte is below `0x10` for lengths of 256 to 271 characters, 512 to 527, and so on. Outlook then reads the file with its own newest layout and asks for a very large block of memory. What the user sees wasn't checked.
 * When the name is empty, the third byte is `0` and the fourth is the first byte of Enabled, which is `1` for a rule that is on. Loading then fails.
 
-**Checked.** Seen by running the nine versions' own functions that load and save rules, without starting Outlook. In all nine, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded.
+**Checked.** Seen by running the ten versions' own functions that load and save rules, without starting Outlook. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded.
 
-**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 to 2024 SHOULD keep the first rule's name between 1 and 254 characters.
+**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 to 2024 and Microsoft 365 SHOULD keep the first rule's name between 1 and 254 characters.
 
-**Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions), [§8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions).
+**Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions), [§8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions).
 
-## 45. Outlook 2007 to 2024 can't import a version 0 file with document properties
+## 45. Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties
 
-**Versions.** Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024. Outlook 2003 reads these files. Later versions weren't checked.
+**Versions.** Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 2003 reads these files.
 
-**What happens.** Outlook 2003 and 2007 can write a file stamped 0 by accident ([Rules §3.5](Rules.md#35-version-0-streams-g0s)). In such a file a document property has no MatchIfMissing field, because that field needs version 970102. When Outlook 2007, 2010, 2013, 2016, 2019, 2021 or 2024 loads the file, it gives each rule at least version 970102 and reads the field anyway. It takes the next 4 bytes for it, misreads everything after them, and loading fails. This affects rules "with *selected properties* of documents or forms" (`0x00DF`) and the exception for the same properties (`0x020B`).
+**What happens.** Outlook 2003 and 2007 can write a file stamped 0 by accident ([Rules §3.5](Rules.md#35-version-0-streams-g0s)). In such a file a document property has no MatchIfMissing field, because that field needs version 970102. When Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 or Microsoft 365 loads the file, it gives each rule at least version 970102 and reads the field anyway. It takes the next 4 bytes for it, misreads everything after them, and loading fails. This affects rules "with *selected properties* of documents or forms" (`0x00DF`) and the exception for the same properties (`0x020B`).
 
-**Checked.** Seen by running the eight versions' own functions that load and save rules, without starting Outlook. 18 samples with document properties were exported at version 0 by Outlook 2003 and 2007, 28 by Outlook 2010, 16 each by Outlook 2013, 2016 and 2019, and 8 each by Outlook 2021 and 2024. Outlook 2003 read all of its files back, and Outlook 2007, 2010, 2013, 2016, 2019, 2021 and 2024 read none of their own.
+**Checked.** Seen by running the nine versions' own functions that load and save rules, without starting Outlook. 18 samples with document properties were exported at version 0 by Outlook 2003 and 2007, 28 by Outlook 2010, 16 each by Outlook 2013, 2016 and 2019, and 8 each by Outlook 2021, 2024 and Microsoft 365. Outlook 2003 read all of its files back, and Outlook 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365 read none of their own.
 
 **For a reader or writer.** Read a file stamped 0 without MatchIfMissing. A writer SHOULD NOT write version 0.
 
-**Evidence.** [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions).
+**Evidence.** [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions).
 
-## 46. Outlook 2013 to 2024 can't load a relevance range, and lose the number of "add to relevance"
+## 46. Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"
 
-**Versions.** Outlook 2013, 2016, 2019, 2021 and 2024. Outlook 2010 doesn't do this. Later versions weren't checked.
+**Versions.** Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365. Outlook 2010 doesn't do this.
 
-**What happens.** Outlook 2000 to 2010 have the condition "with a relevance *in a specific range*" (`0x00ED`), its parameter two numbers, and the action "add *number* to relevance" (`0x0145`), its parameter one number. Outlook 2013, 2016, 2019, 2021 and 2024 keep both identifiers but read each parameter as text, which has another length:
+**What happens.** Outlook 2000 to 2010 have the condition "with a relevance *in a specific range*" (`0x00ED`), its parameter two numbers, and the action "add *number* to relevance" (`0x0145`), its parameter one number. Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 keep both identifiers but read each parameter as text, which has another length:
 
 * A file with a relevance range can't be loaded.
 * For "add to relevance", Outlook takes the number for a text and its length. It loses the number, and reads whatever follows from the wrong place. A file loads when that rule is the last one, and is then saved with an empty text. A file with two such rules can't be loaded.
 
 Few files have these elements. Outlook 2000 to 2007 offer them only with a registry key, and Outlook 2010 doesn't offer them.
 
-**Checked.** Seen by running Outlook 2010's, 2013's, 2016's, 2019's, 2021's and 2024's own functions that load and save rules, without starting Outlook, on six samples that Outlook 2007 wrote and a file made from one of them.
+**Checked.** Seen by running Outlook 2010's, 2013's, 2016's, 2019's, 2021's, 2024's and Microsoft 365's own functions that load and save rules, without starting Outlook, on six samples that Outlook 2007 wrote and a file made from one of them.
 
-**For a reader or writer.** Read these parameters as numbers, as Outlook 2000 to 2010 write them ([RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md), [RelevanceParameter](Parameters/RelevanceParameter.md)). A writer SHOULD NOT write either element in a file that Outlook 2013, 2016, 2019, 2021 or 2024 has to load.
+**For a reader or writer.** Read these parameters as numbers, as Outlook 2000 to 2010 write them ([RelevanceRangeParameter](Parameters/RelevanceRangeParameter.md), [RelevanceParameter](Parameters/RelevanceParameter.md)). A writer SHOULD NOT write either element in a file that Outlook 2013, 2016, 2019, 2021, 2024 or Microsoft 365 has to load.
 
-**Evidence.** [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions).
+**Evidence.** [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions).

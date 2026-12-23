@@ -22,7 +22,7 @@ RelevanceParameter holds a number to add to the relevance.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Value | 4 | The number to add to the relevance. |
 
-Outlook 2013–2024 no longer use this layout. As with `0x00ED` ([RelevanceRangeParameter](RelevanceRangeParameter.md)), they read and write a `0x0145` parameter as Reserved and one String. So Outlook 2013 to 2024 lose the number in a file from an earlier version ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2024-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+Outlook 2013–2024 and Microsoft 365 no longer use this layout. As with `0x00ED` ([RelevanceRangeParameter](RelevanceRangeParameter.md)), they read and write a `0x0145` parameter as Reserved and one String. So Outlook 2013 to 2024 and Microsoft 365 lose the number in a file from an earlier version ([Outlook bugs §46](../OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
 
 ## Versions
 
@@ -37,7 +37,7 @@ Outlook 2000 added it, and Outlook 2000–2010 read and write this layout. Outlo
 | Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x0145`](../Elements/0x0145.md#samples). |
 | Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
 | Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No longer this layout: Outlook reads and writes the parameter as Reserved and one String ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No longer this layout, as in Outlook 2024: running its functions that load and save rules showed it ([Decompilation §15.9](../Decompilation.md#159-running-its-load-and-save-functions)). |
 
 ## In the Rules Wizard
 
@@ -52,7 +52,7 @@ The wizard offers "add *number* to relevance" only in some versions.
 | Outlook 2007 | Read the code | The Relevance dialog takes one number. It starts at `1`, its arrows go from -99,999 to 999,999, and typing takes at most 6 characters. An empty box is refused with "Please enter an integer." The action that uses it is offered only with a registry key ([`0x0145`](../Elements/0x0145.md#in-the-rules-wizard)) ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
 | Outlook 2010 | Read the code | Outlook 2010 RTM won't let the wizard use the action ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–2024 | Read the code | Never offers the action ([`0x0145`](../Elements/0x0145.md#in-the-rules-wizard)). |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | Never offers the action ([`0x0145`](../Elements/0x0145.md#in-the-rules-wizard)) ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 

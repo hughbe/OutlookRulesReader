@@ -55,7 +55,7 @@ The wizard fills it in from a list of VBA procedures.
 | Outlook 2019 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
 | Outlook 2021 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
 | Outlook 2024 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Not checked |  |
+| Microsoft 365 | Read the code | The "Select Script" dialog lists the procedures from Outlook's VBA project. Choosing one copies its two strings into Name and Function, and with no procedures the dialog clears both ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
 
 ## Evidence
 
