@@ -21,7 +21,7 @@ AccountParameter holds an account name and an account stamp.
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | AccountName | variable | String. The account's name. |
-| AccountStamp | variable | String8. **[Inferred]** An account identifier formatted as a signed decimal `i32`, for example `1285009305` or `-458008816`. |
+| AccountStamp | variable | String8. An account identifier written as a signed decimal number, for example `1285009305` or `-458008816`. Outlook 2002, 2003, 2007 and 2010 read it as a number and write the number again: they saved an imported `0001` as `1`. |
 
 Outlook matches accounts by this number, not by name ([`0x00EE`](../Elements/0x00EE.md#accounts)).
 

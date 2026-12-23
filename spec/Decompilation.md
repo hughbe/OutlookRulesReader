@@ -241,11 +241,23 @@ Supports [Rules §1.3](Rules.md#13-the-format-at-a-glance) and [Rules §2.5](Rul
   * `CRuleElement::Serialize` writes the element ID and a has-parameter flag, and then calls the parameter object's own `Serialize`.
   * Counts use `CArchive::WriteCount`, strings `CString`'s length encoding, and dates `operator<<(CArchive&, COleDateTime)`.
 * **[O97]** Parameter objects all derive from one base class, whose `Serialize` writes the Reserved field ([§2.9](#29-parameters)). Each element's definition says which parameter class to create, so the class is never written. Most string parameters (words, categories, paths, messages) share a single "Reserved + CString" class.
-* **[O98–2024]** Outlook 98 and later no longer use MFC's `CArchive`, but their own archive classes write the same bytes ([Rules §2.5](Rules.md#25-object-tag), [§4](#4-outlook-98)).
+* **[O98–2024]** Outlook 98 and later no longer use MFC's `CArchive`, but their own archive classes write the same bytes ([Rules §2.5](Rules.md#25-object-tag), [§4](#4-outlook-98)), except for strings of 65534 characters or more.
+* **[O98]** Outlook 98 reads a string at `0x6E453D17` and its 2-byte length at `0x6E4892DA`, with no case for `0xFFFE` or `0xFFFF`. Its writer (`0x6E489254`) writes the low 16 bits of the length and then all the characters ([Rules §2.2](Rules.md#22-string)).
+* **Tags, class names, DataSize and string lengths, run in Outlook 2000 to Microsoft 365.** Each version's own function that imports rules was given files with these changes, without starting Outlook, in the formats the version can parse:
+  * another Schema, NameLength or class name, a second class descriptor, any tag but `0xFFFF`, and `0x8001` as the first tag. All of them loaded;
+  * a DataSize too small, too large and `0`. All of them loaded except `0`, which gave `0x800300FD`. Outlook 2002 also loaded `0` at version 1000000;
+  * rule names of 0 to 70000 characters. Those with Length16 loaded up to 65535 characters, and were written again as `FF FE FF` and `FF FF FF` for 65534 and 65535. Those with Length32 were refused or loaded with other contents.
+* **Files this library writes.** Files of one rule each, with every element the library supports in a version and up to 12 different values of its parameters, were given to the import function of the Outlook version that has the format: 1,674 files in Outlook 97's to 2000's formats to Outlook 2000, and 458, 466, 480 and 480 to Outlook 2002, 2003, 2007 and 2010. All 3,558 loaded. Outlook then saved them with the same contents, apart from these:
+  * `0x00EA` became `0x00EB` ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables));
+  * Outlook 2003 and 2007 dropped `0x014E` ([Rules §5.3](Rules.md#53-element));
+  * `0x013F` lost its export number ([Outlook bugs §9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number));
+  * an AccountStamp of `0001` became `1` ([AccountParameter](Parameters/AccountParameter.md));
+  * values that depend on the computer or the store, such as the property IDs of `0x00DF` and the ID of `0x00EF`, and dates, were replaced or rounded.
 
 **[O2000]** Outlook 2000 no longer uses MFC's `CArchive`, but its own archive class writes the same bytes. Its writer emits the class descriptor once per archive (a flag on the archive object) and `0x8001` after that. Its reader is looser than MFC's: after `0xFFFF` it reads Schema, NameLength and the name into a 456-byte buffer without checking the name, and it treats **any** other tag as a reference to `CRuleElement`.
 
-* **[O2002–2013]** Outlook 2002–2013 read tags the same way. When they write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it, which their own reader would then misread. No sample contains one.
+* **[O98]** Outlook 98's tag reader (`0x6E454B20`, the test at `0x6E454B94`) does the same: it reads the name into a buffer on the stack without checking it.
+* **[O2002–2024]** Outlook 2002–2024 and Microsoft 365 read tags the same way. When Outlook 2002–2013 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it, which their own reader would then misread. No sample contains one.
 * **[O2007]** Outlook 2007 (`0x307E5ADA`) reads the class name into a 260-byte buffer, still without checking it, and writes the null tag at `0x3070D3A8`.
 * **[O2010–2013]** Outlook 2010 and 2013 read and write tags in their element lists (Outlook 2010: `0x3015EA55`; Outlook 2013: `0xEEF119`), writing `0xFFFF`, the schema and the class name for the first element and the class tag `0x8001` for the others (`0x3015EBE3`). For an empty slot they write the null tag `0x0000` (Outlook 2010: `0x303D2432`; Outlook 2013: `0xEEF304`), and Outlook 2010's reader (`0x3015EAD9`) has no case for that tag.
 * **[O2016]** Outlook 2016's element list (`0x1410191E8`) writes the tags in the same way: `0xFFFF` and the class name for the first element (`0x1410192AD`), `0x8001` for the others (`0x1410193B5`), and the null tag for an empty slot (`0x1410192C1`).
@@ -463,7 +475,7 @@ Supports [Rules §5.1](Rules.md#51-ruleheader) and [Rules §9.2](Rules.md#92-a-r
   * **[O2021]** Outlook 2021 gives out numbers in the same way (allocator `0x1415B5370`), and adds a step that gives a server rule without a ServerRuleId a new one ([§13.4](#134-exchange-server-rules)).
   * **[O2024]** So does Outlook 2024, whose allocator is now inline in the server write (`0x14176E46E`–`0x14176E4E0`); there the new step no longer depends on a setting ([§14.4](#144-exchange-server-rules)).
 * **DataSize.**
-  * **[O2002]** It lets an older version keep rules it can't read. Outlook 2002 parses the elements only when the rule's version is 1000000. For a newer rule it stores the DataSize bytes unparsed and writes them back unchanged.
+  * **[O2002]** It lets an older version keep rules it can't read. Outlook 2002 parses the elements only when the rule's version is 1000000. For a newer rule it stores the DataSize bytes unparsed, and loses them when it saves ([§6.1](#61-format)).
   * **[O2003]** Outlook 2003 does the same for rules newer than 1100000.
   * **[O2007]** Outlook 2007 does the same for rules newer than 1200000.
   * **[O2010–2024]** Outlook 2010–2024 do the same for rules newer than `0x140000` (Outlook 2010: `0x303D2631`; Outlook 2013: `0xEF09B9`; Outlook 2016: `0x141019BD1`; Outlook 2019: in `0x141575B24`). So Outlook 2013–2024 keep a rule stamped `0x150000` as bytes.
@@ -2906,6 +2918,7 @@ Outlook 2002 itself hasn't been run. On its first start, Office asks for the pro
     * "Outlook 2000 Compatible Rules Wizard rules" writes 980413;
     * "Outlook 98 Compatible Rules Wizard rules" writes 970812.
 * **Rule** (`0x34AB8768`). VersionStamp, Name, Enabled, RunError, ServerRule, Flags (from 970812), ServerRuleId and DataSize (from 1000000), then the elements. The rule's contents use the older of the stream's version and the rule's own ([Rules §5.1](Rules.md#51-ruleheader)). Rules newer than 1000000 are kept as unparsed bytes. Load and save of Outlook's own copy pass mode 0; in that mode the rule's VersionStamp and ServerRuleId are read and written whatever the version. Import (mode 2) clears ServerRuleId, and export (mode 4) leaves out rules that the target version can't hold.
+  * The collection's save (`0x34AB9CC9`) lowers the version to 1000000 (`0x34AB9D09`–`0x34AB9D13`) before it saves the rules. The rule's writer takes the older of that version and the rule's, so the branch at `0x34AB89AD`, which writes the bytes kept for a newer rule (`+0x64`), is never reached. The rule keeps its VersionStamp, with a DataSize of `2` and a NumberOfElements of `0` ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
   * **The version check on export** (`0x34AB9656`). For a rule whose stamp is above the target's, Outlook puts the bare target stamp in the rule's version word (`0x34AB96A5`, `0x34AB9716`), asks each element whether it fits (`0x34AB9585`, element method `+0x1C`, definition's `0x34ACC0C0`) and puts the word back. The definition gets the rule's version from the table entry at the word's index (`0x34AB875A`), and a bare stamp has index 0, which is 970102. So any element that needs 980413 or more is refused, whatever the target ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). A rule whose stamp isn't above the target's isn't checked.
   * **The stamp of an older rule.** The rule's contents are written at the older of the two versions (`0x34AB87A5`–`0x34AB87BB`), also on export. Import Rules copies the stamp of an imported rule (`0x34AB8BA3`), so a rule from an Outlook 97 file keeps 970102 and is written without its Flags, which start at 970812 (`0x34AB88BC`) ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 * **Element list** (`0x34ABA4B6`) and **element** (`0x34ABF690`). Unchanged from Outlook 2000, including writing at most one parameter at version 970812 and reading `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"). An unknown identifier fails the load.
@@ -3046,6 +3059,8 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 **Damaged files.** A 169-byte file at version 1000000 was damaged and loaded, as Outlook's own copy and as an import, with the same results. The whole file, the file with 11 more bytes, and the file restamped 1000001, 1100000 or 1200000 loaded. An empty file, a text file, the file cut after 20 bytes, cut in half, or cut by 1, 4 or 20 bytes at the end gave `0x800300FD`. Restamped `0`, 970812, 980413, 980414 or 999999, it gave `0x80004005`. Outlook 98's damaged files (`Outlook98Corpus/Damaged`) were loaded as an import: those with a footer missing or cut, or a wrong RuleCount, gave `0x800300FD`, where Outlook 98 and 2000 import them. Those stamped 970813 and those with 11 more bytes loaded.
 
 **Outlook 97's bugs in the file.** `Outlook97_SentTo.rwz` with a changed offset, length or property type, and `Outlook97_BodyContains.rwz` cut at every length, were loaded as an import (377 and 106 bytes) and as Outlook 2002's own copy (435 and 164 bytes), and saved when they loaded. [Outlook bugs §16](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) and [§18](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) have the results. Import and own copy gave the same ones.
+
+**Newer rules.** 66 samples with a rule stamped above 1000000 were loaded, saved as Outlook's own copy and exported. Every save returned `0`. Each such rule came back with its header fields and no elements in all of them. The own copy of one 169-byte file had 99 bytes ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
 
 ### 6.8 Where the rules are kept
 
@@ -3575,6 +3590,8 @@ The files were 4,192 of this library's samples. Files stamped 0, or 1000000 and 
 * For the Outlook 2002 format samples that Outlook 2007 wrote, Outlook 2003's exports at 970812 and at 980413 were byte for byte Outlook 2007's own exports of the same rules in 54 of 57 files each. In the other 3 of each, only dates and property IDs differ. They include the rules with `0x00ED`, `0x0145`, `0x0147`, `0x0148` and `0x014A` that Outlook 2002 leaves out at 980413 ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 * Exporting at version 0, which is what the default file type does when WriterVersion's index is 7, gave the G0s layout ([Rules §3.5](Rules.md#35-version-0-streams-g0s)). A rule with a folder was written without SecondaryStore, and one with document properties without MatchIfMissing. Outlook 2003 imported these files and left the last 20 bytes, the footer, unread. `NoSignatureFromOutlook2003.rwz`, imported and exported at version 0, came back the same except for the footer's Timestamp.
 
+**Newer rules.** 65 samples with a rule stamped above 1100000 were loaded. The own copy kept each rule's bytes, and every export had the rule with no elements ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
+
 ### 7.11 Evidence for each element
 
 Where the code for the Outlook 2003 rows is, for the pages whose rows link here. Texts and other strings are given by their number in `OUTLLIBR.DLL`.
@@ -3889,6 +3906,8 @@ The files were the same 4,192 samples. Files stamped 0, or 1000000 and above, we
 **Files stamped 0.** Both samples were imported, and came back the same at version 0 except for the footer's Timestamp. A rule with document properties that was exported at version 0 can't be imported again (`0x800300FD`). Saving leaves MatchIfMissing out, because the version passed down is `0`. On loading, `0x304EC89C` sets a rule's own version to at least 970102, and the document properties are then read at that version, with MatchIfMissing (`0x304E106F`). Outlook 2003 passes `0` in both directions and reads its own file back ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
 **Junk-mail list names.** The name in a [SendersListParameter](Parameters/SendersListParameter.md) is a String. Outlook 98's samples of `0x00E9`, `0x00EB` and `0x00EC`, exported at 1000000 and 1200000 (Outlook 2003: 1000000 and 1100000), had the name in UTF-16, and at 970812 in ANSI. Outlook 2002's functions kept the rule's own version of 970812 in a file stamped 1000000, with both strings in ANSI. They read the UTF-16 files too, and saved them again with the same bytes.
+
+**Newer rules.** 4 samples with a rule stamped above 1200000 were loaded, with the same results as in Outlook 2003 ([§7.10](#710-running-its-load-and-save-functions)).
 
 ### 8.10 Evidence for each element
 
@@ -4428,6 +4447,8 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 * 565 samples were also exported by Outlook 2007 at 970812, 980413, 1000000 and 1200000, and 1,872 of the 2,260 pairs of files were the same. The others differ only in the cleared bytes, the property IDs, WriterVersion for files that have none, and rules newer than Outlook 2007.
 
 **Files stamped 0.** They are imported as by Outlook 2007. 28 samples with document properties were exported at version 0, and none could be imported again (`0x800300FD`). Each of the 188 other samples exported at version 0 could ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
+
+**Newer rules.** A file with two rules was loaded with both rules restamped `0x150000`, and with only the first. The own copy kept the rules' bytes. The exports had the restamped rules with no elements ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)). Outlook 2013, 2016, 2019, 2021, 2024 and Microsoft 365 gave the same results with the same files.
 
 ### 9.9 Evidence for each element
 

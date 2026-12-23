@@ -277,11 +277,22 @@ A length-prefixed string. The same prefix encodes two kinds of character data:
 | Field | Size | Description |
 |---|---|---|
 | Length | 1 | Number of characters if less than `0xFF`. |
-| Length16 | 2, optional | Present only if Length is `0xFF`. Number of characters if less than `0xFFFE`. `0xFFFE` is MFC's Unicode marker (below). |
-| Length32 | 4, optional | Present only if Length16 is `0xFFFF`. Number of characters. Outlook 97 writes it for 65534 characters or more, and reads it (below). |
+| Length16 | 2, optional | Present only if Length is `0xFF`. Number of characters. In Outlook 97's formats `0xFFFE` is MFC's Unicode marker (below), and `0xFFFF` means that Length32 follows. |
+| Length32 | 4, optional | Only in Outlook 97's formats (G0 and 970102), and only if Length16 is `0xFFFF`. Number of characters. |
 | Value | variable | The characters. There is no NUL terminator. |
 
-Writers MUST use the shortest encoding: 1 byte for 0–254, 3 bytes for 255–65533 and 7 bytes for 65534 or more. Outlook 97 does the same: Export Rules and its own copy write rule names of 65533 characters with Length16, and of 65534 and 65535 characters with Length32 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+Writers MUST use the shortest encoding:
+
+| Characters | Outlook 97's formats | Later formats |
+|---|---|---|
+| 0–254 | Length | Length |
+| 255–65533 | Length and Length16 | Length and Length16 |
+| 65534 and 65535 | Length, Length16 and Length32 | Length and Length16 |
+| 65536 or more | Length, Length16 and Length32 | Can't be written |
+
+**Later versions.** Outlook 98 and later read and write only Length and Length16, whatever the file's format, so a string of theirs has at most 65535 characters. They write 65534 and 65535 characters as `FF FE FF` and `FF FF FF`, and have no Unicode marker. They misread an Outlook 97 string that has Length32 ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)). Outlook 98 writes a longer string with the low 16 bits of its length and all of its characters, which would leave a file that can't be read (read from the code). A writer of the later formats MUST NOT write more than 65535 characters ([Decompilation §2.1](Decompilation.md#21-archive-and-object-tags)).
+
+**Outlook 97.** Export Rules and its own copy write rule names of 65533 characters with Length16, and of 65534 and 65535 characters with Length32 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 MFC writes a `0xFF 0xFFFE` marker before Unicode `CString`s. No version writes that marker in this format: the format generation alone decides whether a string is ANSI or UTF-16. Outlook 97 still reads MFC's other forms when it loads an export:
 
@@ -331,7 +342,7 @@ How Outlook handles tags:
   * It refuses the stream when the class descriptor's Schema isn't `0`, `CRuleElement`'s own, with "contains an incorrect schema." ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers of Outlook 97's formats SHOULD refuse it too.
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
-* **Reading.** Outlook 2000–2013 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking the name, and they treat **any** other tag as a reference to `CRuleElement`.
+* **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking any of them, and they treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` as its first tag. Outlook 98 was read from the code.
 * **Writing.** Outlook 2000–2024 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
 * **Empty slots.** When Outlook 2002–2024 write a rule whose element list has an empty slot, they write the null tag `0x0000` with nothing after it. Outlook 2002 to 2024 and Microsoft 365 then refuse the file when they read it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-write-an-empty-slot-they-cant-read-back)). No sample contains one.
 
@@ -708,12 +719,15 @@ Outlook 97 doesn't need `0x0190` and `0x0064` when it reads: it loads a rule wit
 
 In G2, DataSize lets an older version keep rules it can't read:
 
-* **Outlook 2002** parses a rule's elements only when the rule's version is 1000000 or older. For a newer rule it stores the DataSize bytes unparsed and writes them back unchanged.
-* **Outlook 2003** does the same for rules newer than 1100000, **Outlook 2007** for rules newer than 1200000, and **Outlook 2010–2024** for rules newer than `0x140000`. So Outlook 2013–2024 keep a rule stamped `0x150000` as bytes.
+* **Outlook 2002** parses a rule's elements only when the rule's version is 1000000 or older. It stores the DataSize bytes of a newer rule unparsed, but doesn't write them back: its own copy keeps the rule's header fields and has no elements ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
+* **Outlook 2003** keeps rules newer than 1100000 unparsed, **Outlook 2007** rules newer than 1200000, and **Outlook 2010–2024** and **Microsoft 365** rules newer than `0x140000`. So Outlook 2013–2024 keep a rule stamped `0x150000` as bytes. All of them write the bytes back unchanged in their own copy.
+* **Export Rules** in all of these versions writes such a rule without its elements ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
 
 Outlook doesn't run a rule it keeps unparsed ([Running §2](Running.md#2-processing-the-rules)) and doesn't upload it to the server.
 
 Readers SHOULD do the same: keep a rule whose version is newer than they support, or that contains an element they don't know, as bytes, and write it back unchanged.
+
+**A wrong DataSize.** Outlook uses DataSize only to skip a rule it can't read. When it reads the elements it goes by NumberOfElements, and a DataSize that doesn't match them makes no difference. The exception is `0`, which means that there is no element list, so elements that follow are read as the next rule. Readers SHOULD ignore a DataSize other than `0` that doesn't match a rule whose elements they can read.
 
 **No element list.** When DataSize is `0`, NumberOfElements and the elements are absent and the next rule follows at once:
 
