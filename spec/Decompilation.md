@@ -3086,7 +3086,7 @@ Resources in `OUTLLIBR.DLL`.
 
 How Outlook 2002 imports Outlook Express rules, and how each code maps to an element, is in [Import](Import.md). In Outlook 2002, `OUTLLIB.DLL`'s `HrImportRules` export builds the table of callbacks it passes to `IMPMAIL.DLL`'s `ImportRules` at `0x34AA2E96`. For Outlook Express 5, `IMPMAIL.DLL` creates Outlook Express's rules manager, at `0x343085EE` in Outlook 2002's and `0x356BD08E` in Outlook 2003's. The class is `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}` and the interface asked for is `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`.
 
-**Run.** Outlook 2002's `HrImportRules` was called by itself with its real `IMPMAIL.DLL` (10.0.2627), without starting Outlook, for 87 imports: Outlook Express 4 rules in the registry, and Outlook Express 5 rules from a model of its rules manager. The same `IMPMAIL.DLL` was then given the callbacks of Outlook 2003 (table made at `0x305FF821`) and Outlook 2007 (`0x304DDF31`). Outlook Express itself, and the `IMPMAIL.DLL` of Outlook 2003 and 2007, weren't run. The results are in [Import](Import.md).
+**Run.** Outlook 2002's `HrImportRules` was called by itself with its real `IMPMAIL.DLL` (10.0.2627), without starting Outlook, for 87 imports: Outlook Express 4 rules in the registry, and Outlook Express 5 rules from a model of its rules manager. The same `IMPMAIL.DLL` was then given the callbacks of Outlook 2003 (table made at `0x305FF821`), Outlook 2007 (`0x304DDF31`) and Outlook 2010 (`0x309E5D21`). Outlook Express itself, and the `IMPMAIL.DLL` of Outlook 2003, 2007 and 2010, weren't run. The results are in [Import](Import.md).
 
 ### 6.7 Running its load and save functions
 

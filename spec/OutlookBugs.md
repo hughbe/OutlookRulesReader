@@ -1103,7 +1103,7 @@ Outlook writes none of these itself, so the rule has to come from another client
 
 ## 52. Outlook 2002 to 2007 change some Outlook Express rules as they import them
 
-**Versions.** Outlook 2002, 2003 and 2007. Outlook 2010 and later can't import these rules ([Import §5](Import.md#5-later-versions-of-outlook)).
+**Versions.** Outlook 2002, 2003 and 2007. Outlook 2010 has the same fault in its own part, but it can't import these rules, and neither can later versions ([Import §5](Import.md#5-later-versions-of-outlook)).
 
 **What happens.** Three kinds of Outlook Express 5 rule come in wrong ([Import §4](Import.md#4-outlook-express-5)). The import still leaves every rule turned off, so nothing happens until the user turns one on.
 
