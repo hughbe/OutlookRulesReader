@@ -192,12 +192,14 @@ public struct Rule: CustomDebugStringConvertible {
         let contentVersion = RuleHeader.contentVersion(streamVersion: version, versionStamp: header.versionStamp)
 
         /// Data Size counts the Number of Elements field (2 bytes), which the header has already read, and everything
-        /// after it (spec §5.1). Outlook writes it exactly, so a rule whose elements end anywhere else was misread.
+        /// after it (spec §5.1). Like Outlook, use it only to skip elements that can't be read: a rule whose elements can
+        /// be read ends where they do, whatever Data Size says (spec §5.5).
         let elementsStart = dataStream.position
-        if let dataSize = header.dataSize, header.hasElementList {
-            guard dataSize >= 2, Int(dataSize - 2) <= dataStream.remainingCount else {
-                throw OutlookRulesReadError.lengthOutOfRange
+        let sizeOfElements = header.dataSize.flatMap { size -> Int? in
+            guard header.hasElementList, size >= 2, Int(size - 2) <= dataStream.remainingCount else {
+                return nil
             }
+            return Int(size - 2)
         }
 
         /// Elements (variable)
@@ -220,7 +222,7 @@ public struct Rule: CustomDebugStringConvertible {
             }
         } catch let error as OutlookRulesReadError {
             /// Keep a rule whose elements are newer than this library, if DataSize says where it ends.
-            guard let dataSize = header.dataSize, header.hasElementList, header.numberOfElements > 0 else {
+            guard let sizeOfElements = sizeOfElements, header.numberOfElements > 0 else {
                 throw error
             }
             switch error {
@@ -233,7 +235,7 @@ public struct Rule: CustomDebugStringConvertible {
             dataStream.position = elementsStart
             classDeclared = classDeclaredBefore
             try ObjectTag.read(from: &dataStream, classDeclared: &classDeclared)
-            let remaining = elementsStart + Int(dataSize - 2) - dataStream.position
+            let remaining = elementsStart + sizeOfElements - dataStream.position
             guard remaining >= 0 else {
                 throw OutlookRulesReadError.lengthOutOfRange
             }
@@ -250,12 +252,6 @@ public struct Rule: CustomDebugStringConvertible {
                 self.itemTypes = itemTypes
             }
             return
-        }
-
-        if let dataSize = header.dataSize, header.hasElementList {
-            guard dataStream.position - elementsStart == Int(dataSize - 2) else {
-                throw OutlookRulesReadError.dataSizeMismatch(dataSize: dataSize, actualSize: dataStream.position - elementsStart + 2)
-            }
         }
 
         self.elements = elements

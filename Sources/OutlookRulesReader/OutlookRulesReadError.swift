@@ -7,11 +7,13 @@
 
 /// An error reading a rules stream. Running out of data throws `DataStreamError.noSpace` instead.
 public enum OutlookRulesReadError: Error, Equatable {
-    /// The class descriptor before the first rule element names a class other than `CRuleElement` (spec §2.5).
+    /// In an Outlook 97 stream, the class descriptor before the first rule element names a class other than
+    /// `CRuleElement` (spec §2.5). Outlook 2000 and later take any name in their own formats, and so does this library.
     case unknownRuleClass(ruleClass: String)
-    /// A rule element is preceded by an object tag other than `0xFFFF` or `0x8001` (spec §2.5).
+    /// In an Outlook 97 stream, a rule element is preceded by an object tag other than `0xFFFF` or `0x8001`
+    /// (spec §2.5). In later formats any other tag means the same as `0x8001`.
     case invalidObjectTag(tag: UInt16)
-    /// The `CRuleElement` class descriptor appears more than once, or an element refers to it before it appears
+    /// In an Outlook 97 stream, the `CRuleElement` class descriptor appears more than once, or an element refers to it before it appears
     /// (spec §2.5).
     case invalidClassDeclaration
     /// In an Outlook 97 stream, the `CRuleElement` class descriptor has a schema other than 0, which Outlook 97 refuses
@@ -23,7 +25,9 @@ public enum OutlookRulesReadError: Error, Equatable {
     case unexpectedParameter(element: RuleElementIdentifier)
     /// A rule's "apply this rule" (0x0190) element has no event parameter.
     case missingEventFlags
-    /// A rule's DataSize doesn't match the size of its elements, so the rule was misread (spec §5.1).
+    /// No longer thrown. A rule whose elements can be read is read whatever its DataSize says, as Outlook reads it
+    /// (spec §5.5).
+    @available(*, deprecated, message: "A wrong DataSize is no longer an error")
     case dataSizeMismatch(dataSize: UInt32, actualSize: Int)
     /// A length, count or offset in the stream points past the data it describes.
     case lengthOutOfRange

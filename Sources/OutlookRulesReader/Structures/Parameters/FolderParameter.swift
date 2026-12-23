@@ -55,7 +55,7 @@ public struct FolderParameter: RuleParameter {
         if version >= .outlook2002 {
             self.folderName = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.folderName = try ASCIIString(dataStream: &dataStream).value
+            self.folderName = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         if FolderParameter.hasSecondaryStore(version) {
@@ -80,7 +80,7 @@ public struct FolderParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: folderName).write(to: &dataStream)
         } else {
-            ASCIIString(value: folderName).write(to: &dataStream)
+            ASCIIString(value: folderName).write(to: &dataStream, version: version)
         }
         
         if FolderParameter.hasSecondaryStore(version) {

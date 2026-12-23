@@ -177,7 +177,11 @@ internal struct RulesHeader {
     func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
         var source = version == self.version ? self : RulesHeader(numberOfRules: numberOfRules, version: version)
         if version != self.version {
-            /// These settings mean the same in every version that has a header, so keep them when converting.
+            /// These fields mean the same in every version that has a header, so keep them when converting. Outlook
+            /// does too, except that Outlook 2002 and later always write 0 for Unknown1 and the two server settings.
+            source.unknown2 = unknown2 ?? source.unknown2
+            source.unknown3 = unknown3 ?? source.unknown3
+            source.clearCategoriesRuleCreated = clearCategoriesRuleCreated ?? source.clearCategoriesRuleCreated
             source.serverRulesOutOfDate = serverRulesOutOfDate ?? source.serverRulesOutOfDate
             source.serverUpdateMode = serverUpdateMode ?? source.serverUpdateMode
             source.promptToConvertInboxAssistantRules = promptToConvertInboxAssistantRules ?? source.promptToConvertInboxAssistantRules

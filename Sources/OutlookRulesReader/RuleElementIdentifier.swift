@@ -503,6 +503,10 @@ public enum RuleElementIdentifier: UInt32 {
             if version >= .outlook2010 {
                 return false
             }
+        case .nameInToBoxMeetingCondition, .nameNotInToBoxMeetingCondition, .sentToAsCcCondition, .sentToAlternateCondition,
+             .nameInToBoxMeetingException, .nameNotInToBoxMeetingException, .sentToAsCcException, .sentToAlternateException:
+            /// No version defines these, so none can load a file that has one (spec §7.6).
+            return false
         default:
             break
         }

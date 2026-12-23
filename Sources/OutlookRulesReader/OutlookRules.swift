@@ -102,7 +102,8 @@ public struct OutlookRules: CustomDebugStringConvertible {
         self.header = try RulesHeader(dataStream: &dataStream, version: version)
         
         /// The class descriptor for `CRuleElement` is written before the first element of the stream.
-        var classDeclared = ClassDeclaration()
+        let strictTags = header.version.isWrittenByMFC
+        var classDeclared = ClassDeclaration(isStrict: strictTags)
         var rules: [Rule] = []
         /// The count comes from the file, so don't reserve more than it could hold: every rule is at least 10 bytes.
         rules.reserveCapacity(min(Int(header.numberOfRules), dataStream.remainingCount / 10))
@@ -120,7 +121,7 @@ public struct OutlookRules: CustomDebugStringConvertible {
             }
             /// Read the export again in the layout without MatchIfMissing, which is the version-0 layout (spec §3.1).
             dataStream.position = rulesStart
-            classDeclared = ClassDeclaration()
+            classDeclared = ClassDeclaration(isStrict: strictTags)
             rules = []
             do {
                 for _ in 0..<Int(header.numberOfRules) {

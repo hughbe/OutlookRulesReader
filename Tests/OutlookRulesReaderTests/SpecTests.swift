@@ -127,10 +127,10 @@ final class SpecTests: XCTestCase {
         XCTAssertEqual(0x05124F80, header.writerVersion)
     }
 
-    /// Lengths of 0xFFFF characters or more use the four-byte length form (spec §2.2).
+    /// A name of 65535 characters, the longest that every format holds (spec §2.2).
     func testLongStrings() throws {
-        let name = String(repeating: "a", count: 0x10000)
-        for version in [OutlookRulesVersion.outlook2010, .outlook2000] {
+        let name = String(repeating: "a", count: 0xFFFF)
+        for version in [OutlookRulesVersion.outlook2010, .outlook2000, .outlook97Profile] {
             let file = OutlookRules(rules: [Rule(eventFlags: .afterReceived, name: name)])
             let data = file.getData(version: version)
             let reread = try OutlookRules(data: data)

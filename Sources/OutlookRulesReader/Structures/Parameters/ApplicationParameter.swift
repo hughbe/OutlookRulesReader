@@ -24,7 +24,7 @@ public struct ApplicationParameter: RuleParameter {
         if version >= .outlook2002 {
             self.path = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.path = try ASCIIString(dataStream: &dataStream).value
+            self.path = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -36,7 +36,7 @@ public struct ApplicationParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: path).write(to: &dataStream)
         } else {
-            ASCIIString(value: path).write(to: &dataStream)
+            ASCIIString(value: path).write(to: &dataStream, version: version)
         }
     }
 }

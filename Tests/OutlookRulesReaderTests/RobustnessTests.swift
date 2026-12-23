@@ -140,16 +140,59 @@ final class RobustnessTests: XCTestCase {
         XCTAssertEqual(data, try OutlookRules(data: data).getData())
     }
 
-    /// A rule whose DataSize doesn't match its elements was misread (spec §5.1).
-    func testRuleDataSizeMismatchThrows() throws {
-        var data = OutlookRules(rules: [Rule(eventFlags: .afterReceived, name: "R")]).getData(version: .outlook2010)
-        XCTAssertNoThrow(try OutlookRules(data: data))
+    /// Outlook 2002 and later read a rule's elements whatever its DataSize says, unless it is 0, and write the right
+    /// size back (spec §5.5). Run with each of these sizes, they loaded both rules.
+    func testWrongRuleDataSizeIsIgnored() throws {
+        let rules = [Rule(eventFlags: .afterReceived, name: "R"), Rule(eventFlags: .afterReceived, name: "S")]
+        for version in [OutlookRulesVersion.outlook2002, .outlook2003, .outlook2007, .outlook2010] {
+            let original = OutlookRules(rules: rules).getData(version: version)
 
-        // Header (46 bytes), then the rule's VersionStamp (4), Name (3), Enabled, RunError, ServerRule, Flags and
-        // ServerRuleId (20), then DataSize.
-        let dataSizeOffset = 46 + 4 + 3 + 20
-        data[dataSizeOffset] &+= 1
-        XCTAssertEqual(.dataSizeMismatch(dataSize: 55, actualSize: 54), readError(data))
+            // Header (46 bytes), then the rule's VersionStamp (4), Name (3), Enabled, RunError, ServerRule, Flags and
+            // ServerRuleId (20), then DataSize.
+            let offset = 46 + 4 + 3 + 20
+            for size: UInt32 in [1, 2, 71, 73, 0x7FFFFFFF, 0xFFFFFFFF] {
+                var data = original
+                data.replaceSubrange(offset..<offset + 4, with: withUnsafeBytes(of: size.littleEndian) { Data($0) })
+                XCTAssertNotEqual(original, data)
+                let read = try OutlookRules(data: data)
+                XCTAssertEqual(["R", "S"], read.rules.map { $0.name })
+                XCTAssertEqual(original, read.getData(), "\(version) \(size)")
+            }
+
+            var data = original
+            data.replaceSubrange(offset..<offset + 4, with: Data(count: 4))
+            XCTAssertThrowsError(try OutlookRules(data: data))
+        }
+    }
+
+    /// Outlook 2000 and later take any class name and schema, and any tag but 0xFFFF as a reference to `CRuleElement`.
+    /// Outlook 97 checks them as MFC does (spec §2.5).
+    func testObjectTagsAreCheckedOnlyInOutlook97Formats() throws {
+        let rules = [Rule(eventFlags: .afterReceived, name: "R"), Rule(eventFlags: .afterReceived, name: "S")]
+        let declaration = Data([0xFF, 0xFF, 0x00, 0x00, 0x0C, 0x00]) + Data("CRuleElement".utf8)
+        let changes: [(first: Data?, second: Data?, error: OutlookRulesReadError)] = [
+            (Data([0xFF, 0xFF, 0x00, 0x00, 0x03, 0x00]) + Data("Abc".utf8), nil, .unknownRuleClass(ruleClass: "Abc")),
+            (Data([0x01, 0x80]), nil, .invalidClassDeclaration),
+            (nil, declaration, .invalidClassDeclaration),
+            (nil, Data([0x00, 0x00]), .invalidObjectTag(tag: 0)),
+            (nil, Data([0x02, 0x80]), .invalidObjectTag(tag: 0x8002)),
+        ]
+        for version in [OutlookRulesVersion.outlook97, .outlook97Profile, .outlook98, .outlook2000, .outlook2002,
+                        .outlook2003, .outlook2007, .outlook2010] {
+            let original = OutlookRules(rules: rules).getData(version: version)
+            for change in changes {
+                var data = original
+                let first = try XCTUnwrap(data.range(of: declaration))
+                let second = try XCTUnwrap(data.range(of: Data([0x01, 0x80]), in: first.upperBound..<data.endIndex))
+                if let tag = change.second { data.replaceSubrange(second, with: tag) }
+                if let tag = change.first { data.replaceSubrange(first, with: tag) }
+                if version < .outlook98 {
+                    XCTAssertEqual(change.error, readError(data), "\(version)")
+                } else {
+                    XCTAssertEqual(original, try OutlookRules(data: data).getData(), "\(version)")
+                }
+            }
+        }
     }
 
     // MARK: - Errors
@@ -194,14 +237,6 @@ final class RobustnessTests: XCTestCase {
         // The name "R" with its length, then an unpaired high surrogate in place of the "R".
         let surrogate = try replacing([0x01, 0x52, 0x00], with: [0x01, 0x00, 0xD8], in: delete)
         XCTAssertEqual(.invalidString, readError(surrogate))
-
-        // The CRuleElement class descriptor declared twice.
-        let twice = OutlookRules(rules: [
-            Rule(eventFlags: .afterReceived, name: "R")
-        ]).getData(version: .outlook2010)
-        let declaration: [UInt8] = [0xFF, 0xFF, 0x00, 0x00, 0x0C, 0x00] + Array("CRuleElement".utf8)
-        let redeclared = try replacing([0x01, 0x80], with: declaration, in: twice)
-        XCTAssertEqual(.invalidClassDeclaration, readError(redeclared))
     }
 
     // MARK: - Streams Outlook 97 loads

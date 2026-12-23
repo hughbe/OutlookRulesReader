@@ -24,7 +24,7 @@ public struct SendersListParameter: RuleParameter {
         if version >= .outlook2002 {
             self.name = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.name = try ASCIIString(dataStream: &dataStream).value
+            self.name = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -36,7 +36,7 @@ public struct SendersListParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: name).write(to: &dataStream)
         } else {
-            ASCIIString(value: name).write(to: &dataStream)
+            ASCIIString(value: name).write(to: &dataStream, version: version)
         }
     }
 }

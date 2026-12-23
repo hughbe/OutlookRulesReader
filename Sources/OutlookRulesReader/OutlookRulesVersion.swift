@@ -30,4 +30,10 @@ public enum OutlookRulesVersion: Comparable {
     case outlook2007
     /// Signature 0x00140000 (version 14). Written by Outlook 2010 and every later version, including Outlook 2019.
     case outlook2010
+
+    /// Whether Outlook 97 writes this format, with MFC's `CArchive`. Outlook 98 and later read and write long strings
+    /// and object tags differently (spec §2.2, §2.5).
+    internal var isWrittenByMFC: Bool {
+        return self == .outlook97 || self == .outlook97Profile
+    }
 }

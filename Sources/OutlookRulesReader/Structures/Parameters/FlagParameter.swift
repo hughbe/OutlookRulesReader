@@ -40,7 +40,7 @@ public struct FlagParameter: RuleParameter {
         if version >= .outlook2002 {
             self.action = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.action = try ASCIIString(dataStream: &dataStream).value
+            self.action = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         /// Is Condition (4 bytes)
@@ -58,7 +58,7 @@ public struct FlagParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: action).write(to: &dataStream)
         } else {
-            ASCIIString(value: action).write(to: &dataStream)
+            ASCIIString(value: action).write(to: &dataStream, version: version)
         }
         
         /// Is Condition (4 bytes)

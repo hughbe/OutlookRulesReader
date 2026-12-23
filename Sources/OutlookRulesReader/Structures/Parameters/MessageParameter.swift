@@ -23,7 +23,7 @@ public struct MessageParameter: RuleParameter {
         if version >= .outlook2002 {
             self.message = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.message = try ASCIIString(dataStream: &dataStream).value
+            self.message = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -35,7 +35,7 @@ public struct MessageParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: message).write(to: &dataStream)
         } else {
-            ASCIIString(value: message).write(to: &dataStream)
+            ASCIIString(value: message).write(to: &dataStream, version: version)
         }
     }
 }

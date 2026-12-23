@@ -146,6 +146,9 @@ internal struct RuleHeader {
 internal struct ClassDeclaration {
     var isDeclared = false
     var schema: UInt16 = 0
+    /// Whether the tags are checked as MFC does. Outlook 97 does that, so its own formats are read so. Outlook 2000 and
+    /// later take any class name, and any tag but 0xFFFF as a reference to `CRuleElement`.
+    var isStrict = false
 }
 
 /// The MFC `CArchive` object tag that precedes every rule element. See spec §2.5.
@@ -161,7 +164,7 @@ internal enum ObjectTag {
         let tag: UInt16 = try dataStream.read(endianess: .littleEndian)
         switch tag {
         case newClass:
-            guard !classDeclared.isDeclared else {
+            guard !classDeclared.isDeclared || !classDeclared.isStrict else {
                 throw OutlookRulesReadError.invalidClassDeclaration
             }
 
@@ -176,11 +179,13 @@ internal enum ObjectTag {
 
             /// Class Name (variable)
             let className = ANSIEncoding.decode(try dataStream.readBytes(count: Int(classNameLength)))
-            guard className == ObjectTag.className else {
+            guard className == ObjectTag.className || !classDeclared.isStrict else {
                 throw OutlookRulesReadError.unknownRuleClass(ruleClass: className)
             }
 
             classDeclared.isDeclared = true
+        case _ where !classDeclared.isStrict:
+            break
         case firstClass:
             guard classDeclared.isDeclared else {
                 throw OutlookRulesReadError.invalidClassDeclaration

@@ -48,6 +48,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [45. Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)
 * [46. Outlook 2013 to 2024 and Microsoft 365 can't load a relevance range, and lose the number of "add to relevance"](#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)
 * [47. Outlook 97, 98 and 2000 delete a rules file they can't read](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)
+* [48. Outlook 2002 to 2024 and Microsoft 365 export a newer rule without its conditions and actions](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 write an empty slot they can't read back
 
@@ -935,9 +936,14 @@ After `MAPI_E_NOT_FOUND`, `IAddrBook::PrepareRecips` succeeds and leaves the rec
 * When the name has 255 characters or more, the third byte is `0xFF` and the fourth is the low byte of the name's length. That byte is below `0x10` for lengths of 256 to 271 characters, 512 to 527, and so on. Outlook then reads the file with its own newest layout and asks for a very large block of memory. What the user sees wasn't checked.
 * When the name is empty, the third byte is `0` and the fourth is the first byte of Enabled, which is `1` for a rule that is on. Loading then fails.
 
-**Checked.** Seen by running the ten versions' own functions that load and save rules, without starting Outlook. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded.
+A string of 65534 characters or more causes a different problem. Outlook 97 writes its length in a longer form that later versions don't know ([Rules §2.2](Rules.md#22-string)). They take the file, but read the string wrongly:
 
-**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 to 2024 and Microsoft 365 SHOULD keep the first rule's name between 1 and 254 characters.
+* In a file of three rules whose names have 65533, 65534 and 65535 characters, Outlook 2002 and later load the first rule correctly. The second gets the name "þÿ" and the third an empty name, and both have no conditions or actions. Outlook reports success.
+* Outlook 2000 refuses the same export.
+
+**Checked.** Seen by running the ten versions' own functions that load and save rules, without starting Outlook. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded. The file with the three long names was run in Outlook 2000, 2002, 2003, 2007, 2016, 2019 and 2021.
+
+**For a reader or writer.** Treat a first u32 of `0x01000000` or more as an Outlook 97 file ([Rules §3.2](Rules.md#32-identifying-the-format)). A writer of Outlook 97 files for Outlook 2002 to 2024 and Microsoft 365 SHOULD keep the first rule's name between 1 and 254 characters. It SHOULD also keep every string under 65534 characters.
 
 **Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions), [§8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions), [§10.8](Decompilation.md#108-running-its-load-and-save-functions), [§11.9](Decompilation.md#119-running-its-load-and-save-functions), [§12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions).
 
@@ -995,3 +1001,21 @@ A file with a version stamp of 1000000 or more is treated differently in Outlook
 **For a reader or writer.** Copy a damaged rules file somewhere else before Outlook opens it.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [Decompilation §7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007).
+
+## 48. Outlook 2002 to 2024 and Microsoft 365 export a newer rule without its conditions and actions
+
+**Versions.** Outlook 2002, 2003, 2007, 2010, 2013, 2016, 2019, 2021, 2024 and Microsoft 365. It can't happen in Outlook 97, 98 and 2000, whose formats have no version stamp for each rule.
+
+**What happens.** Outlook keeps a rule from a newer version of Outlook as bytes, because it can't read the rule's elements ([Rules §5.5](Rules.md#55-rules-from-newer-versions)). Export Rules writes that rule with its name and its on/off state, but with no conditions, actions or exceptions. This happens in every file type, including Outlook's own. Outlook reports success, and each version loads the file as a rule that does nothing.
+
+* A rule is left out of an export when it has an element that the target version doesn't have ([Rules §9.4](Rules.md#94-exporting-to-older-formats)). Outlook hasn't read this rule's elements, so it finds none that don't fit, and writes the rule.
+* **Outlook 2002** also loses the elements in its own copy. It caps the version at 1000000 before it saves the rules, and writes the bytes it kept only when the version it is saving at is newer than that. So the next time Outlook 2002 saves its rules, a rule that a newer Outlook put in the same mailbox loses its conditions and actions for good.
+* **Outlook 2003 to 2024 and Microsoft 365** write the bytes back unchanged in their own copy, so only the export loses them.
+
+A rule reaches an older Outlook this way when two versions use the same mailbox, or when the older one imports a newer version's file. No version studied writes a rule newer than `0x140000`, so none of them makes a rule that Outlook 2010 or later would keep as bytes.
+
+**Checked.** Seen by running each version's own functions that load and save rules, without starting Outlook. In Outlook 2002, 2003 and 2007 the files were samples from later versions: 66, 65 and 4 of them. In the others they were files with a rule restamped `0x150000`. The exports of Outlook 2002, 2003 and 2007 load in later versions as rules with no conditions or actions. The cause in Outlook 2002 was read from the code.
+
+**For a reader or writer.** An exported rule with no elements may have lost them this way. A writer SHOULD leave out of an export a rule whose elements it can't read, or write its bytes unchanged under the rule's own stamp when the format allows it.
+
+**Evidence.** [Decompilation §6.1](Decompilation.md#61-format), [§6.7](Decompilation.md#67-running-its-load-and-save-functions), [§7.10](Decompilation.md#710-running-its-load-and-save-functions), [§8.9](Decompilation.md#89-running-its-load-and-save-functions), [§9.8](Decompilation.md#98-running-its-load-and-save-functions).

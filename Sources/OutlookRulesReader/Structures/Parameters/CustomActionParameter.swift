@@ -29,28 +29,28 @@ public struct CustomActionParameter: RuleParameter {
         if version >= .outlook2002 {
             self.location = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.location = try ASCIIString(dataStream: &dataStream).value
+            self.location = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         /// Name (variable)
         if version >= .outlook2002 {
             self.name = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.name = try ASCIIString(dataStream: &dataStream).value
+            self.name = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         /// Options (variable)
         if version >= .outlook2002 {
             self.options = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.options = try ASCIIString(dataStream: &dataStream).value
+            self.options = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         /// Action Value (variable)
         if version >= .outlook2002 {
             self.value = try UTF16String(dataStream: &dataStream).value
         } else {
-            self.value = try ASCIIString(dataStream: &dataStream).value
+            self.value = try ASCIIString(dataStream: &dataStream, version: version).value
         }
     }
     
@@ -62,28 +62,28 @@ public struct CustomActionParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: location).write(to: &dataStream)
         } else {
-            ASCIIString(value: location).write(to: &dataStream)
+            ASCIIString(value: location).write(to: &dataStream, version: version)
         }
         
         /// Name (variable)
         if version >= .outlook2002 {
             UTF16String(value: name).write(to: &dataStream)
         } else {
-            ASCIIString(value: name).write(to: &dataStream)
+            ASCIIString(value: name).write(to: &dataStream, version: version)
         }
         
         /// Options (variable)
         if version >= .outlook2002 {
             UTF16String(value: options).write(to: &dataStream)
         } else {
-            ASCIIString(value: options).write(to: &dataStream)
+            ASCIIString(value: options).write(to: &dataStream, version: version)
         }
         
         /// Action Value (variable)
         if version >= .outlook2002 {
             UTF16String(value: value).write(to: &dataStream)
         } else {
-            ASCIIString(value: value).write(to: &dataStream)
+            ASCIIString(value: value).write(to: &dataStream, version: version)
         }
     }
 }

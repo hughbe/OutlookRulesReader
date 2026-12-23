@@ -30,7 +30,7 @@ public struct FormParameter: RuleParameter {
         if version >= .outlook2002 {
             forms = try UTF16String(dataStream: &dataStream).value
         } else {
-            forms = try ASCIIString(dataStream: &dataStream).value
+            forms = try ASCIIString(dataStream: &dataStream, version: version).value
         }
         
         self.forms = forms.count == 0 ? [] : forms.components(separatedBy: ";")
@@ -58,7 +58,7 @@ public struct FormParameter: RuleParameter {
         classes.reserveCapacity(min(Int(numberOfClasses), dataStream.remainingCount))
         for _ in 0..<numberOfClasses {
             /// Message (variable)
-            classes.append(try ASCIIString(dataStream: &dataStream).value)
+            classes.append(try ASCIIString(dataStream: &dataStream, version: version).value)
         }
         
         self.classes = classes
@@ -73,7 +73,7 @@ public struct FormParameter: RuleParameter {
         if version >= .outlook2002 {
             UTF16String(value: formsValue).write(to: &dataStream)
         } else {
-            ASCIIString(value: formsValue).write(to: &dataStream)
+            ASCIIString(value: formsValue).write(to: &dataStream, version: version)
         }
         
         /// Number of Document Properties (2 or 6 bytes)
@@ -89,7 +89,7 @@ public struct FormParameter: RuleParameter {
         
         /// Classes (variable)
         for `class` in classes {
-            ASCIIString(value: `class`).write(to: &dataStream)
+            ASCIIString(value: `class`).write(to: &dataStream, version: version)
         }
     }
 }
