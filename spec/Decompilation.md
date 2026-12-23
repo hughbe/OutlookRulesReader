@@ -4108,23 +4108,28 @@ Where the code for the Outlook 2007 rows is, for the pages whose rows link here.
 * **§4.** [§8.1](#81-format), `0x3070D3A8`.
 * **§5.** The row of [`0x00E1`](Elements/0x00E1.md#running). The server form converts the times: `0x30288F11` → `0x303B341A`.
 * **§6.** `0x306660C4`–`0x306660ED` writes restriction type 2 (`RES_NOT`) with the condition inside, for definition group `0x58` (`0x3099D2AE`).
+* **§8, §20 and §21.** The Document or Form Properties dialog's data exchange is `0x303AB9EE`, its OK `0x304E2613` and Add to List `0x304E29B4`. The type without the list bit goes to `0x302D95FB` (`0x303ABFCB`–`0x303ABFEF`); type `0x1003` matches no case at `0x304E257B`–`0x304E25A2`. `_wtoi` is called at `0x303ABBEC`, tested at `0x303ABBF2`–`0x303ABC03` and kept at `0x303ABC08` (message string `0x380035`). OK asks string `0x380037` at `0x304E262D`, and Yes calls `0x304E24F2`, as picking a field does. For a criterion double-clicked in the list, the box's number is set at `0x30283989`–`0x30283997`; Outlook 2010 does it at `0x309F02F2`–`0x309F0300`.
 * **§9.** `0x302C351A`–`0x302C353F`: `wcschr` for ";", `_wtoi`, then a zero word at the ";" of the string passed in, which is the parameter's (`0x303AA567`, field `+8`) or the dialog's copy (`0x304DE434`). With no ";" the number is 1 (`0x302829CD`). Outlook 2003: `0x306003C0`–`0x306003DE`.
 * **§10.** `0x303AD32C`–`0x303AD338`, type test `0x3002B75A`.
-* **§12.** The choice is page field `+0x21C`, set only for event `1` (`0x304E4603`) or `4` (`0x304E4579`). The page constructor `0x30659133` sets `+0x218`, `+0x220` and `+0x228` but not it. It is read at `0x304E3C5D` and `0x30658EA5`.
+* **§12.** The choice is page field `+0x21C`, set only for event `1` (`0x304E4603`) or `4` (`0x304E4579`). The page constructor `0x30659133` sets `+0x218`, `+0x220` and `+0x228` but not it. It is read at `0x304E3C5D` and `0x30658EA5`. Modify (`0x304E8CBA`) passes `1` to the wizard's constructor (`0x30651B24`), which keeps it in `+0xA2C`; the start at `0x303B22DA` then makes the conditions page the first (`0x303B22EC`), and that page asks for the Next button alone (`0x303AA23A`–`0x303AA267`). The same code answers §22.
 * **§13.** `0x304EFD96`–`0x304EFDAB` and `0x304EFDE1`–`0x304EFDE8`.
 * **§16 and §17.** `0x307680E9`–`0x30768107`; `ScRelocProps` in `OLMAPI32.DLL` `0x38F35E1E`, which adds the new base to each pointer and tests only the property types (`0x38F35E86`–`0x38F35E91`).
 * **§18.** `0x30016036`–`0x3001603D` and `0x306DA4C0` (`0x800300FD`).
-* **§24.** `0x30665FA0` and `0x30665CB0`.
+* **§24.** `0x30665FA0` and `0x30665CB0`. The conditions are made with a null list by `0x309ACBA5` (`0x3070D481`), and the first read through it is `0x30288B3E`. Own rows: read back at `0x308B31F9`, saved again at `0x309EBDC6`. Inbox Assistant rows: `0x304EF5B8`, for provider `MSFT:TDX Rules` (`0x304EF603`). OK turns the rule off at `0x302D9B8C`–`0x302D9BAD` (string `0x2E014E`); choosing another folder asks string `0x39002C` at `0x304E8EEB` and saves with no such test.
 * **§25, §26, §34 and §35.** `0x309EBC50`, `0x309BB332`.
 * **§27.** Export `0x3065DA20`–`0x3065DA3B` (string `0x380067`), `0x3065DA85` and `0x304E8940`; import `0x304E8E6F`–`0x304E8E9D` (string `0x380040`).
-* **§28.** `0x3099D9E6` → `0x3032B760`; the rule is turned off at `0x3032B7E9`–`0x3032B7F2`, and the message is made at `0x306662B9`–`0x306662D6`.
+* **§28.** `0x3099D9E6` → `0x3032B760`; the rule is turned off at `0x3032B7E9`–`0x3032B7F2`, and the message is made at `0x306662B9`–`0x306662D6` (string `0x380041`). Rules that are off are skipped at `0x3099D982`–`0x3099D98B`. An error opening the server's table ends the save at `0x309BB14E`. The dates are compared at `0x309ABB3E`, and the question is dialog 234 (`0x307E6116`). Outlook 2010: `0x30A22BA7`, off at `0x30A22D6D` and `0x30A22E05`, message `0x30A22E6E`, comparison `0x3016B6B2`.
+* **§29.** The scan `0x303294CB` calls `0x303AADDD` for each message. `0x80040115`, `0x80040125` and `0x80040126` return without deleting (`0x303AAD39`–`0x303AAD4F`). The run is handed over at `0x303AACCD`, and the deletion is at `0x303AAEEF`–`0x303AAF18`.
 * **§30.** The converted Inbox Assistant rules above. Other errors end the loop at `0x304F04F0`.
+* **§32.** The end of the run calls the message's save at `0x305690CF`–`0x305690D4` and doesn't read the result. The save is `0x302CE302`, and `0x80040109` makes it try again (`0x302CE25C`–`0x302CE2EE`).
+* **§33.** The dialog asks for the default store at `0x304E1D71` and tests the result at `0x304E1D76`; `0x30656B85`–`0x30656BB7` then returns without showing it.
 * **§36.** String `0x380066`.
-* **§37.** The call is `0x303AA5EB` in `0x303AA543`, which has no exception handler.
+* **§37.** The call is `0x303AA5EB` in `0x303AA543`, which has no exception handler. `OUTLOOK.EXE` and `OLMAPI32.DLL` don't import `__CxxFrameHandler3` and have no C++ exception tables (none of the marks `0x19930520`–`0x19930522`). Rules on new mail and deferred action messages run as idle routines (registered at `0x307C076E`), which `OLMAPI32.DLL` calls at `0x38F482A2` from its window procedure `0x38F05822`. Outlook's filter for unhandled exceptions is `0x307FD30F`, and it calls `TerminateProcess` at `0x307FD413`.
 * **§38.** Every use of the rule's name: `0x304F0448`, `0x304F03AE`, `0x30659616`, `0x308B32EE`, `0x308B32CA`, `0x3099DF5D` and `0x30665FD7`.
 * **§39.** `0x303B09E8`–`0x303B0A1A`.
 * **§40.** The rows of [`0x00E6`](Elements/0x00E6.md).
-* **§41.** `CONTAB32.DLL` `0x3835BAA3`–`0x3835BAF2`.
+* **§41.** `CONTAB32.DLL` `0x3835BAA3`–`0x3835BAF2`. `0x38365D43` asks for the IDs of `0x2B` names without `MAPI_CREATE` and puts `PR_NULL` in place of those with none (`0x38365DBD`, `0x38354315`). The contact is opened before that, at `0x383554BC`. Outlook 2010's is at `0x3FC0A323`–`0x3FC0A349`, and its length function `0x3FC16723` gives `0x80070057` for a null pointer.
+* **§47.** `0x309BB332` opens the old file with flags `0` (`0x309BB3F8`–`0x309BB40C`) and reads it with `0x3078BA67`. A failure goes to `0x309BB420`, which only logs it, and the load goes on at `0x309EBD60` and saves at `0x309EBDC6`. The reader adds each rule to the list before it reads it (`0x308B2970`, `0x308B29A8`). What the save does with the last, half-read rule wasn't followed.
 
 **Outlook 2003.** These were read while comparing the two versions.
 
@@ -4139,7 +4144,7 @@ Where the code for the Outlook 2007 rows is, for the pages whose rows link here.
 * What happens to an address value that lies outside its block, after loading.
 * What the server does with an action of type 0 (`0x0140`).
 * Which program calls `HrImportRules`, and which registers the COM object that `IMPMAIL.DLL` creates.
-* Whether Outlook 2007 has the bugs §8, §20, §21, §22, §24, §29, §32, §33, §37 and §41.
+* Whether a store opens a contact that was never written ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)), and what saving a message returns in Cached Exchange Mode when the server is down (§32).
 
 ## 9. Outlook 2010
 
