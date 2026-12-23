@@ -43,6 +43,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [5.1 The English build](#51-the-english-build)
   * [5.2 Checked by running it](#52-checked-by-running-it)
   * [5.3 Running rules and the Exchange server](#53-running-rules-and-the-exchange-server)
+  * [5.4 The remaining elements](#54-the-remaining-elements)
 * [6. Outlook 2002](#6-outlook-2002)
   * [6.1 Format](#61-format)
   * [6.2 Definitions and parameters](#62-definitions-and-parameters)
@@ -2767,6 +2768,33 @@ The corpus's second round ran the rules Outlook 2000 made: on mail that arrived,
 * **A forward to a contact that isn't there** ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)). `OldBugs_Run_Forward_NoContact` ended with `0xC0000005` in `CONTAB32.DLL` (`0x3A02FA5B`–`0x3A02FA68`). That code takes the length of `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` and checks only for `PT_ERROR`; both values were `PT_NULL`. The contact was missing because Outlook had been ended before `MSPST32.DLL` wrote it to the file.
 * **AdContac** ([Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-98-2000-and-2010)). In the mailbox, Outlook ended with "Runtime Error! … abnormal program termination" and exit code 3, after the contact Bob Jones had been made. On sent mail the sample ended with an access violation at `ADCONTAC.DLL+0x1C29`, where it compares a string through a pointer it never set, because the message has no sender yet. In Personal Folders its call to `Save` (`+0x2780`) didn't return in 30 seconds, and no contact was seen. The cause wasn't found, and it may be the emulator.
 * **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-98-2003-2007-and-2010-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
+
+### 5.4 The remaining elements
+
+The runs of §5.2 and §5.3 didn't test these conditions on messages. The addresses are the English build's.
+
+**The four conditions without a definition** (`0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`).
+
+* The table at `0x3A497648` goes from `0x00D3` to `0x00D7`, and from `0x00D7` to `0x00DC`.
+* The lookup (`0x3A496AF1`) takes `0x00C8` to `0x00EE` to the conditions' list and `0x012C` to `0x014A` to the actions' list. The element reader (`0x3A4989CD`) raises `E_FAIL` (`0x80004005`) at `0x3A87FB3C` when it returns nothing.
+* Import Rules (`0x3A885C5D`) handles that error at `0x3A885E35` and shows message `0x170181`, "The file you are trying to import has an improper format. No rules were added.".
+* The load function (`0x3A498E27`) was also run by itself, without starting Outlook and with no registered user. `Outlook2000_Conditions_0x00C8.rwz` and `Outlook2000_Conditions_0x00CC.rwz` loaded, and so did the first with its condition changed to `0x00E7`. With the condition changed to `0x00D4` or `0x00D5` in the first file, or to `0x00DA` or `0x00DB` in the second, the function returned that error. It had extra bits set, which Import Rules clears before it looks at the code (`0x3A885E40`, mask `0x800FFFFF`).
+
+**Their tests.** The evaluator's switch (`0x3A87366C`) uses the index bytes at `0x3A873BB7` and the jump table at `0x3A873B3B`.
+
+| Element | Case | Test |
+|---|---|---|
+| `0x00D4` | `0x3A87378E` | The To box test of `0x00C8` (`0x3A8773F1`), and the meeting test |
+| `0x00D5` | `0x3A8737AB` | Not the To box test, and the meeting test |
+| `0x00DA` | `0x3A87370F` | `0x3A877516`: a recipient of type `MAPI_CC` with one of the addresses |
+| `0x00DB` | `0x3A8736E5` | The case of `0x00CC`: a recipient of type `MAPI_TO` or `MAPI_CC` with one of the addresses |
+| `0x00E7` | `0x3A873854` | `0x3A879BC1`: the subject starts with the 13 characters of `#NET FOLDERS#` (`0x3A496AD0`), with the same case |
+| `0x00ED` | `0x3A87389A` | `0x3A877C10`: the relevance is at least the first number and at most the second, both compared as unsigned (`jb`, `ja`) |
+
+* **The meeting test** (`0x3A87676E`) compares the message class with `IPM.Appointment` and `IPM.Schedule.Meeting.Request`. The compare function (`0x3A466800`) was run by itself: against `IPM.Appointment` it accepted `IPM.Appointment`, `ipm.appointment` and `IPM.Appointment.Custom`, and refused `IPM.AppointmentX` and `IPM.Appoint`.
+* **The properties** come from one `GetProps` call (`0x3A875F1C`) with the 54 tags at `0x3A8E9228`. The message class is entry 11 (`0x001A001E`), the subject entry 28 (`0x0037001E`) and the relevance entry 53 (`0x10840003`). A missing text becomes an empty string (`0x3A876147`) and a missing number becomes `0` (`0x3A876162`).
+
+**Actions for sent messages.** `0x0138`, `0x013A`, `0x013B`, `0x013C` and `0x013E` have the mask `0x40007`, which offers them for sent messages only. Their rules were made in the first round (`Actions_0x0138_Sent` and so on).
 
 ## 6. Outlook 2002
 
