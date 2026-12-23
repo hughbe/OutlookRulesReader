@@ -420,6 +420,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 | How it chooses the version stamp, and what raises it | Ran it | [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp) |
 | The export for Outlook 98 | Ran it | [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp) |
 | Importing Outlook 97's and Outlook 98's exports | Ran it | [Rules Wizard §13.4](RulesWizard.md#134-export-and-import) |
+| The four conditions without a definition (`0x00D4`, `0x00D5`, `0x00DA`, `0x00DB`), which it refuses to load | Read the code | [Decompilation §5.4](Decompilation.md#54-the-remaining-elements) |
 | Files stamped 980412 to 980414 and 1000000 | Ran it | [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp) |
 | Several words in one condition | Ran it | [WordParameter](Parameters/WordParameter.md#in-the-rules-wizard) |
 | Damaged files | Not checked | |
@@ -942,11 +943,11 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x00D0`](Elements/0x00D0.md) flagged for *action* | — | — | — |  |
 | [`0x00D2`](Elements/0x00D2.md) marked as *importance* | — | — | — | — |
 | [`0x00D3`](Elements/0x00D3.md) marked as *sensitivity* | — | — | — |  |
-| [`0x00D4`](Elements/0x00D4.md) where my name is in the To box and it is a meeting | 2000 | — | — |  |
-| [`0x00D5`](Elements/0x00D5.md) where my name is not in the To box and it is a meeting | 2000 | — | — |  |
+| [`0x00D4`](Elements/0x00D4.md) where my name is in the To box and it is a meeting | — | — | — |  |
+| [`0x00D5`](Elements/0x00D5.md) where my name is not in the To box and it is a meeting | — | — | — |  |
 | [`0x00D7`](Elements/0x00D7.md) assigned to *category* category | — | — | — |  |
-| [`0x00DA`](Elements/0x00DA.md) sent to *people or public group* as Cc | 2000 | — | — |  |
-| [`0x00DB`](Elements/0x00DB.md) sent to *people or public group* | 2000 | — | — |  |
+| [`0x00DA`](Elements/0x00DA.md) sent to *people or public group* as Cc | — | — | — |  |
+| [`0x00DB`](Elements/0x00DB.md) sent to *people or public group* | — | — | — |  |
 | [`0x00DC`](Elements/0x00DC.md) which is an automatic reply ("which is an Out of Office message" before Outlook 2010) | — | — | — |  |
 | [`0x00DE`](Elements/0x00DE.md) which has an attachment | — | — | — | — |
 | [`0x00DF`](Elements/0x00DF.md) with *selected properties* of documents or forms | — | — | — |  |
@@ -957,13 +958,13 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x00E4`](Elements/0x00E4.md) uses the *form name* form | — | — | — |  |
 | [`0x00E5`](Elements/0x00E5.md) with *specific words* in the recipient's address | — | — | — | — |
 | [`0x00E6`](Elements/0x00E6.md) with *specific words* in the sender's address | — | — | — | — |
-| [`0x00E7`](Elements/0x00E7.md) *none* (Net Folders) | 2000 | — | — |  |
+| [`0x00E7`](Elements/0x00E7.md) *none* (Net Folders) | — | — | — |  |
 | [`0x00E8`](Elements/0x00E8.md) with *specific words* in the message header | — | — | — |  |
 | [`0x00E9`](Elements/0x00E9.md) from senders on my *Exception List* | — | — | — |  |
 | [`0x00EA`](Elements/0x00EA.md) *older form of `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*")* | — | — | — |  |
 | [`0x00EB`](Elements/0x00EB.md) suspected to be junk e-mail or from *Junk Senders* | — | — | — |  |
 | [`0x00EC`](Elements/0x00EC.md) containing adult content or from *Adult Content Senders* | — | — | — |  |
-| [`0x00ED`](Elements/0x00ED.md) with a relevance *in a specific range* | 2000 | — | — |  |
+| [`0x00ED`](Elements/0x00ED.md) with a relevance *in a specific range* | — | — | — |  |
 | [`0x00EE`](Elements/0x00EE.md) through the *specified* account | — | — | — |  |
 | [`0x00EF`](Elements/0x00EF.md) on this computer only ("on this machine only" in Outlook 2002–2007) | — | — | — |  |
 | [`0x00F0`](Elements/0x00F0.md) sender is in *specified* Address Book | — | — | — |  |
@@ -983,12 +984,12 @@ Each element and parameter page has a table for each version in each of its main
 | [`0x0133`](Elements/0x0133.md) assign it to the *category* category | — | — | — |  |
 | [`0x0136`](Elements/0x0136.md) play *a sound* | — | — | — |  |
 | [`0x0137`](Elements/0x0137.md) mark it as *importance* | — | — | — |  |
-| [`0x0138`](Elements/0x0138.md) mark it as *sensitivity* | — | — | 2000 |  |
+| [`0x0138`](Elements/0x0138.md) mark it as *sensitivity* | — | — | — |  |
 | [`0x0139`](Elements/0x0139.md) move a copy to the *specified* folder | — | — | — | — |
-| [`0x013A`](Elements/0x013A.md) notify me when it is read | — | — | 2000 |  |
-| [`0x013B`](Elements/0x013B.md) notify me when it is delivered | — | — | 2000 |  |
-| [`0x013C`](Elements/0x013C.md) Cc the message to *people or public group* | — | — | 2000 |  |
-| [`0x013E`](Elements/0x013E.md) defer delivery by *a number of* minutes | — | — | 2000 |  |
+| [`0x013A`](Elements/0x013A.md) notify me when it is read | — | — | — |  |
+| [`0x013B`](Elements/0x013B.md) notify me when it is delivered | — | — | — |  |
+| [`0x013C`](Elements/0x013C.md) Cc the message to *people or public group* | — | — | — |  |
+| [`0x013E`](Elements/0x013E.md) defer delivery by *a number of* minutes | — | — | — |  |
 | [`0x013F`](Elements/0x013F.md) perform *a custom action* | — | — | — |  |
 | [`0x0140`](Elements/0x0140.md) *none* | — | — | — |  |
 | [`0x0141`](Elements/0x0141.md) *none* (Net Folders) | — | — | — |  |
