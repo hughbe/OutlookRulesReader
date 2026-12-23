@@ -110,7 +110,7 @@ Outlook 97's dialog also offers the fields of forms the user chooses with "Forms
 
 * Only fields of these types are offered: `PT_I2`, `PT_LONG`, `PT_BOOLEAN`, `PT_STRING8`, `PT_UNICODE`, `PT_SYSTIME`, `PT_MV_LONG` and `PT_MV_STRING8`. Floating-point, currency, `PT_I8`, `PT_CLSID` and binary fields are left out.
 * Text fields offer "contains", "is (exactly)" and "doesn't contain"; numbers the six NumberMatch tests, with `PT_I2` in NumberValue1 and `PT_LONG` in NumberValue2; booleans "Yes" and "No"; dates "before" and "after", stored at midnight.
-* In Outlook 97 and 98, a `PT_MV_LONG` field offers no test, and its record has StringMatch `-1`. A `PT_UNICODE` field's record has an empty StringValue, whatever was typed ([Outlook's bugs §8](../OutlookBugs.md#8-outlook-97-and-98-cant-test-some-form-fields)).
+* In Outlook 97 and 98, a `PT_MV_LONG` field offers no test, and its record has StringMatch `-1`. A `PT_UNICODE` field's record has an empty StringValue, whatever was typed ([Outlook's bugs §8](../OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields)).
 
 ## Document properties
 
