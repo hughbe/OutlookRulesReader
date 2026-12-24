@@ -1687,6 +1687,7 @@ A rule reaches an older Outlook this way when two versions use the same mailbox,
 
 * **Outlook 2002** also loses the elements in its own copy. The next time it saves its rules, a rule that a newer Outlook put in the same mailbox loses its conditions and actions for good.
   * It caps the version at 1000000 before it saves the rules, and writes the bytes it kept only when the version it is saving at is newer than that (read from the code).
+  * Its export keeps the rule's own version. Later versions write the export's version on the rule.
 * **Outlook 2003–2024 and Microsoft 365** write the bytes back unchanged in their own copy, so only the export loses them.
 
 **Checked.** Each version's own functions were run.
