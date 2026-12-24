@@ -58,6 +58,7 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
 * [54. Outlook 97, 98 and 2000 convert some server rules to rules for every message](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)
 * [55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook)
+* [56. Outlook 97, 2000 and 2002 forward only the first message with each subject](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1389,3 +1390,17 @@ Only a rule that the server can do by itself is lost, such as "sent directly to 
 **For a reader or writer.** A program that writes the rules message for Outlook 2002 or 2003 SHOULD NOT give WriterVersion a value above that version's own.
 
 **Evidence.** [Decompilation §22.9](Decompilation.md#229-a-rules-stream-from-a-newer-outlook).
+
+## 56. Outlook 97, 2000 and 2002 forward only the first message with each subject
+
+**Versions.** Outlook 97, 2000 and 2002. Outlook 98, 2003–2024 and Microsoft 365 forward every message without a prefix.
+
+**What happens.** A rule forwards mail with "Backup report" in the subject, and a message called "Backup report" arrives every night. Outlook forwards the first and leaves out the rest until it is closed and started again. It shows nothing.
+
+The check stops two people's rules from forwarding mail back and forth. These versions apply it to every subject, and later ones only to a subject with a prefix such as "RE:" ([Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded)). It compares the last 20 characters, so "Monday: daily backup report" and "Tuesday: daily backup report" count as the same subject.
+
+It happens for "forward it to" and, in Outlook 2000 and 2002, for "forward it to *people or public group* as an attachment", when Outlook runs the action itself. A rule that the Exchange server runs isn't affected.
+
+**Checked.** This was seen by starting Outlook 97, and by running the functions of each later version. What the check is for is inferred from the versions that look for a prefix.
+
+**Evidence.** [Decompilation §22.16](Decompilation.md#2216-mail-that-isnt-answered-or-forwarded).

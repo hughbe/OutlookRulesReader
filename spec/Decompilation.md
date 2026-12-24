@@ -230,6 +230,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [22.13 Points in one version](#2213-points-in-one-version)
   * [22.14 Rules for sent messages](#2214-rules-for-sent-messages)
   * [22.15 The wizard's lists](#2215-the-wizards-lists)
+  * [22.16 Mail that isn't answered or forwarded](#2216-mail-that-isnt-answered-or-forwarded)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1666,8 +1667,8 @@ Readers SHOULD still accept them.
     * with `PR_NORMALIZED_SUBJECT` `Hello` it was "RE: Hello";
     * with `re: Hello` it stayed `re: Hello`.
   * A template subject that wasn't empty was kept.
-  * **Reports.** `0x1002D596`, called only from the reply at `0x1002D496`, returns `1` (no reply) for a class whose first 7 characters are `REPORT.` (`0x100849A8`) and whose part from the last `.` is `.NDR`, `.DR`, `.IPNRN` or `.IPNNRN` (`0x100849A0`, `0x1008499C`, `0x10084994`, `0x1008498C`). These are the strings' only uses, so the forward has no such test. In the corpus's `R4x_Forward_DelayedReport`, Outlook 97 forwarded a `REPORT.IPM.Note.Delayed`.
-  * **Once per subject** (the corpus's `Y_Run_ReplyTemplate_SameSubject` and `Y_Run_ReplyTemplate_ManySubjects`). The key is the last 20 characters of the template's path and the last 20 of the subject, less a prefix of up to three letters and ": " (`0x1002D657`). It is stored before the template is opened (`0x1002D469`).
+  * **Reports.** `0x1002D596`, called at `0x1002D496`, returns `1` for a class whose first 7 characters are `REPORT.` (`0x100849A8`) and whose part from the last `.` is `.NDR`, `.DR`, `.IPNRN` or `.IPNNRN` (`0x100849A0`, `0x1008499C`, `0x10084994`, `0x1008498C`). The function it is called from (`0x1002D46F`) runs before both the reply and the forward ([§22.16](#2216-mail-that-isnt-answered-or-forwarded)).
+  * **Once per sender and subject** (the corpus's `Y_Run_ReplyTemplate_SameSubject` and `Y_Run_ReplyTemplate_ManySubjects`). The key is the last 20 characters of the sender's address and the last 20 of the subject, less a prefix of up to three letters and ": " (`0x1002D657`). It is stored before the template is opened (`0x1002D469`).
     * "Hello", "RE: Hello" and "Hello again" from Lee Park gave "RE: Hello" and "RE: Hello again".
     * The keys are kept in a table at `0x1003ED46`. With more than 800 (`0x320`, `0x1003EDAB`), each new key also goes into a second table at `+0xC4`. With more than 1,000 (`0x3E8`, `0x1003EDE9`), the first table is released and the second takes its place (`0x1003EE05`).
     * Mail with the 1,002 subjects "Hello 0000" to "Hello 1001" got 1,002 replies. Then "Hello 0000", "Hello 0799" and "Hello 0800" got replies again, and "Hello 1001" didn't, because the table then held "Hello 0801" to "Hello 1001".
@@ -9898,3 +9899,19 @@ These are the functions that fill the lists of conditions, actions and exception
    * Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them.
    * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, so it can't answer the question either. Neither can Outlook 2013, 2016, 2019, 2021, 2024 or Microsoft 365, whose records are the same.
    * So the only versions that have the bit never use it.
+
+### 22.16 Mail that isn't answered or forwarded
+
+Supports [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) and [Outlook bugs §56](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject). The tests are `tests/test_mail_left_out.py` in WindowsHarness, and every row of the table in Running §4.2 is a test in each version.
+
+* **[O97–98]** Both were started, and mail arrived at a rule with "forward it to" or "reply using". What they sent was read from the server.
+  * Outlook 97's check is `0x1002D46F`, called for both actions. Its argument was the sender's address for a reply. For a forward it was the text of the parameter's list of people, such as "Bob Jones and Alice Example (E-mail)".
+  * Outlook 98's check is `0x6E76F838`, called at `0x6E771697` (reply) and `0x6E770D80` (forward). For a forward it takes the prefix off `PR_NORMALIZED_SUBJECT` (`0x0E1D001E`), and `0x6E76F95C` ignores a match when there was no prefix. The store has already taken off the first prefix. So "RE: Budget" was forwarded each time, and a second "RE: FW: Budget" wasn't.
+* **[O2000]** Its check is `0x3A877681`, called at `0x3A879468` (reply) and `0x3A8778CE` (forward). A forward is compared only when the message has `PR_SUBJECT_PREFIX` (`0x003D001E`), which `0x3A877717` tests. In Personal Folders every message had it, as an empty string when there was no prefix.
+* **[O2000–365]** The rules were run by each version's own functions, without starting Outlook, so no message was sent.
+  * A forward that wasn't left out stopped where Office would start, or in Outlook 2000 in the item's window.
+  * A forward as an attachment gave its error, and so did a reply from Outlook 2002 on. In Outlook 2000 the reply gave no error, and reaching `0x3A879478`, after the checks, was taken as a reply.
+  * A second message was left out although the first had failed. The two forwards share what they remember.
+  * With another recipient's name in the rule, the same message was forwarded again. With another address, it wasn't.
+  * An Exchange sender named `Postmaster` got a reply.
+  * A rule below that sets the importance ran on a non-delivery report (Outlook 2002–365).

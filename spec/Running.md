@@ -12,6 +12,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [3. Condition tests](#3-condition-tests)
 * [4. Actions](#4-actions)
   * [4.1 Rules for sent messages](#41-rules-for-sent-messages)
+  * [4.2 Mail that isn't answered or forwarded](#42-mail-that-isnt-answered-or-forwarded)
 * [5. Errors](#5-errors)
 * [6. Unsafe actions](#6-unsafe-actions)
 
@@ -215,6 +216,43 @@ The Rules Wizard offers fewer conditions and actions for sent messages, but a ru
 | "delete it" (`0x012D`) | Moves the message to Deleted Items. No rule below runs. | Copies the message to Deleted Items. The message is still sent, and no rule below runs. |
 
 An action after "move it" in the same rule changes the message being sent. In Outlook 2003 and 2007 it changes the copy too, because they make the copy last. In Outlook 2010 and later, the copy is made by the same code as for "move a copy to", which wasn't seen to finish ([Decompilation §22.14](Decompilation.md#2214-rules-for-sent-messages)).
+
+### 4.2 Mail that isn't answered or forwarded
+
+"Reply using" (`0x012F`), "forward it to" (`0x012E`) and "forward it to *people or public group* as an attachment" (`0x0147`) leave out some messages. Outlook shows nothing, and the rule's other actions and the rules below still run. This applies only when Outlook runs the action itself, not when the Exchange server does.
+
+**Reports.** All three actions leave out four kinds of report, in every version. Their classes start with `REPORT.` and end with:
+
+| End of the class | Report |
+|---|---|
+| `.DR` | The message was delivered |
+| `.NDR` | It couldn't be delivered |
+| `.IPNRN` | It was read |
+| `.IPNNRN` | It was deleted without being read |
+
+A delay notification (`REPORT.IPM.Note.Delayed`) isn't one of them, so it is answered and forwarded.
+
+**Senders.** No version replies to an Internet sender with one of these names: `Postmaster`, `Postman`, `Postoffice`, `Mailer`, `daemon`, `mmdf`, `root`, `uucp`, `services`, `owner`, `request` or `bounce`. The whole display name has to match, in the same case. So `POSTMASTER` and `Mailer-Daemon` get a reply, and so does `postmaster@example.com` under any other name. Outlook does forward these senders' messages.
+
+**Repeats.** Outlook remembers what it has answered and forwarded until it closes:
+
+| Versions | Replies | Forwards, as a message or an attachment |
+|---|---|---|
+| Outlook 97 | Once to each sender for each subject | Once for each subject |
+| Outlook 98 | Once to each sender | Every message, except a repeat whose subject has two prefixes, such as "RE: FW: Budget" |
+| Outlook 2000 and 2002 | Once to each sender | Once for each subject |
+| Outlook 2003–2024 and Microsoft 365 | Once to each sender | Every message without a prefix. One with a prefix, such as "RE: Budget", is left out when "Budget" has been forwarded, with or without a prefix. |
+
+So in Outlook 97, 2000 and 2002, a rule that forwards a daily "Backup report" forwards only the first ([Outlook bugs §56](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject)).
+
+**How messages are compared:**
+
+* **Subjects** are the same when their last 20 characters are, leaving out the prefix. A prefix is one to three letters and ": ", so "AW: " is one and "ABCD: " isn't.
+* **Senders** are the same when the last 40 characters of their addresses are, in the same case. Outlook 97 uses the last 20.
+* **Forwards** count separately for each list of people. Outlook compares the last 20 characters of the names shown in the rule, not the addresses.
+* **A failed forward or reply** counts too, so Outlook 2000 and later don't try the message again.
+
+All of this was run in each version ([Decompilation §22.16](Decompilation.md#2216-mail-that-isnt-answered-or-forwarded)).
 
 ## 5. Errors
 
