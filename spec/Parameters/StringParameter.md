@@ -29,7 +29,7 @@ StringParameter holds one string, for two elements that Outlook 2003 and 2007 ad
 
 Outlook 2003 added it for `0x014D`, and every version since has this layout. Outlook 2007 uses it for `0x00F5` too, and Outlook 2010 no longer has `0x014D` ([Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)).
 
-`0x00F5` needs version 1200000, so its strings are UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string), [§9.4](../Rules.md#94-exporting-to-older-formats)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
+Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at 1200000 for `0x00F5` and above ([Rules §9.4](../Rules.md#94-exporting-to-older-formats)), so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|

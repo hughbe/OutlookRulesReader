@@ -10801,7 +10801,7 @@ Outlook 2000 finds an Outlook 97 export at `0x3A498FE2`. It compares the first 4
 
 `windowsharness/anyversion.py` gives one rules file to any version from Outlook 97 to Microsoft 365, as an import and as the version's own copy, and returns what the version loaded, showed and saved. Outlook 97's `RULESWIZ.DLL` runs on its own, Outlook 98 is started with its Rules Wizard window, and the later versions' load and save functions are called.
 
-Four test files use it. Each test asks the same question of all the versions that it applies to:
+Five test files use it. Each test asks the same question of all the versions that it applies to:
 
 | Test file | What it covers |
 |---|---|
@@ -10809,6 +10809,7 @@ Four test files use it. Each test asks the same question of all the versions tha
 | `tests/test_rules_stamps.py` | The stamps each version accepts, the fields that depend on them, rules with stamps of their own, WriterVersion, and exports to older formats |
 | `tests/test_rules_new_and_exported.py` | A new set of rules, the stamp of each file type, "Upgrade Now", files stamped 0, SecondaryStore and MatchIfMissing |
 | `tests/test_rules_huge_counts.py` | `0x20000000` in each count and size |
+| `tests/test_elements_in_files.py` | Every condition, exception and action, imported, exported in each format, and loaded and saved as Outlook's own copy |
 
 These results differ from what the code had seemed to say:
 
@@ -10821,6 +10822,12 @@ These results differ from what the code had seemed to say:
 | A file from Outlook 2010 or later in Outlook 97, 98 and 2000 | No rule added and no message ([Outlook bugs §58](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)) |
 | A rule whose elements can't be read, with bit `0x1` or `0x2` of Flags set | Outlook 2002 refuses the file. Outlook 2003 and later go back to where the elements began: the footer was then read from those bytes |
 | The first file type of Export Rules in Outlook 2007, for a WriterVersion of `0x140000` | 1200000. Its code has the same limit as later versions' (`0x304E880E`) |
+| Every condition, exception and action with a value, 118 in all | Each version loads the elements it defines and refuses a file with any other. What it saves has the same bytes, apart from the next four rows |
+| `0x00EA` (older form of junk senders) | Outlook 2000–2024 and Microsoft 365 save it as `0x00EB` |
+| `0x014D` and `0x014E` in Outlook 2003 and 2007 | The rule loads without them |
+| `0x00EF` ("on this computer only") after an import | It has this computer's ID, whatever the file had. The ID was written into each version's memory first (`COMPUTER_ID` in `windowsharness/ruleversions.py`), because it is empty until Outlook reads it from the profile |
+| A folder that isn't there, imported by Outlook 97 | Both entry IDs and the name are empty in what it saves |
+| The strings of `0x00F3`, `0x0151` and `0x0153` in a file stamped 980413 | Outlook 2003 and later (2007 and 2010 for the other two) read ANSI strings there and refuse UTF-16 ones. At 1000000 and above it is the other way round |
 | A huge number of message classes | Outlook 2019 and later end with `int 0x29` and code 5. The multiplication by 8 is at `0x14158C03B` in Outlook 2019, and the check in `0x1407EC7C0` ([Outlook bugs §59](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)) |
 
 `windowsharness/ruleversions.py` runs the piece of the Export Rules command that turns the chosen file type into a stamp, with each file type and eleven values of WriterVersion. It also calls the function behind "Upgrade Now":

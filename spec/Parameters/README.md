@@ -45,8 +45,8 @@ Pages with more to say about the values add sections of their own after Layout. 
 | [RelevanceParameter](RelevanceParameter.md) | `u32` | add to relevance |
 | [ServerReplyParameter](ServerReplyParameter.md) | entry ID, String | server reply |
 | [ScriptParameter](ScriptParameter.md) | two Strings | run a script |
-| [FlagForFollowUpParameter](FlagForFollowUpParameter.md) | `u32`, StringW | follow-up flag |
-| [RetentionPolicyParameter](RetentionPolicyParameter.md) | GUID, StringW | retention policy |
+| [FlagForFollowUpParameter](FlagForFollowUpParameter.md) | `u32`, String | follow-up flag |
+| [RetentionPolicyParameter](RetentionPolicyParameter.md) | GUID, String | retention policy |
 | [FlagColorParameter](FlagColorParameter.md) | `u32` | colored flag |
 
 ## How the versions were checked

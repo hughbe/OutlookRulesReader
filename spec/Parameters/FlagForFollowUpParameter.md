@@ -5,7 +5,7 @@ FlagForFollowUpParameter holds the time to follow up and the flag's text.
 | | |
 |---|---|
 | Used by | [`0x0151`](../Elements/0x0151.md) ("flag message for *follow up at this time*") |
-| Fields after Reserved | `u32`, StringW |
+| Fields after Reserved | `u32`, String |
 | In this library | `FlagForFollowUpParameter` |
 
 ## Contents
@@ -21,7 +21,7 @@ FlagForFollowUpParameter holds the time to follow up and the flag's text.
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | FollowUp | 4 | When to follow up (next table). |
-| Action | variable | StringW. The flag's text. |
+| Action | variable | String. The flag's text. |
 
 | FollowUp | Meaning |
 |---|---|
@@ -37,7 +37,7 @@ Values `1`–`6` select a start and due date from a table in Outlook, so `5` and
 
 ## Versions
 
-Outlook 2007 added it, and every version since has this layout. Its string is UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
+Outlook 2007 added it, and every version since has this layout. Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at 1200000 and above, so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|

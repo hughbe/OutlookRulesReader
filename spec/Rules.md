@@ -1178,8 +1178,8 @@ This was seen by giving every version the same rules ([Decompilation §22.22](De
 | [RelevanceParameter](Parameters/RelevanceParameter.md) | `u32` | add to relevance |
 | [ServerReplyParameter](Parameters/ServerReplyParameter.md) | entry ID, String | server reply |
 | [ScriptParameter](Parameters/ScriptParameter.md) | two Strings | run a script |
-| [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) | `u32`, StringW | follow-up flag |
-| [RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md) | GUID, StringW | retention policy |
+| [FlagForFollowUpParameter](Parameters/FlagForFollowUpParameter.md) | `u32`, String | follow-up flag |
+| [RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md) | GUID, String | retention policy |
 | [FlagColorParameter](Parameters/FlagColorParameter.md) | `u32` | coloured flag |
 
 Each parameter's page lists its fields after Reserved.

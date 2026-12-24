@@ -33,6 +33,8 @@ Outlook 2002 added it, and every version since has this layout. It has no string
 | Outlook 97–2000 | Not in this version | |
 | Outlook 2002–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout. |
 
+**Import Rules replaces the ID.** Outlook 2002–2024 and Microsoft 365 put this computer's ID in place of the one in the file, so an imported rule runs on the computer that imported it. Outlook's own copy of the rules keeps its ID ([Decompilation §22.22](../Decompilation.md#2222-the-same-files-in-every-version)).
+
 Outlook 2007's samples are listed on [`0x00EF`](../Elements/0x00EF.md#samples).
 
 ## In the Rules Wizard
@@ -42,7 +44,7 @@ The user doesn't choose the value. There is no dialog and nothing to edit. Outlo
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–2000 | Not in this version | |
-| Outlook 2002 | Read the code | Adds the condition when the user ticks "run *a script*" (`0x014B`), "play *a sound*" (`0x0136`) or "start *application*" (`0x0149`) ([`0x00EF`](../Elements/0x00EF.md#in-the-rules-wizard)). Importing a rules file replaces the file's ID with this computer's. |
+| Outlook 2002 | Read the code | Adds the condition when the user ticks "run *a script*" (`0x014B`), "play *a sound*" (`0x0136`) or "start *application*" (`0x0149`) ([`0x00EF`](../Elements/0x00EF.md#in-the-rules-wizard)). |
 | Outlook 2003–2007 | Read the code | Adds the condition to a rule with an element tied to this computer, such as "play *a sound*" (`0x0136`), in a set of rules whose mask lacks bit `0x1`, as Outlook's own sets always do ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
 | Outlook 2010–Microsoft 365 | Read the code | Adds the condition when something in the rule needs it (next list), and takes it away again when nothing does. |
 

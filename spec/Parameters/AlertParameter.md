@@ -20,7 +20,7 @@ AlertParameter holds the name of an Office alert and the text that identifies it
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Name | variable | String. The alert's name, a U+0001 character, and the text that identifies messages from the alert. It is UTF-16 in every format that can hold `0x00F3`, which needs version 1100000. |
+| Name | variable | String. The alert's name, a U+0001 character, and the text that identifies messages from the alert. |
 
 Outlook splits Name at the last U+0001:
 
@@ -31,7 +31,7 @@ In the sample (`Conditions/AlertCondition`) the second part is a GUID: `Alert fr
 
 ## Versions
 
-Outlook 2003 added it, and every version since has this layout. Its string is UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
+Outlook 2003 added it, and every version since has this layout. Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at 1100000 and above, so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|

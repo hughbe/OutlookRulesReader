@@ -27,7 +27,7 @@ Outlook 2002–2024 and Microsoft 365 run the procedure that Name names ([`0x014
 
 ## Versions
 
-Outlook 2002 added it, and every version since has this layout. `0x014B` needs version 1000000, so the strings are UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string), [§9.4](../Rules.md#94-exporting-to-older-formats)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
+Outlook 2002 added it, and every version since has this layout. Its strings are ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at 1000000 and above ([Rules §9.4](../Rules.md#94-exporting-to-older-formats)), so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|

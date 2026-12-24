@@ -5,7 +5,7 @@ RetentionPolicyParameter holds the GUID and the name of an Exchange retention po
 | | |
 |---|---|
 | Used by | [`0x0153`](../Elements/0x0153.md) ("apply retention policy: *retention policy*") |
-| Fields after Reserved | GUID, StringW |
+| Fields after Reserved | GUID, String |
 | In this library | `RetentionPolicyParameter` |
 
 ## Contents
@@ -21,15 +21,13 @@ RetentionPolicyParameter holds the GUID and the name of an Exchange retention po
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | PolicyId | 16 | The GUID of the policy's retention tag. |
-| Name | variable | StringW. The policy's name. |
+| Name | variable | String. The policy's name. |
 
 The policy's retention period isn't written, because Outlook takes it from the policy. Outlook 2010's later updates also look the policy up by its GUID when loading. What the action does is in [`0x0153`](../Elements/0x0153.md#running).
 
-Outlook writes Name as a String, which would be String8 below version 1000000, but `0x0153` needs version `0x140000`.
-
 ## Versions
 
-Outlook 2010 added it, and every version since has this layout. Its string is UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
+Outlook 2010 added it, and every version since has this layout. Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at `0x140000` and above, so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|
