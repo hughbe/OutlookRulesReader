@@ -19,7 +19,7 @@ Outlook 2002's Import and Export Wizard can import mail rules from Outlook Expre
 * `IMPMAIL.DLL` reads the Outlook Express rules, in its export `ImportRules`.
 * `OUTLLIB.DLL` makes the Outlook rules. Its export `HrImportRules` loads `IMPMAIL.DLL` and calls `ImportRules` with a table of callbacks. `IMPMAIL.DLL` creates a rule, its elements and their values through those callbacks, so it never writes this file format itself.
 
-Each imported rule is created **turned off**. When the import finishes, Outlook says "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." It says so even when no rule could be imported. A rule with a criterion or action that has no Outlook equivalent is left out completely, and the others are still imported. The exceptions are in [§4](#4-outlook-express-5).
+Each imported rule is created **turned off**. When the import finishes, Outlook 2002 says "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." It says so even when no rule could be imported. A rule with a criterion or action that has no Outlook equivalent is left out completely, and the others are still imported. The exceptions are in [§4](#4-outlook-express-5).
 
 **Contacts.** The import makes a contact in the Contacts folder for each address in a "from" or "sent to" condition, named after the address. An address that is in two rules gives two contacts. No contact is made for the addresses a rule forwards to.
 

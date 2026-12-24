@@ -288,7 +288,7 @@ To save, Outlook 97 deletes the file, creates it again, letting no other program
 1. drops the rules it has read;
 2. deletes the file;
 3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
-4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)); with no Exchange mailbox it skips this step;
+4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay. With no Exchange mailbox it skips this step. If the server's rules table drops each removed row at once, some of Outlook's rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)), and the Rules Wizard window then asks which rules to keep ([§6](ServerRules.md#6-client-and-server-rules-conflict));
 5. shows "There was an error reading your rules:" followed by what went wrong:
    * "your rules contains an incorrect schema." for a version outside the range;
    * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist. The message has no file name, so it reads "There was an error reading your rules:   has a bad format.", with three spaces;

@@ -48,7 +48,7 @@ The wizard sets it from the kind of message the rule is for.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Modify saves `1` or `4`, and refuses flags with neither bit ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). |
+| Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Modify saves `1` or `4`. With flags that have neither bit, it can open with neither kind chosen, and Finish then refuses the rule ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | The first page's type of rule sets the event: "Check messages when they arrive" gives `1` and "Check messages after sending" gives `4` ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | No change from Outlook 98 ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
 | Outlook 2002–2003 | Read the code | The first page's type of rule sets it. "Check messages when they arrive" gives `0x1` and "Check messages after sending" gives `0x4` ([Decompilation §6.5](../Decompilation.md#65-rules-wizard-ui), [§7.11](../Decompilation.md#711-evidence-for-each-element)). A rule that has neither bit leaves the page's choice unset ([Outlook bugs §12](../OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set)). |

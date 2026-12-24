@@ -41,12 +41,12 @@ The layout is the same in every version. It has no strings, so its bytes are the
 
 ## In the Rules Wizard
 
-The wizard always sets it to `1`, "message".
+The wizard set it to `1`, "message", in every rule made in Outlook 97, 98 and 2000. From Outlook 2003, "message" is the only item type that the elements allow.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | Loading and saving keep any value, but Modify saves `1`, whatever was read ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). Only Finish reads the value's text, "message", to check that every value is set. |
-| Outlook 98 | Ran it | Every rule the wizard made had ItemTypes `1`, and no rule description shows it ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). The elements' item-type masks are `7`, `5` or `1`. They reserve bits `0x2` and `0x4`, which no item type uses. |
+| Outlook 98 | Ran it | Every rule the wizard made had ItemTypes `1`, and no rule description shows it ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). Read from the code: the elements' item-type masks are `7`, `5` or `1`. They reserve bits `0x2` and `0x4`, which no item type uses. |
 | Outlook 2000 | Ran it | Every rule the wizard made had ItemTypes `1`. Read from the code: the elements' item-type masks are the same as Outlook 98's. |
 | Outlook 2002 | Read the code | The elements' item-type masks are the same as Outlook 98's. |
 | Outlook 2003–Microsoft 365 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left ([Decompilation §2.9](../Decompilation.md#29-parameters), [§15.10](../Decompilation.md#1510-evidence-for-each-element)). |

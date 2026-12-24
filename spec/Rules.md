@@ -1242,7 +1242,7 @@ The details of each search are in [Decompilation notes](Decompilation.md#appendi
    * Outlook 2007–2016 only load, save and copy them ([§4.2](#42-unknown13)).
    * Outlook 2019–2024 also only preserve Unknown2 and Unknown3, and keep the footer's Unknown as `0` or `1` ([§6](#6-rulesfooter)). Microsoft 365 is the same.
    * So no version studied writes a `1` it didn't read, and what wrote the `1`s reported in the mailbox copy is outside them: **[Inferred]** most likely a version after the Microsoft 365 build studied.
-2. **DocumentProperty Unknown1.** It is always `1`. Outlook 97–2016 write `1` in every record they create, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([FormParameter](Parameters/FormParameter.md)).
+2. **DocumentProperty Unknown1.** It is always `1`. Every version writes `1` in the records it creates, and no version from Outlook 97 to Microsoft 365 reads it. So Outlook's behaviour can't show what it means ([FormParameter](Parameters/FormParameter.md)).
 3. **Rule Flags bits `0x1` and `0x2`.** Outlook 97–2024 and Microsoft 365 never set them.
    * Outlook 2010–2024 and Microsoft 365 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data;
    * Outlook 2003–2024 and Microsoft 365 forgive errors in single rules that have them;

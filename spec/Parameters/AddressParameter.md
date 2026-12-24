@@ -73,7 +73,10 @@ Observed property tags:
 
 The property types don't depend on the format, so a G2 file can have `PT_STRING8` properties.
 
-Outlook 97 and 98 don't check the offsets or lengths. A string or binary that runs past the end of the block makes them read whatever memory follows, and save those bytes in its place ([Outlook bugs §16](../OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)). Readers SHOULD reject a value that doesn't lie inside its block.
+Readers SHOULD reject a value that doesn't lie inside its block. Outlook doesn't always do so ([Outlook bugs §16](../OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)):
+
+* **Outlook 97–2016** compare no offset or length with the size of the block. They read whatever memory the value points at, and save those bytes in its place. Outlook 2002–2016 refuse the rules only when there is no memory there.
+* **Outlook 2019–2024 and Microsoft 365** load a value that lies a little outside the block, and refuse one far outside it.
 
 An entry with NumberOfValues `0` is allowed. Outlook 97 loads it and writes it back. When it uploads the rule to an Exchange server, it builds the server's restriction from the other entries alone, so a list whose first entry is empty uploads the same restriction as the list without it ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)).
 

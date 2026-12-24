@@ -9,6 +9,15 @@ The assistants are an Exchange client extension, `EMSUIX32.DLL`:
 * **Outlook 97's CD** has version 5.0.1457.3, the version described here. It has two builds of that version, one for Windows 95 and one for Windows NT. Outlook's setup installs the Windows NT build on Windows NT.
 * **Outlook 98's CD** has version 8.1.2174.0. Opened from Outlook 98's Tools menu, its Inbox Assistant wrote the rows this document describes in all 15 cases run. For the Out of Office Assistant, 19 of the cases run in Outlook 97 were repeated, and they gave the same results ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
 
+Later versions of Outlook keep some of the assistants' dialogs in other files. They were seen in each file's resources, and weren't run:
+
+| Versions | File | Dialogs |
+|---|---|---|
+| Outlook 2000 and 2002 | `OUTEX.DLL` | All |
+| Outlook 2003 | `MAPIR.DLL` | All |
+| Outlook 2007 | `MAPIR.DLL` | Inbox Assistant, Out of Office Assistant, Folder Assistant and Reply Template |
+| Outlook 2010–2024 and Microsoft 365 | `MAPIR.DLL` | Inbox Assistant and Folder Assistant |
+
 Except where the text says otherwise, everything below was seen by running the Outlook 97 version. Conclusions that weren't seen are marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
 
 ## Contents

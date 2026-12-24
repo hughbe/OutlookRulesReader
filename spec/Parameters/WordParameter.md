@@ -35,6 +35,7 @@ This section says how Outlook itself matches a word condition. In every version 
 
 * **Outlook 97** matches the whole phrase as a substring of the subject or body, ignoring case. For example, "word" matches "HELLO WORD" and "swordfish", but not "world". An empty or missing subject or body doesn't match.
 * **Outlook 98** lowercases the text and the word and searches for the word in the text.
+* **Outlook 2000** gives the same results as Outlook 97 for the subject.
 * **Outlook 2002–2013** match if any of the element's words occurs anywhere in the text, comparing upper-cased characters through Office's string search. Outlook 2010 and 2013 slide the word along the text and compare it at each position.
 * **Outlook 2003–2024 and Microsoft 365** test the subject first and then the body for `0x00CF` ("with *specific words* in the subject or body"). An empty or missing subject or body never matches ([`0x00CF`](../Elements/0x00CF.md#running)).
 * **Outlook 2016–2024 and Microsoft 365** match like Outlook 2013, but through Office's string search in `Mso30Win32Client.dll`, which also ignores case.
@@ -58,7 +59,7 @@ The layout is the same in every version. Its strings are ANSI in the formats up 
 
 * **Outlook 97 and 98** allow one phrase in each condition. Their dialog has one text box, with the prompt "Specify a word or phrase to search for…". They read any non-zero NumberOfParameters as one parameter ([Rules §5.3](../Rules.md#53-element)).
 * **Outlook 2000** added several words in one condition, stored as several parameters, and reads NumberOfParameters as a count. Its wizard takes several only for words in the subject or body ([below](#in-the-rules-wizard)).
-* **Outlook 2000 and later** write only the first word in a file of version 970812 ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)). `Outlook2007_BodyContains_98.rwz` has one word, and `Outlook2007_BodyContains_2000.rwz`, exported from the same rule, has two.
+* **Outlook 2000 and later** write only the first word in a file of version 970812 ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)). `Outlook2007_BodyContains_98.rwz` has one word, and `Outlook2007_BodyContains_2000.rwz`, exported from the same rule, has two. Outlook 2002–2024 and Microsoft 365 were each run with a rule of three words, and wrote one at 970812 and all three at every later version ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)).
 * **Writers** targeting Outlook 97 or 98 SHOULD write one word, as this library does.
 
 ## In the Rules Wizard

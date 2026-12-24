@@ -34,7 +34,7 @@ FormParameter holds the names and message classes of forms, and the document pro
 
 | Field | Size | Description |
 |---|---|---|
-| Field | variable | String. The property's display name, for example `Author`. Outlook limits it to 32 characters. |
+| Field | variable | String. The property's display name, for example `Author`. Outlook 98 and 2000 keep only the first 255 characters when they load a rule. The other versions keep them all ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)). |
 | PropTag | 4 | The property's tag, for example `0x81A2001F` or `0x8308001F`. The IDs in the samples are those of named properties, `0x8000` or more. Each store gives them its own IDs, so Field identifies the property and the ID means nothing in another store. |
 | StringMatch | 4 | `0` = contains, `1` = is exactly, `2` = does not contain. |
 | StringValue | variable | String. The text to compare with. |
@@ -42,7 +42,7 @@ FormParameter holds the names and message classes of forms, and the document pro
 | NumberValue1 | 4 | `i32`. Compared with 16-bit (`PT_I2`) properties. |
 | NumberValue2 | 4 | `i32`. Compared with 32-bit (`PT_LONG`) properties. |
 | BoolMatch | 4 | `0` = yes / true, `1` = no / false. |
-| Unknown1 | 4 | **[Unknown]** Always `1` in the samples. Outlook 97–2019 write `1` in every record they create, including those made in the Document or Form Properties dialog, and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](../Rules.md#appendix-a-open-questions)). |
+| Unknown1 | 4 | **[Unknown]** Always `1` in the samples. Every version writes `1` in the records it creates in the Document or Form Properties dialog ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)), and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](../Rules.md#appendix-a-open-questions)). |
 | DateMatch | 4 | `0` = before, `1` = after. |
 | DateValue | 12 | OleDateTime. Defaults to the current time. |
 | MatchIfMissing | 4 | What to do when the message lacks the property. With `1`, Outlook tests the next property instead. With any other value, the condition fails ([MatchIfMissing](#matchifmissing)). The field is present only when the stream's version is 970102 or later, which is every format except G0s (version 0). G0 streams count as 970102. |
@@ -65,7 +65,7 @@ Outlook 97–2024 and Microsoft 365 test the properties in order and need all of
 * if the message has the property, Outlook tests it and **skips the next property**;
 * if the message doesn't have it, Outlook ignores it and tests the next property instead.
 
-So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. Outlook tests for the value `1` and not for any non-zero value, so any other value behaves like `0`.
+So a pair means "test the property under its first name, or under its other name if the first is missing". A missing property without MatchIfMissing fails the condition. Outlook tests for the value `1` and not for any non-zero value, so any other value behaves like `0`. This was run in every version, with the values `0`, `1`, `2`, `0x100` and `0xFFFFFFFF` ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)).
 
 In the samples, MatchIfMissing is `1` only in the first record of the pairs Outlook 97 made, and `0` in every other record.
 
@@ -133,7 +133,8 @@ Outlook 97's dialog also offers the fields of forms the user chooses with "Forms
   * numbers the six NumberMatch tests, with `PT_I2` in NumberValue1 and `PT_LONG` in NumberValue2;
   * booleans "Yes" and "No";
   * dates "before" and "after", stored at midnight.
-* In Outlook 97 and 98, a `PT_MV_LONG` field offers no test, and its record has StringMatch `-1`. A `PT_UNICODE` field's record has an empty StringValue, whatever was typed ([Outlook bugs §8](../OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields)).
+* A `PT_MV_LONG` field offers no test in any version, and its record has StringMatch `-1` ([Outlook bugs §8](../OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields)).
+* In Outlook 97, 98 and 2000, a `PT_UNICODE` field's record has an empty StringValue, whatever was typed. Later versions keep the text.
 
 ## Document properties
 

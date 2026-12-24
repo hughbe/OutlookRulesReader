@@ -231,6 +231,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [22.14 Rules for sent messages](#2214-rules-for-sent-messages)
   * [22.15 The wizard's lists](#2215-the-wizards-lists)
   * [22.16 Mail that isn't answered or forwarded](#2216-mail-that-isnt-answered-or-forwarded)
+  * [22.17 Values and dialogs](#2217-values-and-dialogs)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -9953,3 +9954,39 @@ Supports [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) and
   * With another recipient's name in the rule, the same message was forwarded again. With another address, it wasn't.
   * An Exchange sender named `Postmaster` got a reply.
   * A rule below that sets the importance ran on a non-delivery report (Outlook 2002–365).
+
+### 22.17 Values and dialogs
+
+Each point was run in the versions named, with a test in the harness that runs Outlook's code.
+
+**The time of a deferred message** ([`0x013E`](Elements/0x013E.md#running), `tests/test_deferred_delivery.py`, `tests/test_outlook_actions.py`). The clock was a few seconds or more past a whole minute, and the rule deferred delivery by 30 minutes, or by one in Outlook 97.
+
+| Version | Seconds | Number of minutes and unit |
+|---|---|---|
+| Outlook 97 | Kept | Not stored |
+| Outlook 98 | Left out | Not stored |
+| Outlook 2000–2007 | Left out | Stored |
+| Outlook 2010 | Left out | Not stored |
+| Outlook 2013–Microsoft 365 | Kept | Not stored |
+
+**MatchIfMissing** ([FormParameter](Parameters/FormParameter.md#matchifmissing), `tests/test_match_if_missing.py`). A rule tested two properties, and the message had only Author. All 13 versions gave these results:
+
+| First property | MatchIfMissing | Second property | Matches |
+|---|---|---|---|
+| Not in the message | `1` | Author | Yes |
+| Not in the message | `0`, `2`, `0x100` or `0xFFFFFFFF` | Author | No |
+| Author | `1` | Not in the message | Yes |
+| Not in the message | `1` | Not in the message | No |
+
+**Long names and texts** (`tests/test_long_properties.py`). A property's name and its text value had 33, 255, 256 and 2,000 characters. Outlook 98 and 2000 saved the first 255 characters of the name and the whole text. The other versions saved both whole.
+
+**Unknown1** ([FormParameter](Parameters/FormParameter.md#layout), `tests/test_added_property.py`). The constructor that "Add to List" uses was run in Outlook 2002 to Microsoft 365 on memory that held other values. It set Unknown1 to `1` and MatchIfMissing to `0` in each.
+
+**Words** ([WordParameter](Parameters/WordParameter.md#words), `tests/test_words.py`).
+
+* In Outlook 2000 to Microsoft 365, "word" in the subject matched `HELLO WORD`, `swordfish` and `Word`. It didn't match `world`, `w o r d` or an empty subject.
+* A rule with three words was exported from Outlook 2002 to Microsoft 365. The 970812 file had the first word, and the others had all three.
+
+**The Date Received dialog** ([TimeParameter](Parameters/TimeParameter.md#in-the-rules-wizard), `tests/test_date_received_dialog.py`). The function that shows the dialog and stores its dates was run in Outlook 2002 to Microsoft 365, with OK or Cancel as the dialog's answer. The dates were 15 March 1997 14:37 and 20 March 1997 9:05. OK stored 15 March 23:59 and 20 March 0:00, and Cancel left them as they were. Outlook 2002's function is `0x34AC9E8C`.
+
+**Retention policies** ([RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md)). A rule at version `0x140000` with `0x0153` ("apply retention policy: *retention policy*") was loaded and saved in Outlook 2010 to Microsoft 365. Each wrote the element back byte for byte at `0x140000`, and left the rule out at 1000000, 980413 and 970812.
