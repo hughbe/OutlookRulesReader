@@ -14,6 +14,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [1.5 What the lists show](#15-what-the-lists-show)
 * [2. Filling in parameters](#2-filling-in-parameters)
 * [3. Dialogs by version](#3-dialogs-by-version)
+  * [3.1 Missing values and Run Rules Now](#31-missing-values-and-run-rules-now)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
 * [6. Renaming a rule in Outlook 97](#6-renaming-a-rule-in-outlook-97)
@@ -187,7 +188,7 @@ This section says how the user interface changed from version to version. Dialog
 * Its wizard for a new rule has pages 2301 and 2303–2306, the same numbers as in Outlook 2002, and a dialog for each kind of value ([§5](#5-making-a-rule-in-outlook-97)).
 * Rename is dialog 2324 ([§6](#6-renaming-a-rule-in-outlook-97)), and "Rules in Error" is 2326. Its resources also hold a "Run Rules Now" dialog (2327), but no code in it opens that dialog.
 
-**Outlook 98.** The Options dialog (2322) has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The resources also hold a dialog 2329 with the same title and the same controls, and this is the one the Options button opened when Outlook 98 was run ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+**Outlook 98.** The Options dialog (2322) has the same settings as Outlook 97's, with "Update server" renamed "Update Exchange server", Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules". The resources also hold a dialog 2329 with the same title and the same controls, and this is the one the Options button opened when Outlook 98 was run ([§12.3](#123-export-import-and-options)). The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)), and the client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
 **Outlook 2000.** The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. The Options dialog (2322) no longer has the Inbox Assistant option. The prompt (2323) is still in the resources, unchanged, but Outlook 2000 doesn't show it: it converts the Inbox Assistant's rules without asking ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)). [§13](#13-the-rules-wizard-in-outlook-2000) describes the wizard.
 
@@ -238,7 +239,6 @@ This section says how the user interface changed from version to version. Dialog
 * **Rules with missing values.** Saving turns them off, and asks "Some of your rules do not have all their options set. If you save your rules, these rules with missing options will be deactivated. Do you want to save your rules?"
 * **Stop processing more rules.** The question about a rule with it and a client-only condition ([§12.8](#128-the-question-about-stop-processing-more-rules)) now reads "The rule has a condition that the server cannot process. The action 'stop processing more rules' will prevent all remaining server rules from being carried out. Are you sure this is what you want to do?"
 * **Newer rules.** The description of a rule newer than 1100000 is "This rule was created by an unknown version of Outlook. No description can be displayed."
-* **Run Rules Now** leaves out rules for another computer, rules with missing values and rules newer than 1100000. Outlook 2002 lists a rule for another computer, and leaves out rules newer than 1000000 ([Decompilation §22.2](Decompilation.md#222-run-rules-now)).
 
 **Outlook 2007.** Compared with Outlook 2003:
 
@@ -277,7 +277,6 @@ This section says how the user interface changed from version to version. Dialog
   * Rules of its own that it can't use give "Outlook detected existing rules created by an unsupported version. If you want to use rules in this version of Outlook, the existing rules must be deleted. Delete rules now?"
   * "Please" is gone from several messages, such as "Enter a whole number between *n* and *m*." and "Enter a valid date."
 * The object model saves rules through the same code, with messages of its own: "One or more rules is in conflict. You must resolve the conflict before rules can be saved.", "One or more rules cannot be saved because of invalid actions or conditions." and, when the save runs out of memory or space, "You cannot add another rule because you have exceeded the maximum number of rules for this store." The code that saves has no fixed limit on the number of rules.
-* **Run Rules Now** leaves out rules for another computer, rules with missing values, rules newer than 1200000 and, when the store has no Exchange server rules, rules with redirect (`0x0144`) or server reply (`0x0146`).
 * The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each-element).
 
 **Outlook 2010.** Compared with Outlook 2007:
@@ -361,6 +360,31 @@ This section says how the user interface changed from version to version. Dialog
   * Rules that are already on still run.
 * **A notice.** Outlook can show "Email forwarding is on" in its main window when a rule that is on has one of the three actions. It does this only for a personal Microsoft account, and only for 28 days after it first sees the rule. It doesn't change the rule.
 
+### 3.1 Missing values and Run Rules Now
+
+A rule can reach the window with a value missing, for example when it was imported and its people aren't in the address book. This is what the window's OK then does:
+
+| Version | OK with a rule that has a missing value |
+|---|---|
+| Outlook 97 and 98 | Closes the window with no message. If the missing value is a list of people, Outlook crashes when it uploads the rule ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). |
+| Outlook 2000 and 2002 | Refuses the rule if its description was edited in the window. Otherwise it saves the rule turned on. |
+| Outlook 2003 and 2007 | Turns the rule off and asks. Yes saves it, and No leaves the window open. |
+| Outlook 2010–2024 and Microsoft 365 | Asks, and Yes saves the rule. |
+
+Outlook 2010–2016 also have a message for when the window opens, "One or more rules contain errors. Delete or modify these rules." (read from the code).
+
+"Run Rules Now", which came with Outlook 2000, doesn't list every rule. All versions leave out a rule with a missing or invalid value, and a rule with an element that the store doesn't support. In a store without Exchange server rules they also leave out rules with redirect (`0x0144`) or server reply (`0x0146`). The rest depends on the version:
+
+| Version | Newest rule listed | A rule for another computer |
+|---|---|---|
+| Outlook 2000 | Its rules have no version of their own | Not in this version |
+| Outlook 2002 | 1000000 | Listed |
+| Outlook 2003 | 1100000 | Left out |
+| Outlook 2007 | 1200000 | Left out |
+| Outlook 2010–2024 and Microsoft 365 | `0x140000` | Left out |
+
+Both tables come from running each version ([Decompilation §22.7](Decompilation.md#227-rules-with-a-missing-value), [§22.2](Decompilation.md#222-run-rules-now)). Outlook 97 has the "Run Rules Now" dialog in its resources and never opens it. Outlook 98 doesn't have it.
+
 ## 4. Import, export and folders in Outlook 97
 
 What follows was seen by running Outlook 97's Rules Wizard dialog and its Import Rules and Export Rules ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
@@ -426,7 +450,7 @@ What follows was seen by running Outlook 97's wizard for a new rule, which the N
 2. The conditions, 3. the actions and 4. the exceptions: each a list of elements to tick.
 5. The rule's name, and "Turn on this rule", which starts ticked.
 
-Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page.
+Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page, except while the name box is empty.
 
 **Tooltips.** Only the wizard's Office Assistant button (control `0x4001`) has a tooltip, "Office Assistant". It shows each time the mouse rests on the button, and not when the mouse leaves first. Next, the element lists and the rest of the wizard show none.
 
@@ -1123,7 +1147,7 @@ The new actions read "redirect it to Alice Example (E-mail)", "forward it to Ali
 
 ### 13.5 The parts read from the code
 
-These parts weren't run in Outlook 2000. Its functions were compared with Outlook 98's, whose behavior was seen by running it ([§12.5](#125-the-types-of-rule-on-the-first-page) to [§12.12](#1212-what-export-rules-and-import-rules-say)). They make the same tests in the same places and show the same messages, apart from the differences listed here ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
+These parts weren't run in Outlook 2000, except the Delete question ([Decompilation §22.13](Decompilation.md#2213-points-in-one-version)). Its functions were compared with Outlook 98's, whose behavior was seen by running it ([§12.5](#125-the-types-of-rule-on-the-first-page) to [§12.12](#1212-what-export-rules-and-import-rules-say)). They make the same tests in the same places and show the same messages, apart from the differences listed here ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
 
 * **The wizard's pages** are the same: the question about changing the type, the message about a value that isn't set, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change. The message about a value that isn't set has a warning icon, where Outlook 98's has an error icon.
 * **Rename** is the same.

@@ -2594,7 +2594,7 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
 
 ### 4.2 Exchange server rules
 
-* **Options dialog** (2322, and 2329 with the same controls: [§4.5](#45-checked-by-running-it)). It has Outlook 97's "Update server" section, Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
+* **Options dialog** (2322, and 2329 with the same controls: [§4.5](#45-checked-by-running-it)). It has Outlook 97's "Update server" section, here called "Update Exchange server", Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
 * **Inbox Assistant conversion** (dialog 2323). [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) has the question and what each rule becomes. Converted rules are deleted from the server, and rules that can't be converted are reported one by one with a reason (strings 59530–59534).
   * The reason codes (`0x6E7782B5`) are `2` too complex, `3` type not supported, `4` form conditions, `5` reply template (set when a server reply's template can't be imported, `0x6E78242A`) and anything else a limitation of the import.
     * The condition converter (`0x6E781DD0`, recursive over the restriction) produces the others:
@@ -9633,7 +9633,7 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version). The function t
 
 | Version | Lists a rule? | Newest stamp listed | A rule for another computer |
 |---|---|---|---|
-| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A86E511` | not tested | not in this version |
+| Outlook 2000 (`OUTLLIB.DLL`) | `0x3A86E511` | rules have no stamp | not in this version |
 | Outlook 2002 (`OUTLLIB.DLL`) | `0x34AB7B53` | `1000000` | is listed |
 | Outlook 2003 (`OUTLLIB.DLL`) | `0x30616F16` | `1100000` | is left out |
 | Outlook 2007 | `0x302F2993` | `1200000` | is left out |
@@ -9741,6 +9741,7 @@ Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-
 | Outlook 2024 | `0x140AD1450` | `0x14174F130` | – | `0x2E013E` |
 | Microsoft 365 | `0x1409827E0` | `0x1414E1B60` | – | `0x2E0142` |
 
+* **[O97–98]** Both were started, and Import Rules read a rule with no category and one with no people. OK closed the window with no message, whether or not the rule had been selected. With no people, the upload then crashed.
 * **[O2000–2002]** OK looked for missing values only when the description had been edited. Without an edit it saved the rule turned on.
 * **[O2003–2007]** OK turned the rule off and asked. Yes saved it, and No left the window open.
 * **[O2010–365]** OK asked, and changed the rule's Flags from `9` to `1` before the save. The runs ended after the save, because there was no window.

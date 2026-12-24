@@ -504,7 +504,7 @@ The rest of the G0s header fits too. Outlook 2003 writes both server settings as
 | Unknown3 | 4 | not G0 | As Unknown1. |
 | ClearCategoriesRuleCreated | 4 | not G0 | Flags, of which only bit `0x1` is known: Outlook 2007 has created its "Clear categories on mail (recommended)" rule ([§4.3](#43-clearcategoriesrulecreated)). Readers MUST accept any value. |
 | ServerRulesOutOfDate | 4 | not G0 | `1` when the copy of the rules on the Exchange server needs updating ([§4.4](#44-server-settings)). |
-| ServerUpdateMode | 4 | not G0 | The "Update server" option of the Rules Wizard's Options dialog: `1` = Manually, `2` = Automatically, `0` = not set ([§4.4](#44-server-settings)). |
+| ServerUpdateMode | 4 | not G0 | The "Update server" option of the Rules Wizard's Options dialog ("Update Exchange server" in Outlook 98 and 2000): `1` = Manually, `2` = Automatically, `0` = not set ([§4.4](#44-server-settings)). |
 | PromptToConvertInboxAssistantRules | 4 | not G0 | The "Prompt to convert Inbox Assistant rules" option: `1` = ask whether to convert the old Exchange Inbox Assistant rules found on the server ([§4.5](#45-inbox-assistant-settings)). It is `1` in every sample. Outlook 97 and 98 also wrote `0` when they were run. |
 | ConvertInboxAssistantRules | 4 | not G0 | The last answer to that prompt: `1` = Yes (convert), `0` = No ([§4.5](#45-inbox-assistant-settings)). It is `1` in every sample. Outlook 97 and 98 also wrote `0` when they were run. Readers MUST accept both. |
 | ExtraDataSize | 4 | G2 | Number of bytes of ExtraData. Always `0` observed. |
