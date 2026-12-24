@@ -228,6 +228,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [22.11 Rules on new mail that are on the server](#2211-rules-on-new-mail-that-are-on-the-server)
   * [22.12 A contact that is gone](#2212-a-contact-that-is-gone)
   * [22.13 Points in one version](#2213-points-in-one-version)
+  * [22.14 Rules for sent messages](#2214-rules-for-sent-messages)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1765,7 +1766,7 @@ That includes the four address samples. Their blocks pack the data with no paddi
 * **Footer fields** ([Rules §3.4](Rules.md#34-version-dependent-fields)). Every sample was rebuilt at 960706, 960722, 960723, 960819, 960820, 960924, 960925, 970101 and 970102, with only the footer fields the version should have. Every one loaded, and its rules came back unchanged. TemplateDirectory, Timestamp and Unknown were read from exactly 960723, 960820 and 960925. A stream without a Timestamp was saved with Status `0` and Date `0.0`.
 * **MatchIfMissing** ([FormParameter](Parameters/FormParameter.md)). The Outlook 98 sample of `0x00DF` ("with *selected properties* of documents or forms"), without its rule Flags, has three DocumentProperty records.
   * At 970102 it loaded and saved back unchanged, with MatchIfMissing `0`, `1` or `0x12345678`.
-  * At 970101 without the field it loaded. Outlook 97 kept that version, so its own copy was saved again at 970101 without the field, and Export Rules wrote the records without it (*A 970101 stream*, below). At 970101 with the field it was refused with "An attempt was made to access  past its end."
+  * At 970101 without the field it loaded. Outlook 97 kept that version, so OK in the window saved its own copy again at 970101 without the field, and Export Rules wrote the records without it (*A 970101 stream*, below). The save used outside the window (`0x1003E031`) sets the version to 970102 (`0x1003E0CC`). Called after loading the 285-byte file, it wrote 293 bytes, stamped 970102, with MatchIfMissing `0`. At 970101 with the field it was refused with "An attempt was made to access  past its end."
   * Its rule name has no tab, and Outlook 97 saved it with one ([Rules §5.1](Rules.md#51-ruleheader)).
 * **A 970101 stream** ([FormParameter](Parameters/FormParameter.md)). `R3a_Startup_DocumentProperty970101` starts Outlook with `Property_Author`'s own copy stamped 970101 and without MatchIfMissing (`0x1001C465`, `0x1001C5D9`). OK saved 285 bytes, stamped 970101, without the field. The export was 229 bytes, where the same rule loaded at 970102 exports as 237. Importing the export in the same run added its rule. In a new profile, Import refused it with "The file you are trying to import has an improper format. No rules were added." (`test_outlook_97_s_export_of_rules_it_loaded_at_970101_imports_only_where_it_was_made` in `tests/test_o97files.py`). This is [Outlook bugs §23](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses).
 * **TemplateDirectory length** ([Rules §6](Rules.md#6-rulesfooter)). With 258 or 259 characters it came back unchanged. With 260, 261 or 300, the next save wrote 259 characters, then a Timestamp and Unknown made of the bytes after them, with no message.
@@ -9626,15 +9627,15 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version). The function t
 | Outlook 2007 | `0x302F2993` | `1200000` | is left out |
 | Outlook 2010 | `0x30A0214D` | `0x140000` | is left out |
 | Outlook 2013 | `0xF101C1` | `0x140000` | is left out |
-| Outlook 2016 | `0x14457B4` | `0x140000` | is left out |
-| Outlook 2019 | `0x19A5DC0` | `0x140000` | is left out |
-| Outlook 2021 | `0x198B0C0` | `0x140000` | is left out |
-| Outlook 2024 | `0x1B449F0` | `0x140000` | is left out |
-| Microsoft 365 | `0xD82210` | `0x140000` | is left out |
+| Outlook 2016 | `0x1410457B4` | `0x140000` | is left out |
+| Outlook 2019 | `0x1415A5DC0` | `0x140000` | is left out |
+| Outlook 2021 | `0x14158B0C0` | `0x140000` | is left out |
+| Outlook 2024 | `0x1417449F0` | `0x140000` | is left out |
+| Microsoft 365 | `0x140982210` | `0x140000` | is left out |
 
-* From Outlook 2016 the addresses are those in memory, with the program loaded below 4 GB.
 * Every version leaves out a rule with an invalid value, a missing value, or an element the store doesn't support. The top byte of the stamp is ignored.
-* Redirect (`0x0144`) and server reply (`0x0146`) are left out of a store that isn't an Exchange mailbox, and listed for one that is.
+* Redirect (`0x0144`) is left out in a store without Exchange server rules, and listed in one with them.
+* Server reply (`0x0146`) is also refused in a store without Exchange server rules. The sample rule was left out in both kinds of store, because the message it replies with couldn't be opened, which counts as a missing value.
 * **[O97]** Outlook 97 has a dialog for it (2327) in its resources, and never opens it.
 * **[O98]** Outlook 98 has no such dialog and no Run Rules Now.
 
@@ -9763,6 +9764,10 @@ Supports [Outlook bugs §55](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-serv
 Supports [Storage §1](Storage.md#1-the-rules-message), [Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) and [§49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag).
 
 * **Damaged streams.** A stream that was cut short, was empty or had 10 bytes gave `0x800300FD`, and one of random bytes `0x8007000E`, in Outlook 2002 to Microsoft 365. The message's stream was compared after the load in Outlook 2002 to 2010, and was the same.
+* **Where the stream ends.** A stream of three rules, each with two conditions and an action, was cut at eleven points.
+  * Outlook 2002 to 2016 gave the same results as each other. The collection had the whole rules and the damaged one, with the elements that had been read. A stream that ended between the first rule and the end of the second one's name left a second rule with only its event (`0x0190`) and "for each message" (`0x0064`). One that ended at its element count or in its first element left it with no elements.
+  * Outlook 2019 to Microsoft 365 also gave the same results as each other. The collection had only the whole rules.
+  * When only the footer was missing, every version returned the error and had all three rules.
 * **§44.** A first name of 254 characters loaded in every version. With 256 letters or digits, Outlook 2002 and later asked for a block that the emulator refused, and returned `0x8007000E`. With characters that give a size of 17 MB, they got the block and returned `0x800300FD`. No rule was added. Outlook 97, 98 and 2000 loaded all of these.
 * **The texts.** For `0x8007000E` the functions gave string `0x20015` in Outlook 2002 and 2003, `0x20011` in 2007, and `0x2000F` in 2010 and 2013. Import Rules shows string `0x380040` for any other error (read from the code).
 * **§49.** With access violations given to the program's own handlers, none from the function of [§19.2](#192-addresses) down stopped this one in Outlook 2002 to Microsoft 365, so it ended the process. Outlook 2000 ends at `0x3A49709F`. The ordinary paths to the function have no handler of Outlook's own (read from the code). Two were left open: `MSO.DLL` between the menu and the window in Outlook 2002 to 2007, and rules read for an add-in's event handler from Outlook 2019.
@@ -9799,6 +9804,22 @@ After a failed open, `PrepareRecips` succeeded. Outlook 2002 to 2010 left a reci
 * **[O2000] The Delete question** (`0x3A884F53` in `0x3A884EEE`, string `0x180093`) had the whole name, with names of 5, 22, 60 and 255 characters.
 * **[O2000] `0x00E1` with a Before date** was uploaded as earlier than that date at 00:00, and with both dates as a `RES_AND`. With neither, nothing was uploaded (`0x80004005`).
 * **[O2010–365]** The Flag Message dialog (2316) is the same 472 bytes in each. The names of the export file types are string `0x18006B` of `OUTLLIBR.DLL` in Outlook 2010 to 2024, and `0x18006F` in Microsoft 365.
+
+### 22.14 Rules for sent messages
+
+The event's Flags were changed from `0x1` to `0x4` in rules for received messages, and the rules were run in mode 2 ([Running §4.1](Running.md#41-rules-for-sent-messages)). In mode 0 none of these rules ran.
+
+* **[O97]** The rules code ran two rules at a time, one of them setting the importance.
+  * "Move it" and "delete it" called `CopyTo` or `CopyMessages` without the `SetReadFlag` and `DeleteMessages` that follow on a received message.
+  * With "move it" or "delete it" on top, the importance wasn't set. With the importance on top, it was.
+* **[O98]** Outlook 98 was started and its rules were made in the wizard, exported, changed and imported. The message went out and was in Sent Items, with a copy in Projects or Deleted Items. The importance was set only when its rule was on top.
+* **[O2000]** Its functions gave the same results as Outlook 98.
+* **[O97–98] The rule below "move it" on received mail.** Both were started, and Budget mail arrived.
+  * In Outlook 97, a rule below that set the importance or copied the message to another folder had no effect. On top of "move it", each of them worked.
+  * In Outlook 98, with Personal Folders as the default store, the moved message had the importance, whichever rule was on top.
+* **[O2002–365]** Every condition and exception matched the same messages as in a rule for received ones (`tests/test_outlook_conditions.py`), and every action was run (`tests/test_outlook_actions.py`).
+  * "Move it", with "mark as read" after it in the same rule, marked only the message being sent in Outlook 2002. In Outlook 2003 and 2007 the copy was marked too.
+  * In Outlook 2010 and later, "move it" and "delete it" were stopped where Office would have started, as "move a copy to" was.
 
 ## Appendix. Open questions
 

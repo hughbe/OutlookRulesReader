@@ -38,14 +38,16 @@ When a save fails:
 * The rules marked as deleted are already gone from the list in memory.
 * The same save works once the cause is gone.
 
-**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. The rules message stays as it is. Outlook looks for an older version's rules only when there is no rules message.
+**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. The rules message stays as it is, but some rules can be left in memory. Outlook looks for an older version's rules only when there is no rules message.
 
 | Versions | What is left in memory | What the Rules window does (read from the code) |
 |---|---|---|
-| Outlook 2002 | The rules read before the damage | Closes at once, with no message |
-| Outlook 2003 and 2007 | The rules read before the damage | Says "The operation failed." and closes |
-| Outlook 2010–2016 | The rules read before the damage | Not checked |
-| Outlook 2019–2024 and Microsoft 365 | None | Not checked |
+| Outlook 2002 | The whole rules, and the part that was read of the damaged one | Closes at once, with no message |
+| Outlook 2003 and 2007 | As in Outlook 2002 | Says "The operation failed." and closes |
+| Outlook 2010–2016 | As in Outlook 2002 | Not checked |
+| Outlook 2019–2024 and Microsoft 365 | The whole rules only | Not checked |
+
+For example, a stream of three rules that ends inside the second leaves two rules in Outlook 2016 and one in Outlook 2019.
 
 **Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear, Outlook looks for older rules to import. Outlook 2002 keeps that setting once for the profile, and Outlook 2003 and 2007 keep it for each store.
 

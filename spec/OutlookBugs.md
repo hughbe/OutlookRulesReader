@@ -559,9 +559,9 @@ The check reads the box as a floating-point number, while the save reads only th
 
 **Versions.** Outlook 97. Outlook 98 and 2000 don't do this. It can't happen in the same way in Outlook 2002–2024 and Microsoft 365, which can't load a file stamped 970101.
 
-**What happens.** Outlook 97 keeps the version of the rules file it loaded. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). Export Rules then writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
+**What happens.** Outlook 97 keeps the version of the rules file it loaded until it saves the file outside the Rules Wizard window. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). OK in the window saves the file at 970101 again, and Export Rules writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
 
-**Checked.** This was seen by running Outlook 97 with a rules file stamped 970101 holding a document properties condition, exporting, and importing the export in the same run and in a new profile.
+**Checked.** This was seen by running Outlook 97 with a rules file stamped 970101 holding a document properties condition, exporting, and importing the export in the same run and in a new profile. The save that Outlook 97 uses outside the window was run on its own with the same file. It wrote 970102, with the field.
 
 **In Outlook 98.** Started with Outlook 97's own rules file at 970101, which holds a document property with no MatchIfMissing, Outlook 98 loaded the rule. It exported it at 970812, and imported that export with no message.
 

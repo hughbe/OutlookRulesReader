@@ -11,6 +11,7 @@ As in the format specification, a statement about an Outlook version was read fr
 * [2. Processing the rules](#2-processing-the-rules)
 * [3. Condition tests](#3-condition-tests)
 * [4. Actions](#4-actions)
+  * [4.1 Rules for sent messages](#41-rules-for-sent-messages)
 * [5. Errors](#5-errors)
 * [6. Unsafe actions](#6-unsafe-actions)
 
@@ -101,7 +102,7 @@ In Outlook 2010–2016 all six steps were read from the code. In Outlook 2019–
 * It skips a rule whose Enabled is `0`. Any other value counts as enabled.
 * A rule for arriving messages ("apply this rule after the message arrives") runs only on arriving ones, and a rule for sent messages only on sent ones.
 * A rule's conditions are combined with AND, and an exception is its condition inverted.
-* "Delete it" ends the run: the rules after it don't run, and those before it keep their effect.
+* "Delete it" and "move it to the *specified* folder" end the run: the rules after them don't run, and those before them keep their effect. In Outlook 98 and later, "move it" doesn't end the run.
 * The actions' changes to the message are collected and written once, at the end of the run, and only if the message was opened for writing (`PR_ACCESS_LEVEL` = `1`). So two "assign it to the *category*" rules give one write with both categories.
 
 This was seen by running Outlook 97's own rules code on test messages ([Decompilation §3.4](Decompilation.md#34-the-rule-evaluator)). Outlook 97 itself was also run, with rules made in its Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). On a message that arrived in the Inbox, "delete it" moved it to Deleted Items, and "move it to the specified folder" moved it to the folder chosen. A rule for sent messages with "move a copy to the specified folder" copied a message sent from Outlook's own message form to the folder chosen, before Outlook submitted it.
@@ -203,6 +204,17 @@ In Outlook 2002–2024 and Microsoft 365, the actions were run on test messages 
 * "forward it to" and "print it", in every version;
 * "move a copy to" in Outlook 2010 and later, and "permanently delete it" in Outlook 2007 and later;
 * "reply using", "forward it to *people or public group* as an attachment" and "run *a script*", which need a running Outlook, so only failures were run.
+
+### 4.1 Rules for sent messages
+
+The Rules Wizard offers fewer conditions and actions for sent messages, but a rules file can hold any of them. Outlook runs them all as the message is sent. The conditions match the same messages as in a rule for received ones. Two actions work differently, in every version:
+
+| Action | Received message | Message being sent |
+|---|---|---|
+| "move it to the *specified* folder" (`0x012C`) | Moves the message. The rules below still run on it, except in Outlook 97. | Copies the message to the folder. The message is still sent, and no rule below runs. |
+| "delete it" (`0x012D`) | Moves the message to Deleted Items. No rule below runs. | Copies the message to Deleted Items. The message is still sent, and no rule below runs. |
+
+An action after "move it" in the same rule changes the message being sent. In Outlook 2003 and 2007 it changes the copy too, because they make the copy last. In Outlook 2010 and later, the copy is made by the same code as for "move a copy to", which wasn't seen to finish ([Decompilation §22.14](Decompilation.md#2214-rules-for-sent-messages)).
 
 ## 5. Errors
 

@@ -78,7 +78,13 @@ In the samples, MatchIfMissing is `1` only in the first record of the pairs Outl
 * **Outlook 98–2024 and Microsoft 365** never make a pair of their own. The dialog's "Add to List" was run in Outlook 2002 and later, and gave a record with `0` ([Decompilation §22.5](../Decompilation.md#225-pairs-of-document-properties)). Their samples also have only single records with `0`.
 * **Outlook 97's pairs in a later version.** Importing or loading a pair keeps both records as they are ([Rules Wizard §12.3](../RulesWizard.md#123-export-import-and-options)). The dialog shows one entry for each pair. OK writes the pair again, and takes the copy's tag from the entry's place in the list, so the copy can test another property ([Outlook bugs §19](../OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag)).
 
-**Streams older than the field.** Outlook 97 keeps any value it reads. It also keeps the version of a stream too old to have the field. Its own copy stamped 970101 is saved again at 970101, without the field, and Export Rules writes those records without it too. Outlook 97 imports that export in the same run, but refuses it in a new profile, which reads an export as 970102 ([Outlook bugs §23](../OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)). A reader can read such an export as 970101 when it doesn't read as 970102.
+**Streams older than the field.** Outlook 97 keeps any value it reads. A stream stamped 970101 is too old to have the field. After loading one, Outlook 97 does the following:
+
+* **OK in the Rules Wizard window** saves its own copy at 970101 again, without the field.
+* **Export Rules** writes the records without the field.
+* **Every other save** writes its own copy at 970102, with the field set to `0`.
+
+Outlook 97 imports that export in the same run, but refuses it in a new profile, which reads an export as 970102 ([Outlook bugs §23](../OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)). A reader can read such an export as 970101 when it doesn't read as 970102.
 
 ## Office document properties
 
