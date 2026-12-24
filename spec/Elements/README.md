@@ -15,7 +15,9 @@ One page for each element: a condition with its exception, an action, or one of 
 11. **See also:** the sections of the other documents that mention it.
 12. **Evidence:** the sections of the [decompilation notes](../Decompilation.md) behind the page.
 
-Sections 5 to 8 open with a sentence or two that sum up the answer, followed by a table with one row for each version, from Outlook 97 to Microsoft 365. Versions that behave the same share a row, and every version appears exactly once, so a version that hasn't been looked at shows as "Not checked" rather than being left out. The Checked column says how each row is known ([Rules §1.5](../Rules.md#15-conventions)).
+Sections 5 to 8 open with a sentence or two that sum up the answer, followed by a table of the versions from Outlook 97 to Microsoft 365. Details that don't fit in one or two short sentences are under the table.
+
+Every version appears exactly once in the table, so a version that hasn't been looked at shows as "Not checked" rather than being left out. The Checked column says how each row is known ([Rules §1.5](../Rules.md#15-conventions)).
 
 How to fill in a row:
 

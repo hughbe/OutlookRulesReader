@@ -2,7 +2,7 @@
 
 This document lists, version by version, what has been checked about Outlook's rules, and how. It is meant for finding gaps: anything marked "Not checked" hasn't been looked at yet. The words in the Checked column are explained in [Rules §1.5](Rules.md#15-conventions).
 
-The details are in the documents each row links to. This document only says how far each one goes.
+The details are in the documents each row links to. This document only says how far each one goes. In the sections on bugs, a number such as §31 is a section of [Outlook bugs](OutlookBugs.md).
 
 ## Contents
 
@@ -76,7 +76,12 @@ The details are in the documents each row links to. This document only says how 
 
 ## 1. Outlook 97
 
-Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run in two ways: with stand-ins for the parts of Outlook and Windows it calls, and inside Outlook 97 itself on Windows Messaging's own MAPI ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
+Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run in two ways ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)):
+
+* with stand-ins for the parts of Outlook and Windows it calls;
+* inside Outlook 97 itself, on Windows Messaging's own MAPI.
+
+What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 
 ### 1.1 Reading and writing
 
@@ -279,7 +284,14 @@ Outlook 97's rules are in its Rules Wizard add-in, `RULESWIZ.DLL`. It was run in
 
 ## 2. Outlook 98
 
-Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Outlook 98, on the MAPI its setup installs and with an Exchange mailbox, to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). Those rules were run on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Other runs made and changed rules in the other ways the wizard offers, damaged the rules files, stopped the server, converted Inbox Assistant rules and made actions fail ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). Others turned the junk filter on, used the Exchange assistants from Outlook 98's Tools menu, and ran mail at the bounds of a size range ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)). What these runs didn't reach was read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
+Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Outlook 98 itself was run, on the MAPI its setup installs and with an Exchange mailbox:
+
+* **Making rules.** Its Rules Wizard was run to make the Outlook 98 corpus ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)).
+* **Running them.** Those rules were run on mail, in Personal Folders and in the mailbox, and on the Exchange server ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+* **Other ways, and failures.** Other runs made and changed rules in the other ways the wizard offers, damaged the rules files, stopped the server, converted Inbox Assistant rules and made actions fail ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+* **The rest.** Others turned the junk filter on, used the Exchange assistants from Outlook 98's Tools menu, and ran mail at the bounds of a size range ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
+
+What these runs didn't reach was read from Outlook 98's code ([Decompilation §4](Decompilation.md#4-outlook-98)).
 
 ### 2.1 Reading and writing
 
@@ -305,7 +317,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 | The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| The Organize pane's Junk E-mail page, and the colors it gives messages | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The Organize pane's Junk E-mail page, and the colours it gives messages | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
 | Rules made on the Organize pane's Using Folders page | Read the code | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
@@ -389,7 +401,7 @@ Outlook 98's rules are in `OUTLLIB.DLL` 8.5. Its Rules Wizard was run inside Out
 
 ### 2.7 Bugs
 
-Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section says what Outlook 98 did, except [§31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid), which is in the Exchange assistants. These are the ones Outlook 98 has, with §18 only when it imports a file whose count of rules is one too many:
+Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid), which is in the Exchange assistants. Each bug's section says what Outlook 98 did. These are the ones it has. It has §18 only when it imports a file whose count of rules is one too many.
 
 | Bug | Checked |
 |---|---|
@@ -420,7 +432,11 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, and its section 
 
 ## 3. Outlook 2000
 
-Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English build was run inside Outlook 2000, with Corporate or Workgroup mail support and an Exchange mailbox, to make the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). Its rules were run on mail that arrived, on mail it sent and on the Exchange server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Its functions that run rules and upload them were also called by themselves, for what the wizard doesn't offer ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
+Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with Corporate or Workgroup mail support and an Exchange mailbox:
+
+* **Making rules.** Its Rules Wizard was run inside Outlook 2000 to make the Outlook 2000 corpus ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)).
+* **Running them.** Its rules were run on mail that arrived, on mail it sent and on the Exchange server ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
+* **What the wizard doesn't offer.** Its functions that run rules and upload them were also called by themselves for this ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
 
 ### 3.1 Reading and writing
 
@@ -493,7 +509,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The Rules Wizard of the English b
 
 ### 3.6 Bugs
 
-Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its own load and save functions, or in its code. Their sections say what it does. §31 is about the Exchange assistants. These are the ones Outlook 2000 has.
+Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its own load and save functions, or in its code. Their sections say what it does. §31 is about the Exchange assistants, not Outlook 2000. These are the ones Outlook 2000 has.
 
 | Bug | Checked |
 |---|---|
@@ -526,7 +542,15 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 
 ## 4. Outlook 2002
 
-Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)). Its functions that load and save rules were run on their own, on this library's samples. Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: it asks for a product key on its first start and ends without one ([Decompilation §6](Decompilation.md#6-outlook-2002)).
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 4.1 Reading and writing
 
@@ -566,7 +590,7 @@ Outlook 2002's rules are in `OUTLLIB.DLL` 10.0. Outlook itself hasn't been run: 
 
 ### 4.4 Bugs
 
-The earlier versions' bugs except §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs except §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -598,7 +622,15 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 
 ## 5. Outlook 2003
 
-Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)). Its functions that load and save rules were run on their own, on this library's samples. Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: its code asks for a product key on its first start and ends Outlook without one, as Outlook 2002's does ([Decompilation §7](Decompilation.md#7-outlook-2003)).
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 5.1 Reading and writing
 
@@ -632,7 +664,7 @@ Outlook 2003's rules are in `OUTLLIB.DLL` 11.0. Outlook itself hasn't been run: 
 
 ### 5.3 Bugs
 
-The earlier versions' bugs except §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. It has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs except §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -660,7 +692,15 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 
 ## 6. Outlook 2007
 
-Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2007's rules are in `OUTLOOK.EXE` 12.0. Outlook itself hasn't been run.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 6.1 Reading and writing
 
@@ -719,7 +759,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 7. Outlook 2010
 
-Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once and stopped before it opened any mail, because its licence service wasn't on the emulated machine ([Decompilation §9](Decompilation.md#9-outlook-2010)). No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 7.1 Reading and writing
 
@@ -749,7 +797,7 @@ Outlook 2010's rules are in `OUTLOOK.EXE` 14.0. Outlook itself was started once 
 
 ### 7.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. Part of §32 wasn't settled. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. Part of §32 wasn't settled. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -774,7 +822,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 8. Outlook 2013
 
-Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once and stopped before it opened any mail, because Office's licence service wasn't on the emulated machine ([Decompilation §10](Decompilation.md#10-outlook-2013)). No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 8.1 Reading and writing
 
@@ -803,7 +859,7 @@ Outlook 2013's rules are in `OUTLOOK.EXE` 15.0. Outlook itself was started once 
 
 ### 8.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -827,7 +883,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 9. Outlook 2016
 
-Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
+Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0.4266.1001, 64-bit) was studied. No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code. A later update, 16.0.5149.1000, was read only where [Decompilation §11.7](Decompilation.md#117-the-2021-update) says so.
 
 ### 9.1 Reading and writing
 
@@ -856,7 +920,7 @@ Outlook 2016's rules are in `OUTLOOK.EXE` 16.0, of which the first release (16.0
 
 ### 9.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -880,7 +944,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 10. Outlook 2019
 
-Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20320 (October 2019, 64-bit) was studied. No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 10.1 Reading and writing
 
@@ -909,7 +981,7 @@ Outlook 2019's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.12026.20
 
 ### 10.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -932,7 +1004,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 11. Outlook 2021
 
-Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21048 (Office LTSC 2021, 64-bit) was studied. No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 11.1 Reading and writing
 
@@ -961,7 +1041,7 @@ Outlook 2021's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.14334.21
 
 ### 11.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -984,7 +1064,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 12. Outlook 2024
 
-Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21222 (Office LTSC 2024, 64-bit) was studied. No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 12.1 Reading and writing
 
@@ -1013,7 +1101,7 @@ Outlook 2024's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.17932.21
 
 ### 12.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1035,7 +1123,15 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 13. Microsoft 365
 
-Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it. Its functions that load and save rules were run on their own, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions)). Its functions that run rules were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Its functions that write server rules and read them back were run on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)). "Ran it" below means those functions, and everything else was read from the code.
+Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.20142 (Current Channel, 64-bit) was studied. No rule was made or run in it.
+
+These of its functions were run on their own:
+
+* those that load and save rules, on this library's samples ([Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions));
+* those that run rules, on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365));
+* those that write server rules and read them back, on a model of the server's rules table ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+"Ran it" below means those functions, and everything else was read from the code.
 
 ### 13.1 Reading and writing
 
@@ -1065,7 +1161,7 @@ Microsoft 365's rules are in `OUTLOOK.EXE` 16.0, of which the build 16.0.20625.2
 
 ### 13.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. These are the ones it has, §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1087,7 +1183,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 ## 14. Elements and parameters
 
-Each element and parameter page has a table for each version in each of its main sections. These tables list, for each page, the versions marked "Not checked" in each section, so the gaps can be seen at a glance. A dash means every version in that section has been checked, or doesn't have the feature.
+Each element and parameter page has a table for each version in each of its main sections. These tables list, for each page, the versions marked "Not checked" in each section, so the gaps can be seen at a glance. A dash means every version in that section has been checked, or doesn't have the feature. An empty cell means the page has no such section.
 
 | Page | Running | On the Exchange server | In the Rules Wizard | Importing from Outlook Express |
 |---|---|---|---|---|

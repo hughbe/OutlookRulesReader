@@ -2,6 +2,12 @@
 
 This document describes where Outlook keeps its own copy of the rules, how it finds and migrates it, and the rules Outlook creates, keeps or deletes by itself. It is a companion to the [file format specification](Rules.md), which defines the stream stored in the rules message.
 
+| Versions | Where the rules are | Section |
+|---|---|---|
+| Outlook 97 | A file in the Windows directory, `<Windows directory>\<profile name>.RWZ` | [§3](#3-outlook-97s-rules-file) |
+| Outlook 98–2000 | A file in the user's application data folder, `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` | [§4](#4-outlook-98s-rules-file), [§5](#5-outlook-2000s-rules-file) |
+| Outlook 2002–Microsoft 365 | A hidden message in each store | [§1](#1-the-rules-message) |
+
 Unless a section says otherwise, a statement about an Outlook version was read from that version's code. The addresses are in [Decompilation notes](Decompilation.md). Much of what §1 and §2.2 say about Outlook 2002, 2003, 2007 and 2010 was also seen by running those versions' own functions on a Personal Folders file, without starting Outlook. [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) lists what was run.
 
 ## Contents
@@ -13,8 +19,21 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [2.2 The "Clear categories on mail" rule](#22-the-clear-categories-on-mail-rule)
   * [2.3 Outlook 98's junk filter](#23-outlook-98s-junk-filter)
 * [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
+  * [3.1 The file name](#31-the-file-name)
+  * [3.2 Reading](#32-reading)
+  * [3.3 The profile section](#33-the-profile-section)
+  * [3.4 Saving](#34-saving)
+  * [3.5 A file it can't read](#35-a-file-it-cant-read)
 * [4. Outlook 98's rules file](#4-outlook-98s-rules-file)
+  * [4.1 The file and its name](#41-the-file-and-its-name)
+  * [4.2 The layout](#42-the-layout)
+  * [4.3 The `#NET FOLDERS#` rule](#43-the-net-folders-rule)
+  * [4.4 Saving](#44-saving)
+  * [4.5 Missing and damaged files](#45-missing-and-damaged-files)
+  * [4.6 Saves that fail](#46-saves-that-fail)
 * [5. Outlook 2000's rules file](#5-outlook-2000s-rules-file)
+  * [5.1 Missing and damaged files](#51-missing-and-damaged-files)
+  * [5.2 Saves that fail](#52-saves-that-fail)
 
 ## 1. The rules message
 
@@ -29,7 +48,11 @@ A rules message without `PR_RW_RULES_STREAM` counts as no rules message. Outlook
 
 **Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved: loading the rules of a store that has none doesn't create it.
 
-**Saving** (Outlook 2002). Outlook updates the Exchange server first, then drops the rules marked as deleted and writes the stream. An error at any step ends the save. So when the update fails, the message isn't written. When the stream or the message can't be written, the server already has the new rules ([Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept)).
+**Saving** (Outlook 2002). An error at any of these steps ends the save ([Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept)):
+
+1. Outlook updates the Exchange server. When this fails, the message isn't written.
+2. It drops the rules marked as deleted.
+3. It writes the stream. When the stream or the message can't be written, the server already has the new rules.
 
 When a save fails:
 
@@ -38,7 +61,9 @@ When a save fails:
 * The rules marked as deleted are already gone from the list in memory.
 * The same save works once the cause is gone.
 
-**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. Some rules can be left in memory. In Outlook 2002 to 2010 the rules message was compared afterwards, and nothing in it had changed. Outlook looks for an older version's rules only when there is no rules message.
+**Rules that can't be read.** Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. Some rules can be left in memory. Each version from Outlook 2002 to Microsoft 365 was given four damaged streams.
+
+Outlook then doesn't look for an older version's rules, because it does so only when there is no rules message. In Outlook 2002 to 2010 the rules message was compared afterwards, and nothing in it had changed.
 
 | Versions | What is left in memory | What the Rules window does (read from the code) |
 |---|---|---|
@@ -69,7 +94,11 @@ In some cases the migration is tried again, or isn't done:
 * Once the store has a rules message, or the setting is `1`, the old file isn't read.
 * In Outlook 2002 the second step finds nothing, because its profile provider refuses to open a stream on the profile section.
 
-Outlook 2010–2024 and Microsoft 365 no longer migrate older rules (read from the code, and seen in Outlook 2010). When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream. Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 2013–2024 and Microsoft 365 don't contain the `.RWZ` file name at all. Outlook 2019 and later can load the `ClientRules` message instead ([§1.1](#11-the-clientrules-message)).
+**Outlook 2010–2024 and Microsoft 365 no longer migrate older rules** (read from the code, and seen in Outlook 2010). When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream.
+
+* Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+* Outlook 2013–2024 and Microsoft 365 don't contain the `.RWZ` file name at all.
+* Outlook 2019 and later can load the `ClientRules` message instead ([§1.1](#11-the-clientrules-message)).
 
 How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](Running.md#11-cached-exchange-mode).
 
@@ -77,48 +106,62 @@ How Outlook runs rules in Cached Exchange Mode is described in [Running §1.1](R
 
 Outlook 2019–2024 and Microsoft 365 can keep a second hidden message next to the rules message. Its class is `IPM.RuleOrganizer.ClientRules`, its subject is also `Outlook Rules Organizer`, and it holds a rules stream in the same format.
 
-Outlook uses it only when two Office feature flags are on. Outlook 2019's `OLMAPI32.DLL` defines them as:
+Outlook uses it only when two Office feature flags are on:
 
-* `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short), which is on by default;
-* `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`), which is off by default.
+* `Microsoft.Office.Outlook.RulesWizard.BatchedUpdate` (`RulesWizard.BatchedUpdate` for short);
+* `Microsoft.Office.Outlook.RulesWizard.ReliableUpdate` (`RulesWizard.ReliableUpdate`).
 
-Office's settings can change either.
+| Versions | The two flags | The `ClientRules` message |
+|---|---|---|
+| Outlook 2019 | `RulesWizard.BatchedUpdate` is on by default, and `RulesWizard.ReliableUpdate` is off | Not used by default |
+| Outlook 2021 | Both are on by default | Used by default |
+| Outlook 2024 | Always on. `OLMAPI32.DLL` no longer has their names, and always answers that they are on | Always used |
+| Microsoft 365 (November 2026) | Always on. Its build numbers the two features differently, and gives the same answer ([Decompilation §15.2](Decompilation.md#152-the-clientrules-message)) | Always used |
 
-* In Outlook 2019 and 2021 those settings are feature gates of Office's experimentation framework, looked up by the flag's name.
+With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, but writes them in one batch ([Server rules §2.5](ServerRules.md#25-writing-the-rules-in-one-batch)). With both flags off, it works as Outlook 2016 does.
+
+**Changing the flags in Outlook 2019 and 2021.** Office's settings can change either flag. Those settings are feature gates of Office's experimentation framework, looked up by the flag's name.
+
 * The framework keeps its data in the registry under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Common` (for example `FeatureFlightMapping` and `ExperimentEcs`), and fills it from configuration that Office downloads from Microsoft ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)).
-* In Outlook 2019, until Office has set the framework up, every lookup returns the flag's default. No file in Office 2019 links to the step that sets it up, so **[Inferred]** Outlook 2019 gets the defaults unless something finds that step at run time; the code alone can't settle which.
+* In Outlook 2019, until Office has set the framework up, every lookup returns the flag's default.
+* No file in Office 2019 links to the step that sets the framework up. So **[Inferred]** Outlook 2019 gets the defaults unless something finds that step at run time; the code alone can't settle which.
 * Which of the framework's data stores decides the two flags wasn't traced either ([Decompilation §12.2](Decompilation.md#122-the-clientrules-message)).
-
-With the defaults, Outlook 2019 sends the same rules to the server as Outlook 2016, but writes them in one batch ([Server rules §2.5](ServerRules.md#25-writing-the-rules-in-one-batch)). It doesn't use the `ClientRules` message. With both flags off, it works as Outlook 2016 does.
-
-* **In Outlook 2021 both flags are on by default** (Office's settings can still turn them off). So by default Outlook 2021 works as described below, and keeps its rules in the `ClientRules` message too.
-* **In Outlook 2024 they are always on.** Its `OLMAPI32.DLL` no longer has their names, and always answers that they are on.
-* **In Microsoft 365** (November 2026) they are always on too. Its build numbers the two features differently, and gives the same answer ([Decompilation §15.2](Decompilation.md#152-the-clientrules-message)).
 
 With both flags on:
 
-* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold: rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. Unlike before, disabled rules go to the server too.
+* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold. These are the rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. Unlike before, disabled rules go to the server too.
 * **Saving.** Outlook also writes all its rules to the `ClientRules` message, exactly as it writes them to the rules message ([Rules §9.2](Rules.md#92-a-rules-own-version)). When a disabled rule has gone to the server, it deletes the `IPM.RuleOrganizer` message instead of saving it.
-* **Loading.** If the store has no `IPM.RuleOrganizer` message, Outlook loads the `ClientRules` message. When it takes the server's rules after a conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), it first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds, and then adds the server's rules. When the local rules win but there are none, it loads the `ClientRules` message.
+* **Loading.** Outlook loads the `ClientRules` message if the store has no `IPM.RuleOrganizer` message, and when the local rules win a conflict but there are none.
+* **Taking the server's rules after a conflict** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds. It then adds the server's rules.
 
 **[Inferred]** So with these features on, the server's rules table becomes the main copy of every rule on received messages, and the `ClientRules` message keeps the rest.
 
 ## 2. Rules Outlook creates itself
 
-Outlook creates some rules by itself: junk-mail rules (Outlook 98, 2000 and 2002), a Download Options rule (Outlook 2000 and 2002), a Net Folders rule (Outlook 98 and 2000) and a "Clear categories on mail" rule (Outlook 2007 and 2010). It marks most of them with bits of the rule's Flags field; [Rules §5.2](Rules.md#52-rule-flags) lists the flags and the elements each rule has.
+Outlook creates some rules by itself:
+
+| Rules | Versions |
+|---|---|
+| Junk-mail rules | Outlook 98–2002 |
+| A Download Options rule | Outlook 2000–2002 |
+| A Net Folders rule | Outlook 98–2000 |
+| A "Clear categories on mail" rule | Outlook 2007–2010 |
+
+It marks most of them with bits of the rule's Flags field. [Rules §5.2](Rules.md#52-rule-flags) lists the flags and the elements each rule has.
 
 ### 2.1 By version
 
 * **Outlook 98** makes up to three junk-mail rules when the user turns on its junk filter, and finds them again by their flags. These rules are saved in the file. The filter itself is a hidden rule in memory, which isn't saved ([§2.3](#23-outlook-98s-junk-filter)).
-  * Outlook 98's and 2000's Net Folders feature adds a hidden rule named `#NET FOLDERS#`, with the Net Folders condition `0x00E7` and action `0x0141`, which have no text. Outlook finds the rule again by its name ([Rules §7.3](Rules.md#73-conditions)).
-  * When it was run, Outlook 98 put this rule, turned off, first in its own copy of the rules, unless the copy was saved with "Update Exchange server" set to Manually. It left the rule out of its exports ([§4](#4-outlook-98s-rules-file)).
+* **Outlook 98 and 2000** have a feature named Net Folders, which adds a hidden rule named `#NET FOLDERS#` ([§4.3](#43-the-net-folders-rule)). The rule has the Net Folders condition `0x00E7` and action `0x0141`, which have no text. Outlook finds it again by its name ([Rules §7.3](Rules.md#73-conditions)).
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags.
-* **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter.
-  * Every time it saves the rules, it first deletes each rule with Flags `0x08`, `0x10` or `0x20`, and each rule containing condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
-  * It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
-* **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It also creates one new rule of its own, which it finds by its elements rather than by a flag ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)). It doesn't delete rules by name when it saves.
-* **Outlook 2010** deletes the same junk-mail rules and keeps the Download Options rule. When it saves, it also deletes every rule named `#NET FOLDERS#`.
-* **Outlook 2013–2024 and Microsoft 365** do the same as Outlook 2010.
+* **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter. Every save first deletes the older junk-mail rules (next list). It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
+* **Outlook 2007** deletes the same junk-mail rules on every save and keeps the Download Options rule, writing its elements at 1200000. It doesn't delete rules by name. It also creates the "Clear categories on mail" rule, which it finds by its elements rather than by a flag ([§2.2](#22-the-clear-categories-on-mail-rule)).
+* **Outlook 2010–2024 and Microsoft 365** delete the same junk-mail rules and keep the Download Options rule. When they save, they also delete every rule named `#NET FOLDERS#`.
+
+The junk-mail rules that Outlook 2003 and later delete are:
+
+* each rule with Flags `0x08`, `0x10` or `0x20`;
+* each rule with condition `0x00E9` ("from senders on my *Exception List*"), `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") or `0x00EC` ("containing adult content or from *Adult Content Senders*").
 
 ### 2.2 The "Clear categories on mail" rule
 
@@ -126,13 +169,20 @@ Outlook 2007 and 2010 create this rule once, and record that they have done so i
 
 **Outlook 2007** checks the bit and the registry value `AcceptCategories` after loading the rules:
 
-* If `AcceptCategories` is `0` (the default) and the bit is clear, Outlook adds a rule named "Clear categories on mail (recommended)" with "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000. The rule becomes the first in the list. Outlook then sets the bit and saves the rules at once, which makes the rules message when there is none. It doesn't add the rule in these cases:
-  * WriterVersion is below 1000000. This is so for rules that Outlook 2007 has just taken over from an older version's file ([§1](#1-the-rules-message)).
-  * A rule with exactly those elements already exists.
-  * The store's 8-byte server version property (`0x66570014`) has a top word of `8` or more. The top word is Exchange's major version, and `8` is Exchange 2007.
-* It sets the bit in those cases too, so the rule isn't added later.
-* If the bit is already set, Outlook only raises an existing rule of that shape to VersionStamp 1200000.
-* If `AcceptCategories` is non-zero and the bit is set, Outlook deletes the rule, clears the bit and saves the rules. If the bit is clear, it changes nothing.
+| `AcceptCategories` | The bit | What Outlook 2007 does |
+|---|---|---|
+| `0` (the default) | Clear | Adds the rule, sets the bit and saves the rules at once, which makes the rules message when there is none |
+| `0` | Set | Only raises an existing rule of that shape to VersionStamp 1200000 |
+| Not `0` | Set | Deletes the rule, clears the bit and saves the rules |
+| Not `0` | Clear | Changes nothing |
+
+The rule it adds is named "Clear categories on mail (recommended)". It has "assigned to any category" (`0x00F6`) and "clear message's categories" (`0x0152`), and VersionStamp 1200000, and becomes the first in the list.
+
+In these cases Outlook doesn't add the rule, but still sets the bit, so the rule isn't added later:
+
+* WriterVersion is below 1000000. This is so for rules that Outlook 2007 has just taken over from an older version's file ([§1](#1-the-rules-message)).
+* A rule with exactly those elements already exists.
+* The store's 8-byte server version property (`0x66570014`) has a top word of `8` or more. The top word is Exchange's major version, and `8` is Exchange 2007.
 
 `AcceptCategories` is a DWORD under `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Preferences` (`14.0` in Outlook 2010).
 
@@ -148,7 +198,9 @@ Outlook 98 can look for junk e-mail and adult content in the mail that arrives, 
 
 This section describes what Outlook 98 did when it was run ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says that something was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown. Outlook was given the commands that the page's links send, and the page itself was read from the CD.
 
-**The rules it makes.** Turning the feature on adds these rules to Outlook's own, turned on, with the Flags of [Rules §5.2](Rules.md#52-rule-flags):
+#### The rules it makes
+
+Turning the feature on adds these rules to Outlook's own, turned on, with the Flags of [Rules §5.2](Rules.md#52-rule-flags):
 
 | Rule | Flags | Elements | Made when |
 |---|---|---|---|
@@ -156,25 +208,34 @@ This section describes what Outlook 98 did when it was run ([Decompilation §4.8
 | Junk E-mail Rule | `0x08` | [`0x00EB`](Elements/0x00EB.md) ("suspected to be junk e-mail or from *Junk Senders*"), [`0x012C`](Elements/0x012C.md) ("move it to the *specified* folder") | Junk messages are turned on with "move" |
 | Adult Content Rule | `0x10` | [`0x00EC`](Elements/0x00EC.md) ("containing adult content or from *Adult Content Senders*"), [`0x012C`](Elements/0x012C.md) | Adult Content messages are turned on with "move" |
 
-* The newest "move" rule is first and Exception List is last.
-* Exports hold the three rules with the same Flags, and importing such a file keeps them.
-* "move" offers Deleted Items, a "Junk E-mail" folder or another folder. When there is no "Junk E-mail" folder, Outlook opens Create New Folder, then asks "Would you like a shortcut to this folder added to your Outlook Bar?". Cancelling Create New Folder leaves the feature off, and Exception List in the list, turned off.
+* **Order.** The newest "move" rule is first and Exception List is last.
+* **Finding them again.** Outlook finds the rules by their Flags, so a renamed rule was still turned off with the feature. A deleted rule is made again.
+* **Exports** hold the three rules with the same Flags, and importing such a file keeps them.
+* **Uploads.** With an Exchange mailbox, the rules are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` (`0x66780003`) is `0`, and the Flags are in the copy of the rule in the provider data.
+
+**Turning a kind off** keeps its rule with Enabled `0`. When both are off, Exception List is off too. Turning a kind on again turns the same rule on, and asks for no folder. Changing from "move" to "color" turns the kind's rule off.
+
+**The folder.** "move" offers Deleted Items, a "Junk E-mail" folder or another folder. When there is no "Junk E-mail" folder, Outlook opens Create New Folder:
+
+* It then asks "Would you like a shortcut to this folder added to your Outlook Bar?".
+* Cancelling Create New Folder leaves the feature off, and Exception List in the list, turned off.
 * When the user gave the new folder another name ("Spam"), Outlook's file still called it "Junk E-mail", with the right entry ID. An export made later had the name "Spam".
-* Turning a kind off keeps its rule with Enabled `0`. When both are off, Exception List is off too. Turning a kind on again turns the same rule on, and asks for no folder. Changing from "move" to "color" turns the kind's rule off.
-* Outlook finds the rules by their Flags: a renamed rule was still turned off with the feature. A deleted rule is made again.
-* With an Exchange mailbox, they are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` (`0x66780003`) is `0`, and the Flags are in the copy of the rule in the provider data.
 
 What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules).
 
-**The Junk E-mail page** (read from the page and the code). It has one sentence for each kind, with a Turn on button that becomes Turn off:
+#### The Junk E-mail page
+
+This was read from the page and the code. The page has one sentence for each kind, with a Turn on button that becomes Turn off:
 
 * "Automatically *color* **Junk** messages *Gray*", and "Automatically *color* **Adult Content** messages *Maroon*". These are the values the page starts with.
 * The first list has "move" and "color". With "move", the sentence ends in a list of folders: "Junk E-Mail", "Deleted Items" and "Other Folder...". "Junk E-Mail" is the value it starts with.
-* The colors are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text color. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
+* The colours are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text colour. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
 * When a kind is on, the page says "New **Junk** messages will appear *Gray*." or "New **Junk** messages will be moved to *'Junk E-Mail'*."
 * "For more options click here" leads to the links "Edit Junk Senders", "Edit Adult Content Senders" and "Outlook Web Site".
 
-**What "color" does** (read from the code). Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen color. It isn't one of the user's rules, and the rules file doesn't hold it. The two are:
+#### What "color" does
+
+This was read from the code. Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen colour. It isn't one of the user's rules, and the rules file doesn't hold it. The two are:
 
 | Name | Condition |
 |---|---|
@@ -183,33 +244,52 @@ What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWi
 
 "Junk E-mail Type" is the field for the junk-mail property (`0x10830003`), which the filter sets.
 
-**What it marks.** The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
+#### What it marks
+
+The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
 
 * It looks for both kinds, whichever of the two is turned on. With only Junk messages turned on, a message marked `2` stays where it is.
 * A message that has both kinds of word is marked `1`.
-* Words are compared without regard to case. A word that the list has for the body isn't found in the subject. Some tests of the subject need two words, and a subject with one of them isn't marked.
+* Words are compared without regard to case. A word that the list has for the body isn't found in the subject.
+* Some tests of the subject need two words, and a subject with one of them isn't marked.
 * A sender's address that starts with eight digits is marked `1`, and one that starts with seven isn't.
 * A message that arrives with the property already set keeps its value, unless the filter finds something in it.
 
-**The lists of senders** are text files in the folder that holds Outlook's rules file ([§4](#4-outlook-98s-rules-file)): `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`.
+#### The lists of senders
+
+The lists are text files in the folder that holds Outlook's rules file ([§4](#4-outlook-98s-rules-file)): `Junk Senders.txt`, `Adult Content Senders.txt` and `Exception List.txt`.
 
 * They have one entry on each line, in 8-bit characters, and Outlook ends each line with CRLF. It also reads a file whose lines end with LF, that has empty lines, or whose last line has no end.
 * An entry matches every sender's address that contains it, in capitals or small letters. So an entry can be an address, a domain, or any part of one.
-* The filter tests Exception List first, and marks nothing from a sender it matches. Next come Junk Senders and the words for junk e-mail, which give `1`, and then Adult Content Senders and the words for adult content, which give `2`.
-* It reads `Exception List.txt` even when the rule Exception List is turned off.
-* The user edits them in the dialogs "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List", which the Organize page opens. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one too. OK writes the file and Cancel doesn't. The rules hold only the list's name.
-* Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list", which add the selected message's sender. Before the feature has been turned on, both say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
+* The rules hold only the list's name.
 
-**When it runs.** Outlook runs the filter on new mail in these two cases:
+The filter tests the lists in this order:
+
+1. Exception List. The filter marks nothing from a sender this list matches. It reads `Exception List.txt` even when the rule named Exception List is turned off.
+2. Junk Senders and the words for junk e-mail, which give `1`.
+3. Adult Content Senders and the words for adult content, which give `2`.
+
+The user has two ways to change the lists:
+
+* **The dialogs** "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List", which the Organize page opens. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one too. OK writes the file and Cancel doesn't.
+* **The menu.** Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list", which add the selected message's sender.
+
+Before the feature has been turned on, both menu commands say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
+
+#### When it runs
+
+Outlook runs the filter on new mail in these two cases:
 
 * The feature is on, and Outlook has at least one rule. That rule can be any rule, or one that is turned off. When Exception List was the only rule and was deleted, the filter stopped, though the feature was still on.
 * The feature has never been turned on, but a rule that is turned on has the condition `0x00EB` or `0x00EC`. The code does the same for `0x00E9`. A rule that is turned off, or a client-only rule without these conditions, doesn't start it.
 
-The feature's switch is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Once the feature has been turned on, the value `FiddledWithJunkEmail` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` is `1`.
+**The feature's switch** is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Once the feature has been turned on, the value `FiddledWithJunkEmail` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` is `1`.
 
 **Disabling it.** With the DWORD value `Disable` set to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\JunkEmail`, the filter never runs, and the Rules Wizard doesn't offer `0x00EB` and `0x00EC`. A rule that has one of them still matches a message that arrives with the property set. The commands on the Actions menu stay.
 
-**The filter itself.** What follows was read from the code. Outlook 98 keeps the filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform *a custom action*" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
+#### The filter itself
+
+What follows was read from the code. Outlook 98 keeps the filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform *a custom action*" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
 
 `OUTLAS.DLL` is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns its built-in keyword lists, one for junk and one for adult content, into MAPI restrictions:
 
@@ -218,43 +298,59 @@ The feature's switch is a true or false property (`0x0371000B`) in the profile s
 
 The file `filters.txt` on the CD describes the same lists in prose.
 
-**Outlook 2000 and 2002** build the same hidden rule and run it before the user's rules. Each version's filter was run by itself (Outlook 2000: [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook); Outlook 2002: [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). These things are different from Outlook 98:
+#### The filter in Outlook 2000 and 2002
+
+Outlook 2000 and 2002 build the same hidden rule and run it before the user's rules. Each version's filter was run by itself (Outlook 2000: [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook); Outlook 2002: [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). These things are different from Outlook 98:
 
 * The DLL is `OUTLAS9.DLL` in Outlook 2000 and `OUTLAS.DLL` in Outlook 2002.
 * The keyword lists are strings in `OUTLLIBR.DLL`. They have 97 entries where Outlook 98's have 98: `BODY:Dear friend` is gone. Outlook 2002's entries are the same as Outlook 2000's.
 * Outlook 2000 reads `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\9.0\Outlook\JunkEmail`, and Outlook 2002 under `...\Office\10.0\Outlook\JunkEmail`.
 
-What Outlook 2000's filter does differently from Outlook 98's, on the same kinds of message:
+The three filters mark these messages differently:
 
-* It tests both lists of senders before any words. So a sender in Adult Content Senders whose message has junk words is marked `2`, where Outlook 98 marks it `1`. A sender in Junk Senders whose message has adult words is marked `1`, as in Outlook 98.
-* A message with no sender's address, or an empty one, is marked `1` whatever it says.
-* A sender's address that starts with eight or nine digits isn't marked for that.
+| Message | Outlook 98 | Outlook 2000 | Outlook 2002 |
+|---|---|---|---|
+| Its sender is in Adult Content Senders and it has junk words | `1` | `2` | `2` |
+| It has no sender's address | Not marked for that | `1`, whatever it says | Not marked for that |
+| Its sender's address is empty | Not marked for that | `1`, whatever it says | `1` |
+| Its sender's address starts with eight or nine digits | `1` | Not marked for that | Not marked for that |
 
-Outlook 2002's filter marks messages as Outlook 2000's does, with one difference. A message with no sender's address isn't marked for that, as in Outlook 98. One with an empty address is marked `1`. Each of the 58 entries of its keyword list that were tried alone, 36 for junk and 22 for adult content, gave its mark.
+The first row differs because Outlook 2000 tests both lists of senders before any words. A sender in Junk Senders whose message has adult words is marked `1` in every version. Each of the 58 entries of Outlook 2002's keyword list that were tried alone, 36 for junk and 22 for adult content, gave its mark.
 
-Outlook 2000's filter runs in the same cases as Outlook 98's. When Outlook 2002 runs its rules on a message, it filters the message first in these cases:
+**When it runs.** Outlook 2000's filter runs in the same cases as Outlook 98's. When Outlook 2002 runs its rules on a message, it filters the message first in these cases:
 
 * The feature is on. This is so even when there are no rules, or none is turned on.
 * The feature is off, but a rule that is turned on has the condition `0x00E9`, `0x00EA` (the older form of `0x00EB`), `0x00EB` or `0x00EC`.
 
 Outlook 2002 runs its rules on new mail only when a rule for received messages is turned on (read from the code). So without such a rule, it doesn't filter new mail.
 
-The rest is the same in both as in Outlook 98: the marks, the test of Exception List first, matching part of an address in capitals or small letters, what happens to a property that is already set, and the names of the files with the lists of senders.
+**What is the same.** The rest is the same in both as in Outlook 98: the marks, the test of Exception List first, matching part of an address in capitals or small letters, what happens to a property that is already set, and the names of the files with the lists of senders.
 
 ## 3. Outlook 97's rules file
 
 Outlook 97 keeps its rules in a file in the **Windows directory**, named after the profile: `<Windows directory>\<profile name>.RWZ`, for example `C:\WINDOWS\Outlook.RWZ` for the profile `Outlook`. The file holds Outlook 97's own copy, a G1 stream at version 970102 ([Rules §3.1](Rules.md#31-generations)). What follows was seen by running Outlook 97's Rules Wizard ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-**The file name.** Outlook 97 makes the profile name a safe file name first, in two steps:
+### 3.1 The file name
 
-1. If the name is a device name (`CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` or `NUL`, alone or followed by `:` or `::`), it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`. The test is case-sensitive: `nul` is kept as it is.
+Outlook 97 makes the profile name a safe file name first, in two steps:
+
+1. If the name is a device name, it replaces the name's last character with `_`. So `CON` gives `CO_.RWZ` and `LPT1:` gives `LPT1_.RWZ`.
 2. It replaces each `.`, `,`, `:`, `"`, `*`, `?`, `/`, `\`, `<`, `>` and `|` with a space. So the profile `Mr. Smith, Jr.` gives `Mr  Smith  Jr .RWZ`.
 
-On a double-byte code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte, but it can replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
+The device names are `CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` and `NUL`, alone or followed by `:` or `::`. The test is case-sensitive: `nul` is kept as it is.
 
-MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`, with "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too. So on Japanese Windows a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused). Kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
+**Double-byte code pages.** On a code page such as 932 (Japanese), the second step means to skip each lead byte's trail byte. It can still replace a trail byte that has the value of one of these characters ([Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name)). For the profile 漾烟 (`E0 40 E0 7C`), Outlook 97 created `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`.
 
-**Reading.** Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read. Only if it can't open or read the file does Outlook 97 read the rules from the profile instead, from the rules property (`0x60030102`) of the Rules Wizard's profile section. Outlook 97 never writes that property (see Saving, below), so it has no rules when it can't open or read the file, and shows no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)):
+**Names MAPI refuses.** MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `=`, `[`, `\`, `]` and `0x7F`–`0xA0`. It says "The profile name contains characters that are not valid. Type a valid profile name." It tests byte by byte, on code page 932 too, so on Japanese Windows:
+
+* a profile name can't hold hiragana, katakana or the kanji whose lead byte is `0x88`–`0x9F` (山田, 日本 and 予定表 were refused);
+* kanji whose lead byte is `0xE0`–`0xFC`, and half-width katakana, are accepted (漾烟 and ｱｲｳ were).
+
+### 3.2 Reading
+
+Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read.
+
+When it can't open or read the file, Outlook 97 has no rules, and shows no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)). It then tries the rules property (`0x60030102`) of the Rules Wizard's profile section instead, but Outlook 97 never writes that property ([§3.4](#34-saving)).
 
 * A file another program has open for writing can't be opened, even when that program lets others write it too.
 * A file part of which another program has locked can be opened but not read.
@@ -262,46 +358,74 @@ MAPI itself refuses a profile name with any of the bytes `0x01`–`0x1F`, `;`, `
 
 Outlook 97 then goes on as if the profile had no rules, and the Rules Wizard window shows none. When Outlook's rules were uploaded to an Exchange server, the window asks about the conflict when it opens ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)):
 
-* Choosing Client, and then Yes to "There are no rules in your current selection. Do you wish to proceed?", keeps no rules and takes Outlook's rules off the server. If the other program has closed the file by the time the window next saves, the save replaces the file with the rules made since, and every older rule is gone.
+* Choosing Client, and then Yes to "There are no rules in your current selection. Do you wish to proceed?", keeps no rules and takes Outlook's rules off the server.
 * Choosing Server brings back the rules the server runs, with "delete it" as "move it to the Deleted Items folder" and an empty template name ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The rules for sent messages don't come back, because Outlook 97 doesn't upload them.
-* If the other program still has the file open when the window saves, the save can't delete it (below), and the file keeps the rules it had.
 
-**The profile section first.** Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
+What the window's next save does depends on the other program:
+
+* If it has closed the file, the save replaces the file with the rules made since, and every older rule is gone.
+* If it still has the file open, the save can't delete it ([§3.4](#34-saving)), and the file keeps the rules it had.
+
+### 3.3 The profile section
+
+Before it reads the file, Outlook 97 opens its rules' profile section (`f86ed290-3a4a-11cf-b57e-524153480001`) without asking to change it.
 
 * In a profile that has never saved rules, the section doesn't exist. Outlook 97 then starts with no rules and doesn't open the file, even when one is there.
 * It makes the section the first time it saves rules. From then on the file is read.
-* This was seen with Windows Messaging's own MAPI.
-* MAPI opens a profile's registry key, and each profile section's key, with full access (`KEY_ALL_ACCESS`), whatever Outlook asks for. A profile whose key the user can read but not write can't be used at all: Outlook 97 says "An unexpected error has occurred." and then "Unable to open the Outlook window. You don't have appropriate permission to perform this operation.", and ends.
-* When only the Rules Wizard's section can't be written, Outlook 97 starts but can't open the section. The Rules Wizard window asks about the conflict with the server's rules every time it opens, and its OK doesn't write the rules file ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
-**Saving.** Outlook 97 saves the rules file only in two cases: when the Rules Wizard window's OK saves changed rules, and when Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)). It doesn't save when it starts or exits, or after rules run ([Running §5](Running.md#5-errors)).
+This was seen with Windows Messaging's own MAPI.
 
-To save, Outlook 97 deletes the file, creates it again, letting no other program open it while it writes, and writes the whole stream in one write. It uses no temporary file, and it never writes the rules to the profile. When the save fails, Outlook 97 says nothing:
+**Keys the user can read but not write.** MAPI opens a profile's registry key, and each profile section's key, with full access (`KEY_ALL_ACCESS`), whatever Outlook asks for.
 
-* A read-only file, or one another program has open without letting others delete it, can be neither deleted nor created again. The file keeps the rules it had.
-* On a full disk, deleting the old file frees its space first. A save that needs no more disk clusters than the old file took works.
-* On a full disk, a save that needs more clusters than the old file, or the first save of a profile, leaves a file of 0 bytes. The rules saved before are lost ([Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)), and the next start reports the empty file as a stream that ends early (below).
-* On Windows 95, where a write to a full disk writes the part that fits and reports success, such a save leaves the part of the stream that fits instead. A save that grew the file from 621 to 4506 bytes left its first 4096 bytes. The next start reports the cut file as a stream that ends early, and the next save writes a new file. The first save of a profile left 0 bytes, as on Windows NT.
+* **The whole profile's key.** The profile can't be used at all. Outlook 97 says "An unexpected error has occurred." and then "Unable to open the Outlook window. You don't have appropriate permission to perform this operation.", and ends.
+* **Only the Rules Wizard's section.** Outlook 97 starts but can't open the section. The Rules Wizard window asks about the conflict with the server's rules every time it opens, and its OK doesn't write the rules file ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
-**A file it can't read.** Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
+### 3.4 Saving
+
+Outlook 97 saves the rules file only in two cases: when the Rules Wizard window's OK saves changed rules, and when Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)). It doesn't save when it starts or exits, or after rules run ([Running §5](Running.md#5-errors)).
+
+To save, Outlook 97 deletes the file, creates it again, letting no other program open it while it writes, and writes the whole stream in one write. It uses no temporary file, and it never writes the rules to the profile. When the save fails, Outlook 97 says nothing.
+
+**A file it can't delete.** A read-only file, or one another program has open without letting others delete it, can be neither deleted nor created again. The file keeps the rules it had.
+
+**A full disk.** Deleting the old file frees its space first, so a save that needs no more disk clusters than the old file took works. A save that needs more clusters, or the first save of a profile, can't write the whole file, and the rules saved before are lost ([Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)):
+
+* **On Windows NT** it leaves a file of 0 bytes. The next start reports the empty file as a stream that ends early ([§3.5](#35-a-file-it-cant-read)).
+* **On Windows 95**, a write to a full disk writes the part that fits and reports success, so the file holds the part of the stream that fits. The first save of a profile left 0 bytes, as on Windows NT.
+
+A save on Windows 95 that grew the file from 621 to 4506 bytes left its first 4096 bytes. The next start reports the cut file as a stream that ends early, and the next save writes a new file.
+
+### 3.5 A file it can't read
+
+Outlook 97 reads its own copy only at versions 960706 to 970102 ([Rules §3.2](Rules.md#32-identifying-the-format)). For any other version, and so for an exported file (G0) put in the file's place, and for a stream it can't read, it:
 
 1. drops the rules it has read;
 2. deletes the file;
-3. sets the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader)), and sets its version to 970102;
-4. if the profile has an Exchange mailbox, default store or not, shows the "Updating the server" dialog and takes its own rules off the server: the server rules whose provider is `RuleOrganizer` go, and other clients' rules stay. With no Exchange mailbox it skips this step. If the server's rules table drops each removed row at once, some of Outlook's rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)), and the Rules Wizard window then asks which rules to keep ([§6](ServerRules.md#6-client-and-server-rules-conflict));
-5. shows "There was an error reading your rules:" followed by what went wrong:
-   * "your rules contains an incorrect schema." for a version outside the range;
-   * "has a bad format." for an element identifier it doesn't know, or an object tag that names a class entry that doesn't exist. The message has no file name, so it reads "There was an error reading your rules:   has a bad format.", with three spaces;
-   * "Out of memory." for an object tag that names an object where a class should be;
-   * "An attempt was made to access  past its end." when it reads past the end of the stream, for example in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing, or in a file of 0 bytes. The message has no file name either, so it reads "There was an error reading your rules:  An attempt was made to access  past its end.", with two spaces after the colon and two before "past".
+3. sets its version to 970102 and the header fields back to `0`, except ServerUpdateMode, which becomes `2` (Automatically), and both Inbox Assistant fields, which become `1` ([Rules §4](Rules.md#4-rulesheader));
+4. takes its own rules off the server, if the profile has an Exchange mailbox, default store or not;
+5. shows "There was an error reading your rules:" followed by what went wrong (table below).
 
 It then goes on with no rules. OK in the Rules Wizard writes no file while nothing has changed. The next save after a change writes a file with those header fields and the rules made since.
 
-A stream that ends early doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. The result depends only on the stream and where it ends. With other bytes left in memory, every length gave the same result.
+**Taking its rules off the server.** Outlook 97 shows the "Updating the server" dialog. The server rules whose provider is `RuleOrganizer` go, and other clients' rules stay. If the server's rules table drops each removed row at once, some of Outlook's rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)). The Rules Wizard window then asks which rules to keep ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+
+**The messages.** Two of them leave a place for a file name that isn't there, so they have extra spaces.
+
+| The message ends in | Shown for |
+|---|---|
+| "your rules contains an incorrect schema." | A version outside the range |
+| "has a bad format.", after three spaces | An element identifier it doesn't know, or an object tag that names a class entry that doesn't exist |
+| "Out of memory." | An object tag that names an object where a class should be |
+| "An attempt was made to access  past its end.", after two spaces and with two before "past" | A read past the end of the stream |
+
+A read past the end happens, for example, in a file of 0 bytes, or in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
+
+**A stream that ends early** doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. The result depends only on the stream and where it ends. With other bytes left in memory, every length gave the same result.
 
 * Some reads past the end get nothing, and Outlook goes on with the values it already holds.
 * A read of a 4-byte value that finds only 2 or 3 of its bytes gets no message either. Outlook builds the value from those bytes and the bytes before them in its read buffer, and every later 4-byte read gives the same value.
-* For example, a file cut after 6 bytes holds the stamp and half of the next value. It loaded with no rules and no message, and the next save wrote each of the eight header values after the stamp as `0x000E0000`. That value is the 2 bytes `00 00` followed by the stamp's last 2 bytes, `0E 00`.
+
+For example, a file cut after 6 bytes holds the stamp and half of the next value. It loaded with no rules and no message, and the next save wrote each of the eight header values after the stamp as `0x000E0000`. That value is the 2 bytes `00 00` followed by the stamp's last 2 bytes, `0E 00`.
 
 ## 4. Outlook 98's rules file
 
@@ -309,18 +433,30 @@ Outlook 98 keeps its rules in a file in the user's application data folder, name
 
 This section describes what Outlook 98 did when it was run with an Exchange mailbox ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)) and with Personal Folders as the profile's default store ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) covers the file's name, damaged files and saves that fail. Where the path comes from was read from the code.
 
-**When the file is made.** Outlook 98 doesn't make the file when it starts. When the Rules Wizard window opens and there is no file, Outlook writes one of 162 bytes, which holds only the `#NET FOLDERS#` rule (below). It is there even if the user then cancels the window. Finishing Create Rule in a message's window ([Rules Wizard §12.10](RulesWizard.md#1210-create-rule)) also writes the file. When the file is already there, Outlook reads its rules and shows them in the Rules Wizard window.
+### 4.1 The file and its name
+
+**When the file is made.** Outlook 98 doesn't make the file when it starts. Besides OK in the Rules Wizard window ([§4.4](#44-saving)), these write it:
+
+* **The Rules Wizard window opens and there is no file.** Outlook writes one of 162 bytes, which holds only the `#NET FOLDERS#` rule ([§4.3](#43-the-net-folders-rule)). It is there even if the user then cancels the window.
+* **The user finishes Create Rule** in a message's window ([Rules Wizard §12.10](RulesWizard.md#1210-create-rule)).
+
+When the file is already there, Outlook reads its rules and shows them in the Rules Wizard window.
 
 **The file's name.** Outlook changes the profile's name where a file name can't hold it:
 
-* Each of `"`, `*`, `,`, `.`, `/`, `:`, `<`, `>`, `?`, `\` and `|` becomes a space. `+` and `-` are kept. The profile `A"B*C/D:E<F>G?H|I+J-K` has the file `A B C D E F G H I+J-K.RWZ`, and `Mr. Smith, Jr.` has `Mr  Smith  Jr .RWZ`. The code does the same for `;`, `=`, `[` and `]`, which MAPI doesn't accept in a profile's name.
-* The device names `CON`, `AUX`, `PRN`, `NUL`, `COM1` to `COM4` and `LPT1` to `LPT4` get `_` in place of their last character: `CO_.RWZ`, `NU_.RWZ`, `COM_.RWZ`. `LPT1:` becomes `LPT1_`. Only names in capitals are tested, so the profile `nul` has the file `nul.RWZ`. `CON`, `NUL`, `COM1`, `LPT1:` and `nul` were run, and the other names were read from the code.
+* Each of `"`, `*`, `,`, `.`, `/`, `:`, `<`, `>`, `?`, `\` and `|` becomes a space. `+` and `-` are kept. The profile `A"B*C/D:E<F>G?H|I+J-K` has the file `A B C D E F G H I+J-K.RWZ`, and `Mr. Smith, Jr.` has `Mr  Smith  Jr .RWZ`.
+* The code does the same for `;`, `=`, `[` and `]`, which MAPI doesn't accept in a profile's name.
+* The device names `CON`, `AUX`, `PRN`, `NUL`, `COM1` to `COM4` and `LPT1` to `LPT4` get `_` in place of their last character: `CO_.RWZ`, `NU_.RWZ`, `COM_.RWZ`. `LPT1:` becomes `LPT1_`. Only names in capitals are tested, so the profile `nul` has the file `nul.RWZ`.
 * A name of 64 characters, the longest MAPI takes, is kept whole.
 * Each profile has its own file. A second profile of the same user starts with no rules.
 
+Of the device names, `CON`, `NUL`, `COM1`, `LPT1:` and `nul` were run, and the others were read from the code.
+
 **Outlook 97's file.** When Outlook 98 has no file of its own and Outlook 97's file for the profile is in the Windows folder ([§3](#3-outlook-97s-rules-file)), Outlook 98 copies it to its own folder and reads its rules. Outlook 97's file stays where it was. When Outlook 98 has a file of its own, it doesn't use Outlook 97's.
 
-**The layout.** The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). Its header has VersionStamp 970812, and Unknown1–3 and ClearCategoriesRuleCreated `0` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). The other fields depend on the user's settings and on the server:
+### 4.2 The layout
+
+The file is a G1 stream at version 970812, the same layout as Outlook 98's exports ([Rules §3.1](Rules.md#31-generations)). Its header has VersionStamp 970812, and Unknown1–3 and ClearCategoriesRuleCreated `0` ([Rules §4.7](Rules.md#47-values-written-by-each-version)). The other fields depend on the user's settings and on the server:
 
 * With "Update Exchange server" set to Automatically, ServerUpdateMode is `2` and ServerRulesOutOfDate is `0`. ServerRulesOutOfDate is `1` when the server couldn't be updated ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
 * With Manually, both fields are `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
@@ -328,27 +464,40 @@ This section describes what Outlook 98 did when it was run with an Exchange mail
 
 Every rule has Flags `0` except the ones the junk filter makes ([§2.3](#23-outlook-98s-junk-filter)), and RunError `0` except in exports made after an action has failed ([Running §5](Running.md#5-errors)).
 
-**The `#NET FOLDERS#` rule.** Outlook 98's copy starts with a rule of its own, except when it was saved with "Update Exchange server" set to Manually (below):
+### 4.3 The `#NET FOLDERS#` rule
+
+Outlook 98's copy starts with a rule of its own, unless the window's OK wrote it with "Update Exchange server" set to Manually:
 
 | Field | Value |
 |---|---|
 | Name | `#NET FOLDERS#` |
 | Enabled | `0`: turned off |
 | RunError, Flags | `0` |
-| ServerRule | `1` once the rules have been uploaded (below) |
+| ServerRule | `1` once the rules have been uploaded ([§4.4](#44-saving)) |
 | Elements | `0x0190` ("apply this rule *after the message arrives*", event `0x1`), `0x0064` ("for each *message*", item type `1`), [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) (Net Folders), the last two with no parameter |
 
-* The copies without it are the ones the window's OK writes with "Update Exchange server" set to Manually, when it uploads none of the user's rules. This is so with Personal Folders as the default store and with the mailbox, so the update mode decides it, and the store doesn't. Every other copy has it: one that OK writes with Automatically, one written after Update Now or after a return to Automatically, and one that Outlook writes after starting with a copy that has it ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
-* The server's rules table always has a row for the rule, also with Manually. The row is turned off, tests for `#NET FOLDERS#` at the start of the subject, and has one deferred action ([Server rules §2](ServerRules.md#2-uploading-rules)).
-* A copy that already starts with it doesn't get a second one. Outlook 98's code looks only at the name of the first rule, and adds the rule when that name isn't `#NET FOLDERS#`.
-* Export Rules leaves it out, and the Rules Wizard window doesn't show it, except after a save that failed. The rule then stays at the head of the window's rules, and the next export holds it ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
-* A rule the user names `#NET FOLDERS#` takes its place. Outlook doesn't add its own, and its file holds the user's rule turned off.
-* Apart from this rule, Outlook's copy is byte for byte the export of the same rules, with two exceptions:
-  * An export made before the window's OK differs in ServerRule and in the footer's Timestamp, because the upload at OK sets those two fields (below).
-  * An export made later shows what has happened since the save: a failed action ([Running §5](Running.md#5-errors)), a recipient that a forward or a Cc has changed ([AddressParameter](Parameters/AddressParameter.md)), Update Now ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)) or the start-up conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
-* An Outlook 2000 sample holds the same rule turned on and with ServerRule `0` ([`0x00E7`](Elements/0x00E7.md#samples)).
+An Outlook 2000 sample holds the same rule turned on and with ServerRule `0` ([`0x00E7`](Elements/0x00E7.md#samples)).
 
-**Saving.** The window's OK writes the file. With "Update Exchange server" set to Automatically, OK also uploads the rules to the server. In the copy that OK then writes:
+**Which copies have it.** The update mode decides, and the store doesn't: with Manually, OK uploads none of the user's rules and leaves this rule out, with Personal Folders as the default store and with the mailbox. Every other copy has it ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
+
+* one that OK writes with Automatically;
+* one written after Update Now or after a return to Automatically;
+* one that Outlook writes after starting with a copy that has it.
+
+**When Outlook adds it.** Outlook 98's code looks only at the name of the first rule, and adds the rule when that name isn't `#NET FOLDERS#`. So a copy that already starts with it doesn't get a second one. A rule the user names `#NET FOLDERS#` takes its place: Outlook doesn't add its own, and its file holds the user's rule turned off.
+
+**On the server.** The server's rules table always has a row for the rule, also with Manually. The row is turned off, tests for `#NET FOLDERS#` at the start of the subject, and has one deferred action ([Server rules §2](ServerRules.md#2-uploading-rules)).
+
+**In exports and the window.** Export Rules leaves it out, and the Rules Wizard window doesn't show it, except after a save that failed. The rule then stays at the head of the window's rules, and the next export holds it ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
+
+**The rest of the copy.** Apart from this rule, Outlook's copy is byte for byte the export of the same rules, with two exceptions:
+
+* An export made before the window's OK differs in ServerRule and in the footer's Timestamp, because the upload at OK sets those two fields ([§4.4](#44-saving)).
+* An export made later shows what has happened since the save. This can be a failed action ([Running §5](Running.md#5-errors)), a recipient that a forward or a Cc has changed ([AddressParameter](Parameters/AddressParameter.md)), Update Now ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)) or the start-up conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+
+### 4.4 Saving
+
+The window's OK writes the file. With "Update Exchange server" set to Automatically, OK also uploads the rules to the server. In the copy that OK then writes:
 
 * each rule for received messages has ServerRule `1`, including client-only rules and the turned-off `#NET FOLDERS#` rule;
 * each rule for sent messages has ServerRule `0`;
@@ -359,12 +508,21 @@ With Manually, OK writes the file without the `#NET FOLDERS#` rule and uploads n
 
 OK with nothing changed doesn't write the file.
 
-**A file that is missing or can't be read.**
+### 4.5 Missing and damaged files
 
-* The file is missing: Outlook shows no message, and the Rules Wizard window opens empty. When the server has rules, the conflict dialog comes first ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
-* The file can't be read: Outlook shows nothing when it starts or when mail arrives, runs no client rules, and leaves the file alone. Opening the Rules Wizard says "There was an error reading your rules: bad schema", deletes the file ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)), and then shows the conflict dialog when the server has rules. The window has none of the file's rules, and the next save makes a new file.
-* Another program has the file open for writing, or open without sharing it, when Outlook starts: Outlook has no rules and shows no message. OK then fails (below) and the file is kept.
-* The file is read-only: the rules load, and OK fails.
+**The file is missing.** Outlook shows no message, and the Rules Wizard window opens empty. When the server has rules, the conflict dialog comes first ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+
+**The file can't be read.** Outlook shows nothing when it starts or when mail arrives, runs no client rules, and leaves the file alone. Opening the Rules Wizard then:
+
+1. says "There was an error reading your rules: bad schema";
+2. deletes the file ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read));
+3. shows the conflict dialog when the server has rules.
+
+The window has none of the file's rules, and the next save makes a new file.
+
+**Another program has the file open for writing, or open without sharing it, when Outlook starts.** Outlook has no rules and shows no message. OK then fails ([§4.6](#46-saves-that-fail)) and the file is kept.
+
+**The file is read-only.** The rules load, and OK fails.
 
 **Damaged files.** This table shows what Outlook 98 does with the same damage in a file given to Import Rules and in its own file. "Refused" for Import Rules means "The file you are trying to import has an improper format. No rules were added.", and for Outlook's own file "bad schema" and no rules, as above.
 
@@ -383,11 +541,17 @@ OK with nothing changed doesn't write the file.
 
 Outlook 98 takes the stamps 960706 to 970812 ([Rules §3.2](Rules.md#32-identifying-the-format)), so 960705 and 970813 are the nearest ones it refuses.
 
-**Saves that fail.**
+### 4.6 Saves that fail
 
-* **The file is read-only, or another program has it open without sharing it for writing.** The window's OK says "The operation failed. An object could not be found." and the file is kept as it was. When the other program shares reading and writing, the save works.
-* **The disk is full.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used.", and the window stays open. The file is left cut short (3,950 of 4,514 bytes when this was run), so if Outlook is closed at that point, it can't read the file afterwards. By then the rules have been uploaded to the server. A save that needs no more disk clusters than the old file works on a full disk.
-* **The profile's settings can't be written.** OK doesn't write the file and says nothing ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
+**The file is read-only, or another program has it open without sharing it for writing.** The window's OK says "The operation failed. An object could not be found." and the file is kept as it was. When the other program shares reading and writing, the save works.
+
+**The disk is full.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used.", and the window stays open.
+
+* The file is left cut short (3,950 of 4,514 bytes when this was run), so if Outlook is closed at that point, it can't read the file afterwards.
+* By then the rules have been uploaded to the server.
+* A save that needs no more disk clusters than the old file works on a full disk.
+
+**The profile's settings can't be written.** OK doesn't write the file and says nothing ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
 After a failed save, the rules in the window take each other's on/off states ([Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it)).
 
@@ -395,21 +559,24 @@ After a failed save, the rules in the window take each other's on/off states ([O
 
 Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running Outlook 2000 with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). What it does with missing and damaged files, and when a save fails, was seen by running its own load and save functions without starting Outlook ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
 
-* **The layout.** A G1 stream, stamped 970812 or, once the rules need it, with a later stamp ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). For the same rules at 970812, the file is the same as Outlook 98's byte for byte, except for the footer's Timestamp and values that belong to the mailbox, such as entry IDs.
-* **The `#NET FOLDERS#` rule.** As in Outlook 98, every copy saved with "Update Exchange server" set to Automatically starts with it, and no copy saved with Manually has it ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). The rule is turned off, is for received messages, and has [`0x00E7`](Elements/0x00E7.md) and [`0x0141`](Elements/0x0141.md) (Net Folders) with no values. Export Rules leaves it out, and the Rules Wizard window doesn't show it. A copy that already has it doesn't get a second one.
-* **Saving.** OK in the Rules Wizard window writes the file. With automatic updates, every rule for received messages in it has ServerRule `1`, including the `#NET FOLDERS#` rule, and every rule for sent messages has `0`. With Manually, every rule has `0`. The footer's Timestamp is the time of the upload. Exports made before OK have ServerRule `0` and the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)).
+* **The layout.** A G1 stream, stamped 970812 or, once the rules need it, with a later stamp ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+* **Compared with Outlook 98's file.** For the same rules at 970812, the file is the same byte for byte, except for the footer's Timestamp and values that belong to the mailbox, such as entry IDs.
+* **The `#NET FOLDERS#` rule.** Every copy saved with "Update Exchange server" set to Automatically starts with this rule, turned off. No copy saved with Manually has it ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). As in Outlook 98 ([§4.3](#43-the-net-folders-rule)), exports and the window leave it out, and a copy never gets a second one.
+* **Saving.** OK in the Rules Wizard window writes the file. The footer's Timestamp is the time of the upload. Exports made before OK have ServerRule `0` and the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)).
+* **ServerRule.** With automatic updates, every rule for received messages in the file has ServerRule `1`, including the `#NET FOLDERS#` rule, and every rule for sent messages has `0`. With Manually, every rule has `0`.
 * **Reading.** When Outlook 2000 starts and the file is there, the Rules Wizard window shows its rules.
-* **Other stamps.** Outlook 2000 reads its own file restamped 980412 or 980414 without asking about versions. The export and its own copy then have that stamp.
+* **Other stamps.** Outlook 2000 reads its own file stamped 980412 or 980414 instead without asking about versions. The export and its own copy then have that stamp.
 
-**A file that is missing or can't be read.**
+### 5.1 Missing and damaged files
 
-* The file is missing: there are no rules and no message. The first save writes a file of 162 bytes with only the `#NET FOLDERS#` rule, as Outlook 98 does.
-* The file is damaged: Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
-* The file is stamped 1000000 or later: Outlook says "Outlook has detected existing rules created by an unsupported version.", and asks whether to delete the rules. Yes deletes the file without another message. No keeps the file, and Outlook has no rules. A text file gets the same question, because its first four characters are read as the stamp.
-* Another program has the file open for writing, whether or not it shares the file: there are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
-* The file is read-only: the rules load.
+* **The file is missing.** There are no rules and no message. The first save writes a file of 162 bytes with only the `#NET FOLDERS#` rule, as Outlook 98 does.
+* **The file is damaged.** Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
+* **Another program has the file open for writing**, whether or not it shares the file. There are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
+* **The file is read-only.** The rules load.
 
-**Damaged files.** This table shows what Outlook 2000 does with the files of [§4](#4-outlook-98s-rules-file)'s table, loaded both as an import and as its own file. "Refused" for an import means an error, for which Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" means that Outlook shows the "bad schema" message and deletes the file.
+**The file is stamped 1000000 or later.** Outlook says "Outlook has detected existing rules created by an unsupported version.", and asks whether to delete the rules. Yes deletes the file without another message. No keeps the file, and Outlook has no rules. A text file gets the same question, because its first four characters are read as the stamp.
+
+**Damaged files.** This table shows what Outlook 2000 does with the files of [§4.5](#45-missing-and-damaged-files)'s table, loaded both as an import and as its own file. "Refused" for an import means an error, for which Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" means that Outlook shows the "bad schema" message and deletes the file.
 
 | Damage | Import | Outlook's own file |
 |---|---|---|
@@ -429,7 +596,7 @@ The files in this table have two or three rules. A file with only one rule can l
 
 For a file stamped 1000000, Import Rules says "Could not import rules.  The rules were created with a later version."
 
-**Saves that fail.**
+### 5.2 Saves that fail
 
 * **The file is read-only, or another program has it open without sharing it for writing.** The save fails with an error and the file is kept. When the other program shares reading and writing, the save works.
 * **The disk is full.** When the file has to grow, the save fails with an error and leaves the file with 0 bytes. A save of the same size works.

@@ -27,31 +27,34 @@ Outlook 2013–2024 and Microsoft 365 no longer use this layout. They read and w
 
 ## Versions
 
-Outlook 2000 added it, and Outlook 2000–2010 read and write this layout. It has no strings, so its bytes are the same in each of their formats. Outlook 2013–2024 and Microsoft 365 write Outlook 2010's format, but read and write the parameter as Reserved and one String.
-
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97–98 | Not in this version | — | — |  |
-| Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own load and save functions read and wrote this layout, in files made with this library ([Decompilation §2.1](../Decompilation.md#21-archive-and-object-tags), [Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | Ran it | G2, 1000000 | — | No change from Outlook 2000. Outlook 2002's own load and save functions read and wrote this layout ([Decompilation §6.7](../Decompilation.md#67-running-its-load-and-save-functions), [§6.2](../Decompilation.md#62-definitions-and-parameters), [Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2003 | Ran it | G2, 1100000 | — | No change from Outlook 2002. Outlook 2003's own load and save functions read and wrote this layout ([Decompilation §7.10](../Decompilation.md#710-running-its-load-and-save-functions)), and its code keeps every older one ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Ran it | G2, 1200000 | — | No change from Outlook 2003. Outlook 2007's own load and save functions read and wrote this layout ([Decompilation §8.9](../Decompilation.md#89-running-its-load-and-save-functions)), and its samples have it: [`0x00ED`](../Elements/0x00ED.md#samples). |
-| Outlook 2010 | Ran it | G2, `0x140000` | — | No change from Outlook 2007. Outlook 2010's own load and save functions read and wrote this layout ([Decompilation §9.8](../Decompilation.md#98-running-its-load-and-save-functions)). The fields were also compared one by one in its code ([Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters), [Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2013–Microsoft 365 | Ran it | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No longer this layout. Outlook reads and writes the parameter as Reserved and one String ([Rules §8](../Rules.md#8-parameters)), so Outlook 2007's samples don't load ([Decompilation §10.8](../Decompilation.md#108-running-its-load-and-save-functions), [§11.9](../Decompilation.md#119-running-its-load-and-save-functions), [§12.9](../Decompilation.md#129-running-its-load-and-save-functions), [§13.9](../Decompilation.md#139-running-its-load-and-save-functions), [§14.9](../Decompilation.md#149-running-its-load-and-save-functions), [§15.9](../Decompilation.md#159-running-its-load-and-save-functions)). |
-
-## In the Rules Wizard
-
-The wizard fills it in from the Message Size dialog, in the versions that offer the condition.
+Outlook 2000 added it, and only Outlook 2000–2010 have this layout. It has no strings, so its bytes are the same in every format. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97–98 | Not in this version |  |
-| Outlook 2000 | Ran it | Outlook 2000 didn't offer the condition ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: it needs a registry key, which wasn't there ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)). |
-| Outlook 2002 | Read the code | The Message Size dialog (2315) takes the two numbers ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | The Message Size dialog, whose box is headed "Size (kilobytes)", takes two whole numbers, "At least" and "At most". The arrows count an empty box as `0`, and OK refuses one with "Please enter an integer." At most must be from the At least value to 999,999, and anything else gives "Please enter a whole number between *n* and 999999." The rule's description shows the numbers without " kilobytes". The condition that uses it is offered only with a registry key ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)) ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007 | Read the code | The Message Size dialog, whose box is headed "Size (kilobytes)", takes two whole numbers, "At least" and "At most". At most must be from the At least value to 999,999, and anything else gives "Enter a whole number between *n* and 999999." An empty box is refused with "Please enter an integer." The rule's description shows the numbers without " kilobytes". The condition that uses it is offered only with a registry key ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)) ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010 | Read the code | The wizard of Outlook 2010 RTM doesn't offer the condition ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
-| Outlook 2013–Microsoft 365 | Read the code | The wizard never offers the condition ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard), [Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
+| Outlook 97–98 | Not in this version | |
+| Outlook 2000 | Ran it | Its own load and save functions read and write this layout, in files made with this library. |
+| Outlook 2002–2010 | Ran it | Each version's own load and save functions read and write this layout. |
+| Outlook 2013–Microsoft 365 | Ran it | No longer has this layout. Reads and writes the parameter as Reserved and one String ([Rules §8](../Rules.md#8-parameters)), so Outlook 2007's samples don't load. |
+
+Outlook 2007's samples are listed on [`0x00ED`](../Elements/0x00ED.md#samples).
+
+## In the Rules Wizard
+
+The wizard fills it in from the Message Size dialog (2315), in the versions that offer the condition. Outlook 2000–2007 offer it only with a registry key ([`0x00ED`](../Elements/0x00ED.md#in-the-rules-wizard)).
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97–98 | Not in this version | |
+| Outlook 2000 | Ran it | Doesn't offer the condition ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: it needs the registry key, which wasn't there. |
+| Outlook 2002 | Read the code | The dialog takes the two numbers ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003–2007 | Read the code | The dialog takes two whole numbers, "At least" and "At most", in a box headed "Size (kilobytes)". The rule's description shows them without " kilobytes". |
+| Outlook 2010 | Read the code | Doesn't offer the condition in RTM ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
+| Outlook 2013–Microsoft 365 | Read the code | Never offers the condition. |
+
+**Refused numbers in Outlook 2003 and 2007.** OK refuses an empty box with "Please enter an integer." In Outlook 2003 the arrows count one as `0`. At most must be from the At least value to 999,999, and anything else gives a message:
+
+* Outlook 2003: "Please enter a whole number between *n* and 999999."
+* Outlook 2007: "Enter a whole number between *n* and 999999."
 
 ## Evidence
 
