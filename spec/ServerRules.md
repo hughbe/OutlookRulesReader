@@ -19,6 +19,11 @@ Unless the text says that a version was run, a statement about it was read from 
   * [Running deferred actions](#running-deferred-actions)
 * [5. Reading server rules back](#5-reading-server-rules-back)
 * [6. Client and server rules conflict](#6-client-and-server-rules-conflict)
+  * [6.1 The question](#61-the-question)
+  * [6.2 When Outlook asks](#62-when-outlook-asks)
+  * [6.3 What each answer does](#63-what-each-answer-does)
+  * [6.4 When the check is skipped](#64-when-the-check-is-skipped)
+  * [6.5 The time in Outlook's copy](#65-the-time-in-outlooks-copy)
 * [7. Inbox Assistant and Out of Office rules](#7-inbox-assistant-and-out-of-office-rules)
 * [8. Rules Outlook can't show](#8-rules-outlook-cant-show)
 
@@ -562,56 +567,106 @@ When Outlook reads the server's rules, it turns them back into its own rules:
 
 ## 6. Client and server rules conflict
 
-From Outlook 97, Outlook compares the rules it has with the rules on the server, using the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)) and the newest timestamp in the server rules' provider data.
+Outlook keeps its own copy of the rules, and the Exchange server has the ones that were uploaded. Each copy has a time:
 
-* **Outlook 97** checks when the Rules Wizard window opens with an Exchange mailbox.
-  * The server's side is its Rules Wizard rules (provider `RuleOrganizer`). The local side is whether any local rule has ServerRule set ([Rules §5.1](Rules.md#51-ruleheader)), that is, has been uploaded.
-  * Nothing happens when neither side has rules, or when both do and the footer Timestamp equals the server's newest.
-  * Otherwise Outlook shows dialog 234: "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved.  Which rules do you want to save?" (two spaces before "Which") with Client, Server and Cancel.
-  * **Client** keeps the local rules and their Timestamp, and uploads them at once, replacing the server's. The rules file is written only if the user then changes something in the window, so otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
-  * **Server** takes the server's timestamp, deletes the local rules with ServerRule set, and reads the server's rules back ([§5](#5-reading-server-rules-back)). Other local rules stay. When the server has no rules, its timestamp is invalid, so OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
-  * If the chosen side has no rules, Outlook first asks "There are no rules in your current selection. Do you wish to proceed?" and shows the dialog again on No.
-  * **Cancel** keeps the Rules Wizard window from opening.
-  * So when the server doesn't have the rules a file holds, for example after the file is copied to another profile, Outlook 97 asks whenever a local rule has been uploaded.
-  * The check is made only when the window opens. When two computers edit the same mailbox's rules in the Rules Wizard at once, each OK removes every `RuleOrganizer` rule on the server and uploads its own rules ([§2](#2-uploading-rules)), with no question. So the last OK keeps its rules on the server. In the run, the other computer's OK uploaded "Beta", and this computer's OK then removed "Beta" and uploaded "First", so the server held only "First". MS-OXORULE defines no lock on a folder's rules (MS-OXORULE 3.2.5.2).
-  * When the user can't write the Rules Wizard's profile section, the window asks every time it opens ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
-* **Outlook 98** makes the same check, with the same dialog and answers, when it reads the server's rules. Its resources still hold the message "Your client rules have been modified more recently than your Exchange Server rules", which nothing uses. Running it showed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)):
-  * Started again with its own copy and a server that held none of its rules, it showed dialog 234 when the Rules Wizard window opened. Client kept the local rule and uploaded it again, with the new session's time in its provider data.
-  * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `0` on that rule and the Timestamp of the copy Outlook had started with. The own copy written afterwards had ServerRule `1` and the new session's time.
-  * Started with the rules the server held, it showed no dialog.
-  * Client with no local rules, as after the rules file was lost, first asks "There are no rules in your current selection. Do you wish to proceed?" ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
-  * After Client and OK with nothing changed, opening the window again asked nothing. Outlook 97 asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
-  * When the user can't write the Rules Wizard's profile section, the window asks although the server's rules are Outlook's own ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
-* **Outlook 2000** makes the same check with the same buttons, and new words (below). Running it showed ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)):
-  * Started again with the rules it had uploaded, it showed no dialog and changed no timestamp.
-  * Started with a server that held none of its rules, it showed dialog 234 when the Rules Wizard window opened. Client uploaded the local rule. The provider data on the server and the footer of Outlook's own copy then had the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)), where Outlook 98 writes the session's time.
-  * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `1` on that rule, where Outlook 98's has `0`. The server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)).
-  * After either answer, the next start asked nothing.
-* **Outlook 2002–2024 and Microsoft 365** were also run, each version's own function by itself ([Decompilation §22.4](Decompilation.md#224-the-conflict-question)):
-  * With equal times they ask nothing. With different times they ask once.
-  * Client uploads nothing at once. The next save replaces the server's rules, and then Outlook doesn't ask again.
-  * Cancel leaves everything as it was, and the question comes again at the next comparison.
-  * When the times are equal but the server has lost one of two rules, Outlook 2002–2010 ask nothing on loading, as Outlook 97, 98 and 2000 do. Outlook 2013 and later compare the number of rules that are on, and ask.
-* **Outlook 2000 and 2002** ask: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" The buttons are Client, Server and Cancel.
-* **Outlook 2003 and 2007** ask the same question. Outlook 2007 words it differently: "The rules on this computer do not match the rules on Microsoft Exchange. …".
-  * Outlook counts the local rules that can go to the server and compares the footer Timestamp with the newest server timestamp. Any difference counts, whichever side is newer. If neither side has anything, nothing happens.
-  * If the two differ, Outlook shows the prompt, but only on its main thread. On another thread it gives up. The prompt's buttons are Client (keep the local rules and this timestamp), Server (take the server's rules and timestamp) and Cancel (give up).
-  * The comparison has three settings: skip the check, compare as part of saving, and treat an empty side differently. Loading a store's rules always uses the last one, and saving doesn't (Outlook 2003–2024 and Microsoft 365). What it changes, traced in Outlook 2007:
-    * Without it (when saving), Outlook asks when the server has rules and the timestamps differ. If only the local side has rules, it keeps them without asking.
-    * With it (when loading), if some local rules can go to the server, Outlook asks when the server has none or when the timestamps differ. If no local rule can go to the server but the server has rules, Outlook asks when there are other local rules, and takes the server's rules without asking when there are no local rules at all.
-* **Outlook 2010 and 2013** keep the reworded prompt and the same logic.
-  * A further setting, which Outlook 2007 also has, makes the comparison give up instead of asking.
-  * If the first load of the rules fails, they load them again without skipping the comparison.
-  * Outlook 2013 also skips the comparison in a store without Exchange server rules, such as a PST.
-* **Outlook 2016–2024 and Microsoft 365** compare in the same way as Outlook 2013. From Outlook 2019, what Outlook does with the answer can involve its `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)), which is on by default in Outlook 2021 and always on in Outlook 2024 and Microsoft 365.
-  * When the server's rules are taken, Outlook first loads the rules from that message that the server can't hold.
-  * When the local rules are kept but there are none, it loads that message.
+* Outlook's copy has the footer's Timestamp ([Rules §6](Rules.md#6-rulesfooter)).
+* The server's copy has the newest timestamp in its rules' provider data ([§2.1](#21-provider-data)).
 
-**How Outlook keeps the footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)):
+When the two times differ, every version asks the user which rules to keep. It doesn't matter which time is newer.
 
-* **Outlook 97** takes this timestamp from the Rules Wizard window when the window saves. Other saves write the stored value again. The window compares it with the server's when it opens (above). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which it never shows.
+### 6.1 The question
+
+The question is dialog 234, titled "Rules Wizard". Its buttons are Client, Server and Cancel in every version. The text changed twice:
+
+| Version | Text |
+|---|---|
+| Outlook 97–98 | "Rules created in this profile conflict with rules on the Microsoft Exchange Server. Only one set of rules can be saved. Which rules do you want to save?" |
+| Outlook 2000–2003 | "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" |
+| Outlook 2007–2024 and Microsoft 365 | "The rules on this computer do not match the rules on Microsoft Exchange. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" |
+
+Outlook 97's text has two spaces before "Which".
+
+### 6.2 When Outlook asks
+
+Outlook makes the check when it loads the rules. In Outlook 97, 98 and 2000 that is as the Rules Wizard window opens with an Exchange mailbox. From Outlook 2002, it also makes the check when it saves them.
+
+This is what each version does with the rules on the two sides:
+
+| Outlook's rules | Server's rules | Outlook 97–2000 | Outlook 2002–2024 and Microsoft 365, loading | The same, saving |
+|---|---|---|---|---|
+| Any | The same, with the same time | Doesn't ask | Doesn't ask | Doesn't ask |
+| Uploaded before | Another time | Asks | Asks | Asks |
+| Uploaded before | None | Asks | Asks | Uploads them |
+| Never uploaded, but can go to the server | None | Doesn't ask | Asks | Uploads them |
+| Never uploaded, but can go to the server | Some | Asks | Asks | Asks |
+| Only ones that can't go, such as rules for sent messages | None | Doesn't ask | Doesn't ask | Doesn't ask |
+| Only ones that can't go, such as rules for sent messages | Some | Asks | Asks | Asks |
+| None | None | Doesn't ask | Doesn't ask | Doesn't ask |
+| None | Some | Asks | Takes the server's rules | Asks |
+
+* Only the server's rules from the Rules Wizard count (provider `RuleOrganizer`).
+* **A lost rule.** When the server has lost one of two rules and the times are equal, Outlook 97–2010 don't notice. Outlook 2013 and later compare the number of rules that are on, and ask.
+
+Outlook 2000 and each later version were run on all of these cases, and Outlook 97 and 98 on some of them ([Decompilation §22.4](Decompilation.md#224-the-conflict-question)).
+
+**Cases to know about:**
+
+* **A copied rules file.** After the file is copied to another profile, the server doesn't have its rules. Outlook 97 then asks whenever a rule in it has been uploaded.
+* **Two computers.** When two computers have the Rules Wizard open on the same mailbox, Outlook 97 asks neither. Each OK removes every `RuleOrganizer` rule on the server and uploads its own ([§2](#2-uploading-rules)), so the last OK wins. In the run, the other computer's OK uploaded "Beta". This computer's OK then removed it and uploaded "First", which was the only rule left. MS-OXORULE defines no lock on a folder's rules (MS-OXORULE 3.2.5.2).
+* **A profile that can't be written.** When the user can't write the Rules Wizard's profile section, Outlook 97 and 98 ask every time the window opens, even if the server's rules are Outlook's own ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
+
+### 6.3 What each answer does
+
+**Client** keeps Outlook's rules:
+
+| Version | What happens |
+|---|---|
+| Outlook 97 | The rules are uploaded at once in place of the server's, and keep their Timestamp. The rules file is written only if the user then changes something in the window. Otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)). |
+| Outlook 98 | The rules are uploaded, with the new session's time in their provider data. After OK, opening the window again asks nothing. |
+| Outlook 2000 | The rules are uploaded. Their provider data and the footer of Outlook's copy then have the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)). The next start asks nothing. |
+| Outlook 2002–2024 and Microsoft 365 | Nothing is uploaded yet. The next save replaces the server's rules, and Outlook then doesn't ask again. |
+
+**Server** takes the server's rules. Which of Outlook's own rules stay depends on the version:
+
+| Outlook's own rules | Outlook 97–2002 | Outlook 2003–2024 and Microsoft 365 |
+|---|---|---|
+| Uploaded before | Removed | Removed |
+| Never uploaded | Kept | Removed |
+| Rules the server can't hold, such as rules for sent messages | Kept | Removed |
+
+So from Outlook 2003, choosing Server loses every rule that exists only in Outlook, unless Outlook 2019 or later has a copy of it in the `ClientRules` message ([§6.4](#64-when-the-check-is-skipped)).
+
+After Server, Outlook 98 and 2000 also upload the rules again:
+
+* **Outlook 98.** An export made then has ServerRule `0` on the server's rules, and the Timestamp of the copy Outlook started with. Outlook's own copy, written later, has ServerRule `1` and the new session's time.
+* **Outlook 2000.** The export has ServerRule `1`. In the run the server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)). The next start asks nothing.
+
+If the server has no rules, its timestamp is invalid. In Outlook 97, OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
+
+**Cancel** keeps the Rules Wizard window from opening in Outlook 97. In Outlook 2002 and later it leaves everything as it was, and the question comes again at the next check.
+
+**When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". In Outlook 97, No shows the first question again. In Outlook 98 this was seen with Client after the rules file was lost ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+
+The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server) and [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server).
+
+### 6.4 When the check is skipped
+
+* Outlook 2003 and later ask only on their main thread. On another thread they give up.
+* From Outlook 2003 a setting can skip the check. From Outlook 2007 another makes it give up instead of asking.
+* In Outlook 2010 and later, if the first load of the rules fails, Outlook loads them again with the check on.
+* Outlook 2013 and later skip the check in a store without Exchange server rules, such as a PST.
+
+**The `ClientRules` message.** From Outlook 2019, the answer can involve this message ([Storage §1.1](Storage.md#11-the-clientrules-message)). It is on by default in Outlook 2021, and always on in Outlook 2024 and Microsoft 365. When Outlook takes the server's rules, it first loads from that message the rules that the server can't hold. When it keeps its own rules but has none, it loads that message.
+
+These points were read from the code.
+
+### 6.5 The time in Outlook's copy
+
+* **Outlook 97** takes the footer's Timestamp from the Rules Wizard window when the window saves. Other saves write the stored value again.
 * **Outlook 98 and every later version** keep it in whole minutes ([Rules §6](Rules.md#6-rulesfooter)).
-* **Outlook 2002** sets it at each upload to the provider-data timestamp ([§2.3](#23-recording-the-upload)).
+* **Outlook 2002** sets it at each upload to the timestamp in the provider data ([§2.3](#23-recording-the-upload)).
+
+Outlook 97 and 98 also have the message "Your client rules have been modified more recently than your Exchange Server rules", which nothing shows.
 
 ## 7. Inbox Assistant and Out of Office rules
 

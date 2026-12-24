@@ -2214,12 +2214,12 @@ Every Outlook 97 sample but MoveToFolder, MoveCopyToFolder and FormFieldsNotTest
 
 #### 3.6.12 The server's rules and the window's
 
-* **The server's rules when the window opens** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The window's start-up (`0x10037D14`) notes whether any local rule could go to the server (`0x10034928`, at `0x10037F1D`), and gets the newest timestamp of the server's RuleOrganizer rules (`0x100447E9` → `0x1003618B`, which reads the date at offset 8 of each row's `PR_RULE_PROVIDER_DATA`) and the footer's (`0x1003E77D`).
+* **The server's rules when the window opens** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The window's start-up (`0x10037D14`) notes whether any local rule has been uploaded (`0x10034928`, at `0x10037F1D`), and gets the newest timestamp of the server's RuleOrganizer rules (`0x100447E9` → `0x1003618B`, which reads the date at offset 8 of each row's `PR_RULE_PROVIDER_DATA`) and the footer's (`0x1003E77D`).
   * With both sides present and the date and status equal, it keeps the server's timestamp and goes on.
   * With neither, it goes on.
   * Otherwise it runs dialog `0xEA` (`0x10034A53`, through `DoModal`):
-    * `1` (Client) asks string `0xE88F` when no local rule could go to the server, then keeps the footer's timestamp and updates the server (`0x1003A9AF`);
-    * `3` (Server) asks the same when the server has none, then deletes the local rules that could go to it;
+    * `1` (Client) asks string `0xE88F` when no local rule has been uploaded, then keeps the footer's timestamp and updates the server (`0x1003A9AF`);
+    * `3` (Server) asks the same when the server has none, then deletes the local rules that have been uploaded;
     * any other answer makes the start-up return `0`, so the window isn't created.
   * With the saved file and the mailbox it was uploaded to, no dialog came.
     * With an empty mailbox, Cancel left the window unopened, Client uploaded the rule, and Server asked and then dropped it.
@@ -2608,9 +2608,9 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
 
 ### 4.3 Client and server rules conflict
 
-When Outlook 98 reads the server's rules (`0x6E77A1A7`) it notes whether any local rule could go to the server, and finds the newest timestamp in the server rules' provider data (`0x6E777A7A`). It then makes Outlook 97's check, with the same dialog and answers ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+When Outlook 98 reads the server's rules (`0x6E77A1A7`) it notes whether any local rule has been uploaded, and finds the newest timestamp in the server rules' provider data (`0x6E777A7A`). It then makes Outlook 97's check, with the same dialog and answers ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
-* The dialog is 234, with Client (ID 1), Server (ID 3) and Cancel (ID 2). Its text has two spaces before "Which rules do you want to save?". Outlook 2000 and 2002 have the same buttons with new wording.
+* The dialog is 234, with Client (ID 1), Server (ID 3) and Cancel (ID 2). Its text has one space before "Which rules do you want to save?", where Outlook 97's has two. The later wordings are in [Server rules §6.1](ServerRules.md#61-the-question), read from each version's resources.
 * **Client** keeps the local rules to be uploaded. **Server** takes the server's timestamp and deletes the local rules that would go to the server (`0x6E77A309`).
 
 The message "Your client rules have been modified more recently than your Exchange Server rules" (string 59286) is still in the resources and still unused, as in Outlook 97.
@@ -9670,6 +9670,22 @@ Supports [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) a
 | The time | Asks | Asks | Asks |
 | One row removed, equal times | No question | No question | Asks |
 | Every row removed, equal times | Asks | Asks | Asks |
+
+**The rules on each side.** Outlook's rules had never been uploaded, and the server had none or one:
+
+| Outlook's rules | Server's rules | Outlook 2000 | Outlook 2002–2024 and Microsoft 365, loading | The same, saving |
+|---|---|---|---|---|
+| Can go to the server | None | No question | Asks | Uploads them |
+| Can go to the server | One | Asks | Asks | Asks |
+| For sent messages | None | No question | No question | No question |
+| For sent messages | One | Asks | Asks | Asks |
+| None | One | Asks | Takes the server's rule | Asks |
+
+Outlook 97 and 98, started, asked nothing with a rule that could go to the server and had never been uploaded. "Update server" was set to Manually. They asked once an uploaded rule was removed from the server.
+
+**Server's answer.** Outlook had one rule and the server another. Outlook 97, 98, 2000 and 2002 kept their own rule when it had never been uploaded. From 2000 on this was also run with a rule for sent messages, with the same result. Outlook 2003 to Microsoft 365 removed it in both cases, on loading and on saving. Every version removed a rule that had been uploaded.
+
+The runs are in `tests/test_rulesconflict_to_2000.py` and `tests/test_outlook_rulesconflict.py` in WindowsHarness.
 
 * **Client** put the collection in state `8` (`4` in Outlook 2002) and uploaded nothing. The next save replaced the rows with a new time, and the comparison after it asked nothing.
 * **Cancel** returned `0x80004004`, and the next comparison asked again. In Outlook 2000 (`0x3A8841CB`) it returned `0`.
