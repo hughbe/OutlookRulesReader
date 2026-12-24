@@ -9741,8 +9741,11 @@ Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-
 | Outlook 2024 | `0x140AD1450` | `0x14174F130` | – | `0x2E013E` |
 | Microsoft 365 | `0x1409827E0` | `0x1414E1B60` | – | `0x2E0142` |
 
-* **[O97–98]** Both were started, and Import Rules read a rule with no category and one with no people. OK closed the window with no message, whether or not the rule had been selected. With no people, the upload then crashed.
-* **[O2000–2002]** OK looked for missing values only when the description had been edited. Without an edit it saved the rule turned on.
+* **[O97–2003] A value that is gone.** The rule moved mail to a folder that had been deleted. Outlook 97 and 98 were started, and the window was opened again after the folder went. OK refused the rule in Outlook 97, 98, 2000 and 2002, and asked in 2003, with or without an edit. With the folder still there, OK saved the rule in each.
+* **[O2000] An account that is gone** was refused in the same way.
+* **[O97–2002] A value that was never filled in.** With no people or no category, OK let the rule through. After an edit of the window's description it refused it. In Outlook 97 and 98 the rule came from Import Rules, and with no people the upload then crashed.
+* **How OK decides.** It calls the rule's check of each value (rule method `+0x1C` in Outlook 2000 to 2003), and then the check for missing values if the window is marked as edited (window field `+0x228` in Outlook 2000, `+0x300` in 2002, `+0xEF0` in 2003). Outlook 2003 also sets that mark as the window opens, when a rule lacks a value.
+* The runs are in `tests/test_missing_values.py` in WindowsHarness.
 * **[O2003–2007]** OK turned the rule off and asked. Yes saved it, and No left the window open.
 * **[O2010–365]** OK asked, and changed the rule's Flags from `9` to `1` before the save. The runs ended after the save, because there was no window.
 * **[O2010–2016]** The message when the window opens was read from the code: "One or more rules contain errors. Delete or modify these rules."

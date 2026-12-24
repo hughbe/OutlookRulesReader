@@ -362,16 +362,20 @@ This section says how the user interface changed from version to version. Dialog
 
 ### 3.1 Missing values and Run Rules Now
 
-A rule can reach the window with a value missing, for example when it was imported and its people aren't in the address book. This is what the window's OK then does:
+The window can hold a rule that lacks a value. OK treats two cases differently:
 
-| Version | OK with a rule that has a missing value |
-|---|---|
-| Outlook 97 and 98 | Closes the window with no message. If the missing value is a list of people, Outlook crashes when it uploads the rule ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). |
-| Outlook 2000 and 2002 | Refuses the rule if its description was edited in the window. Otherwise it saves the rule turned on. |
-| Outlook 2003 and 2007 | Turns the rule off and asks. Yes saves it, and No leaves the window open. |
-| Outlook 2010–2024 and Microsoft 365 | Asks, and Yes saves the rule. |
+* **A value is gone.** The rule names a folder that was deleted, or an account that Outlook can't find.
+* **A value was never filled in.** An imported rule has no people or no category, for example.
 
-Outlook 2010–2016 also have a message for when the window opens, "One or more rules contain errors. Delete or modify these rules." (read from the code).
+| Version | A value is gone | A value was never filled in |
+|---|---|---|
+| Outlook 97–2002 | OK shows "A value in the Rule Description box has not been set." and the window stays open. | OK saves the rule turned on, with no message. Once the user has edited a value in the window's description, OK refuses as in the first case. |
+| Outlook 2003 | OK asks "Some of your rules do not have all their options set. …" and turns the rule off. | The same. |
+| Outlook 2007–2024 and Microsoft 365 | Not checked | OK asks the same question and turns the rule off. |
+
+* From Outlook 98, "Rule description" is in single quotes in the first message.
+* In Outlook 97–2002, a rule with no people that OK lets through crashes Outlook when it is uploaded ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
+* Outlook 2010–2016 also have a message for when the window opens, "One or more rules contain errors. Delete or modify these rules." (read from the code).
 
 "Run Rules Now", which came with Outlook 2000, doesn't list every rule. All versions leave out a rule with a missing or invalid value, and a rule with an element that the store doesn't support. In a store without Exchange server rules they also leave out rules with redirect (`0x0144`) or server reply (`0x0146`). The rest depends on the version:
 
@@ -1121,7 +1125,7 @@ These elements of Outlook 2000's weren't offered:
 * **"permanently delete it"** (`0x014A`) also asks "All messages deleted by this rule will be gone from your mailbox with no way to retrieve them. Are you sure you want the permanent delete action?".
 * **No conditions.** Outlook 2000 asks Outlook 98's questions, "This rule will be applied to every message you receive. Is this correct?" and "This rule will be applied to every message you send. Is this correct?" ([§12.2](#122-finishing-a-rule)).
 * **The client-only warning** no longer names the rule: "This rule is a client-only rule, and will process only when Outlook is running." Every rule for sent messages got it. A rule for received messages got it for the same elements as in Outlook 98 ([§12.2](#122-finishing-a-rule)), and for "print it" (`0x0148`), "start *application*" (`0x0149`) and "permanently delete it" (`0x014A`). "redirect it to" (`0x0144`), "have server reply using *a specific message*" (`0x0146`) and "forward it to … as an attachment" (`0x0147`) got no warning.
-* **A value that isn't set.** OK in the Rules Wizard window refused an imported rule whose account wasn't set: "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
+* **A value that isn't set.** OK in the Rules Wizard window refused an imported rule whose account Outlook couldn't find ([§3.1](#31-missing-values-and-run-rules-now)): "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
 
 ### 13.3 How Outlook 2000 describes a rule
 
