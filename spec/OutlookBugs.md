@@ -37,6 +37,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | A condition on a person with no people | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) |
 | A first rule with an empty name or certain long names, in an Outlook 97 file | [§44](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
 | A first rule whose name starts with a character outside ASCII, in an Outlook 97 file | [§57](#57-outlook-2000-cant-import-some-outlook-97-files) |
+| A huge number of message classes, or for Outlook 97 a huge entry ID or address list | [§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) |
 | The stamp of Outlook 2010 or later, in a file for Outlook 97, 98 or 2000 | [§58](#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) |
 | Version 0 with document properties | [§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) |
 | A relevance range, or "add to relevance" | [§46](#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) |
@@ -104,6 +105,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [56. Outlook 97, 2000 and 2002 forward only the first message with each subject](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject)
 * [57. Outlook 2000 can't import some Outlook 97 files](#57-outlook-2000-cant-import-some-outlook-97-files)
 * [58. Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)
+* [59. A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1578,7 +1580,7 @@ The message depends on the failure:
 
 ## 45. Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties
 
-**What goes wrong.** Outlook can't load a file stamped 0 that has a rule "with *selected properties* of documents or forms" (`0x00DF`) or the exception for the same properties (`0x020B`).
+**What goes wrong.** Outlook can't load a file stamped 0 that has a rule "with *selected properties* of documents or forms" (`0x00DF`) or the exception for the same properties (`0x020B`). Outlook 2019 and later end if the parameter also names a message class.
 
 **Versions.** Outlook 2007–2024 and Microsoft 365. Outlook 2000, 2002 and 2003 read these files.
 
@@ -1587,6 +1589,15 @@ The message depends on the failure:
 **How it happens.** Outlook 2003 and 2007 can write a file stamped 0 by accident ([Rules §3.5](Rules.md#35-version-0-streams-g0s)). In such a file a document property has no MatchIfMissing field, because that field needs version 970102.
 
 When Outlook 2007 or a later version loads the file, it gives each rule at least version 970102 and reads the field anyway. It takes the next 4 bytes for it, misreads everything after them, and loading fails.
+
+The bytes that it misreads as the number of message classes are the start of a class name, such as `08 49 50 4D` for "IPM". That is more than a thousand million classes:
+
+| Version | What happens |
+|---|---|
+| Outlook 2007–2016 | The load fails with "out of memory" (`0x8007000E`) |
+| Outlook 2019–2024 and Microsoft 365 | Outlook ends ([§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)) |
+
+A parameter with no message class fails with `0x800300FD` in all of them.
 
 **Checked.** Each version's own functions were run, in Outlook 2003–2024 and Microsoft 365. Samples with document properties were exported at version 0:
 
@@ -1916,5 +1927,33 @@ The same name in a later rule causes no problem. Neither does one in a file with
 The stamps of Outlook 2002, 2003 and 2007 start with other bytes. Outlook then looks for thousands of rules and fails.
 
 **Checked.** Outlook 97's Rules Wizard ran on its own, Outlook 98 was started, and Outlook 2000's load function was called. Each was given two sample files from Outlook 2010 or later, and files from Outlook 2003 and 2007.
+
+**Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).
+
+## 59. A huge count in a rules file ends Outlook 97, and Outlook 2019 and later
+
+**What goes wrong.** Outlook closes while it imports a damaged rules file, because one of the file's counts is far too large.
+
+**Versions.** Which count does it depends on the version:
+
+| Version | Counts that end Outlook |
+|---|---|
+| Outlook 97 | The size of a folder's entry IDs, the number of people, the number of a person's properties, and the number of message classes in a [FormParameter](Parameters/FormParameter.md) |
+| Outlook 98–2016 | None |
+| Outlook 2019–2024 and Microsoft 365 | The number of message classes, from `0x20000000` |
+
+**What to do.** Check each count against the number of bytes that are left before using it.
+
+**How it happens.** Outlook 97 asks for the memory and doesn't check whether it got it, so it writes to an address that isn't there.
+
+Outlook 2019 and later multiply the number of message classes by 8 to get the size of a list. When the result doesn't fit in 32 bits, their check ends the program on purpose.
+
+**Checked.** Every version was given an import with `0x20000000` in each count and size of the format, one at a time. Outlook 97's loop over that many document properties wasn't run to its end. The counts that aren't in the table made the versions refuse the file, with three exceptions that load it:
+
+* Outlook 97 and 98 take any NumberOfParameters but 0 as 1;
+* Outlook 98 and 2000 import a file with a damaged footer;
+* Outlook 98 imports nothing from a file with that many document properties, and shows no message.
+
+A file stamped 0 can have such a count without being damaged ([§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
 **Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).

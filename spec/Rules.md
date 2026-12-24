@@ -524,29 +524,34 @@ There is one exception: Outlook 2007–2024 and Microsoft 365 always read MatchI
 
 **A stamp below 970102.** A file with document properties and no MatchIfMissing was loaded with the stamps `0`, 960706 and 970101. Outlook 2000, 2002 and 2003 read it. Outlook 2007–2024 and Microsoft 365 refused it with `0x800300FD` ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
-Unsigned (G0) streams count as version 970102. G0s streams are version 0, so they have none of these fields except the footer, which Outlook 2003 always writes but reads only from 960723 ([§3.5](#35-version-0-streams-g0s)).
+Unsigned (G0) streams count as version 970102. G0s streams are version 0, so they have none of these fields except the footer, which Outlook always writes but reads only from 960723 ([§3.5](#35-version-0-streams-g0s)).
 
 ### 3.5 Version 0 streams (G0s)
 
-Two samples (`Versions/Outlook2003/*`) start with a version stamp of 0. The layout is G1 with VersionStamp 0 and without the rule's Flags. The missing field follows from the stamp: rule Flags are only read and written from version 970812, and 0 is below that.
+Two samples (`Versions/Outlook2003/*`) start with a version stamp of 0. Outlook 2002–2024 and Microsoft 365 can all write such a file by accident, when a newer Outlook last saved the rules.
 
-Outlook 2003's Export Rules writes this layout by accident, when the rules were last saved by a newer Outlook. Its default file type, "Rules Wizard rules", uses the stamp at WriterVersion's index in Outlook 2003's table of stamps ([§9.1](#91-version-words)).
+**When it happens.** Export Rules' first file type, "Rules Wizard rules", writes the stamp at WriterVersion's index in the version's own table ([§9.1](#91-version-words)). When WriterVersion holds a stamp that the table doesn't have, the entry there is `0`, and so is the file's stamp:
 
-When Outlook 2003 loads rules whose WriterVersion holds a stamp that table doesn't have, such as Outlook 2010's `0x140000`, the index is the table's length, 7. The entry there is the table's terminating `0`, so Outlook writes the whole file at version 0:
+| Version | Stamps in WriterVersion that give a file stamped 0 |
+|---|---|
+| Outlook 2002 and 2003 | `0x140000`, from Outlook 2010 and later, and `0x150000` |
+| Outlook 2007 | `0x150000` |
+| Outlook 2002–2024 and Microsoft 365 | Any stamp that no version uses, such as 1234567 |
+
+The other file types always write their own stamps ([§9.4](#94-exporting-to-older-formats)).
+
+**The layout.** It is G1 without the fields that need a newer stamp ([§3.4](#34-version-dependent-fields)):
 
 * no WriterVersion or ExtraData;
 * no rule VersionStamp, Flags, ServerRuleId or DataSize;
-* no folder SecondaryStore or DocumentProperty MatchIfMissing ([§3.4](#34-version-dependent-fields));
+* no folder SecondaryStore or DocumentProperty MatchIfMissing;
 * ANSI strings;
-* and the footer, which its writer always adds.
+* `0` for both server settings, and the value that Outlook loaded for ClearCategoriesRuleCreated;
+* a whole footer, which the writer always adds.
 
-This was seen by running Outlook 2003's Export Rules command, without starting Outlook, on rules last written by Outlook 2010 ([Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). The default file type gave a file stamped 0, and the other three types gave 1000000, 980413 and 970812. With a WriterVersion of 1200000 or 1300000, which the table has, the default type used that stamp.
+**Importing it.** Outlook 2002 and later import the rules and don't read the footer. Outlook 2007 and later can't import a rule with document properties, because they expect MatchIfMissing ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)). Outlook 97 and 98 find no rules in the file ([§3.2](#32-identifying-the-format)).
 
-Neither G0s sample has a folder or a document property. Outlook 2003's own save function, run on rules that have them, left out both fields ([Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions)).
-
-The rest of the G0s header fits too. Outlook 2003 writes both server settings as `0`, and keeps ClearCategoriesRuleCreated as it found it: here `1`, which Outlook 2007 had set and Outlook 2010 kept ([§4](#4-rulesheader)).
-
-Outlook 2003 imports such a file at version 0, reading the same fields, but stops before the footer, which its loader only reads from version 960723 ([§6](#6-rulesfooter)). By their code, Outlook 2010–2024 and Microsoft 365 would write the same layout for a WriterVersion whose stamp they don't know ([§9.4](#94-exporting-to-older-formats)).
+**Checked.** The function that saves an export was run in Outlook 2002–2024 and Microsoft 365. Each wrote the same bytes for rules with words, a form, a folder and a document property ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
 
 ---
 
@@ -1253,7 +1258,7 @@ In the samples, every export has rule stamps equal to the header's. The samples 
 
 ### 9.3 Upgrading rules
 
-Outlook doesn't move rules to its own version by itself. The user does it with "Upgrade Now" in the Rules Wizard's Options dialog, which sets WriterVersion and every rule's VersionStamp:
+Outlook doesn't move rules to its own version by itself. The user does it with "Upgrade Now" in the Rules Wizard's Options dialog. When WriterVersion is below the version's own stamp, this gives WriterVersion and every rule's VersionStamp that stamp and its index. Otherwise nothing changes, not even a rule with an older stamp of its own:
 
 | Version | Upgrades to |
 |---|---|
@@ -1317,9 +1322,11 @@ Two cases aren't what you would expect from the table:
 | "Outlook 2000 Compatible Rules Wizard rules" | Outlook 2002–2024 and Microsoft 365 | 980413 |
 | "Outlook 98 Compatible Rules Wizard rules" | Outlook 2002–2024 and Microsoft 365 | 970812 |
 
-* From Outlook 2003, the first type gives stamp 0, the G0s layout, for an unknown WriterVersion ([§3.5](#35-version-0-streams-g0s)).
-* Outlook 2010–2024 and Microsoft 365 cap the first type at `0x140000`. So rules last upgraded by a newer Outlook (WriterVersion index 7, `0x150000`) are exported at `0x140000`. A WriterVersion with an unknown stamp still gives index 8 and stamp `0`.
-  * Each of these versions has the file-type names in its own `OUTLLIBR.DLL`.
+* The first type gives stamp 0, the G0s layout, for a WriterVersion whose stamp the version doesn't know ([§3.5](#35-version-0-streams-g0s)).
+* From Outlook 2007, the first type writes no newer stamp than the version's own. This matters for rules last saved by a newer Outlook:
+  * Outlook 2007 exports rules with a WriterVersion of `0x140000` at 1200000;
+  * Outlook 2010–2024 and Microsoft 365 export rules with a WriterVersion of `0x150000` at `0x140000`.
+* Outlook 2002 and 2003 have no such limit. Both write 1200000 or 1300000 when WriterVersion has that stamp, and Outlook 2002 also writes 1100000.
 
 **Checking descriptions first.** In Outlook 2007–2024 and Microsoft 365, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
 
