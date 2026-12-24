@@ -321,7 +321,7 @@ Supports [Rules §1.3](Rules.md#13-the-format-at-a-glance) and [Rules §2.5](Rul
 * **[O98]** Outlook 98 reads a string at `0x6E453D17` and its 2-byte length at `0x6E4892DA`, with no case for `0xFFFE` or `0xFFFF`. Its writer (`0x6E489254`) writes the low 16 bits of the length and then all the characters ([Rules §2.2](Rules.md#22-string)).
 * **Tags, class names, DataSize and string lengths, run in Outlook 2000 to Microsoft 365.** Each version's own function that imports rules was given files with these changes, without starting Outlook, in the formats the version can parse:
   * another Schema, NameLength or class name, a second class descriptor, any tag but `0xFFFF`, and `0x8001` as the first tag. All of them loaded;
-  * a DataSize too small, too large and `0`. All of them loaded except `0`, which gave `0x800300FD`. Outlook 2002 also loaded `0` at version 1000000;
+  * a DataSize too small, too large and `0`. All of them loaded except `0`, which gave `0x800300FD`. Outlook 2002 also loaded `0` at version 1000000. With `0` and no elements, Outlook 2003 and later loaded the rule with none at every version they can parse, and Outlook 2002 refused it (`0x80004005`, `test_an_element_size_of_zero_means_no_elements_except_to_outlook_2002`);
   * rule names of 0 to 70000 characters. Those with Length16 loaded up to 65535 characters, and were written again as `FF FE FF` and `FF FF FF` for 65534 and 65535. Those with Length32 were refused or loaded with other contents.
 * **Files this library writes.** Files of one rule each, with every element the library supports in a version and up to 12 different values of its parameters, were given to the import function of the Outlook version that has the format: 1,674 files in Outlook 97's to 2000's formats to Outlook 2000, and 458, 466, 480 and 480 to Outlook 2002, 2003, 2007 and 2010. All 3,558 loaded. Outlook then saved them with the same contents, apart from these:
   * `0x00EA` became `0x00EB` ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables));
@@ -3375,7 +3375,7 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 
 **Loading.** Every undamaged file loaded, apart from these:
 
-* An Outlook 97 profile copy stamped 970101 (`0x800300FD`).
+* An Outlook 97 profile copy stamped 970101, when it was loaded as Outlook's own copy (`0x800300FD`). It loads as an import.
 * Some unsigned (G0) files whose first rule's name is long, and those where it is empty. The first u32 is then below `0x10000000`, so Outlook takes it for a stamp ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)). Names of 256, 269, 4096, 4097 and 4352 characters failed: Outlook read the file with the 1000000 layout and asked for a very large block of memory. Names of 100, 254, 255, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 
 **Unknown elements.** In a file of version 1000000 with one condition, that condition's identifier was changed. `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x7777` made loading fail right after the identifier. `0x00E7`, `0x00E9` and `0x0140` loaded.
@@ -3918,7 +3918,7 @@ The files were 4,192 of this library's samples. Files stamped 0, or 1000000 and 
 
 **Loading.** Every undamaged file loaded, apart from these:
 
-* An Outlook 97 profile copy stamped 970101 (`0x800300FD`), as in Outlook 2002.
+* An Outlook 97 profile copy stamped 970101, as Outlook's own copy (`0x800300FD`), as in Outlook 2002. It loads as an import.
 * Some unsigned (G0) files whose first rule's name is long, and those where it is empty ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)). Names of 256, 269, 271, 512, 4096, 4097 and 4352 characters made Outlook ask for a very large block of memory. Names of 1, 100, 254, 255, 272, 511, 4095 and 4351 characters loaded. With an empty name, loading returned `0x800300FD`.
 * `NoSignatureFromOutlook2003.rwz`, one of the two samples stamped 0 ([Rules §3.5](Rules.md#35-version-0-streams-g0s)), when it was loaded as Outlook's own copy. As an import it loaded.
 
@@ -9441,6 +9441,7 @@ The code that builds and reads the restrictions and actions is in [§6.3](#63-ex
 * `0x00ED` and `0x0145` weren't uploaded by Outlook 2013 and later, which couldn't load the files. Outlook 2003 and 2007 drop `0x014D` and `0x014E` when they load a rule ([§7.10](#710-running-its-load-and-save-functions), [§8.9](#89-running-its-load-and-save-functions)), so neither was uploaded.
 * An alert (`0x00F3`) named "Stock alert" with no U+0001 wasn't uploaded. With U+0001 and an identifier, the restriction looked for the identifier in the headers.
 * The value of `PR_RETENTION_PERIOD` for `0x0153` was `0`. The runs had no retention policies.
+* **Conditions that no table has.** `0x00D6`, `0x00D8` and `0x00D9` make a file fail to load, so a condition of a loaded rule was given each identifier in memory before the upload. Every version uploaded `0x00D6` and `0x00D8` with the restriction of "from" (`0x00CB`), and `0x00D9` with that of "with *specific words* in the body" (`0x00CE`) (`test_the_conditions_no_table_has_are_uploaded_as_from_and_as_words_in_the_body`).
 
 ### 19.4 Reading back
 

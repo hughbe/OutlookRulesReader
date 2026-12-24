@@ -133,7 +133,7 @@ What Outlook 97 and 98 do is in [§2.3](#23-recording-the-upload).
 
 ### 2.2 Provider name
 
-`PR_RULE_PROVIDER` is `RuleOrganizer`. From Outlook 2002, `2` follows when the rule's version is 1000000 or later. When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID.
+`PR_RULE_PROVIDER` is `RuleOrganizer`. From Outlook 2002 it is `RuleOrganizer2` for a rule of version 1000000 or later that has parts the server can't run. When reading the server's rules, Outlook treats any provider that starts with `RuleOrganizer` as its own and compares the machine ID.
 
 The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 
@@ -357,8 +357,8 @@ Elements without a server form say so on their pages ([Elements](Elements/README
 **Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also recognises identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). None of them has a text:
 
 * the conditions `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`.
-  * Outlook 97, 98, 2000 and 2003–2013 send `0x00D6` and `0x00D8` to the server as "from".
-  * Outlook 97, 98 and 2003–2013 send `0x00D9` as "words in the body". Outlook 2000 treats it separately.
+  * Every version sends `0x00D6` and `0x00D8` to the server as "from" (`0x00CB`).
+  * Outlook 97, 98, 2002–2024 and Microsoft 365 send `0x00D9` as "with *specific words* in the body" (`0x00CE`). Outlook 2000 treats it separately.
   * Outlook 98, 2002 and 2003 have no client test for any of the five ([Running §3](Running.md#3-condition-tests));
 * the exceptions `0x0202`, `0x0204` and `0x0205` (when Outlook 2003 builds server rules);
 * the actions `0x0134`, which Outlook 98–2024 build on the server as a move, and `0x0135`, treated as forward. Outlook does nothing for either when it runs a rule itself;
@@ -563,7 +563,7 @@ When Outlook reads the server's rules, it turns them back into its own rules:
   * **Actions.** `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE`, `OP_MARK_AS_READ`, an action of type `0`, and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"` give no action, and the rule stays on. `OP_REPLY` with a template Outlook can't open gives no action either, and Outlook 2003 and later turn the rule off.
   * **`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
   * **A `RuleOrganizer2` rule whose first action isn't a deferred action** gives a rule with no elements in Outlook 2002 to 2024, and Microsoft 365 passes over it. With a rule that had no actions at all, Outlook 2002 to 2024 read the memory that followed, and the result varied.
-* **Microsoft 365** otherwise converts a server rule as Outlook 2024 does ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. An Office setting can turn the test off. Outlook 2024 takes the first action's data without this test, and stops reading the server's rules with an error when there is no action data (read from the code).
+* **Microsoft 365** otherwise converts a server rule as Outlook 2024 does ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. An Office setting can turn the test off. By its code, Outlook 2024 takes the first action's data without this test. When there is no action data, it stops reading the server's rules with an error.
 
 ## 6. Client and server rules conflict
 

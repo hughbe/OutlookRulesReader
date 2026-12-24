@@ -550,7 +550,7 @@ The check reads the box as a floating-point number, while the save reads only th
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 
-**Versions.** Outlook 97. Outlook 98 and 2000 don't do this. It can't happen in the same way in Outlook 2002–2024 and Microsoft 365, which can't load a file stamped 970101.
+**Versions.** Outlook 97. Outlook 98 and later don't do this.
 
 **What happens.** Outlook 97 keeps the version of the rules file it loaded until it saves the file outside the Rules Wizard window. A file stamped 970101, from a build before Outlook 97, has no MatchIfMissing in its document properties ([FormParameter](Parameters/FormParameter.md)). OK in the window saves the file at 970101 again, and Export Rules writes the document properties without the field, though an export has no version stamp. In the same run, Import reads the export back the same way and adds its rules. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
 
@@ -559,6 +559,14 @@ The check reads the box as a floating-point number, while the save reads only th
 **In Outlook 98.** Started with Outlook 97's own rules file at 970101, which holds a document property with no MatchIfMissing, Outlook 98 loaded the rule. It exported it at 970812, and imported that export with no message.
 
 **In Outlook 2000.** Its own functions that load and save rules were run without starting Outlook. It loaded Outlook 97's own rules file at 970101, which holds document properties with no MatchIfMissing. It saved the rules at 970812 with the field, and read that file back. Export Rules itself wasn't run.
+
+**In Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run on the same file as an import.
+
+| Version | Loads the file | Its exports at 970812 and 980413 |
+|---|---|---|
+| Outlook 2002 | Yes | Nothing from Outlook 2002 on can read them ([§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)) |
+| Outlook 2003 | Yes | Have the field, and every later version reads them |
+| Outlook 2007–2024 and Microsoft 365 | No, `0x800300FD` | |
 
 **For a reader or writer.** If an export with document properties doesn't read with MatchIfMissing, read it again without the field.
 

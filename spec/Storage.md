@@ -38,7 +38,7 @@ When a save fails:
 * The rules marked as deleted are already gone from the list in memory.
 * The same save works once the cause is gone.
 
-**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. The rules message stays as it is, but some rules can be left in memory. Outlook looks for an older version's rules only when there is no rules message.
+**Rules that can't be read.** Each version from Outlook 2002 to Microsoft 365 was given four damaged streams. Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. Some rules can be left in memory. In Outlook 2002 to 2010 the rules message was compared afterwards, and nothing in it had changed. Outlook looks for an older version's rules only when there is no rules message.
 
 | Versions | What is left in memory | What the Rules window does (read from the code) |
 |---|---|---|
@@ -226,7 +226,7 @@ The file `filters.txt` on the CD describes the same lists in prose.
 
 What Outlook 2000's filter does differently from Outlook 98's, on the same kinds of message:
 
-* It tests both lists of senders before any words. So a sender in Adult Content Senders whose message has junk words is marked `2`, where Outlook 98 marks it `1`. A sender in Junk Senders whose message has adult words is marked `1`.
+* It tests both lists of senders before any words. So a sender in Adult Content Senders whose message has junk words is marked `2`, where Outlook 98 marks it `1`. A sender in Junk Senders whose message has adult words is marked `1`, as in Outlook 98.
 * A message with no sender's address, or an empty one, is marked `1` whatever it says.
 * A sender's address that starts with eight or nine digits isn't marked for that.
 
