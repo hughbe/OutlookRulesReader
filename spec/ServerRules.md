@@ -671,7 +671,7 @@ A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0`
 * Started again with its own copy and the same rules on the server, it showed no dialog and uploaded nothing.
 * It reads back rules whose provider is `RuleOrganizer` in any case: a rule another client wrote under `ruleorganizer` came back too ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
 * "Delete it", uploaded as a move to Deleted Items with `ST_EXIT_LEVEL`, comes back as "move it to the Deleted Items folder" and "stop processing more rules" (`0x012C`, `0x0142`).
-* A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`, `0x0070001E`) is left out with no message, and the rules after it are read.
+* A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`, `0x0070001E`) is left out with no message, and the rules after it are read. Outlook 97 does the same.
 
 These rules stop Outlook 98's read-back, with no message. It keeps the rules before that one and drops it and the rules after it ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)):
 
@@ -711,9 +711,9 @@ Outlook takes the second way only when offset 0 holds a version rather than `1`,
 **Outlook 2003** rebuilds the conditions of a foreign rule by the property each restriction tests. Each element's page says which property gives it.
 
 * A restriction inside `RES_NOT` becomes the matching exception ([Rules §7.5](Rules.md#75-exceptions)).
-* A test of `PR_SENDER_NAME` (`0x0C1A001F`) becomes `0x00CB` ("from *people or public group*").
-* Inside a recipient subrestriction, a test of `PR_DISPLAY_NAME` (`0x3001001F`) becomes `0x00CC` ("sent to *people or public group*"), and a content test of `PR_SEARCH_KEY` (`0x300B0102`) becomes `0x00E5` ("with *specific words* in the recipient's address"). `PR_RECIPIENT_TYPE` restrictions are skipped (read from the code).
-* A test of `PR_MESSAGE_FLAGS` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
+* A content test of `PR_SENDER_NAME` (`0x0C1A001F`) becomes `0x00CB` ("from *people or public group*"). An equality test is left out ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+* Inside a recipient subrestriction, a content test of `PR_DISPLAY_NAME` (`0x3001001F`) becomes `0x00CC` ("sent to *people or public group*"), and one of `PR_SEARCH_KEY` (`0x300B0102`) becomes `0x00E5` ("with *specific words* in the recipient's address"). Tests of `PR_RECIPIENT_TYPE`, and equality tests of `PR_DISPLAY_NAME`, are left out.
+* A `RES_BITMASK` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
 * Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`), which leaves the test out and turns the rule off.
 * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back.
 
@@ -785,12 +785,16 @@ Outlook 2002 to Microsoft 365 were run on the same server rules ([Decompilation 
 | Net Folders (`0x00E7`), Outlook 2002 to 2007 | "with *specific words* in the subject" (`0x00CD`) |
 | "Cc the message to" (`0x013C`), `0x0140` | no action |
 
+**The relation of a test is ignored** in every version from Outlook 97. "Not equal to" gives the same condition as "equal to" ([Outlook bugs §60](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is)). Only a size and a date use it, to tell the lower limit from the upper one.
+
 **A test Outlook has no element for** is left out:
 
 * The rule is turned off for `PR_CONVERSATION_TOPIC`, and for a `RES_OR` with two tests of the subject and one of the body.
-* The rule stays on for `RES_EXIST`, `RES_SIZE` and an empty `RES_OR` ([Outlook bugs §51](OutlookBugs.md#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+* The rule stays on for `RES_EXIST`, `RES_SIZE`, an empty `RES_OR`, a test of `PR_RECIPIENT_TYPE`, and a test that a sender's or recipient's name equals a text ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
 **Actions.** These give no action, and the rule stays on: `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE`, `OP_MARK_AS_READ`, an action of type `0`, and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"`. `OP_REPLY` with a template Outlook can't open gives no action either, and Outlook 2003 and later turn the rule off.
+
+**The rule's version** is WriterVersion in Outlook 2002 and 2003, and at least 1000000 in later versions. Below 1000000, letters outside the code page are lost ([Outlook bugs §61](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded)).
 
 **`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
 

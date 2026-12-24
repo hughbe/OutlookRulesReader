@@ -45,7 +45,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 
 **The other bugs** are in what Outlook does with the rules:
 
-* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message).
+* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded).
 * **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
@@ -97,7 +97,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [48. Outlook 2002 to 2024 and Microsoft 365 export a newer rule without its conditions and actions](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)
 * [49. Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)
 * [50. Outlook 2007 to 2021 read their RSS conditions back as a form condition](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)
-* [51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
+* [51. Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 * [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
 * [54. Outlook 97, 98 and 2000 convert some server rules to rules for every message](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)
@@ -106,6 +106,8 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [57. Outlook 2000 can't import some Outlook 97 files](#57-outlook-2000-cant-import-some-outlook-97-files)
 * [58. Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)
 * [59. A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)
+* [60. Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is)
+* [61. Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1692,13 +1694,13 @@ A rule reaches an older Outlook this way when two versions use the same mailbox,
 
 ## 49. Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag
 
-**What goes wrong.** Outlook ends with an access violation when it reads back a server rule that tests a message flag other than `MSGFLAG_HASATTACH`, such as the one for read or unread mail.
+**What goes wrong.** Outlook ends with an access violation when it reads back a server rule that tests a message flag other than `MSGFLAG_HASATTACH`, such as the one for read or unread mail. A bit mask test (`RES_BITMASK`) of any other property, such as `PR_IMPORTANCE`, ends it too.
 
 **Versions.** Outlook 97–2024 and Microsoft 365.
 
-**What to do.** A client SHOULD NOT write a rule with provider `RuleOrganizer` that tests a message flag other than `MSGFLAG_HASATTACH`.
+**What to do.** A client SHOULD NOT write a rule with provider `RuleOrganizer` that has a `RES_BITMASK`, except one for `MSGFLAG_HASATTACH` in `PR_MESSAGE_FLAGS`.
 
-**How it happens.** When a server rule doesn't hold a copy of Outlook's own rule, Outlook makes a condition from each test in the rule's restriction. For a test of `PR_MESSAGE_FLAGS` with any flag but `MSGFLAG_HASATTACH`, it asks for the condition `0x00DD`, which no version of Outlook defines. It uses the missing definition anyway.
+**How it happens.** When a server rule doesn't hold a copy of Outlook's own rule, Outlook makes a condition from each test in the rule's restriction. For a `RES_BITMASK` with any mask but `MSGFLAG_HASATTACH`, it asks for the condition `0x00DD`, which no version of Outlook defines. It uses the missing definition anyway.
 
 Outlook never writes such a test itself. The rule has to come from another client that writes rules with a provider starting with `RuleOrganizer`. The Inbox Assistant's "Only unread items" stands for the same test, but the box is greyed out in the version on the Outlook 97 CD ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)).
 
@@ -1711,6 +1713,7 @@ Outlook never writes such a test itself. The rule has to come from another clien
 
 * In Outlook 2000 and in every later version, nothing in those functions caught the access violation, so Windows ended the program.
 * In Outlook 2000 a test of `MSGFLAG_HASATTACH` was read back without a crash.
+* Bit mask tests of `PR_IMPORTANCE` and `PR_MESSAGE_SIZE` ended every version, and so did one of `PR_FLAG_STATUS` in Outlook 2002 and later, where it was tried.
 * Converting the Inbox Assistant's rules wasn't run in Outlook 2002 and later.
 
 **Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§19.4](Decompilation.md#194-reading-back) and [§22.10](Decompilation.md#2210-rules-that-outlook-cant-read) (Outlook 2002–2024 and Microsoft 365).
@@ -1734,11 +1737,11 @@ Outlook reads the server's rules back when it has none of its own, or when the u
 
 **Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
 
-## 51. Outlook 2002 to Microsoft 365 drop some server conditions and leave the rule on
+## 51. Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on
 
-**What goes wrong.** When Outlook reads back another client's server rule, it can leave out part of the condition and keep the rule on, with no sign that anything is missing. A rule that deleted only some messages becomes a rule that deletes every message.
+**What goes wrong.** When Outlook reads back another client's server rule, it can leave out part of the condition and keep the rule on, usually with no sign that anything is missing. A rule that deleted only some messages becomes a rule that deletes every message.
 
-**Versions.** Outlook 2002–2024 and Microsoft 365. Outlook 98 stops reading the server's rules at a rule with `RES_EXIST` or an empty `RES_OR` ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+**Versions.** Outlook 97–2024 and Microsoft 365. Which conditions are dropped depends on the version.
 
 **What to do.** A client that writes rules with provider `RuleOrganizer` SHOULD use only the restrictions listed on the elements' pages. A reader SHOULD turn off a rule when it leaves out part of its condition.
 
@@ -1746,17 +1749,26 @@ Outlook reads the server's rules back when it has none of its own, or when the u
 
 | Restriction | What Outlook does |
 |---|---|
-| `RES_EXIST` on a property such as `PR_BODY` | Leaves it out, and the rule stays on |
+| A test that `PR_SENDER_NAME`, or a recipient's `PR_DISPLAY_NAME`, equals a name | Leaves it out, and the rule stays on. A test that the name contains a text is kept |
+| A test of `PR_RECIPIENT_TYPE` | Leaves it out, and the rule stays on |
 | `RES_SIZE` | The same |
-| An empty `RES_OR`, which matches no message | The same. A rule that did nothing now runs on everything |
+| `RES_EXIST` on a property such as `PR_BODY` | The same. Outlook 98 stops reading the server's rules at such a rule ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)) |
+| An empty `RES_OR`, which matches no message | The same in Outlook 2002 and later. A rule that did nothing now runs on everything. Outlook 97, 98 and 2000 stop reading at it |
 | `RES_EXIST` on `PR_MESSAGE_CLASS`, which Outlook writes for a rule with no condition | Leaves it out, rightly |
-| A test of a property it doesn't know, such as `PR_CONVERSATION_TOPIC` | Turns the rule off |
+
+A test of a property that no element has, such as `PR_CONVERSATION_TOPIC`, is handled differently in each version:
+
+| Version | What it does with the rule |
+|---|---|
+| Outlook 97 and 98 | Leaves out the whole rule |
+| Outlook 2000 | Leaves out the test and keeps the rule on. It says "Some of your rules could not be retrieved intact.  They have been marked appropriately. …", but the rule has no mark (the message was read from the code) |
+| Outlook 2002 and later | Leaves out the test and turns the rule off |
 
 Outlook itself never writes a restriction that changes the rule in this way, so the rule has to come from another client that uses a provider starting with `RuleOrganizer`.
 
-**Checked.** Each version's own function that reads the server's rules was run on a model of the server's rules table. The rules' action was `OP_DELETE`, and each came back turned on with "delete it" and no condition.
+**Checked.** Outlook 97 and 98 were started with the rules on a model of the server, and read them after Server was picked in the conflict dialog. In Outlook 2000 and later, each version's own function that reads the server's rules was run on a model of the server's rules table. Each rule came back turned on, with its action and no condition.
 
-**Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
+**Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back) and [§22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
 
 ## 52. Outlook 2002 to 2007 change some Outlook Express rules as they import them
 
@@ -1810,7 +1822,7 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 
 **What goes wrong.** When Outlook converts the Inbox Assistant's rules, it leaves out three kinds of restriction, shows no message and turns the converted rule on. A rule that deleted some messages can become one that deletes every message.
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 do the same with two of the three restrictions when they read back the server's rules ([§51](#51-outlook-2002-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 do the same with two of the three restrictions when they read back the server's rules ([§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
 **What to do.** A converter SHOULD turn off a rule, or refuse it, when it leaves out part of its condition.
 
@@ -1957,3 +1969,42 @@ Outlook 2019 and later multiply the number of message classes by 8 to get the si
 A file stamped 0 can have such a count without being damaged ([§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
 **Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).
+
+## 60. Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"
+
+**What goes wrong.** Outlook reads back a server rule with its condition reversed. "Delete messages whose importance is not high" becomes "delete messages marked as high importance".
+
+**Versions.** Outlook 97–2024 and Microsoft 365.
+
+**What to do.** A client that writes rules with provider `RuleOrganizer` SHOULD put a `RES_NOT` around an equality test instead of using `RELOP_NE`. Outlook reads that back as an exception.
+
+**How it happens.** It happens to a server rule that doesn't hold a copy of Outlook's own rule. Outlook makes a condition from the property and the value of each `RES_PROPERTY`, and looks at the relation only for a size and a date:
+
+| Test | Comes back as |
+|---|---|
+| Importance, sensitivity, the subject or `PR_MESSAGE_TO_ME`, with any of the six relations | The condition for "equal to" |
+| A size or a date, more than or at least | The condition with that lower limit |
+| A size or a date, less than or at most | The condition with that upper limit |
+| A size or a date, equal or not equal to | The condition with neither limit, so it no longer tests anything |
+
+A `RES_CONTENT` loses its match mode in the same way. A test that the whole subject is "x" becomes "with *x* in the subject".
+
+Outlook itself never writes these tests, so the rule has to come from another client that uses a provider starting with `RuleOrganizer`.
+
+**Checked.** Outlook 97 and 98 were started with such rules on a model of the server, and read them after Server was picked in the conflict dialog. In Outlook 2000 and later, each version's own function that reads the server's rules was run. Every relation was tried in Outlook 2002 and later, and "is not", "equal to", "less than" and "more than" in the others.
+
+**Evidence.** [Decompilation §22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
+
+## 61. Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded
+
+**What goes wrong.** Letters outside the computer's code page turn into question marks in a rule that Outlook reads back from the server. "Ω日" in the rule's name became "O?".
+
+**Versions.** Outlook 2002 and 2003, when the user's rules came from Outlook 2000 or earlier and were never upgraded. Outlook 2007–2024 and Microsoft 365 keep the letters.
+
+**What to do.** Give a rule that is made from a server rule version 1000000 or later, whatever the version of the other rules.
+
+**How it happens.** Outlook makes a new rule from a server rule that doesn't hold a copy of its own. Outlook 2002 and 2003 give the new rule the version of the user's other rules, which is WriterVersion ([Rules §9.1](Rules.md#91-version-words)). Below 1000000 a rule's strings are ANSI, so the letters are lost when Outlook saves the rule. Later versions raise the new rule to 1000000.
+
+**Checked.** Each version's own functions read a server rule whose name and words had such letters, with WriterVersion 980413 and 1000000. With 1000000, no version lost any.
+
+**Evidence.** [Decompilation §22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).

@@ -10845,6 +10845,21 @@ These results differ from what the code had seemed to say:
 | Outlook 2024, updated | `0x14174D7D3` | `0x14174898C` |
 | Microsoft 365 | `0x141B5FFF9` | `0x141B5CD94` |
 
+### 22.23 The same server rules in every version
+
+The tests are `test_elements_on_the_server.py` (Outlook 2002 to Microsoft 365) and `test_foreign_server_rules.py` (Outlook 97, 98 and 2000). Outlook 97 and 98 were started with the rules on the harness's Exchange server. Outlook 2000's functions were called on their own, and what it had read was seen in what it uploaded again.
+
+| What was tried | What happened |
+|---|---|
+| Every condition, exception and action uploaded and read back, in Outlook 2002 to Microsoft 365 | The forms on each element's page |
+| The six relations on 24 properties, with three content tests, `RES_EXIST` and `RES_SIZE` on each | The same element for every relation, in all ten versions |
+| A size or date with `RELOP_EQ` or `RELOP_NE` | Both limits `0`, or neither UseDate set. Outlook 2000 then uploads no row for the rule |
+| `PR_SENDER_NAME` or a recipient's `PR_DISPLAY_NAME` with `RES_PROPERTY` | No element, and the rule on |
+| `PR_CONVERSATION_TOPIC` in Outlook 2000 | No element, and the rule on. The function sets its third argument to `1`, and the caller (`0x3A8843A6`) then shows message `0x17018B` |
+| `RES_BITMASK` on `PR_IMPORTANCE` or `PR_MESSAGE_SIZE` | An access violation at the same address as for `MSGFLAG_READ`: `0x3A49709F` in Outlook 2000, `0x34AC0216` in Outlook 2002 and `0x30617FE4` in Outlook 2003 |
+| `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` | Read back as `0x00CB` or `0x00CC` with no people. Outlook 97 and 2000 ended when they uploaded the rule again (`0x3A87F489` in Outlook 2000, [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)) |
+| "Ω日" in the rule's name and "Ω日café" in its words, with WriterVersion 980413 | "O?" and "O?café" in Outlook 2002 and 2003, unchanged in Outlook 2007 and later |
+
 ## Appendix. Open questions
 
 [Rules Appendix A](Rules.md#appendix-a-open-questions) summarises these questions. This is the full record of each, with what was searched. None of them can be answered from the versions studied.
