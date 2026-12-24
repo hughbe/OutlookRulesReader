@@ -27,7 +27,7 @@ How Outlook tests the condition is in [`0x00F0`](../Elements/0x00F0.md#address-b
 
 ## Versions
 
-Outlook 2002 added it, and the layout is the same in every version since. Its strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013–2024 and Microsoft 365 write Outlook 2010's format.
+Outlook 2002 added it, and the layout is the same in every version since. Its strings are always UTF-16 ([Rules §2.2](../Rules.md#22-string)). The older formats, with ANSI strings, never hold it: Outlook 2002 and every later version leave a rule with this condition out of a file for Outlook 98 or 2000 ([Rules §9.4](../Rules.md#94-exporting-to-older-formats)). Outlook 2013–2024 and Microsoft 365 write Outlook 2010's format.
 
 | Versions | Checked | Format it writes | Strings | This layout |
 |---|---|---|---|---|

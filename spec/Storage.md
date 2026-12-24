@@ -60,7 +60,7 @@ Outlook loads what it found in import mode, which clears every ServerRuleId, and
 * Outlook 2003 raises it to at least 1100000.
 * Outlook 2007 raises it to at least 1200000.
 
-As part of the same load, Outlook then sets the "already migrated" setting and writes the rules into the store's rules message. The `.RWZ` file isn't changed. Outlook reads a damaged file up to the damage, and shows no message ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
+As part of the same load, Outlook then sets the "already migrated" setting and writes the rules into the store's rules message. The `.RWZ` file isn't changed. Outlook reads a damaged file up to the damage, and shows no message. The stamp isn't raised then, so rules from a damaged Outlook 98 file stay at 970812 in the store ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
 
 In some cases the migration is tried again, or isn't done:
 

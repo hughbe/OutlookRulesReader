@@ -881,6 +881,10 @@ Supports [Rules §6](Rules.md#6-rulesfooter).
 
 **Timestamp.** What Outlook compares and asks is in [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict).
 
+* **What each version writes back.** Eight times were loaded and saved: null, null with a date, invalid, `0.0`, `-109205.0`, 2009-07-06 12:00, and 29 and 31 seconds after it.
+  * **[O97]** Outlook 97's own load and save functions kept all eight.
+  * **[O98]** Outlook 98 was started with each time in its rules file, and exported the rules. Null with a date came back as null with `0.0`, invalid as valid, and the seconds were rounded to the nearest minute.
+  * **[O2000–365]** The load and save functions of Outlook 2000 and every later version gave the same results as Outlook 98 (`tests/test_footer_time.py` in WindowsHarness).
 * **[O97]** When the Rules Wizard window saves, it supplies this timestamp. Other saves write the stored value again. The window's start-up compares it with the server's ([§3.6](#36-checked-by-running-it)). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which no code uses.
 * **[O98]** Outlook 98 compares when it reads the server rules ([§4.3](#43-client-and-server-rules-conflict)).
 * **[O2002]** Outlook 2002 keeps it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200). It uses `0x5AE980E0` for "none", and writes that value as a null OleDateTime. It also compares it when it reads the server rules ([§6.3](#63-exchange-server-rules)).
@@ -4211,7 +4215,7 @@ The client condition switch is at `0x302C459F` (IDs `0x0064`–`0x00F4`, later I
 `HrImportRules` (`0x304DDDF6`) maps the import codes to the same elements as Outlook 2002 and 2003 ([§6.6](#66-outlook-express-rule-import), which also has a run of these functions). [Import §5](Import.md#5-later-versions-of-outlook) describes what changed for the user.
 
 * `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key, and creates the same Outlook Express rules-manager COM object as Outlook 2003's `IMPMAIL.DLL` (CLSID `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}`, at `0x38630799` through the wrapper `0x386384BB`) and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`).
-* The naming string is "Outlook Express or Windows Mail rule #" (string `0xC52` of `OUTLLIBR.DLL`). No use of it was found in `OUTLOOK.EXE`, and `IMPMAIL.DLL` wasn't searched for one.
+* The naming string is "Outlook Express or Windows Mail rule #" (string `0xC52` of `OUTLLIBR.DLL`). When the import was run ([§6.6](#66-outlook-express-rule-import)), an Outlook Express 4 rule was named "Outlook Express or Windows Mail rule # 1". No use of the string was found in `OUTLOOK.EXE`.
 * `HrImportRules` opens the user's rules, loads `IMPMAIL.DLL` (`0x304DDE89`), looks up its export `ImportRules` (`0x304DDECE`, string `0x304DDF00`) and calls it (`0x304DDF2B`) with a table of 16 of Outlook's own functions (`0x304DDF31`–`0x304DDFA7`), which build the rules.
 * Nothing in `OUTLOOK.EXE` calls `HrImportRules`. `IMPMAIL.DLL` makes the call: it loads `outlook.exe` (`0x3862C5CF`), looks up `HrImportRules` (`0x3862C5DE`) and calls it (`0x3862C625`).
 

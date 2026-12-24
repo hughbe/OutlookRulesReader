@@ -144,7 +144,7 @@ What each version uses the ID for:
 
 ### 2.3 Recording the upload
 
-After writing a rule, Outlook sets its ServerRule field, and its ServerRuleId when it is new ([Rules §5.1](Rules.md#51-ruleheader)). A rule whose version is newer than Outlook's own isn't uploaded.
+After writing a rule, Outlook sets its ServerRule field, and its ServerRuleId when it is new ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 2002 and every later version don't upload a rule whose version is newer than their own, and show no error. This was seen by running each version with a rule one step newer than it.
 
 * When the server refuses a rule, Outlook 97 leaves its ServerRule at `0` and turns the rule off if the server would have run it by itself; rules the server hands back to Outlook stay on. Then it shows "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
 * The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). In the run, the mailbox and Personal Folders were both in the profile and neither was the default store. Outlook opened on Public Folders, the first store, and OK with "sent directly to me, delete it" failed to upload. Both rules in the rules file were saved turned off, with ServerRulesOutOfDate `0`.
@@ -610,8 +610,8 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
 **How Outlook keeps the footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)):
 
 * **Outlook 97** takes this timestamp from the Rules Wizard window when the window saves. Other saves write the stored value again. The window compares it with the server's when it opens (above). `RULESWIZ.DLL` also has the message "Your client rules have been modified more recently than your Exchange Server rules", which it never shows.
-* **Outlook 2002** keeps it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200). It uses `0x5AE980E0` for "none", and writes that value as a null OleDateTime. Each upload sets it to the provider-data timestamp ([§2.3](#23-recording-the-upload)).
-* **Outlook 2003–2024** keep the "none" value `0x5AE980E0`.
+* **Outlook 98 and every later version** keep it in whole minutes ([Rules §6](Rules.md#6-rulesfooter)).
+* **Outlook 2002** sets it at each upload to the provider-data timestamp ([§2.3](#23-recording-the-upload)).
 
 ## 7. Inbox Assistant and Out of Office rules
 

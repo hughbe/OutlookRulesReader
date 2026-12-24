@@ -774,7 +774,8 @@ Outlook 97 reads each footer field only if the stream's version is new enough: T
 **Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
 * Outlook 97 compares it when its Rules Wizard window opens. For a stream too old to have one (before 960820), it writes a valid timestamp of `0.0` (1899-12-30), not a null one.
-* Outlook 2002–2013 keep it in memory as minutes since 1601-01-01 (OLE days × 1440 + 157255200), use `0x5AE980E0` for "none", and write that value as a null OleDateTime.
+* Outlook 97 writes back the time it read, unchanged.
+* Outlook 98 and every later version round it to the nearest minute. They write an invalid time (Status `1`) as a valid one, and a null time always with the Date `0.0`. This was seen by running each version ([Decompilation §2.8](Decompilation.md#28-rulesfooter)).
 
 Observed values:
 
