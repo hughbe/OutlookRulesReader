@@ -836,7 +836,7 @@ In G2, DataSize lets an older version keep rules it can't read:
 * **Outlook 2003** keeps rules newer than 1100000 unparsed, **Outlook 2007** rules newer than 1200000, and **Outlook 2010–2024** and **Microsoft 365** rules newer than `0x140000`. So Outlook 2013–2024 keep a rule stamped `0x150000` as bytes. All of them write the bytes back unchanged in their own copy.
 * **Export Rules** in all of these versions writes such a rule without its elements ([Outlook bugs §48](OutlookBugs.md#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions)).
 
-Outlook doesn't run a rule it keeps unparsed ([Running §2](Running.md#2-processing-the-rules)) and doesn't upload it to the server.
+Outlook doesn't run a rule it keeps unparsed ([Running §2](Running.md#2-processing-the-rules)) and doesn't upload it to the server. Outlook 2002 to 2016 turn such a rule off when they upload the other rules ([Outlook bugs §62](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook)).
 
 Readers SHOULD do the same: keep a rule whose version is newer than they support, or that contains an element they don't know, as bytes, and write it back unchanged.
 

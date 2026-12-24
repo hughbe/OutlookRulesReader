@@ -632,6 +632,8 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§56 Outlook 97, 2000 and 2002 forward only the first message with each subject](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§61 Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -704,6 +706,8 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§61 Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -772,6 +776,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -836,6 +842,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -898,6 +906,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -960,6 +970,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
+| [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
 
 ## 10. Outlook 2019
 

@@ -239,6 +239,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.20 The order in which a rule's actions run](#2220-the-order-in-which-a-rules-actions-run)
   * [22.21 Files made for one question](#2221-files-made-for-one-question)
   * [22.22 The same files in every version](#2222-the-same-files-in-every-version)
+  * [22.23 The same server rules in every version](#2223-the-same-server-rules-in-every-version)
+  * [22.24 Uploading rules in every version](#2224-uploading-rules-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -6957,9 +6959,9 @@ Outlook 2021's copy (16.0.14334.21048, fetched from the CDN, [§13](#13-outlook-
   * `0x141578670` rebuilds the ServerRuleId allocator from the rows it is given, as the read pass does: next number `1`, no free ranges, and every ID found recorded (`0x14157867D`–`0x1415786B6`).
 
   The method writes up to two row lists, each with one `ModifyTable` call.
-  * **First list: removing every server rule.** Only when the state word it is given has bit `0x4` or `0x8` (`0x141583659`). After "Client" is chosen, the state becomes `8` (`0x1407D058C`, [§12.4](#124-exchange-server-rules)).
+  * **First list: removing Outlook's server rules.** Only when the state word it is given has bit `0x4` or `0x8` (`0x141583659`). After "Client" is chosen, the state becomes `8` (`0x1407D058C`, [§12.4](#124-exchange-server-rules)).
     * The method reads the table (`0x141583678`), adds a `ROW_REMOVE` row for every row in it (`0x141583893`), and writes the list (`0x141583994`).
-    * The table is read with no restriction, so this removes every rule in it, whatever its provider.
+    * The table was restricted when it was opened, to rows whose `PR_RULE_PROVIDER` starts with `RuleOrganizer` (`RES_CONTENT` with `FL_PREFIX` and `FL_IGNORECASE`, seen by running it, [§22.24](#2224-uploading-rules-in-every-version)). So other providers' rules stay.
     * The routine used before (`0x141584D30`) does the same, through `0x141580B58` and `0x141577B2C`, but on bits `0x2` and `0x8` (`0x141584D90`). So after "Server" is chosen (state `2`), only the old routine removes every server rule before it writes.
   * **Then** the method opens the table again (`0x141583AE1`), reads every row (`0x141583BCB`), rebuilds the ServerRuleId allocator from them (`0x141583E0A`), and builds the second list in three steps.
   * **Step 1, which server rule is whose** (`0x141583EF3`). For each rule that belongs on the server, it looks for the rule's server copy with the match routine (`0x141577E80`, [§12.4](#124-exchange-server-rules)).
@@ -10859,6 +10861,26 @@ The tests are `test_elements_on_the_server.py` (Outlook 2002 to Microsoft 365) a
 | `RES_BITMASK` on `PR_IMPORTANCE` or `PR_MESSAGE_SIZE` | An access violation at the same address as for `MSGFLAG_READ`: `0x3A49709F` in Outlook 2000, `0x34AC0216` in Outlook 2002 and `0x30617FE4` in Outlook 2003 |
 | `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` | Read back as `0x00CB` or `0x00CC` with no people. Outlook 97 and 2000 ended when they uploaded the rule again (`0x3A87F489` in Outlook 2000, [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)) |
 | "Ω日" in the rule's name and "Ω日café" in its words, with WriterVersion 980413 | "O?" and "O?café" in Outlook 2002 and 2003, unchanged in Outlook 2007 and later |
+
+### 22.24 Uploading rules in every version
+
+The tests are `test_uploading_rules_early.py` (Outlook 97, 98 and 2000), `test_uploading_rules.py` (Outlook 2002 to Microsoft 365) and `test_upload_flags.py` (Outlook 2019 and 2021 with their two feature flags set the other way).
+
+Outlook 97 and 98 were started with ServerRulesOutOfDate set, so that the Rules Wizard window uploaded the rules. In the later versions, the function that writes the rules was called on its own, and the server's table was the harness's.
+
+| What was tried | What happened |
+|---|---|
+| Server rules of eight providers, after "Client" and after "Server" | Outlook 2002 and later set a restriction on the table before they read it: `RES_CONTENT` with `0x10002` on `PR_RULE_PROVIDER` for `RuleOrganizer`. Only the rows that match are removed |
+| The same rows in Outlook 2000 | Only the rows with the whole name `RuleOrganizer` or `ruleorganizer` are removed |
+| New rules when the server has IDs 1 and 3, or only 5 | Outlook 2002 to 2016 give 4 and 5, or 6 and 7. Outlook 2019 and later give 2 and 4, or 1 and 2 |
+| Two rules with one ServerRuleId | Outlook 2002 to 2016 send two `ROW_MODIFY` rows for the same `PR_RULE_ID` |
+| A rule of the version's own stamp + 1, `0x130000`, `0x140000` or `0x140001` | When it is newer than the version, it isn't sent. Its Enabled becomes `0` in Outlook 2002 to 2016. Loading and saving it without an upload leaves Enabled at `1` |
+| Rules without a ServerRuleId, read from the server and then saved twice | The first save replaces the rows in every version but Outlook 2019, which matches them by sequence. Each rule is on the server once |
+| The mark `0x4` set on one rule in memory | Outlook 2019 and later send the rule in full. With a new name, they send a `ROW_REMOVE` and a `ROW_ADD` row |
+| `ModifyTable` fails | One attempt for each rule in Outlook 2002 to 2016, and one attempt in all in Outlook 2019 and later |
+| `ModifyTable` and then `GetTable` fail | Outlook 2002 to 2016 turn every rule off. Outlook 2019 and later leave every rule on |
+| Feature `0x45` (Outlook 2019) or `0x4E` (Outlook 2021) answered with off | The older way. It gives the same state, provider data and actions as the default way |
+| Feature `0x46` or `0x4F` answered with on and with off | On, a rule that is off is uploaded without `ST_ENABLED`. Off, it isn't uploaded |
 
 ## Appendix. Open questions
 
