@@ -359,15 +359,16 @@ How Outlook handles tags:
 * **Reading in Outlook 97.** Outlook 97 reads tags as MFC does.
   * It refuses the stream when a class reference names an entry that doesn't exist, or an entry that is an object rather than a class ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
   * It refuses the stream when the class descriptor's Schema isn't `0`, `CRuleElement`'s own, with "contains an incorrect schema." ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers of Outlook 97's formats SHOULD refuse it too.
+  * It also refuses a stream whose first tag is `0x8001`, with no class descriptor before it. It accepts one that repeats the descriptor.
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
 * **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC.
   * After `0xFFFF` they read Schema, NameLength and the name without checking any of them.
-  * They treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` or `0x0001` as its first tag.
+  * They treat **any** other tag as a reference to `CRuleElement`, `0x0000` included. A stream can therefore repeat the class descriptor, or have `0x8001` or `0x0001` as its first tag.
 * **Writing.** Outlook 2000–2024 and Microsoft 365 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
 * **Empty slots.** Files from Outlook 2002–2024 and Microsoft 365 have no empty slot, and no sample contains one ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
   * Saving a rule whose element list has one ends Outlook before anything is written.
-  * When they read a file with the null tag `0x0000` between two elements, they refuse it.
+  * When a file has the null tag `0x0000` and then nothing for the empty slot, they read the next bytes as an element and refuse the file. This is the same in Outlook 98 and 2000.
 
 ### 2.6 GUID
 
@@ -438,9 +439,10 @@ Stamps 960706–970811 also cover pre-release builds whose footer or folder fiel
 How each version of Outlook recognises a stream:
 
 * **Outlook 97** accepts its own copy at versions 960706 to 970102 and rejects any other. It then deletes the file and starts again with no rules ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
-* **Outlook 98** accepts any stamp from 960706 to 970812, and imports an unsigned (G0) file as version 970102.
+* **Outlook 98** accepts any stamp from 960706 to 970812, and imports an unsigned (G0) file as version 970102. It refuses its own copy at any other stamp with "bad schema".
   * When it was run, it imported Outlook 97's export of every element with every value ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)). That includes the document properties' MatchIfMissing, which only streams of version 970102 or later have.
 * **Outlook 2000** refuses stamps of 1000000 or more, and some G0 files, such as one whose first rule's name starts with "É" ([Outlook bugs §57](OutlookBugs.md#57-outlook-2000-cant-import-some-outlook-97-files)).
+  * It finds no rules in a file stamped `0x140000` or `0x150000`, and says nothing. Outlook 97 and 98 do the same ([Outlook bugs §58](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)).
   * Import Rules asks before it takes a file whose stamp is newer than the version it saves at, which is 970812 or 980413 ([§9.5](#95-how-outlook-2000-chooses-the-stamp)). It loads its own file at any lower stamp without asking.
 * **Outlook 2002–2024 and Microsoft 365** treat a first u32 with any of its top four bits set (`0x10000000` or more) as G0, which they read as version 970102. Some G0 files start with a lower value, and these versions can't load them ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)).
 
@@ -467,9 +469,9 @@ These results are for files that Outlook 98 exported at 970812, given an older s
 | Version | Two rules | One rule |
 |---|---|---|
 | Outlook 97, as its own file | Refused | Empty at 960706. Refused at 960705, 970101 and 970102 |
-| Outlook 98, Import Rules | Refused, or no rules at `0` | Empty at 970102 and 970811. Refused at 960705, and no rules at `0` |
-| Outlook 2000, Import Rules | Refused | Empty at `0`, 960705, 970102 and 970811 |
-| Outlook 2002–2024 and Microsoft 365, Import Rules | Refused | Empty at `0` and 960705. Refused at 970102 and 970811 |
+| Outlook 98, Import Rules | Refused, or no rules at `0` | Empty from 960706 to 970811. Refused at 960705, and no rules at `0` |
+| Outlook 2000, Import Rules | Refused | Empty from `0` to 970811 |
+| Outlook 2002–2024 and Microsoft 365, Import Rules | Refused | Empty from `0` to 960706. Refused from 970101 to 970811 |
 
 A stamp that is slightly too new does no harm here. Outlook 2000 and later loaded both files whole at 970813 and 980412.
 
@@ -760,7 +762,7 @@ Parameter counts:
 * "Simple" elements, such as "sent only to me" and "delete it", have **0** parameters.
 * Most elements have **1** parameter.
 * Word-list elements ([WordParameter](Parameters/WordParameter.md)) have **one parameter per word or phrase**. The condition matches if any of them matches.
-* A simple element with a non-zero count is invalid. Every version reads one anyway: a Reserved field and one String ([§2.2](#22-string)), which it never uses. It saves them back with NumberOfParameters `1` and Reserved `0`. Readers SHOULD read them so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§22.18](Decompilation.md#2218-unusual-field-values)).
+* A simple element with a non-zero count is invalid. Every version reads one anyway: a Reserved field and one String ([§2.2](#22-string)), which it never uses. It saves them back with NumberOfParameters `1`, and treats Reserved as in any other parameter ([§8](#8-parameters)). Readers SHOULD read them so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§22.18](Decompilation.md#2218-unusual-field-values)).
 
 **NumberOfParameters over time.**
 
@@ -855,7 +857,16 @@ These results are for files of two rules, the first with DataSize `0`. They were
 | Timestamp | 12 | An OleDateTime ([§2.4](#24-oledatetime)): when the rules were last synchronized with the Exchange server. Null if they never have been (below). |
 | Unknown | 4 | Writers MUST write `0`; it is `0` in every sample (below). |
 
-The footer is absent in G0. After the footer the stream MUST end: no sample has trailing bytes.
+The footer is absent in G0. After the footer the stream MUST end: no sample has trailing bytes. Every version ignores bytes after the end of its own copy, and drops them when it saves.
+
+**A footer that is cut short or missing.** Not every version reads the footer:
+
+| Version | An imported file | Its own copy |
+|---|---|---|
+| Outlook 97 | Its imports have no footer | Loaded or refused, depending on where the file ends |
+| Outlook 98 | Loaded. It doesn't read the footer | Refused |
+| Outlook 2000 | Loaded | Loaded |
+| Outlook 2002–2024 and Microsoft 365 | Refused with `0x800300FD` | Refused |
 
 **When Outlook reads the footer.** Every stream with a version stamp has all three fields. Outlook 97–2024 and Microsoft 365 read each one only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). This matters only for G0s streams (version 0). Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
@@ -873,7 +884,7 @@ The footer is absent in G0. After the footer the stream MUST end: no sample has 
 **Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
 * Outlook 97 compares it when its Rules Wizard window opens. For a stream too old to have one (before 960820), it writes a valid timestamp of `0.0` (1899-12-30), not a null one.
-* Outlook 2002 and later write a valid timestamp of `-109205.0` (1601-01-01) for a file that has none, such as an Outlook 97 export.
+* Outlook 98 and later write a valid timestamp of `-109205.0` (1601-01-01) for a file that has none, such as an Outlook 97 export.
 * Outlook 97 writes back the time it read, unchanged.
 * Outlook 98 and every later version round it to the nearest minute. They write an invalid time (Status `1`) as a valid one, and a null time always with the Date `0.0`. This was seen by running each version ([Decompilation §2.8](Decompilation.md#28-rulesfooter)).
 
@@ -1111,7 +1122,15 @@ The rest is described in [Rules Wizard §1](RulesWizard.md#1-element-definitions
 
 An element's parameters follow its NumberOfParameters ([§5.3](#53-element)). The element's identifier alone decides their layout, so nothing in the file says which layout follows ([§1.3](#13-the-format-at-a-glance)). The parameter names are this document's.
 
-**Reserved.** Every parameter starts with a 4-byte **Reserved** field. Writers MUST write `0`; it is `0` in every parameter read from the samples and the corpora. Every version from Outlook 97 to Microsoft 365 writes it as `0` and only reads it back, so no version studied gives it a meaning ([Decompilation §2.9](Decompilation.md#29-parameters)).
+**Reserved.** Every parameter starts with a 4-byte **Reserved** field. Writers MUST write `0`; it is `0` in every parameter read from the samples and the corpora. No version studied gives it a meaning. They differ in what they write after loading another value:
+
+| Version | Reserved after a save |
+|---|---|
+| Outlook 97 and 98 | `0` |
+| Outlook 2000–2016 | The value that was loaded |
+| Outlook 2019–2024 and Microsoft 365 | `0` |
+
+This was seen by giving every version the same rules ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
 
 **Strings.** A String parameter is UTF-16 from version 1000000 and ANSI below it, whatever the element (Outlook 2002–2024 and Microsoft 365). String8 parameters are ANSI in every generation.
 
@@ -1177,17 +1196,17 @@ The index lets versions with different stamp schemes compare versions. A stamp m
 
 | Version | WriterVersion of a new profile | Index of an unknown stamp |
 |---|---|---|
-| Outlook 2002 | `0x000F4240` (stamp 1000000, index 0) | – |
+| Outlook 2002 | `0x000F4240` (stamp 1000000, index 0) | 7 |
 | Outlook 2003 | `0x0010C8E0` (index 0) | 7 |
 | Outlook 2007 | `0x00124F80` (index 0) | 7 |
 | Outlook 2010–2024 and Microsoft 365 | `0x00140000` (index 0) | 8 |
 
-* **Outlook 2002**, when loading, raises the index until its table entry is at least the low 24 bits. It raises both parts when it upgrades the rules ([§9.3](#93-upgrading-rules)), and uses the stamp at the index as the default format for Export Rules ([§9.4](#94-exporting-to-older-formats)).
+* **Loading.** Every version from Outlook 2002 works out the index again when the table's entry there is below the low 24 bits. The new index is the position of the same stamp in the table, or that of the table's last entry when the stamp isn't there. For example, Outlook 2002 and 2003 both load `0x000F4240` as `0x030F4240` and `0x03140000` as `0x07140000` ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
+* **Outlook 2002** raises both parts when it upgrades the rules ([§9.3](#93-upgrading-rules)), and uses the stamp at the index as the default format for Export Rules ([§9.4](#94-exporting-to-older-formats)).
   * That load raises the index in WriterVersion, but not in the rules' own VersionStamps ([§9.2](#92-a-rules-own-version)).
   * A store with no rules message yet starts at index 0. So until Outlook has loaded a saved rules message, Export Rules writes the format of 970102 by default.
 * **Outlook 2003** does the same. With a stamp it doesn't know, such as Outlook 2010's `0x140000`, its default export then writes a G0s stream ([§3.5](#35-version-0-streams-g0s)). A new profile stays at index 0 until the index is next set.
 * **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6. Otherwise it handles the word as Outlook 2003 does.
-  * When loading, it works out the index again if the table entry is below the low 24 bits. The new index is the position of an exact match, or 7 for an unknown stamp.
 * **Outlook 2010–2024 and Microsoft 365** handle the word the same way, with a table that is one entry longer. They raise a new profile's index to 6 the next time they read the rules.
 
 Observed WriterVersion values:
@@ -1263,7 +1282,14 @@ Outlook doesn't move rules to its own version by itself. The user does it with "
 
 ### 9.4 Exporting to older formats
 
-When Outlook exports to an older format, it omits every rule that contains an element the older format cannot represent. Rules are dropped whole, never partially. For example, `Outlook2007_RunScript_98.rwz`, `…_FlagForFollowUp_2000.rwz` and `…_DisplayDesktopAlert_98.rwz` all contain zero rules. As a result, parameters that only exist in G2 are always written as UTF-16 in practice.
+When Outlook exports to an older format, it leaves out the rules that the format can't hold. Rules are dropped whole, never partially. For example, `Outlook2007_RunScript_98.rwz`, `…_FlagForFollowUp_2000.rwz` and `…_DisplayDesktopAlert_98.rwz` all contain zero rules. As a result, parameters that only exist in G2 are always written as UTF-16 in practice.
+
+Two things decide whether a rule is written:
+
+* **The rule's own stamp** ([§9.2](#92-a-rules-own-version)). A rule whose stamp is no newer than the format is always written, whatever its elements are.
+* **Its elements.** A rule with a newer stamp is written only if the format can hold every one of its elements.
+
+So a rule imported from an Outlook 2000 file (980413) with "through the *specified* account" is written to an Outlook 2000 export, and the same rule from an Outlook 2002 file (1000000) is left out. This was seen in every version from Outlook 2003, with thirteen elements in rules of up to five stamps ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
 
 Outlook decides with a table of the version each element needs. These are Outlook 2003's rows, with the ones Outlook 2007 and 2010 added. An element that isn't listed fits any version:
 
@@ -1277,10 +1303,10 @@ Outlook decides with a table of the version each element needs. These are Outloo
 
 The tables of Outlook 2013–2024 and Microsoft 365 are the same as Outlook 2010's, except that they no longer list `0x00ED` and `0x0145` ("add *number* to relevance") at 980413, so those two fit any version.
 
-When saving at a lower version than a rule's own, Outlook 2003 leaves the rule out unless all its elements fit that version. Two cases aren't what you would expect from the table:
+Two cases aren't what you would expect from the table:
 
-* **The account condition** (`0x00EE`, `0x0214`) came with Outlook 2000, but Outlook 2003 only exports it for Outlook 2002 and later. Outlook 2000 itself decides differently ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
-* **Outlook 2002** has the same table up to 1000000. It leaves out more than the table says, because of a bug: a rule at 1000000 with an element of the 980413 row isn't written to the Outlook 2000 format either ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
+* **The account condition** (`0x00EE`, `0x0214`) came with Outlook 2000, but the table has it at 1000000. So Outlook 2003 and later leave it out of an Outlook 2000 export unless the rule's own stamp is 980413 or older. Outlook 2000 itself decides differently ([§9.5](#95-how-outlook-2000-chooses-the-stamp)).
+* **Outlook 2002** has the same table up to 1000000. It leaves out more than the table says, because of a bug: it goes by the rule's own stamp alone. A rule at 1000000 with an element of the 980413 row isn't written to the Outlook 2000 format either ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)).
 
 **File types.** Export Rules offers these, and each writes the stamp given here:
 
@@ -1301,7 +1327,7 @@ When saving at a lower version than a rule's own, Outlook 2003 leaves the rule o
 
 Outlook 2000 keeps a "save version" with its rules and writes that stamp, not its own. A new profile starts at 970812, and goes to 980413 once the user makes a rule that needs it. What follows was seen by running Outlook 2000 ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)), except where it says it was read from the code.
 
-**Loading.** When Outlook loads its own rules file, the save version becomes the file's stamp, or 970102 if that is lower (read from the code).
+**Loading.** When Outlook loads its own rules file and the file's stamp is higher than 970812, the save version becomes that stamp. After a file with a lower stamp it stays at 970812.
 
 **Rules that need 980413** use an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was read from the code.
 

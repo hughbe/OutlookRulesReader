@@ -589,7 +589,7 @@ What follows was seen by running Outlook 97's Rules Wizard dialog and its Import
 
 **Import Rules** reads only G0 files. It refuses any file it can't read with "The file you are trying to import has an improper format. No rules were added." It reads the whole file before adding anything, so a refused file adds no rules, and the window's rules are kept. It refuses:
 
-* a stream with a version stamp, including Outlook 97's own copy and Outlook 98's files;
+* a stream with a version stamp, including Outlook 97's own copy and Outlook 98's files. The exception is a stamp whose first two bytes are `0`, such as Outlook 2010's `0x140000`, which it takes for a file with no rules ([Outlook bugs §58](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing));
 * an element ID Outlook 97 doesn't define, such as `0x0213`, `0x00E8` or `0x00D4`;
 * a file part of which another program has locked. So Outlook 97 reports the locked file as one with an improper format ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)).
 

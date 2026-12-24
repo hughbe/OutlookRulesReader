@@ -238,6 +238,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.19 The conditions on the user](#2219-the-conditions-on-the-user)
   * [22.20 The order in which a rule's actions run](#2220-the-order-in-which-a-rules-actions-run)
   * [22.21 Files made for one question](#2221-files-made-for-one-question)
+  * [22.22 The same files in every version](#2222-the-same-files-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1371,7 +1372,7 @@ Supports [Rules §9](Rules.md#9-versions-and-compatibility).
 
 **Version words** ([Rules §9.1](Rules.md#91-version-words)).
 
-* **[O2002]** When loading, Outlook 2002 raises the index until its table entry is at least the low 24 bits. It raises both parts when it upgrades the rules, and uses the stamp at that index as the default format for "Export Rules".
+* **[O2002]** When loading, Outlook 2002 works out the index again if the table's entry is below the low 24 bits, as Outlook 2003 and 2007 do. A stamp that isn't in the table gets index 7. This was run with 56 version words ([§22.22](#2222-the-same-files-in-every-version)). It raises both parts when it upgrades the rules, and uses the stamp at that index as the default format for "Export Rules".
 * **[O2003]** Outlook 2003 does the same. A stamp it doesn't know, such as Outlook 2010's `0x140000`, gets index 7, whose table entry is `0`, so its default export then writes a G0s stream ([Rules §3.1](Rules.md#31-generations)). A new profile starts with WriterVersion `0x0010C8E0` (index 0) until the index is next set.
 * **[O2007]** Outlook 2007's table has `0x140000` at index 6, so it knows Outlook 2010's stamp ([Rules §3.3](Rules.md#33-version-stamps)). Otherwise it handles the word as Outlook 2003 does.
   * The loader (`0x3078B761`) recomputes the index when the table entry is below the low 24 bits. The index is the position of an exact match, or the table's length, 7, for an unknown stamp (`0x309BB31C`), and the entry at index 7 is `0`.
@@ -10795,6 +10796,28 @@ Each file below was loaded and saved by the functions of Outlook 2000 to Microso
 | Its own copy with a newer stamp | Outlook 2002 and later read it in their own layout, and save it with the same stamp |
 
 Outlook 2000 finds an Outlook 97 export at `0x3A498FE2`. It compares the first 4 bytes with 1000000 as a signed number (`0x3A86CB03`), so a value of `0x80000000` or more is below it. In Outlook 2002, 2003 and 2007 the last row was also seen in the whole save of the rules message, whose stamp is passed on at `0x30619D5C` in Outlook 2003 and `0x309EBFA3` in Outlook 2007.
+
+### 22.22 The same files in every version
+
+`windowsharness/anyversion.py` gives one rules file to any version from Outlook 97 to Microsoft 365, as an import and as the version's own copy, and returns what the version loaded, showed and saved. Outlook 97's `RULESWIZ.DLL` runs on its own, Outlook 98 is started with its Rules Wizard window, and the later versions' load and save functions are called.
+
+Two test files use it. Each test asks the same question of all the versions that it applies to:
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_rules_file_format.py` | Counts, strings, object tags, rule headers, elements, the header, the footer and files that end early |
+| `tests/test_rules_stamps.py` | The stamps each version accepts, the fields that depend on them, rules with stamps of their own, WriterVersion, and exports to older formats |
+
+These results differ from what the code had seemed to say:
+
+| Question | Result |
+|---|---|
+| Reserved in a parameter, loaded as `0x55` | Outlook 2000–2016 write `0x55`. Outlook 97, 98 and 2019–Microsoft 365 write `0`. This was the same for words, importance, size and category, and for a parameter on an element that takes none |
+| The index of WriterVersion in Outlook 2002 | An exact match or 7, as in Outlook 2003, and not the next stamp that is high enough. `0x000F1234` became `0x070F1234` |
+| A rule with an element that is newer than the export's format | Left out only when the rule's own stamp is newer than the format too. Thirteen elements were tried in rules of up to five stamps, in every version from Outlook 2002 |
+| Outlook 2000's own file with a stamp below 970812 | Saved at 970812 |
+| A file from Outlook 2010 or later in Outlook 97, 98 and 2000 | No rule added and no message ([Outlook bugs §58](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)) |
+| A rule whose elements can't be read, with bit `0x1` or `0x2` of Flags set | Outlook 2002 refuses the file. Outlook 2003 and later go back to where the elements began: the footer was then read from those bytes |
 
 ## Appendix. Open questions
 

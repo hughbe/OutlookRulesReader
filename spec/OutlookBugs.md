@@ -37,6 +37,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | A condition on a person with no people | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) |
 | A first rule with an empty name or certain long names, in an Outlook 97 file | [§44](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
 | A first rule whose name starts with a character outside ASCII, in an Outlook 97 file | [§57](#57-outlook-2000-cant-import-some-outlook-97-files) |
+| The stamp of Outlook 2010 or later, in a file for Outlook 97, 98 or 2000 | [§58](#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) |
 | Version 0 with document properties | [§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) |
 | A relevance range, or "add to relevance" | [§46](#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance) |
 | A WriterVersion above Outlook's own, in the rules message | [§55](#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) |
@@ -102,6 +103,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook)
 * [56. Outlook 97, 2000 and 2002 forward only the first message with each subject](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject)
 * [57. Outlook 2000 can't import some Outlook 97 files](#57-outlook-2000-cant-import-some-outlook-97-files)
+* [58. Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1900,3 +1902,19 @@ The same name in a later rule causes no problem. Neither does one in a file with
 **Checked.** Outlook 97 and 98 were started and imported the files. The other versions' own functions were run on first names of "Etage", "Étage" and eight others. Outlook 2000 gave the error `0x800300FD` or `0x84104005`.
 
 **Evidence.** [Decompilation §22.21](Decompilation.md#2221-files-made-for-one-question).
+
+## 58. Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing
+
+**What goes wrong.** The user imports a rules file that Outlook 2010 or later exported. Outlook adds none of its rules and shows no message, so the import looks as if it worked.
+
+**Versions.** Outlook 97, 98 and 2000. They refuse a file in the format of Outlook 2002, 2003 or 2007, and Outlook 97 and 98 then say that it "has an improper format".
+
+**What to do.** Export for these versions with the "Outlook 98 Compatible" or "Outlook 2000 Compatible" file type. Outlook 97 imports neither.
+
+**How it happens.** These versions don't know the stamp `0x140000`, so they read the file as an Outlook 97 export, which has no stamp and starts with its number of rules. The first two bytes of `0x140000` are `00 00`, so the file seems to hold no rules. A file with stamp `0x150000` gives the same result, and Outlook 97 and 98 also find no rules in a file with stamp `0`.
+
+The stamps of Outlook 2002, 2003 and 2007 start with other bytes. Outlook then looks for thousands of rules and fails.
+
+**Checked.** Outlook 97's Rules Wizard ran on its own, Outlook 98 was started, and Outlook 2000's load function was called. Each was given two sample files from Outlook 2010 or later, and files from Outlook 2003 and 2007.
+
+**Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).
