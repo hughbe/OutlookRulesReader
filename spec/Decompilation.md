@@ -242,6 +242,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.23 The same server rules in every version](#2223-the-same-server-rules-in-every-version)
   * [22.24 Uploading rules in every version](#2224-uploading-rules-in-every-version)
   * [22.25 Converting the Inbox Assistant's rules in Outlook 2000 to 2007](#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)
+  * [22.26 The messages the server leaves for Outlook](#2226-the-messages-the-server-leaves-for-outlook)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2446,7 +2447,7 @@ What Outlook 97 does is in [Server rules §4](ServerRules.md#4-client-only-parts
   * Any other rest returns 0. When it was run, messages with `RuleOrganizerXYZ` and with another GUID stayed in the folder at start-up.
   * It then opens the message (`IMAPIFolder::OpenEntry`), its `PR_CLIENT_ACTIONS` (`IMessage::OpenProperty`) and the original (`IMAPISession::OpenEntry`, flags `0x18`, `0x1001632E`), and passes each action to `0x1001775E`.
   * For `OP_DEFER_ACTION`, `0x1001775E` runs the rules on the original only when bit `0x1` of `+0x18` is set (`0x100177F1`, `0x100175E1`). Either way the message is then deleted (`IMAPIFolder::DeleteMessages`).
-  * A `…Deferred Error` message (`0x10070BB0`, compared at `0x10017AEB`) is only deleted. With the CD's Exchange client (`test_outlook_97_deletes_a_deferred_error_for_its_own_rule_and_shows_nothing`), an uploaded rule moving mail to a folder that doesn't exist gave an error message. Outlook deleted it and showed nothing, and the rules file was unchanged.
+  * A `…Deferred Error` message (`0x10070BB0`, compared at `0x10017AEB`) is listed in Rules in Error and deleted. With the CD's Exchange client (`test_outlook_97_lists_a_deferred_error_for_its_own_rule_and_deletes_it`), an uploaded rule moving mail to a folder that doesn't exist gave an error message while Outlook was running. The window opened with the rule's `PR_RULE_NAME` and "Folder to move/copy to doesn't exist", and the rules file was unchanged.
   * Only the mailbox's own folder is watched. With Lee's Inbox open and the uploaded rules on it (`test_the_rules_wizard_leaves_another_user_s_deferred_action_messages_alone`), mail to Lee left a deferred action message in Lee's Deferred Action Folder. It stayed there, and the mail got no category.
   * With the CD's Exchange client, `test_which_deferred_action_messages_outlook_97_handles` had the profile GUID 0123456789ABCDEF0011223344556677 in the rules' profile section and deferred action messages left by the server at start-up. Those with `RuleOrganizer` and `RuleOrganizer0123456789ABCDEF0011223344556677` were handled. Those with the same GUID in lower case, another GUID, `ruleorganizer` and `MSFT:TDX Rules` stayed, and their mail got no category.
 * With bit `0x1` set, all the rules ran on the original, conditions included, whatever the row's `PR_RULE_ID` and `PR_RULE_IDS` and the action's data (`"0"` or `"1"`). The rules uploaded with server actions ran as well (a forward was submitted again). The harness's store there wasn't an Exchange mailbox, and the rules' ServerRule was `0`. Messages from notifications, with the bit clear, were deleted without any rule running.
@@ -10922,6 +10923,38 @@ The tests are `test_converting_rules_2000.py` (Outlook 2000) and `test_convertin
 | "First", two rules without a name, and "Last" | Numbers 2 and 3 in Outlook 2000, and 1 and 2 in Outlook 2002 to 2007 |
 | Two words in the subject, for user's rules of six versions, with Yes and with No | A question in Outlook 2002 and 2003 below 980413, and none in Outlook 2000 and 2007 |
 | Eight server rules, then the function that OK calls | Every rule whose provider starts with `MSFT:TDX Rules`, in any case, was deleted. `RuleOrganizer`, `MSFT:TDX OOF Rules` and "Example" stayed |
+
+### 22.26 The messages the server leaves for Outlook
+
+These tests are about the deferred action and error messages in the Deferred Action Folder ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). Outlook 97 and 98 were started with the messages waiting on the emulated Exchange server, or were sent them while running. In the other versions, the function that handles one row of the folder was called for each message.
+
+| Test file | What it covers | Versions |
+|---|---|---|
+| `test_server_errors_in_every_version` | Every `PR_RULE_ERROR` from `0` to `17`, `99` and `0x80000001`; 21 provider names on error and action messages; other classes; old messages; `PR_DAM_BACK_PATCHED` | 97 to Microsoft 365 |
+| `test_handed_back_rules_early` | Which rules run for a message that is handed back, by ServerRule, Enabled and conditions | 97, 98 and 2000 |
+| `test_deferred_messages_in_outlook_98` | New mail, new and changed rows, `TABLE_CHANGED`, and an error that arrives while Outlook runs | 98, and the last also in 97 |
+
+The functions for a row, and those that list an error:
+
+| Version | A row of the folder | An error message |
+|---|---|---|
+| Outlook 98 | `0x6E7749D8` | `0x6E7742A9` |
+| Outlook 2000 | `0x3A87C657` | `0x3A87BF24` |
+| Outlook 2002 | `0x34AA48CD` | |
+| Outlook 2003 | `0x30601828` | `0x30600B17` |
+| Outlook 2007 | `0x303AADDD` | `0x306533D3` |
+| Outlook 2010 | `0x309E8AB2` | `0x309E8A79`, `0x309E7F92` |
+| Outlook 2013 | `0xEDFE6F` | `0xEE0B8C` |
+| Outlook 2016 | `0x141002BB8` | `0x141001AFC` |
+| Outlook 2019 | `0x14155ECD8` | `0x14155DE40` |
+| Outlook 2021 | `0x141566CB0` | `0x141565F30` |
+| Outlook 2024 | `0x140A2C088` | `0x14172B4B0` |
+| Microsoft 365 | `0x140B03900` | `0x141B494A0` |
+
+* The text for an error is string `0x84CF` plus `PR_RULE_ERROR`. From Outlook 2010, a number outside `1` to `14` uses the text of `1`.
+* In Outlook 2003 to Microsoft 365 the row's function passes an error to Outlook's main thread. The tests call the listing directly.
+* The row's function compares the class with the deferred action class first, and only then looks at `PR_DAM_BACK_PATCHED`. So the property makes no difference for an error message.
+* The time limit for old messages is compared with `PR_CREATION_TIME`, and the limit itself counts as old.
 
 ## Appendix. Open questions
 
