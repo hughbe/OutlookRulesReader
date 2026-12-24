@@ -64,13 +64,13 @@ As elsewhere in this specification, **[Inferred]** marks a conclusion that wasn'
 
 **Versions.** Outlook 2002–2024 and Microsoft 365.
 
-**What happens.** When a rule's element list has an empty slot, Outlook means to write the null object tag `0x0000` with nothing after it ([Rules §2.5](Rules.md#25-object-tag)). It never gets that far. Before it writes a rule, it sorts the elements by a number that it asks each one for. An empty slot has no element to ask, and the access violation ends Outlook.
+**What happens.** When a rule's element list has an empty slot, Outlook means to write the null object tag `0x0000` with nothing after it ([Rules §2.5](Rules.md#25-object-tag)). It never gets that far. Before it writes a rule, it makes a second list of the elements, sorted by each one's place in the usual order ([Rules §5.4](Rules.md#54-element-order)), and asks each element for that place. An empty slot has no element to ask, and the access violation ends Outlook. The second list doesn't change the order in which the elements are written.
 
 Reading can't make an empty slot. Outlook takes any tag other than `0xFFFF` as the start of an element. After a null tag it therefore reads the next bytes as that element's fields, finds an identifier it doesn't know, and refuses the file. No sample contains an empty slot.
 
 **Checked.** The save and the load were seen by running each version's own functions, without starting Outlook, in all ten versions.
 
-* For the save, a condition or the last element was emptied in a loaded rule. Outlook's own save and an export each ended with an access violation. That Outlook asks each element for its number was read in Outlook 2002's code.
+* For the save, a condition or the last element was emptied in a loaded rule. Outlook's own save and an export each ended with an access violation. That Outlook asks each element for its place was read in Outlook 2002's code. With elements out of order, Outlook 2002 got the places and still wrote them in the file's order.
 * For the load, a file had a null tag between its two elements.
 
 **For a reader or writer.** A file from these versions has no null tag, and one with a null tag can't be loaded by them.
@@ -111,7 +111,7 @@ On the client, the test drops the part of a kilobyte left over and includes both
 
 ## 7. Outlook 97 forwards a message twice
 
-**Versions.** Outlook 97. Outlook 98 and 2000 didn't do this when they were run, but by their code they could in one case, below. Outlook 2002 and 2003 don't do it, by their code. In Outlook 2007–2024 and Microsoft 365 a deferred action message runs only its own rule, so it doesn't cause a second forward.
+**Versions.** Outlook 97. Outlook 98 and 2000 didn't do this when they were run, but by their code they could in one case, below. In Outlook 2002–2024 and Microsoft 365, a deferred action message doesn't cause a second forward, but new mail might, as described below.
 
 **What happens.** Outlook 97 gives the Exchange server its rules. A rule the server can run by itself, such as "forward it to", goes up with its own actions. A rule with client-only parts goes up with a deferred action that hands the message back ([Server rules §2](ServerRules.md#2-uploading-rules)). When a message matches both kinds, the server forwards it, and hands it back for the other rule. Outlook 97 then runs its rules on the message again.
 
@@ -133,18 +133,9 @@ On the client, the test drops the part of a kilobyte left over and includes both
 * It then leaves out a rule whose ServerRule is `0`, and a rule that has nothing for the client to do. So the server's forward isn't repeated.
 * With Personal Folders as the default store, rules do run on new mail, and a rule on the server with ServerRule `0` in the file could run twice. Outlook 98 does the same, by its code. Neither was run that way.
 
-**In Outlook 2002 and 2003** (read from the code). A deferred action message that holds a rule runs that rule alone. An older one, with one byte, runs the stored rules once and leaves out those whose ServerRule is `0`.
+**Deferred action messages in Outlook 2002–2024 and Microsoft 365.** A message from a rule of version 1000000 or later holds the whole rule, and Outlook runs that rule alone ([Server rules §4](ServerRules.md#running-deferred-actions)). One from an older rule holds one byte, and Outlook then runs its stored rules once. It leaves out those with ServerRule `0`, and those that the server can do by itself, unless Outlook is offline and the rule moves or copies the message ([Running §2.1](Running.md#21-rules-left-to-the-server)). This was seen by running each version's own functions. Outlook 2010 and later run only the stored rules below version 1000000 for such a message (read from the code).
 
-**In Outlook 2007–2024 and Microsoft 365.** A deferred action message from a rule of version 1000000 or later holds the whole rule, and Outlook runs that rule alone ([Server rules §4](ServerRules.md#running-deferred-actions)). For an older rule, Outlook 2010 and later run the stored rules below version 1000000, and leave out those whose ServerRule is `0` (read from the code).
-
-**New mail in Outlook 2002–2024 and Microsoft 365.** Outlook doesn't look at ServerRule when it runs its rules on new mail. This was seen by running each version's own functions on an Exchange mailbox and on Personal Folders, with a "delete it" rule whose ServerRule was `1`:
-
-| How Outlook starts the run | Personal Folders | Exchange mailbox |
-|---|---|---|
-| For new mail | The rule runs | The rule runs |
-| For sent mail and Run Rules Now (matched to these runs by reading Outlook 2007's code) | The rule runs | The rule is left out, because the server can do all of it |
-
-Only a rule the server can do by itself is left out. "Mark it as read" isn't one, so a rule with that action ran in both.
+**New mail in Outlook 2002–2024 and Microsoft 365.** Outlook doesn't look at ServerRule when it runs its rules on new mail, so a rule the server has already carried out runs again. In the runs, a "delete it" rule with ServerRule `1` ran on new mail in an Exchange mailbox and in Personal Folders.
 
 From Outlook 2007 on, rules run on new mail only when the mail store marks the message with the message flag `0x10000` (read from the code). So a second forward depends on whether the Exchange store marks mail that the server's rules have already handled. Only a real Exchange server can show that.
 
@@ -258,7 +249,7 @@ The access violation needs the error value not to be a readable address, as on W
 
 * The description box shows "Apply this rule" with nothing after it. The event is plain text there, so there is nothing to click.
 * In Outlook 2010, the conditions page lists only the conditions the rule already has.
-* In both, Next and Finish say that a value in the rule description wasn't set, and stay on the page. Outlook 2007's words are "A value in the 'Rule description' box was not set. To set a value, click underlined words in the Rule description area."
+* In Outlook 2007 and 2010, Next and Finish say that a value in the rule description wasn't set, and stay on the page. Outlook 2007's words are "A value in the 'Rule description' box was not set. To set a value, click underlined words in the Rule description area."
 
 **What the description says.** Each version's own function was run for the rule's first line, with every flag:
 
@@ -347,13 +338,14 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 **In Outlook 2002–2016.** These versions stop loading when `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block. This was seen by running their own functions that load and save rules, without starting Outlook, on `Outlook97_SentTo.rwz`.
 
 * With `PR_SEARCH_KEY` moved to `0xF0`, each loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
-* With the offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, Outlook 2002, 2003, 2007 and 2016 also loaded and saved the value.
-* Outlook 2002 and 2003 refused `Bug_Outlook97_AddressPointsNowhere.rwz`, whose string points at memory that isn't there: as an import with `0x80070057`, and as Outlook's own copy with `0x8007000E`.
+* With the offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, each also loaded and saved the value.
+* Each refused `Bug_Outlook97_AddressPointsNowhere.rwz`, whose string points at memory that isn't there: as an import with `0x80070057`, and as Outlook's own copy with `0x8007000E`.
 
 **In Outlook 2019–2024 and Microsoft 365.** This was seen in the same way.
 
 * With `PR_SEARCH_KEY` moved to `0xF0`, they loaded and saved the value as Outlook 2002–2016 do.
 * They give MAPI the size of the block. MAPI refuses a value that ends past it and a string that starts past it, and a string without its ending zero. But the 64-bit versions have by then made the block larger, by 8 bytes for each property, and the offsets still count from the smaller block.
+* They refused the offsets `0x7FFF` and `0x1000000` and the length `0x1000` with `0x8004011B`, and `Bug_Outlook97_AddressPointsNowhere.rwz` with `0x80070057`.
 * In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did a string at `0x140`.
 
 **Samples.** In `Bugs/`:
@@ -439,9 +431,9 @@ Two more files show how far this goes:
 * As an import, it accepted a file whose count of rules was one too many, as Outlook 98 does, and had one rule more than the file holds. As its own rules file, it refused the same file.
 * It refused the three samples below.
 
-**In Outlook 2002 and 2003.** They were run in the same way. Both refused every cut length of that file with `0x800300FD`, as an import and as their own copy. They also refused the file with the wrong count and the three samples below.
+**In Outlook 2002–2024 and Microsoft 365.** They were run in the same way. Each version refused every cut length of that file with `0x800300FD`, as an import and as its own copy. Each also refused the file with the wrong count and the three samples below. A read that gives fewer bytes than it asked for ends the load with an error.
 
-**In Outlook 2007–2024 and Microsoft 365** (read from the code). A read that gives fewer bytes than it asked for ends the load with an error.
+In a file of their own format, Outlook 2002 to 2016 give the error and still keep part of the damaged rule ([§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule), [Decompilation §22.10](Decompilation.md#2210-rules-that-outlook-cant-read)).
 
 **Samples.** In `Bugs/`, each in Outlook 97's own copy:
 
@@ -1078,7 +1070,7 @@ The next Export Rules or OK takes each rule's on/off state from the row at its n
 
 ## 41. Outlook 2000 ends when it forwards to a contact that isn't there
 
-**Versions.** Outlook 2000. The Outlook Address Book provider (`CONTAB32.DLL`) of Outlook 98 and of Outlook 2002–2007 has the same fault. Outlook 2010–2016 give an error in the same case. Outlook 2010–2024 and Microsoft 365 still read a bad pointer in two other cases, which weren't seen.
+**Versions.** Outlook 2000. The Outlook Address Book provider (`CONTAB32.DLL`) of Outlook 98 and of Outlook 2002–2007 has the same fault. Outlook 2010–2024 and Microsoft 365 give no address in the same case, and don't end. By their code they still read a bad pointer in two other cases, which weren't seen.
 
 **What happens.** When Outlook runs "forward it to *people or public group*" ([`0x012E`](Elements/0x012E.md)) for a contact that is no longer in Personal Folders, it can end with an access violation (`0xC0000005`) in `CONTAB32.DLL`. The provider takes the length of the contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS`. It checks for a property that came back as an error (`PT_ERROR`), but not for one that came back as `PT_NULL`.
 
@@ -1168,7 +1160,7 @@ Import Rules adds none of the file's rules, and Outlook goes on running. The mes
 
 A string of 65534 characters or more causes a different problem. Outlook 97 writes its length in a longer form that later versions don't know ([Rules §2.2](Rules.md#22-string)). They take the file, but read the string wrongly. In a file of three rules whose names have 65533, 65534 and 65535 characters, they load the first rule correctly. The second gets the name "þÿ" and the third an empty name, and both have no conditions or actions. Outlook reports success.
 
-**Checked.** This was seen by running the ten versions' own functions that load and save rules, without starting Outlook. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded. The file with the three long names was run in Outlook 2000, 2002, 2003, 2007, 2016, 2019 and 2021.
+**Checked.** This was seen by running the ten versions' own functions that load and save rules, without starting Outlook. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded. The file with the three long names was run in Outlook 2000 and in all ten.
 
 **In Outlook 97, 98 and 2000.** They load an export whose first rule's name has 256 characters or is empty, with no message. Outlook 2000 refuses the export with the three long names.
 
@@ -1178,11 +1170,11 @@ A string of 65534 characters or more causes a different problem. Outlook 97 writ
 
 ## 45. Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties
 
-**Versions.** Outlook 2007–2024 and Microsoft 365. Outlook 2003 reads these files.
+**Versions.** Outlook 2007–2024 and Microsoft 365. Outlook 2000, 2002 and 2003 read these files.
 
 **What happens.** Outlook 2003 and 2007 can write a file stamped 0 by accident ([Rules §3.5](Rules.md#35-version-0-streams-g0s)). In such a file a document property has no MatchIfMissing field, because that field needs version 970102. When Outlook 2007 or a later version loads the file, it gives each rule at least version 970102 and reads the field anyway. It takes the next 4 bytes for it, misreads everything after them, and loading fails. This affects rules "with *selected properties* of documents or forms" (`0x00DF`) and the exception for the same properties (`0x020B`).
 
-**Checked.** This was seen in Outlook 2003–2024 and Microsoft 365 by running each version's own functions that load and save rules, without starting Outlook. Samples with document properties were exported at version 0: 18 by Outlook 2003 and 2007, 28 by Outlook 2010, 16 each by Outlook 2013, 2016 and 2019, and 8 each by Outlook 2021, 2024 and Microsoft 365. Outlook 2003 read all of its files back, and the other versions read none of their own.
+**Checked.** This was seen in Outlook 2003–2024 and Microsoft 365 by running each version's own functions that load and save rules, without starting Outlook. Samples with document properties were exported at version 0: 18 by Outlook 2003 and 2007, 28 by Outlook 2010, 16 each by Outlook 2013, 2016 and 2019, and 8 each by Outlook 2021, 2024 and Microsoft 365. Outlook 2003 read all of its files back, and the other versions read none of their own. Outlook 2000 and 2002 read all 14 files that they were given from Outlook 2003.
 
 **For a reader or writer.** Read a file stamped 0 without MatchIfMissing. A writer SHOULD NOT write version 0.
 
@@ -1358,6 +1350,8 @@ The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of 
 
 **Checked.** This was seen by running Outlook 97 and 98 with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them. Outlook 2000's own conversion function was called on the same rules, without starting Outlook, with the same result.
 
+In Outlook 98, reading back the server's rules is different: a `RES_EXIST` on `PR_BODY` stops the reading there ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+
 **For a reader or writer.** A converter SHOULD turn off a rule, or refuse it, when it leaves out part of its condition.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000).
@@ -1383,8 +1377,8 @@ Only a rule that the server can do by itself is lost, such as "sent directly to 
 | WriterVersion | Outlook 2002 | Outlook 2003 | Outlook 2007–2024 and Microsoft 365 |
 |---|---|---|---|
 | 1000000 | Kept | Kept | Kept |
-| 1100000 | Lost | Kept | Kept (run in 2007 and 2010) |
-| 1200000 | Lost | Lost | Kept (run in 2007 and 2010) |
+| 1100000 | Lost | Kept | Kept |
+| 1200000 | Lost | Lost | Kept |
 | `0x140000` and `0x150000` | Lost | Lost | Kept |
 
 **For a reader or writer.** A program that writes the rules message for Outlook 2002 or 2003 SHOULD NOT give WriterVersion a value above that version's own.

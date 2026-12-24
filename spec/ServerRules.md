@@ -39,7 +39,7 @@ Otherwise Outlook 97 warns that the rule "is a client-only rule, and will proces
 
 In Outlook 97 and every later version, such a rule still goes to the server, which hands each message it matches back to Outlook ([§4](#4-client-only-parts-and-deferred-actions)). Outlook 97 doesn't upload a rule that is turned off, or one that runs "after I send the message" ([§2](#2-uploading-rules)).
 
-Outlook 2003 and later use the same three tests to decide which rules the server can run entirely by itself ([Running §2](Running.md#2-processing-the-rules)).
+Outlook 2002 and later use the same three tests to decide which rules the server can run entirely by itself ([Running §2.1](Running.md#21-rules-left-to-the-server)).
 
 Running Outlook 98 showed that its wizard gives a shorter warning: "This rule, "*name*,' is a client-only rule, and will process only when Outlook is running." The text closes the quote around the name with a single quote ([Outlook bugs §36](OutlookBugs.md#36-outlook-98s-client-only-warning-has-mismatched-quotes)). The wizard warned for:
 

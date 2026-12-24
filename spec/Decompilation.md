@@ -3773,9 +3773,9 @@ The property each restriction tests, and the element it becomes, are in [Server 
 
 1. The run stops if it was aborted or a rule stopped processing.
 2. Rules Outlook can't run are skipped: rules newer than 1100000, which are kept unparsed, and rules with internal state bit `0x20` or `0x40` set (rule method `+0x8`, `0x30617F09`; these bits are in memory, not in the file's Flags).
-3. A rule that can run entirely on the server is normally left to it.
+3. A rule that can run entirely on the server is left to it in two cases. The loop (`0x305FD3EA`) tests them one after the other, at `0x305FD465` (an Exchange mailbox, and a run that isn't for new mail) and at `0x305FD490` (a deferred action message of one byte).
    * Rule method `+0x18` (`0x3061849F`) says whether it can: the rule has an action, doesn't run on sent mail (event bit `0x4`), and every element can run on the server, as in Outlook 97 ([§3.3](#33-server-rules)).
-   * Such a rule is skipped when a global state bit (`0x2`, read by `0x3009596E`) is set. The bit is `MAPIOFFLINE_STATE_ONLINE`: `0x3005F45E` gets an offline object from `HrCreateOfflineObj` (pointer `0x306FF578`), asking for the same interface as Outlook 2010 (`{FBEFFD93-B11F-4094-842B-96DCD31E63D1}`, `0x3005F510`), calls its method `+0x14` and keeps the low two bits.
+   * In the second case, a rule with ServerRule `0` is skipped (`0x305FD49E`), and one the server can run is skipped when a global state bit (`0x2`, read by `0x3009596E`) is set. The bit is `MAPIOFFLINE_STATE_ONLINE`: `0x3005F45E` gets an offline object from `HrCreateOfflineObj` (pointer `0x306FF578`), asking for the same interface as Outlook 2010 (`{FBEFFD93-B11F-4094-842B-96DCD31E63D1}`, `0x3005F510`), calls its method `+0x14` and keeps the low two bits.
    * **[O2010–2016]** In Outlook 2010–2016 the bit comes from the MAPI offline state: the helper gets an object through `HrCreateOfflineObj`, calls its method `+0x14` (`IMAPIOffline::GetCurrentState`; `+0x28` in the 64-bit Outlook 2016) and keeps the low two bits (Outlook 2010: `0x300793D1`; Outlook 2013: `0x448C31`, thunk `0x436A16`; Outlook 2016: `0x1400596D0`, `& 3` at `0x140059723`, tested by `0x1400596AC`). Bit `0x2` there is `MAPIOFFLINE_STATE_ONLINE` too.
    * When the bit is clear, the rule runs on the client only if it moves or copies the message (`0x0139` or `0x012C`, checked at `0x306186BC`).
 4. Disabled rules are skipped (rule method `+0x14`).
@@ -9810,6 +9810,12 @@ Supports [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice
 
 * To make a Personal Folders file count as an Exchange mailbox, the provider IDs that Outlook compares with were changed in memory from Exchange's to the file's.
 * With `1`, a rule with ServerRule `1` ran in both kinds of store. With `0`, it was left out only of the Exchange one. All ten versions gave the same results.
+* The first argument of the run is `1` for a deferred action message of one byte. Rules of versions 980413 and 1000000 were run with it, with "move it", "move a copy", "delete it" and a category.
+  * With ServerRule `0`, none ran.
+  * With ServerRule `1`, the category rule ran. The other three didn't when Outlook was online. Offline, "move it" and "move a copy" ran and "delete it" didn't.
+  * From Outlook 2010 on, "move a copy" ended where Office would start.
+  * The test for being online is in Outlook 2002 `0x34640299`, Outlook 2003 `0x3009596E`, Outlook 2007 `0x30066516`, Outlook 2010 `0x3008C948`, Outlook 2013 `0x477A05`, Outlook 2016 `0x14012D1A0`, Outlook 2019 `0x140112DC0`, Outlook 2021 `0x14019F4A0`, Outlook 2024 `0x1402092BC` and Microsoft 365 `0x1400487F0`. The runs answered it with the bit set and clear. It was asked only with the first argument `1`.
+  * The runs are in `tests/test_rules_left_to_the_server.py` in WindowsHarness.
 * A rule with "mark it as read" ran in every case, because the server can't do all of it.
 * No rule runs on a message whose named property `junkemailmovestamp` equals the mailbox's own number and isn't `0` (read from the code of Outlook 2007).
 

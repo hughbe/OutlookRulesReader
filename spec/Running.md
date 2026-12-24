@@ -9,6 +9,8 @@ As in the format specification, a statement about an Outlook version was read fr
 * [1. When rules run](#1-when-rules-run)
   * [1.1 Cached Exchange Mode](#11-cached-exchange-mode)
 * [2. Processing the rules](#2-processing-the-rules)
+  * [2.1 Rules left to the server](#21-rules-left-to-the-server)
+  * [2.2 What each version does](#22-what-each-version-does)
 * [3. Condition tests](#3-condition-tests)
 * [4. Actions](#4-actions)
   * [4.1 Rules for sent messages](#41-rules-for-sent-messages)
@@ -26,7 +28,7 @@ Outlook runs its rules when a message arrives, when one is sent, when a deferred
 | `2` | A sent message | Rules on sent messages (event `0x4`). Outlook first saves the message. |
 | `4` | Messages already in a folder | Both kinds of rule. |
 
-The events are the flags of `0x0190` ("apply this rule *after the message arrives*"), described in [EventParameter](Parameters/EventParameter.md). The flag "arrives" (`0x1`) matches only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. In Outlook 2003, 2007 and 2010, the move and copy actions also check the message's store, but only in modes `0` and `4` ([Decompilation §7.4](Decompilation.md#74-running-client-rules)).
+The events are the flags of `0x0190` ("apply this rule *after the message arrives*"), described in [EventParameter](Parameters/EventParameter.md). From Outlook 2000 on, the flag "arrives" (`0x1`) matches only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. Outlook 97 and 98 have no mode `4`. In Outlook 2003, 2007 and 2010, the move and copy actions also check the message's store, but only in modes `0` and `4` ([Decompilation §7.4](Decompilation.md#74-running-client-rules)).
 
 The modes each version uses:
 
@@ -80,22 +82,46 @@ Outlook 98 was run with rules for received messages on mail that the Exchange cl
 
 ## 2. Processing the rules
 
-Outlook goes through the rules in list order. For each rule, Outlook 2003 takes these steps, and Outlook 2010–2024 and Microsoft 365 take the same ones:
+Outlook goes through the rules in list order. For each rule, Outlook 2002–2024 and Microsoft 365 take these steps:
 
-1. The run stops if it was aborted or a rule stopped processing.
-2. Rules Outlook can't run are skipped: rules newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), and rules it has marked in memory (not in the file's Flags).
-3. A rule that can run entirely on the server ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server)) is normally left to it.
-   * Such a rule is skipped while Outlook is online.
-   * When Outlook is offline, the rule runs on the client only if it moves or copies the message (`0x012C` or `0x0139`).
-   * Outlook 98 and 2000 don't have this check in this form. Outlook 2002–2024 and Microsoft 365 have it.
-   * "Online" is the `MAPIOFFLINE_STATE_ONLINE` bit of the MAPI offline state ([`IMAPIOffline::GetCurrentState`](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/imapioffline-getcurrentstate)), in Outlook 2003 as in Outlook 2010–2024 and Microsoft 365.
-4. Disabled rules are skipped.
-5. The conditions and exceptions are tested in order, and testing stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)). If they all pass, the actions run in order ([§4](#4-actions)), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
-6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and, in Outlook 2000–2007, the Net Folders action (`0x0141`) set it. So do "delete it" (`0x012D`) and "permanently delete it" (`0x014A`), which also mark the message as gone, so deleting a message always ends processing.
+1. The run stops if it was aborted, or if an earlier rule stopped it.
+2. Outlook skips a rule it can't run. That is a rule newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), or one it has marked in memory. The mark isn't in the file's Flags.
+3. Outlook skips a rule that it leaves to the server ([§2.1](#21-rules-left-to-the-server)).
+4. Outlook skips a rule that is turned off.
+5. Outlook tests the conditions and exceptions in order, and stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)).
+6. If they all pass, the actions run in order ([§4](#4-actions)). Outlook updates RunError and Enabled after each one ([Rules §5.1](Rules.md#51-ruleheader)).
+7. The run stops if one of the actions set the stop flag. Otherwise Outlook goes on to the next rule.
 
-When the run finishes, Outlook saves the rules if any action failed and reported its own error, as the script and redirect actions do, so that the save records the changed RunError.
+These actions set the stop flag:
 
-In Outlook 2010–2016 all six steps were read from the code. In Outlook 2019–2024, steps 3, 4 and 5 were read and are the same, and the rest of the run matches Outlook 2016's. So does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)).
+* "stop processing more rules" (`0x0142`);
+* "delete it" (`0x012D`) and "permanently delete it" (`0x014A`), which also mark the message as gone, so no rule runs after a message is deleted;
+* in Outlook 2000–2007, the Net Folders action (`0x0141`).
+
+When the run finishes, Outlook saves the rules if an action failed and reported its own error, as the script and redirect actions do. The save records the changed RunError.
+
+The order of the steps was read from the code of Outlook 2003 and 2010–2016. In Outlook 2019–2024, steps 3 to 5 were read and are the same, and the rest of the run matches Outlook 2016's. So does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)). What each step does was seen by running every version from 2002 ([§2.2](#22-what-each-version-does)).
+
+### 2.1 Rules left to the server
+
+The rules file marks a rule that is on the server with ServerRule `1` ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 2002–2024 and Microsoft 365 use the mark in two cases:
+
+| What started the run | ServerRule `0` | ServerRule `1`, and the server can do the whole rule | ServerRule `1`, and part of it is for the client |
+|---|---|---|---|
+| New mail | Runs | Runs | Runs |
+| Sent mail or Run Rules Now, in an Exchange mailbox | Runs | Left out | Runs |
+| Sent mail or Run Rules Now, in another store such as a PST | Runs | Runs | Runs |
+| A deferred action message that holds one byte ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)) | Left out | Runs only when Outlook is offline, and only if it moves or copies the message (`0x012C` or `0x0139`) | Runs |
+
+So a rule that the server has already carried out on new mail runs again in Outlook, if Outlook runs its rules on that mail at all ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
+
+[Server rules §1](ServerRules.md#1-which-rules-run-on-the-server) says which rules the server can do by itself. Outlook is online when the MAPI offline state has the bit `MAPIOFFLINE_STATE_ONLINE` ([`IMAPIOffline::GetCurrentState`](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/imapioffline-getcurrentstate)). In the first three rows, being online made no difference.
+
+The table was seen by running each version's own functions with "move it", "delete it" and a category, and in the last row "move a copy" too ([Decompilation §22.11](Decompilation.md#2211-rules-on-new-mail-that-are-on-the-server)). That the second and third rows are for sent mail and Run Rules Now was matched by reading Outlook 2007's code.
+
+**Outlook 97, 98 and 2000.** Outlook 97 leaves out a rule with ServerRule `1` that the server can do, on new mail too, when the message is in an Exchange mailbox. Outlook 98 and 2000 run their rules in the mailbox only for deferred action messages. They then leave out a rule with ServerRule `0`, and one that has nothing for the client to do ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
+
+### 2.2 What each version does
 
 **Outlook 97.**
 
