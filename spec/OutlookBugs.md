@@ -47,7 +47,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 
 **The other bugs** are in what Outlook does with the rules:
 
-* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test).
+* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test).
 * **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
@@ -102,7 +102,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [51. Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
 * [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
-* [54. Outlook 97, 98 and 2000 convert some server rules to rules for every message](#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)
+* [54. Outlook 97 to 2007 convert some server rules to rules for every message](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)
 * [55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook)
 * [56. Outlook 97, 2000 and 2002 forward only the first message with each subject](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject)
 * [57. Outlook 2000 can't import some Outlook 97 files](#57-outlook-2000-cant-import-some-outlook-97-files)
@@ -397,7 +397,7 @@ After Yes, the description shows the placeholder "after arrival", and Finish ref
 
 **What goes wrong.** Outlook can stop converting the Inbox Assistant's rules at the first one that has no provider data, and shows no message. That rule and the ones after it aren't converted. It depends on what the server gives for the missing property.
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002 has a different fault, below. Outlook 2003–2024 and Microsoft 365 have neither fault.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002 crashes instead. Outlook 2003 and 2007 convert the rules, and Outlook 2010 and later don't convert any.
 
 **What to do.** The conversion in [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) needs rules with provider data. A program that writes Inbox Assistant rules for these versions to convert can set `PR_RULE_PROVIDER_DATA` itself.
 
@@ -413,10 +413,10 @@ After an error the rule is still on, so Outlook asks again the next time the Rul
 **By version.**
 
 * **Outlook 98** does the same. What Exchange 5.5 gave for the missing property isn't known. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) describes Outlook 98 converting the Inbox Assistant's rules, which it can't do on a server that gives an error.
-* **Outlook 2000** converts the rules before the one with the error, and ends there with no message. It converts the rules each time the window opens, and doesn't ask first (read from the code).
-* **Outlook 2002** (read from the code) also uses the provider data without testing for an error. It takes the error code as the length of a copy into a 4-byte variable, which has to end in a fault. If the server gives an empty value, the conversion goes on.
-* **Outlook 2003** (read from the code) skips a rule whose provider data comes back as an error, or converts it without that data, and goes on with the others.
-* **Outlook 2007–2024 and Microsoft 365** (read from the code) check that the server gave the provider data. In Outlook 2007 a conversion doesn't need it, and Outlook 2010–2024 and Microsoft 365 don't convert Inbox Assistant rules.
+* **Outlook 2000** converts the rules before the one with the error, and stops there with no message. It converts the rules each time the window opens, and doesn't ask first (read from the code). OK then deletes all the Inbox Assistant's rules from the server, so the ones it didn't convert are lost ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+* **Outlook 2002** also uses the provider data without testing for an error. It takes the error code as the length of a copy into a 4-byte variable, and ends with an access violation. If the server gives a value, the conversion goes on.
+* **Outlook 2003 and 2007** convert a rule whose provider data comes back as an error, and go on with the others.
+* **Outlook 2010–2024 and Microsoft 365** don't convert Inbox Assistant rules.
 
 **Checked.** Outlook 97 was run with the CD's Exchange client. The server's answer for the missing property, an error or an empty value, came from a server model.
 
@@ -433,7 +433,9 @@ Outlook 98 and 2000 were tried with the same two answers:
   * With an error in place of the second one's provider data, it converted the first and stopped. The server's rules weren't changed.
   * With an empty value, or 4 bytes of data, it converted all three.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) and [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002 and 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, with an error for the second one's provider data. Outlook 2002 crashed, and Outlook 2003 and 2007 converted all three ([Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)).
+
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) and [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002 and 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 15. Outlook 97 asks about the conflict again after Client
 
@@ -1129,10 +1131,11 @@ After a read-back, the next upload removes Outlook's old rules by their position
 * **Outlook 98, converting.** It stops in the same way, and deletes the rules it converted from the server. OK then turns off the rule that stopped the conversion and the one after it, except for the `RES_COUNT` and the `OP_MOVE`, where both stayed on.
 * **Outlook 98, reading back.** It keeps the rules before the one that stopped it. A `RES_EXIST` on `PR_BODY` stops it too.
 * **Outlook 2000** stops in the same way in both. A `RES_EXIST` on `PR_BODY` doesn't stop it.
-* **Outlook 2000, at OK** (read from the code). When at least one rule was converted, OK deletes the Inbox Assistant's rules from the server, including the ones it didn't convert, which are lost. How many are deleted depends on whether the server's table drops a deleted row at once.
+* **Outlook 2000, at OK.** When at least one rule was converted, OK deletes every rule of the Inbox Assistant from the server. The ones it didn't convert are lost.
 * **Outlook 2002–2024 and Microsoft 365** go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
+* **Outlook 2002–2007, converting,** end with an access violation at two of these forms, a `RES_COMMENT` with no restriction and an `OP_DEFER_ACTION` with no data. They convert a rule with any of the others ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
 
-In Outlook 2002 and 2003, a rule with a condition or action that can't be converted is turned off (read from the code). A converted Inbox Assistant rule also gets a mark in its name. Two things still end the reading, and the rules after it aren't read:
+In Outlook 2002 to 2007, a rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name. Two things still end the reading, and the rules after it aren't read:
 
 * an ordinary error, such as running out of memory;
 * a rule of Outlook's own whose embedded copy can't be read.
@@ -1156,9 +1159,12 @@ The later versions were tried with these:
 * **Outlook 98, reading back:** an empty `RES_OR`, an empty `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COUNT`, and a `RES_EXIST` on `PR_BODY`.
 * **Outlook 2000, both:** an empty `RES_OR`, an empty `RES_AND`, an empty `RES_OR` inside a `RES_AND`, a `RES_COMMENT` with no restriction, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` with an empty FolderEID.
 
-In Outlook 2000 the conversion and the read-back were run by themselves on three rules, and kept only the first. The reading didn't change the server's rules.
+* **Outlook 2000, converting:** also a `RES_COMMENT` with no properties, a `RES_COUNT`, an `OP_COPY` with an empty FolderEID, and a rule with no actions or an action of type `0`.
+* **Outlook 2002, 2003 and 2007, converting:** all the forms tried in Outlook 2000.
 
-**Evidence.** [Decompilation §3.6.13](Decompilation.md#3613-converting-the-inbox-assistants-rules) ("Server rules Outlook 97 can't copy") and [§16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+In Outlook 2000 the conversion and the read-back were run by themselves on three rules, and kept only the first. The reading didn't change the server's rules. The function that OK calls to delete the converted rules was run too, and it deleted every rule of the Inbox Assistant.
+
+**Evidence.** [Decompilation §3.6.13](Decompilation.md#3613-converting-the-inbox-assistants-rules) ("Server rules Outlook 97 can't copy") and [§16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (converting, Outlook 2000 to 2007), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 31. The Exchange assistants write an unset reply template GUID
 
@@ -1712,7 +1718,7 @@ Outlook never writes such a test itself. The rule has to come from another clien
 
 **By version.**
 
-* **Outlook 97 and 98** end in the same way when they convert an Inbox Assistant rule with such a test ([Server rules §5](ServerRules.md#5-reading-server-rules-back), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 98 has deleted the rules converted before that one from the server by then, and never saved them.
+* **Outlook 97 to 2007** end in the same way when they convert an Inbox Assistant rule with such a test ([Server rules §5](ServerRules.md#5-reading-server-rules-back), [§7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 98 has deleted the rules converted before that one from the server by then, and never saved them.
 * **Outlook 2002 and 2003** also end on a server rule with no `PR_RULE_CONDITION`. The later versions read it as a rule with no condition.
 
 **Checked.** Each version's own function that reads the server's rules was run on a model of the server's rules table.
@@ -1720,9 +1726,9 @@ Outlook never writes such a test itself. The rule has to come from another clien
 * In Outlook 2000 and in every later version, nothing in those functions caught the access violation, so Windows ended the program.
 * In Outlook 2000 a test of `MSGFLAG_HASATTACH` was read back without a crash.
 * Bit mask tests of `PR_IMPORTANCE` and `PR_MESSAGE_SIZE` ended every version, and so did one of `PR_FLAG_STATUS` in Outlook 2002 and later, where it was tried.
-* Converting the Inbox Assistant's rules wasn't run in Outlook 2002 and later.
+* Converting an Inbox Assistant rule with a test of `MSGFLAG_READ` ended Outlook 2000, 2002, 2003 and 2007 too.
 
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§19.4](Decompilation.md#194-reading-back) and [§22.10](Decompilation.md#2210-rules-that-outlook-cant-read) (Outlook 2002–2024 and Microsoft 365).
+**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§19.4](Decompilation.md#194-reading-back) and [§22.10](Decompilation.md#2210-rules-that-outlook-cant-read) (Outlook 2002–2024 and Microsoft 365), [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (converting, Outlook 2000 to 2007).
 
 ## 50. Outlook 2007 to 2021 read their RSS conditions back as a form condition
 
@@ -1825,11 +1831,11 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 
 **Evidence.** [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [§7.7](Decompilation.md#77-the-rules-message-and-cached-exchange-mode) (Outlook 2003 and 2007), [§21.3](Decompilation.md#213-an-older-versions-rules) (Outlook 2002, 2003 and 2007).
 
-## 54. Outlook 97, 98 and 2000 convert some server rules to rules for every message
+## 54. Outlook 97 to 2007 convert some server rules to rules for every message
 
 **What goes wrong.** When Outlook converts the Inbox Assistant's rules, it leaves out three kinds of restriction, shows no message and turns the converted rule on. A rule that deleted some messages can become one that deletes every message.
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 do the same with two of the three restrictions when they read back the server's rules ([§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+**Versions.** Outlook 97 to 2007. Outlook 2002–2024 and Microsoft 365 do the same with two of the three restrictions when they read back the server's rules ([§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
 **What to do.** A converter SHOULD turn off a rule, or refuse it, when it leaves out part of its condition.
 
@@ -1850,14 +1856,15 @@ The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of 
 
 * **Outlook 97 and 98** ask before they convert.
 * **Outlook 98, reading back the server's rules,** is different. A `RES_EXIST` on `PR_BODY` stops the reading there ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
-* **Outlook 2000** converts each time the Rules Wizard window opens, without asking (read from the code).
+* **Outlook 2000 to 2007** convert each time their rules window opens, without asking (read from the code).
+* **Outlook 2002 to 2007** do the same with an empty `RES_OR` or `RES_AND` and with a `RES_COUNT`, which stop the conversion in earlier versions.
 
 **Checked.**
 
 * **Outlook 97 and 98** were run with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them.
-* **Outlook 2000.** Its own conversion function was called on the same rules, with the same result.
+* **Outlook 2000 to 2007.** Each version's own conversion function was called on rules with each of the three restrictions, and turned each rule on without it.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) and [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007).
 
 ## 55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook
 

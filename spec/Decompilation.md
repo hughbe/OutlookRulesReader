@@ -241,6 +241,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.22 The same files in every version](#2222-the-same-files-in-every-version)
   * [22.23 The same server rules in every version](#2223-the-same-server-rules-in-every-version)
   * [22.24 Uploading rules in every version](#2224-uploading-rules-in-every-version)
+  * [22.25 Converting the Inbox Assistant's rules in Outlook 2000 to 2007](#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3464,7 +3465,7 @@ The functions of the English build (`OUTLLIB.DLL` 9.0.0.2711) that run rules on 
 * A rule with `0x00EE` or `0x0214` gave no row, and the upload returned `0`. The upload tests for the account condition at `0x3A871104`.
 * The size range became `RES_AND` of `PR_MESSAGE_SIZE` with `RELOP_GT` 10240 and `RELOP_LT` 102400, for 10 to 100 KB.
 
-**Conditions the conversion leaves out** ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). The conversion (`0x3A87EE1B`) was run on `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST`: each alone, inside a `RES_NOT`, and beside a subject test in a `RES_AND`, with a second rule after it. Both rules were converted each time, with no message. Uploaded, the first had `RES_EXIST` on `PR_MESSAGE_CLASS`, the form of a rule with no condition, or the subject test alone.
+**Conditions the conversion leaves out** ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)). The conversion (`0x3A87EE1B`) was run on `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST`: each alone, inside a `RES_NOT`, and beside a subject test in a `RES_AND`, with a second rule after it. Both rules were converted each time, with no message. Uploaded, the first had `RES_EXIST` on `PR_MESSAGE_CLASS`, the form of a rule with no condition, or the subject test alone.
 
 **The bugs** ([Outlook bugs](OutlookBugs.md)). These were run by themselves too: [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (the access violation is at `0x3A87F489`), [§28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) and [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy). §13, §24 and §28 gave the same results when new memory was filled with `0xCD` instead of zeros.
 
@@ -4860,7 +4861,7 @@ The elements and parameters:
 
 **Actions without a handler** ([Running §5](Running.md#5-errors)). The handler's default is `0x302F1719` (strings `0x380042`–`0x380044`).
 
-**Converted Inbox Assistant rules** ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). The result is kept at `0x304EFF7B` and `0x304EFFA1`, the name is changed at `0x304F0053`–`0x304F00BB` (strings `0x340005` and `0x340006`, chosen by `MAPI_E_TOO_COMPLEX`), and the loop is `0x304F04D4`–`0x304F04EB`. The message is string `0x380049` at `0x304E86D6`. `0x00E5` is read back at `0x302F1F1A`–`0x302F1F78` (Outlook 2003: `0x3060DA04`–`0x3060DA73`).
+**Converted Inbox Assistant rules** ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [§22.25](#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)). The result is kept at `0x304EFF7B` and `0x304EFFA1`, the name is changed at `0x304F0053`–`0x304F00BB` (strings `0x340005` and `0x340006`, chosen by `MAPI_E_TOO_COMPLEX`), and the loop is `0x304F04D4`–`0x304F04EB`. The message is string `0x380049` at `0x304E86D6`. `0x00E5` is read back at `0x302F1F1A`–`0x302F1F78` (Outlook 2003: `0x3060DA04`–`0x3060DA73`).
 
 **A run can leave out rules at version 1000000 or later.** A field of the run's context does it (`0x303E6E1D`–`0x303E6E3B`). What sets the field wasn't found.
 
@@ -10894,6 +10895,33 @@ Outlook 97 and 98 were started with ServerRulesOutOfDate set, so that the Rules 
 | `ModifyTable` and then `GetTable` fail | Outlook 2002 to 2016 turn every rule off. Outlook 2019 and later leave every rule on |
 | Feature `0x45` (Outlook 2019) or `0x4E` (Outlook 2021) answered with off | The older way. It gives the same state, provider data and actions as the default way |
 | Feature `0x46` or `0x4F` answered with on and with off | On, a rule that is off is uploaded without `ST_ENABLED`. Off, it isn't uploaded |
+
+### 22.25 Converting the Inbox Assistant's rules in Outlook 2000 to 2007
+
+The tests are `test_converting_rules_2000.py` (Outlook 2000) and `test_converting_rules.py` (Outlook 2002, 2003 and 2007). Each version's own functions were called on the harness's Exchange server. The rule under test stood between two plain ones, and what it became was read from the rules Outlook saved.
+
+| Function | Outlook 2000 | Outlook 2002 | Outlook 2003 | Outlook 2007 |
+|---|---|---|---|---|
+| Making the object for the server's rules | `0x3A4F6F92` | `0x3463F517` | `0x300C4C2F` | `0x309BB225` |
+| Opening the table | `0x3A4F6FD0` | `0x3463F5F8` | `0x300C4D52` | `0x309BB263` |
+| Converting | `0x3A87EE1B` | `0x34AC7453` | `0x30629B1B` | `0x304EF5B8` |
+| Deleting the Inbox Assistant's rules at OK | `0x3A87E75F` | `0x34AC7416` | `0x30629AC6` | `0x304EF59E` |
+| The rules window's caller | — | `0x34ABCB21` | `0x3061BE15` | `0x304E83A8` |
+| The caller as Outlook starts | — | `0x34AC3689` | `0x306243F8` | `0x303B219E` |
+
+* **At OK** Outlook 2000's window (`0x3A8855E3`) calls the delete function when `+0x154` isn't `0`, and Outlook 2002's (`0x34ABDD2A`) when `+0x1EC` isn't `0`. The conversion sets that field when the server had a rule to convert.
+* **As Outlook starts**, `0x3487BB48` in Outlook 2002 calls the converter only when an imported function returns something other than `0` for `0x42FF`. What that number stands for wasn't found.
+
+| What was tried | What happened |
+|---|---|
+| Every condition, form property and action that was run in Outlook 97 ([§16.7](#167-outlook-97-converting-these-rules)), and others such as a test of a `PtypGuid` property | The tables in [Server rules §7.7](ServerRules.md#77-how-outlook-2000-to-2007-convert-conditions-and-actions) |
+| The joined tests of [§22.23](#2223-the-same-server-rules-in-every-version) | What Outlook 2002 and later read back, with a mark in the name when the rule is turned off |
+| 16 rules that stop Outlook 2000's conversion, and 7 that end it | The table in [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007). "Crashes" is exception `0xC0000005` that nothing catches |
+| A rule that was changed or failed, in Outlook 2002 to 2007 | The converter returns `0x40380` (`MAPI_W_ERRORS_RETURNED`). It returns `0` when only a folder couldn't be opened |
+| Six providers, and five values of `PR_RULE_STATE` | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007) |
+| "First", two rules without a name, and "Last" | Numbers 2 and 3 in Outlook 2000, and 1 and 2 in Outlook 2002 to 2007 |
+| Two words in the subject, for user's rules of six versions, with Yes and with No | A question in Outlook 2002 and 2003 below 980413, and none in Outlook 2000 and 2007 |
+| Eight server rules, then the function that OK calls | Every rule whose provider starts with `MSFT:TDX Rules`, in any case, was deleted. `RuleOrganizer`, `MSFT:TDX OOF Rules` and "Example" stayed |
 
 ## Appendix. Open questions
 

@@ -2,7 +2,7 @@
 
 Before Outlook had rules of its own, Exchange users made server rules with the Exchange client's *Inbox Assistant* and *Out of Office Assistant*. This document describes what the assistants write to the server, and what they do on the client when a rule needs it. It also describes the rule that Outlook 97's Delegates page keeps in the same table ([§11](#11-the-delegate-rule)).
 
-Outlook meets these rules on the server, and Outlook 97 to 2007 convert the Inbox Assistant's rules to their own ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97, 98 and 2000 can't do so when the server gives an error for a property the assistant doesn't write ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
+Outlook meets these rules on the server, and Outlook 97 to 2007 convert the Inbox Assistant's rules to their own ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97, 98, 2000 and 2002 can't do so when the server gives an error for a property the assistant doesn't write ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 
 The assistants are an Exchange client extension, `EMSUIX32.DLL`:
 

@@ -280,7 +280,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§56 Outlook 97, 2000 and 2002 forward only the first message with each subject](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject) | Ran it |
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
@@ -434,7 +434,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
@@ -512,6 +512,8 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | Client-only parts and deferred action messages, also for mail that arrived while Outlook wasn't running | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions) |
 | Starting with the same rules on the server, with none, and with others: the client and server conflict | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Building local rules from another client's server rules | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
+| Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | The Exchange server going down during an upload | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | The Exchange server unavailable at other times | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
@@ -547,7 +549,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§56 Outlook 97, 2000 and 2002 forward only the first message with each subject](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject) | Ran it |
 | [§57 Outlook 2000 can't import some Outlook 97 files](OutlookBugs.md#57-outlook-2000-cant-import-some-outlook-97-files) | Ran it |
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
@@ -598,6 +600,8 @@ These of its functions were run on their own:
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
@@ -612,7 +616,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
-| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (a different fault) | Read the code |
+| [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (it crashes instead) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
@@ -630,6 +634,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
 | [§56 Outlook 97, 2000 and 2002 forward only the first message with each subject](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
@@ -676,6 +681,8 @@ These of its functions were run on their own:
 | The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
@@ -705,6 +712,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§61 Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded) | Ran it |
@@ -747,6 +755,8 @@ These of its functions were run on their own:
 | The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
+| Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
@@ -777,6 +787,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
+| [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |

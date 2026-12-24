@@ -36,7 +36,9 @@ Unless the text says that a version was run, a statement about it was read from 
   * [7.3 How Outlook 97 converts conditions and actions](#73-how-outlook-97-converts-conditions-and-actions)
   * [7.4 Converting in Outlook 98](#74-converting-in-outlook-98)
   * [7.5 How Outlook 98 converts conditions and actions](#75-how-outlook-98-converts-conditions-and-actions)
-  * [7.6 Out of Office rules](#76-out-of-office-rules)
+  * [7.6 Converting in Outlook 2000 to 2007](#76-converting-in-outlook-2000-to-2007)
+  * [7.7 How Outlook 2000 to 2007 convert conditions and actions](#77-how-outlook-2000-to-2007-convert-conditions-and-actions)
+  * [7.8 Out of Office rules](#78-out-of-office-rules)
 * [8. Rules Outlook can't show](#8-rules-outlook-cant-show)
 
 ## 1. Which rules run on the server
@@ -729,7 +731,7 @@ Outlook takes the second way only when offset 0 holds a version rather than `1`,
 
 ### 5.3 Outlook 2002 to 2007
 
-**Outlook 2002** reads a rule it created from the copy that the server rule holds, Flags included ([§2.1](#21-provider-data)). Any other server rule, such as an Inbox Assistant rule, is rebuilt from its restriction and actions, named from `PR_RULE_NAME` (or a generated name), and enabled if its `ST_ENABLED` bit is set. `ST_EXIT_LEVEL` adds "stop processing more rules". The actions become:
+**Outlook 2002** reads a rule it created from the copy that the server rule holds, Flags included ([§2.1](#21-provider-data)). Any other rule is rebuilt from its restriction and actions, named from `PR_RULE_NAME`, and enabled if its `ST_ENABLED` bit is set. The Inbox Assistant's rules are converted separately ([§7.6](#76-converting-in-outlook-2000-to-2007)). `ST_EXIT_LEVEL` adds "stop processing more rules". The actions become:
 
 | Server action | Outlook 2002's element |
 |---|---|
@@ -753,13 +755,8 @@ Outlook takes the second way only when offset 0 holds a version rather than `1`,
 
 **Outlook 2007** makes `0x00E5` from the same test as Outlook 2003. Each element's page says what gives it.
 
-**Inbox Assistant rules they can't convert whole.** Outlook 2003 and 2007 turn such a rule off. They put "(changed): " before its name when the condition was too complex, and "(failed): " otherwise. Outlook 2007 then goes on with the other rules, and says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
-
 **Several words.** Outlook 2002 to Microsoft 365 turn a `RES_OR` with as many tests of the subject as of the body, and no others, into `0x00CF` ("with *specific words* in the subject or body").
-
-* For rules of provider `RuleOrganizer` they asked nothing.
-* When converting an Inbox Assistant rule, Outlook 2002, 2003 and 2007 first ask whether to import a rule that searches for several words or phrases, because it can't be used with earlier versions of Outlook. With No, the condition isn't made.
-* Later versions still hold the question, but don't convert Inbox Assistant rules.
+ They ask nothing when they read a rule back. Outlook 2002 and 2003 can ask when they convert an Inbox Assistant rule ([§7.7](#77-how-outlook-2000-to-2007-convert-conditions-and-actions)).
 
 ### 5.4 Outlook 2010 and later
 
@@ -845,7 +842,7 @@ Some other tests are left out too:
 | A sender's name and a text of the subject or body, in either order | "from", with both texts as senders | On, no condition | Off, no condition |
 | Several words in the subject | Outlook 97: on, no condition. Outlook 98 leaves the rule out | "with *specific words* in the subject", with every word | "with *specific words* in the subject", with every word |
 | Several words in the headers | On, no condition | On, no condition | Outlook 2002: off, no condition. Later versions keep every word |
-| One text of the subject and another of the body | "in the subject or body", with only the subject's text | "in the subject or body", with only the subject's text | "in the subject or body", with only the subject's text |
+| One text of the subject and another of the body | "in the subject or body", with only the first text | "in the subject or body", with only the first text | "in the subject or body", with only the first text |
 | Several senders' names | "from", with every name | "from", with every name | "from", with every name |
 
 A rule that stays on with no condition runs on every message ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
@@ -976,7 +973,7 @@ Outlook 97 and 98 also have the message "Your client rules have been modified mo
 
 ## 7. Inbox Assistant and Out of Office rules
 
-Outlook 97, 98 and 2000 can convert the rules of Exchange's Inbox Assistant into their own when the Rules Wizard window opens. Outlook 2002 to 2007 convert them when they read the server's rules back ([§5.3](#53-outlook-2002-to-2007)). Outlook never stores Out of Office rules in its rules file.
+Outlook 97 to 2007 can convert the rules of Exchange's Inbox Assistant into their own when their rules window opens. Outlook 97 and 98 ask first. Outlook 2010 and later don't convert them. Outlook never stores Out of Office rules in its rules file.
 
 The assistants' rules, and the actions each of their check boxes makes, are described in [Exchange assistants](ExchangeAssistants.md).
 
@@ -1002,7 +999,7 @@ Two fields of the header hold the settings ([Rules §4.5](Rules.md#45-inbox-assi
 |---|---|
 | Outlook 97 | Each rule it has read is turned off |
 | Outlook 98 | Each rule is deleted as it is converted, and OK turns off the ones that are left |
-| Outlook 2000 | When at least one was converted, OK deletes the Inbox Assistant's rules (read from the code) |
+| Outlook 2000 to 2007 | When there was one to convert, OK deletes every rule of the Inbox Assistant ([§7.6](#76-converting-in-outlook-2000-to-2007)) |
 
 ### 7.2 Converting in Outlook 97
 
@@ -1090,7 +1087,7 @@ Each row of this table was run, including every condition the Inbox Assistant wr
 | `RES_NOT` | the exception of the condition inside, or a rule that isn't converted (below) |
 | `RES_AND` | each part becomes an element of its own |
 | The Advanced dialog's `RES_COMMENT` | the restriction inside it is converted |
-| `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out without a message ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)) |
+| `RES_EXIST`, `RES_COMPAREPROPS`, `RES_SIZE` | nothing: the test is left out without a message ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)) |
 | `PR_MESSAGE_CLASS` | not converted, so the rule isn't either: "…it contains form conditions whose import is not yet supported" |
 | The Advanced dialog's selected forms: a `RES_OR` of `RES_CONTENT` tests of `PR_MESSAGE_CLASS` | not converted, so the rule isn't either: "…it is too complex" |
 | A form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)), with or without its `RES_COMMENT` | not converted, so the rule isn't either: "its type is not supported" |
@@ -1209,7 +1206,7 @@ Rules that can't be converted are reported one by one, with a reason: "Inbox Ass
 
 The conversion leaves out some tests with no message, and converts the rest of the rule:
 
-* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message)). In the read-back of Outlook's own rules, a `RES_EXIST` on `PR_BODY` stops the reading instead ([§5](#5-reading-server-rules-back)).
+* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)). In the read-back of Outlook's own rules, a `RES_EXIST` on `PR_BODY` stops the reading instead ([§5](#5-reading-server-rules-back)).
 * A `RES_OR` of tests of a form property's several values, as in Outlook 97 (read from the code).
 
 Actions are converted by MAPI action type:
@@ -1223,7 +1220,91 @@ Actions are converted by MAPI action type:
 * `OP_DELEGATE` to nothing;
 * `OP_OOF_REPLY`, `OP_BOUNCE` and any unknown type to `0x013D`, which ends Outlook 98 ([§7.4](#74-converting-in-outlook-98)).
 
-### 7.6 Out of Office rules
+### 7.6 Converting in Outlook 2000 to 2007
+
+These versions convert the Inbox Assistant's rules each time their rules window opens. They don't show the prompt of Outlook 97 and 98. This was read from the code. What the conversion does was seen by calling each version's own functions ([Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)).
+
+Outlook 2002 to 2007 also have code that converts as Outlook starts, deletes the rules from the server and saves Outlook's own. What makes it run isn't known.
+
+**Which rules are converted** depends on the provider:
+
+| `PR_RULE_PROVIDER` | Outlook 2000 | Outlook 2002 to 2007 |
+|---|---|---|
+| Starts with `MSFT:TDX Rules` | Converted | Converted |
+| Starts with it in another case, such as `msft:tdx rules` | Converted | Not converted, but OK deletes the rule |
+| Any other, such as `MSFT:TDX OOF Rules` or `RuleOrganizer` | Not converted, and stays on the server | Not converted, and stays on the server |
+
+* A rule without `ST_ENABLED` is converted turned off, and `ST_EXIT_LEVEL` adds "stop processing more rules" (`0x0142`). The other bits of `PR_RULE_STATE` change nothing.
+* The provider data can hold anything, but it has to be there (below).
+* A rule with a null condition becomes a rule with only its actions.
+* A rule named `__%FIRE%DAM__` is converted like any other.
+
+**A rule with an empty name** becomes "Inbox Assistant rule #1", with a number. In Outlook 2000 the number is the rule's place among all the converted rules. Outlook 2002 to 2007 count only the rules without a name.
+
+**A rule that can't be converted whole** gets a mark before its name:
+
+| Mark | When | Outlook 2000 | Outlook 2002 to 2007 |
+|---|---|---|---|
+| "(changed): " | The condition was made simpler | The rule is on | The rule is off |
+| "(failed): " | Part of the condition or an action couldn't be converted | The rule is off | The rule is off |
+
+Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …" (read from the code).
+
+**OK deletes every rule of the Inbox Assistant from the server**, when there was one to convert. That includes the rules that are off and the ones that couldn't be converted.
+
+**Some rules stop the conversion or end Outlook.** Where the table says "Stops", the rules before that one are converted, it and the rules after it aren't, and no message is shown. If OK then deletes them from the server, they are lost ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). "Crashes" means that Outlook ends with an access violation.
+
+| Rule | Outlook 2000 | Outlook 2002 to 2007 |
+|---|---|---|
+| An empty `RES_OR` or `RES_AND` | Stops | Leaves it out, and the rule is on. Inside a `RES_OR` the rule fails |
+| A `RES_COUNT` | Stops | Leaves it out, and the rule is on |
+| A `RES_COMMENT` with no properties | Stops | Converts the restriction inside it |
+| A `RES_COMMENT` with no restriction | Stops | Crashes |
+| A `RES_BITMASK` for the read flag | Crashes | Crashes |
+| No actions, or an action of type `0` | Stops | Converts the rule without that action |
+| `OP_MARK_AS_READ`, `OP_OOF_REPLY`, `OP_BOUNCE` | Crashes | Converts the rule without that action |
+| `OP_MOVE` or `OP_COPY` with an empty FolderEID | Stops | The rule fails and keeps the action |
+| `OP_DEFER_ACTION` with no data | Stops | Crashes |
+| An alert with no `;` in its data, such as `nT0000` | Crashes | Converts it to `0x0130` |
+| An error for `PR_RULE_PROVIDER_DATA` | Stops | Outlook 2002 crashes. Outlook 2003 and 2007 convert the rule |
+| An error for `PR_RULE_CONDITION` | Crashes | Outlook 2002 and 2003 crash. Outlook 2007 converts the rule with no condition |
+| An error for `PR_RULE_NAME` | Crashes | Outlook 2002 and 2003 crash. Outlook 2007 treats the name as empty |
+
+### 7.7 How Outlook 2000 to 2007 convert conditions and actions
+
+Conditions and actions become the elements in Outlook 97's tables ([§7.3](#73-how-outlook-97-converts-conditions-and-actions)), except for the ones below. Joined tests become what [§5.5](#55-the-same-rules-in-each-version) says for Outlook 2002 and later. Where the rule is turned off there, its name also gets "(failed): ".
+
+**In all four versions:**
+
+| On the server | Becomes |
+|---|---|
+| A test of `PR_MESSAGE_CLASS`, or the Advanced dialog's selected forms | `0x00E4` ("uses the *form name* form") |
+| Two `RES_NOT` parts | Both exceptions, and the mark "(changed): " |
+| `RES_NOT` of a person in `PR_MESSAGE_RECIPIENTS` | `0x01F8`, and the mark "(changed): " |
+| `RES_NOT` of an Advanced condition, such as `PR_IMPORTANCE` | The condition's exception |
+| A form property's test of one text, or of several | "(failed): " |
+| A test of a `PtypGuid` property, or of a recipient's address | "(failed): " |
+| A `RES_OR` of people's `RES_COMMENT`s around tests of `PR_SENDER_NAME` | "(failed): " |
+| `OP_FORWARD` as a redirection | `0x0144` ("redirect it to *people or public group*") |
+| `OP_FORWARD` as an attachment | `0x0147` ("forward it to *people or public group* as an attachment") |
+
+**In some versions only:**
+
+| On the server | Outlook 2000 | Outlook 2002 | Outlook 2003 and 2007 |
+|---|---|---|---|
+| Several words in the subject or in the body | Keeps every word | Keeps every word | Keeps every word |
+| Several words in the headers | "(failed): " | "(failed): " | Keeps every word |
+| "Sent to" several people | Keeps the first person, and the rule is on | Keeps the condition, with "(failed): " | Keeps the condition, with "(failed): " |
+| `OP_MOVE` or `OP_COPY` to a folder that can't be opened | Keeps the action, and the rule is on | Keeps the action, with "(failed): " | Keeps the action, with "(failed): " |
+| `OP_REPLY` with a template that can't be opened | Leaves the whole rule out | Leaves the action out, and the rule is on | Leaves the action out, with "(failed): " |
+
+**Several words need rules of version 980413 or later**, which was the first version with them. What happens while the user's own rules are older depends on the version:
+
+* **Outlook 2000** leaves the words out, with "(failed): ". It asks nothing.
+* **Outlook 2002 and 2003** ask first: "Outlook is trying to import an Inbox assistant rule that searches for multiple words or phrases. If you import this rule, you cannot use your rules with previous versions of Outlook. …". In Outlook 2002 the text starts with "The Rules Wizard". Yes keeps every word. No leaves them out, with "(changed): ".
+* **Outlook 2007** keeps every word without asking, because it always saves its rules in its own version.
+
+### 7.8 Out of Office rules
 
 Out of Office rules are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. Exchange's Out of Office Assistant makes them, not Outlook's rules, and Outlook never stores them in its rules file.
 

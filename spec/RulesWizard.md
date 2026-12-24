@@ -264,7 +264,7 @@ The Options dialog (2322) has the same settings as Outlook 97's, with "Update se
 The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. [§13](#13-the-rules-wizard-in-outlook-2000) describes the wizard.
 
 * The Options dialog (2322) no longer has the Inbox Assistant option.
-* The prompt (2323) is still in the resources, unchanged, but Outlook 2000 doesn't show it. It converts the Inbox Assistant's rules without asking ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+* The prompt (2323) is still in the resources, unchanged, but Outlook 2000 doesn't show it. It converts the Inbox Assistant's rules without asking ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
 * The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)).
 
 ### Outlook 2002
