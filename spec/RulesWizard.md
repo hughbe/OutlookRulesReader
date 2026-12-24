@@ -430,7 +430,13 @@ Every page shows the rule description, with each value to fill in underlined ([�
 
 **Tooltips.** Only the wizard's Office Assistant button (control `0x4001`) has a tooltip, "Office Assistant". It shows each time the mouse rests on the button, and not when the mouse leaves first. Next, the element lists and the rest of the wizard show none.
 
-**What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For messages the user receives, that is 22 conditions, 12 actions and 22 exceptions. For messages the user sends, it is 12, 10 and 12. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones.
+**What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones. These are the lists, in order:
+
+| Page | For received messages | For sent messages |
+|---|---|---|
+| Conditions | 22: `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00CB`, `0x00CC`, `0x00E5`, `0x00E6`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DC`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E1`, `0x00E4` | 12: `0x00CC`, `0x00E5`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DE`, `0x00DF`, `0x00E0`, `0x00E4` |
+| Actions | 12: `0x012C`, `0x0139`, `0x012D`, `0x012E`, `0x012F`, `0x0130`, `0x0131`, `0x0132`, `0x0133`, `0x0136`, `0x0137`, `0x013F` | 10: `0x0139`, `0x0131`, `0x0133`, `0x0137`, `0x0138`, `0x013A`, `0x013B`, `0x013C`, `0x013E`, `0x013F` |
+| Exceptions | 22: `0x01F4`, `0x01F5`, `0x020E`, `0x020F`, `0x01F6`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210` | 12: `0x01F8`, `0x0211`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FE`, `0x01FF`, `0x0203`, `0x020A`, `0x020B`, `0x020C`, `0x0210` |
 
 **Templates.** Each template starts the rule with some elements:
 
