@@ -285,6 +285,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
 
 ## 2. Outlook 98
 
@@ -436,6 +437,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§54 Outlook 97, 98 and 2000 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-98-and-2000-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
 
 ## 3. Outlook 2000
 

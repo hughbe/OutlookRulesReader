@@ -10849,7 +10849,13 @@ These results differ from what the code had seemed to say:
 
 ### 22.23 The same server rules in every version
 
-The tests are `test_elements_on_the_server.py` (Outlook 2002 to Microsoft 365) and `test_foreign_server_rules.py` (Outlook 97, 98 and 2000). Outlook 97 and 98 were started with the rules on the harness's Exchange server. Outlook 2000's functions were called on their own, and what it had read was seen in what it uploaded again.
+The tests are:
+
+* `test_elements_on_the_server.py` and `test_server_rule_details.py` (Outlook 2002 to Microsoft 365);
+* `test_foreign_server_rules.py` and `test_server_rule_details_early.py` (Outlook 97, 98 and 2000);
+* `test_foreign_server_forms.py` (every version).
+
+ Outlook 97 and 98 were started with the rules on the harness's Exchange server. Outlook 2000's functions were called on their own, and what it had read was seen in what it uploaded again.
 
 | What was tried | What happened |
 |---|---|
@@ -10860,6 +10866,13 @@ The tests are `test_elements_on_the_server.py` (Outlook 2002 to Microsoft 365) a
 | `PR_CONVERSATION_TOPIC` in Outlook 2000 | No element, and the rule on. The function sets its third argument to `1`, and the caller (`0x3A8843A6`) then shows message `0x17018B` |
 | `RES_BITMASK` on `PR_IMPORTANCE` or `PR_MESSAGE_SIZE` | An access violation at the same address as for `MSGFLAG_READ`: `0x3A49709F` in Outlook 2000, `0x34AC0216` in Outlook 2002 and `0x30617FE4` in Outlook 2003 |
 | `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` | Read back as `0x00CB` or `0x00CC` with no people. Outlook 97 and 2000 ended when they uploaded the rule again (`0x3A87F489` in Outlook 2000, [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)) |
+| 31 forms of `RES_AND`, `RES_OR` and `RES_NOT` that Outlook doesn't write | The tables in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version) |
+| `RES_OR` of `PR_SENDER_NAME` and then `PR_IMPORTANCE` or `PR_MESSAGE_TO_ME` | Outlook 97 and 98 end with an access violation ([Outlook bugs §64](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test)) |
+| Server rules named `#NET FOLDERS#`, `#net folders#` and `#NET FOLDERS# 2` | Only the first is left out, and by every version but Outlook 97. Outlook 2010 and later remove its row |
+| Flags `0`, `1`, `2`, `4`, `5` and `8` in the event, with "delete it" and with a client-only action | The table on [`0x0190`](Elements/0x0190.md#on-the-exchange-server), the same in every version |
+| A size with one or both limits, and dates in three time zones | A limit of `0` is left out, and dates go up in UTC |
+| Seven addresses in "from" and "sent to" | The forms on [`0x00CB`](Elements/0x00CB.md#on-the-exchange-server) |
+| The version of each rule that is read back | 1000000, except for the elements named in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version) |
 | "Ω日" in the rule's name and "Ω日café" in its words, with WriterVersion 980413 | "O?" and "O?café" in Outlook 2002 and 2003, unchanged in Outlook 2007 and later |
 
 ### 22.24 Uploading rules in every version

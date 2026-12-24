@@ -748,7 +748,7 @@ Outlook takes the second way only when offset 0 holds a version rather than `1`,
 * A content test of `PR_SENDER_NAME` (`0x0C1A001F`) becomes `0x00CB` ("from *people or public group*"). An equality test is left out ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 * Inside a recipient subrestriction, a content test of `PR_DISPLAY_NAME` (`0x3001001F`) becomes `0x00CC` ("sent to *people or public group*"), and one of `PR_SEARCH_KEY` (`0x300B0102`) becomes `0x00E5` ("with *specific words* in the recipient's address"). Tests of `PR_RECIPIENT_TYPE`, and equality tests of `PR_DISPLAY_NAME`, are left out.
 * A `RES_BITMASK` other than the attachment one asks for `0x00DD`, which isn't in the definition tables. Outlook then ends with an access violation ([Outlook bugs §49](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)).
-* Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`), which leaves the test out and turns the rule off.
+* Any other property fails with `MAPI_E_NO_SUPPORT` (`0x80040102`). The test is left out, and the rule can be turned off ([§5.5](#55-the-same-rules-in-each-version)).
 * Outlook 2003 reads no `0x00F1` ("which is a meeting invitation or update") or `0x00F3` ("which is an *Alert E-mail*") back.
 
 **Outlook 2007** makes `0x00E5` from the same test as Outlook 2003. Each element's page says what gives it.
@@ -767,7 +767,7 @@ Outlook takes the second way only when offset 0 holds a version rather than `1`,
 
 * They convert a rule from its restriction and actions when the provider data starts with `1` ([§2.1](#21-provider-data)).
 * They turn off a rule they can't convert whole, go on with the other rules and show the same message as Outlook 2007. They can still put "(changed): " or "(failed): " before the name, but the one use of the read-back that was found doesn't ask for it.
-* When they read the server's rules, they remove every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#`, the server copies of the old Net Folders rule.
+* When they read the server's rules, they delete every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#`, the server copies of the old Net Folders rule. Outlook 98 to 2007 leave them there ([§5.5](#55-the-same-rules-in-each-version)).
 
 **The element for each action.** Outlook 2013, 2016–2024 and Microsoft 365 make the same element from each type of action:
 
@@ -821,14 +821,49 @@ Outlook 2002 to Microsoft 365 were run on the same server rules ([Decompilation 
 
 **The relation of a test is ignored** in every version from Outlook 97. "Not equal to" gives the same condition as "equal to" ([Outlook bugs §60](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is)). Only a size and a date use it, to tell the lower limit from the upper one.
 
-**A test Outlook has no element for** is left out:
+**A test Outlook has no element for** is left out. For a property that no element tests, such as `PR_CONVERSATION_TOPIC`, the result depends on the version and on the test's place:
 
-* The rule is turned off for `PR_CONVERSATION_TOPIC`, and for a `RES_OR` with two tests of the subject and one of the body.
+| Version | Alone, or last in a `RES_AND` | Before another test in a `RES_AND` |
+|---|---|---|
+| Outlook 97 and 98 | The whole rule is left out | The whole rule is left out |
+| Outlook 2000 | The rule stays on without the test | The rule stays on without the test |
+| Outlook 2002 and later | The rule is turned off | The rule stays on without the test |
+
+Some other tests are left out too:
+
+* The rule is turned off for a `RES_OR` with two tests of the subject and one of the body.
 * The rule stays on for `RES_EXIST`, `RES_SIZE`, an empty `RES_OR`, a test of `PR_RECIPIENT_TYPE`, and a test that a sender's or recipient's name equals a text ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+
+**Tests joined with "or"** are kept only when they fit one element. Outlook has no element for "important, or sent to me", so it leaves the whole `RES_OR` out:
+
+| `RES_OR` of | Outlook 97 and 98 | Outlook 2000 | Outlook 2002 and later |
+|---|---|---|---|
+| Different tests, such as importance and sensitivity | On, no condition | On, no condition | On, no condition |
+| One test, of anything but a text | On, no condition | On, no condition | On, no condition |
+| The subject first, then another kind of test | On, no condition | On, no condition | Off, no condition |
+| A sender's name first, then a test with no text | Outlook crashes ([Outlook bugs §64](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test)) | On, no condition | Off, no condition |
+| A sender's name and a text of the subject or body, in either order | "from", with both texts as senders | On, no condition | Off, no condition |
+| Several words in the subject | Outlook 97: on, no condition. Outlook 98 leaves the rule out | "with *specific words* in the subject", with every word | "with *specific words* in the subject", with every word |
+| Several words in the headers | On, no condition | On, no condition | Outlook 2002: off, no condition. Later versions keep every word |
+| One text of the subject and another of the body | "in the subject or body", with only the subject's text | "in the subject or body", with only the subject's text | "in the subject or body", with only the subject's text |
+| Several senders' names | "from", with every name | "from", with every name | "from", with every name |
+
+A rule that stays on with no condition runs on every message ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+
+**Tests joined in other ways** change what the rule means:
+
+* A `RES_AND` inside a `RES_OR` or a `RES_AND` is taken apart, and the rule then needs all the tests. "(Important and private) or sent to me" becomes "important, private and sent to me".
+* `RES_NOT` of a `RES_AND` gives an exception for each test, so either one is enough to except a message.
+* `RES_NOT` of a `RES_NOT` gives the condition in Outlook 2000 and later. Outlook 97 and 98 make an exception of it, which is the opposite.
+* A `RES_AND` of three tests with `PR_DISPLAY_CC` last is always "sent only to me" ([`0x00C9`](Elements/0x00C9.md#on-the-exchange-server)).
+
+The tests for these forms are in [Decompilation §22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
+
+**A rule named `#NET FOLDERS#`** isn't read by any version but Outlook 97, whatever it tests. Outlook 98 to 2007 leave it on the server, and Outlook 2010 and later delete it. A name in another case, or with more text, is read as usual.
 
 **Actions.** These give no action, and the rule stays on: `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE`, `OP_MARK_AS_READ`, an action of type `0`, and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"`. `OP_REPLY` with a template Outlook can't open gives no action either, and Outlook 2003 and later turn the rule off.
 
-**The rule's version** is WriterVersion in Outlook 2002 and 2003, and at least 1000000 in later versions. Below 1000000, letters outside the code page are lost ([Outlook bugs §61](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded)).
+**The rule's version** is WriterVersion in Outlook 2002 and 2003, and at least 1000000 in later versions. "Assigned to any category" and "clear message's categories" raise it to 1200000, the RSS conditions do the same in Outlook 2024 and Microsoft 365, and a retention policy raises it to `0x140000`. Below 1000000, letters outside the code page are lost ([Outlook bugs §61](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded)).
 
 **`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
 
