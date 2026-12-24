@@ -229,6 +229,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [22.12 A contact that is gone](#2212-a-contact-that-is-gone)
   * [22.13 Points in one version](#2213-points-in-one-version)
   * [22.14 Rules for sent messages](#2214-rules-for-sent-messages)
+  * [22.15 The wizard's lists](#2215-the-wizards-lists)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1370,7 +1371,7 @@ The functions of Outlook 2002 to Microsoft 365 were also run ([§18](#18-running
   * That method returns true when the flag is clear, which is only `0x00F3`'s case, and for the InfoPath elements (`0x00F4`, `0x0218`) when InfoPath isn't available; Outlook 2013's also returns true for `0x013F` ("perform *a custom action*").
   * So `+0x20` means "the wizard may offer this element", and slot `+0x4` says when it may not.
   * Its callers are the wizard's element lists (Outlook 2010: `0x309E50EC`, `0x309EBA06`; Outlook 2013: in `0xEFFAF4`, `0xF04FFE` and `0xF064E6`, for example `0xF0658A`).
-  * For each definition, a list first asks slot `+0x18` whether the element may be used, and then leaves the element out if slot `+0x4` returns true, unless the rule already contains it.
+  * For each definition, a list first asks slot `+0x18` whether the element may be used. If not, the element is left out even when the rule contains it. The list then leaves the element out if slot `+0x4` returns true, unless the rule already contains it. [§22.15](#2215-the-wizards-lists) has what each version's lists showed.
   * Outlook 2013's lists go through the tables with `0xEFAE0B`, so a search for virtual calls on a definition reached from an element or the ID lookup doesn't find them.
   * **[O2016]** Outlook 2016's hide test (`0x141025930`) still returns true when the flag is clear and for `0x013F`, but no longer checks InfoPath, and its element list (`0x1410385B8`) asks "may this element be used" and then the hide test in the same way ([§11.2](#112-definitions-and-parameters)).
   * **[O2019]** Outlook 2019's hide test (`0x141586670`) is the same as Outlook 2016's, and its element list (`0x141597B78`) asks the same two methods in the same order ([§12.3](#123-definitions-and-parameters)).
@@ -3510,7 +3511,7 @@ The elements:
   * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEA`.
 * **[`0x0133`](Elements/0x0133.md).**
   * Running: *Action case*.
-  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEB`, placeholder "category". It is in the table twice, for received and for sent messages, but the wizard's list shows it by mask.
+  * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEB`, placeholder "category". It is in the table twice, with the same masks (`0x70007`). The list shows it once, because it skips an element it already has ([§22.15](#2215-the-wizards-lists)).
 * **[`0x0136`](Elements/0x0136.md).**
   * Running: *Action case*; missing file text `0x1E0233`; `PlaySound` flags `0x20001` (`SND_FILENAME` and `SND_ASYNC`).
   * Wizard: The lists of elements ([§6.5](#65-rules-wizard-ui)). Text `0xCEE`, placeholder "a sound". Table `0x347B6B50`; version condition as for `0x00EF`.
@@ -3623,7 +3624,6 @@ Not settled:
 * The names of the two properties that items downloaded as headers only use for size and attachments (`0x8F05` and `0x8F07` in Outlook's numbering).
 * What the item property number 5, set on a forwarded message before it is sent, does.
 * When a store refuses to make IDs for named properties. Outlook 2002 and 2003 end only then, and only when the contact's entry ID belongs to another item ([Outlook bugs §41](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there)).
-* Whether the actions list shows "assign it to the *category* category" and "notify me using *a specific message*" twice, because their records are in the table twice.
 * What Exchange returns for a missing `PR_RULE_PROVIDER_DATA` ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 * Which procedures of the VBA project the script list takes. The routine `0x348A4D1D` in the VBA support code wasn't read to the end.
 
@@ -9820,6 +9820,46 @@ The event's Flags were changed from `0x1` to `0x4` in rules for received message
 * **[O2002–365]** Every condition and exception matched the same messages as in a rule for received ones (`tests/test_outlook_conditions.py`), and every action was run (`tests/test_outlook_actions.py`).
   * "Move it", with "mark as read" after it in the same rule, marked only the message being sent in Outlook 2002. In Outlook 2003 and 2007 the copy was marked too.
   * In Outlook 2010 and later, "move it" and "delete it" were stopped where Office would have started, as "move a copy to" was.
+
+### 22.15 The wizard's lists
+
+These are the functions that fill the lists of conditions, actions and exceptions ([Rules Wizard §1.3](RulesWizard.md#13-hidden-and-refused-elements), [§1.5](RulesWizard.md#15-what-the-lists-show)):
+
+| Version | Conditions | Actions | Exceptions |
+|---|---|---|---|
+| Outlook 2000 | `0x3A89560F` | `0x3A89517E` | `0x3A894EAB` |
+| Outlook 2002 | `0x34AA244D` | `0x34A9E0BF` | `0x34AA865A` |
+| Outlook 2003 | `0x305FED65` | `0x305F71CC` | `0x3060536C` |
+| Outlook 2007 | `0x303AA2B0` | `0x303A90A2` | `0x304E0183` |
+| Outlook 2010 | `0x309E4F20` | `0x309DC988` | `0x309EB964` |
+| Outlook 2013 | `0xF04FFE` | `0xEFFAF4` | `0xF064E6` |
+| Outlook 2016 | `0x141036CD4` | `0x14102F1B0` | `0x1410385B8` |
+| Outlook 2019 | `0x14159601C` | `0x14158E9C8` | `0x141597B78` |
+| Outlook 2021 | `0x141564E00` | `0x1415588F8` | `0x14156B4A0` |
+| Outlook 2024 | `0x14172AA60` | `0x141721C88` | `0x14172EC64` |
+| Microsoft 365 | `0x140E419D0` | `0x141B45B88` | `0x141B4B578` |
+
+**What was run.** Outlook 97's rules code and all of Outlook 98 were run through Modify. For the other versions, the functions above were called with a rule that the version's own code had loaded. Each was given rules for received and for sent messages, rules with several elements in both orders, and rules with elements that the wizard doesn't offer. They were run with and without Exchange server rules, and without InfoPath, retention policies or the `Relevance` registry key.
+
+**The order of the rule's own elements.** Outlook 2000 puts its rows in a list with a running position, so they keep the order of the definitions. In Outlook 2002 and later the rule's own elements came out in the reverse of that order, whatever their order in the rule.
+
+**Redirect and server reply.**
+
+* Outlook 2000 tests `0x0144` and `0x0146` in `0x3A874E62`, which calls `0x3A4969E2` to see whether the default store is an Exchange mailbox. The actions list calls it before it looks at the rule.
+* Outlook 2002 asks whether the element may be used at `0x34A9E200`, before it asks whether the rule has it.
+
+**Elements that don't fit the rule's event.**
+
+* Outlook 2000 keeps a row when the rule has the element (`0x3A496C07`) or its masks overlap the rule's (`0x3A87498D`). It then drops the parameter kind `0x18` (`0x3A895713`), which only `0x00E9` has.
+* A rule's masks are worked out from its event by `0x3A496DEC`. After a file is loaded, they are still those of a received message (`0x10001`). The function that sets the event works them out again (`0x40001` for sent messages).
+* Outlook 98 was given the same rules through Import Rules and Modify. For a sent rule with `0x00C8` and `0x012D`, it listed 13 conditions, 12 actions and 12 exceptions.
+
+**Loading.** Some rules can't reach the wizard, because the version doesn't load them.
+
+* The relevance elements, in Outlook 2013 and later ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
+* `0x014D` and `0x014E`. Outlook 2003 and 2007 load the rule without them. In Outlook 2010 and later, loading fails.
+
+**Not run:** the retention policy action with policies in the mailbox (Outlook 2010 tests for them at `0x3099A62D`), "mark it as *importance*" with an ActiveSync store, and the wizard opened by Create Rule from a message with values.
 
 ## Appendix. Open questions
 

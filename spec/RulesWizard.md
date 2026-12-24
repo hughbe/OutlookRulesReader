@@ -11,6 +11,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [1.2 The masks](#12-the-masks)
   * [1.3 Hidden and refused elements](#13-hidden-and-refused-elements)
   * [1.4 The rule-set mask](#14-the-rule-set-mask)
+  * [1.5 What the lists show](#15-what-the-lists-show)
 * [2. Filling in parameters](#2-filling-in-parameters)
 * [3. Dialogs by version](#3-dialogs-by-version)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
@@ -73,29 +74,50 @@ Outlook 97 never sets bit `0x2` of either rule mask. In the item-type mask, it w
 
 ### 1.3 Hidden and refused elements
 
-Later versions add tests that hide or refuse elements:
+Some elements fit the rule's event and still aren't in the wizard's lists. Each version's own lists were run to find them ([Decompilation §22.15](Decompilation.md#2215-the-wizards-lists)).
 
-* **Hidden elements.** In Outlook 2007–2024 and Microsoft 365, the wizard leaves these elements out, unless the rule already contains them:
-  * Alert E-mail (`0x00F3`, "which is an *Alert E-mail*"), which only alerts create. A flag in each definition says whether the wizard may offer the element, and it is clear only for this one.
-  * The InfoPath elements (`0x00F4` and its exception `0x0218`), in Outlook 2007–2013 when InfoPath isn't available. Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath. In these versions the elements' value can't be set, because clicking it does nothing, so the wizard doesn't finish a rule with one ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element), [§12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
-  * "perform *a custom action*" (`0x013F`), in Outlook 2013–2024 and Microsoft 365.
-* **Refused elements.** The wizard won't use these elements:
-  * Outlook 2010 RTM refuses the relevance elements (`0x00ED`, "with a relevance *in a specific range*", and `0x0145`, "add *number* to relevance"). Its later updates also refuse the custom action, "start *application*" (`0x0149`) and "run *a script*" (`0x014B`) unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)).
-  * Outlook 2013 and 2016 RTM refuse only the custom action. The relevance elements have empty masks from Outlook 2013 on, so the wizard never offers them ([`0x00ED`](Elements/0x00ED.md)).
-  * Outlook 2016's later updates (16.0.5149.1000 was studied) also refuse "start *application*" and "run *a script*" unless unsafe actions are allowed, so their wizard no longer offers them, even in a rule that already contains them ([Running §6](Running.md#6-unsafe-actions)).
-  * Outlook 2019–2024 and Microsoft 365 do the same as those updates.
-* **Server-only actions.** Outlook 2000 already offers redirect (`0x0144`) and server reply (`0x0146`) only when the store has Exchange server rules, with a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for these two.
-  * Outlook 2002's wizard leaves these two actions out when the store has no Exchange server rules, unless the rule already has them. When Outlook 2002 itself runs a rule with one of them, the action fails with "This action is not available in the current mode."
-  * Outlook 2003's wizard leaves them out even when the rule already has them. It uses the test in more places. Run Rules Now doesn't list a rule with one of them when the store has no Exchange server rules. The wizard's first page would leave out a template with one, but no template has one. When Outlook 2003 itself runs a redirect, it fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`).
-  * Outlook 2007 does as Outlook 2003 does. It also refuses to change the value of one of them with "This action is not available in the current mode.", and to turn on a rule that has one with "This rule is not available in the current mode."
-  * Outlook 2010 does as Outlook 2007 does, so it also leaves them out when the rule already has them.
-  * Outlook 2013–2024 and Microsoft 365 also leave them out when the store has no Exchange server rules, such as a PST.
-  * **[Inferred]** The field therefore marks the actions that only the Exchange server can carry out.
-* **Availability.**
-  * Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only when mail support isn't Corporate or Workgroup, and the relevance elements (`0x00ED`, `0x0145`) only with a registry key ([§13.1](#131-making-a-rule)).
-  * Outlook 2010–2024 and Microsoft 365 offer the retention policy action (`0x0153`) only when retention policies are available.
-  * Outlook 2013–2024 and Microsoft 365 offer "mark it as *importance*" (`0x0137`, [ImportanceParameter](Parameters/ImportanceParameter.md)) only when the store doesn't support the interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`. The interface is undocumented. Of the stores that Office's own providers make, only Exchange ActiveSync ones support it, so Outlook doesn't offer "mark it as *importance*" for them. **[Inferred]** An Outlook.com account added in Outlook 2013 is one of them.
-  * The evidence is in [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§11.2](Decompilation.md#112-definitions-and-parameters), [§12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters), [§15.3](Decompilation.md#153-definitions-and-parameters) and [§15.10](Decompilation.md#1510-evidence-for-each-element).
+**Listed only when the rule already has them.** The user can keep these elements in a rule but can't add them.
+
+| Element | Versions | Why |
+|---|---|---|
+| "which is an *Alert E-mail*" (`0x00F3`) | Outlook 2003–2024 and Microsoft 365 | Only alerts create it. A flag in each definition says whether the wizard may offer the element, and it is clear only for this one. |
+| "from senders on my *Exception List*" (`0x00E9`) | Outlook 2003–2024 and Microsoft 365 | It fits no kind of message. |
+| "of the *specific* form type" (`0x00F4`) and its exception (`0x0218`) | Outlook 2007–2013, when InfoPath isn't available | They are for InfoPath forms. |
+
+Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath, so they always list `0x00F4` and `0x0218`. Clicking the element's value does nothing in these versions. The value can't be set, so the wizard doesn't finish a rule with one ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element), [§12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+
+**Never listed, even when the rule has them.**
+
+| Element | Versions |
+|---|---|
+| "from senders on my *Exception List*" (`0x00E9`) | Outlook 98–2002 |
+| "with a relevance *in a specific range*" (`0x00ED`) and "add *number* to relevance" (`0x0145`) | Outlook 2000–2007 without a registry key ([§13.1](#131-making-a-rule)), and Outlook 2010 |
+| "perform *a custom action*" (`0x013F`) | Outlook 2013–2024 and Microsoft 365. In the later updates of Outlook 2010 too, unless unsafe actions are allowed. |
+| "start *application*" (`0x0149`) and "run *a script*" (`0x014B`) | Outlook 2019–2024 and Microsoft 365, unless unsafe actions are allowed. The later updates of Outlook 2010, 2013 and 2016 do the same. |
+
+[Running §6](Running.md#6-unsafe-actions) describes unsafe actions. The first releases of Outlook 2010, 2013 and 2016 list "start *application*" and "run *a script*". The relevance elements fit no kind of message from Outlook 2013 on ([`0x00ED`](Elements/0x00ED.md)).
+
+**Redirect and server reply.** Only the Exchange server can carry out "redirect it to *people or public group*" (`0x0144`) and "have server reply using *a specific message*" (`0x0146`). Every version that has them, from Outlook 2000 to Microsoft 365, leaves them out when the store has no Exchange server rules, such as a PST. It does so even when the rule already has them.
+
+Outlook 2000 has a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for them. **[Inferred]** The field marks the actions that only the server can carry out.
+
+A store without server rules affects these two actions in other places too:
+
+| Version | Effect |
+|---|---|
+| Outlook 2002 | A rule run by Outlook fails with "This action is not available in the current mode." |
+| Outlook 2003 | Run Rules Now doesn't list a rule with one of them. A redirect run by Outlook fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`). |
+| Outlook 2007–2010 | As in Outlook 2003. Changing the value of one of them is refused with "This action is not available in the current mode.", and turning on a rule that has one is refused with "This rule is not available in the current mode." |
+
+From Outlook 2003 on, the wizard's first page would also leave out a template with one of these actions, but no template has one.
+
+**Elements that depend on the account or the store.**
+
+* Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only when mail support isn't Corporate or Workgroup ([§13.1](#131-making-a-rule)).
+* Outlook 2010–2024 and Microsoft 365 offer the retention policy action (`0x0153`) only when the mailbox has retention policies.
+* Outlook 2013–2024 and Microsoft 365 don't offer "mark it as *importance*" (`0x0137`) for an Exchange ActiveSync store. They ask whether the store supports the undocumented interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`, and of the stores that Office's own providers make, only those do ([ImportanceParameter](Parameters/ImportanceParameter.md)). **[Inferred]** An Outlook.com account added in Outlook 2013 is one of them.
+
+The evidence is in [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters), [§11.2](Decompilation.md#112-definitions-and-parameters), [§12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters), [§15.3](Decompilation.md#153-definitions-and-parameters) and [§15.10](Decompilation.md#1510-evidence-for-each-element).
 
 ### 1.4 The rule-set mask
 
@@ -112,6 +134,38 @@ The rule-set mask exists in Outlook 2003 and 2007. Each of Outlook 2003's elemen
 **[Inferred]** Bit `0x1` marks rules that run on the server. Outlook treats no element as tied to the computer in a rule set with this bit. `0x014D` ("have server reply using *a specific message*") is also the only element whose event mask is `0x2`, the event bit that was **[Inferred]** meant for "after the server receives the message" ([§1.2](#12-the-masks)). Nothing in Outlook 2003 or 2007 supports this guess, though, and the Out of Office rules don't explain it ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules), [Rules Appendix A](Rules.md#appendix-a-open-questions)).
 
 Outlook 2010 removes the rule-set mask, and with it any use of bit `0x1`. Its definitions still have the field, but it is `0` in every one and is no longer used, so no element is dropped when loading. The two elements with mask `1`, `0x014D` and `0x014E`, are gone. Outlook 2013–2024 and Microsoft 365 are the same. Outlook 2010 still links the elements tied to this computer to "on this computer only" (`0x00EF`), without testing a mask ([§3](#3-dialogs-by-version)).
+
+### 1.5 What the lists show
+
+Each page lists the elements the rule already has first, ticked, and then the elements it could have. The rule's own elements don't appear in the order they have in the rule:
+
+| Version | Order of the rule's own elements |
+|---|---|
+| Outlook 97–2000 | The list's usual order |
+| Outlook 2002–2024 and Microsoft 365 | The reverse of the list's usual order |
+
+An element the rule already has is listed even when it doesn't fit the rule's event, apart from the ones that are never listed ([§1.3](#13-hidden-and-refused-elements)). For example, a rule for sent messages that has "sent directly to me" (`0x00C8`), which is only for received ones, shows it ticked.
+
+[§5](#5-making-a-rule-in-outlook-97), [§12.1](#121-making-a-rule) and [§13.1](#131-making-a-rule) give the lists of Outlook 97, 98 and 2000. These are Outlook 2002's, with the number of elements and their usual order, for a store with Exchange server rules:
+
+| Page | For received messages | For sent messages |
+|---|---|---|
+| Conditions | 28: `0x00CB`, `0x00CD`, `0x00EE`, `0x00C9`, `0x00C8`, `0x00D2`, `0x00D3`, `0x00D0`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00CC`, `0x00CE`, `0x00CF`, `0x00E8`, `0x00E5`, `0x00E6`, `0x00D7`, `0x00DC`, `0x00DE`, `0x00E0`, `0x00E1`, `0x00E4`, `0x00DF`, `0x00EB`, `0x00EC`, `0x00F0`, `0x00EF` | 13: `0x00CD`, `0x00EE`, `0x00D2`, `0x00D3`, `0x00CC`, `0x00CE`, `0x00CF`, `0x00E5`, `0x00D7`, `0x00DE`, `0x00E0`, `0x00E4`, `0x00DF` |
+| Actions | 21: `0x012C`, `0x0133`, `0x0130`, `0x012D`, `0x014A`, `0x0139`, `0x012E`, `0x0147`, `0x0144`, `0x0146`, `0x012F`, `0x0131`, `0x0132`, `0x0137`, `0x0148`, `0x0136`, `0x0149`, `0x014C`, `0x014B`, `0x0142`, `0x013F` | 11: `0x0133`, `0x0139`, `0x0131`, `0x0137`, `0x0142`, `0x013F`, `0x0138`, `0x013A`, `0x013B`, `0x013C`, `0x013E` |
+| Exceptions | 25: `0x01F7`, `0x01F9`, `0x0214`, `0x01F5`, `0x01F4`, `0x01FE`, `0x01FF`, `0x01FC`, `0x020E`, `0x020F`, `0x01F6`, `0x01F8`, `0x01FA`, `0x01FB`, `0x0213`, `0x0211`, `0x0212`, `0x0203`, `0x0208`, `0x020A`, `0x020C`, `0x020D`, `0x0210`, `0x020B`, `0x0215` | 13: `0x01F9`, `0x0214`, `0x01FE`, `0x01FF`, `0x01F8`, `0x01FA`, `0x01FB`, `0x0211`, `0x0203`, `0x020A`, `0x020C`, `0x0210`, `0x020B` |
+
+Later versions change these lists. An element is in both kinds of list unless the table says otherwise.
+
+| Version | Added | Removed |
+|---|---|---|
+| Outlook 2003 | `0x00F1`, `0x0216`. For received messages, `0x0150` and `0x014F`. For sent messages, `0x00EF`. | `0x00EB`, `0x00EC` |
+| Outlook 2007 | `0x00F5`, `0x00F6`, `0x00F7`, `0x0152`, `0x0219`, `0x021A`, `0x021B`. For received messages, `0x0151`. | For received messages, `0x0131` and `0x0150` |
+| Outlook 2010 | None | None |
+| Outlook 2013 | None | `0x013F` |
+| Outlook 2016 | `0x00F4`, `0x0218` | None |
+| Outlook 2019–2024 and Microsoft 365 | None | `0x0149`, `0x014B` |
+
+Outlook 2003 also moves "display *a specific message* in the New Item Alert window" (`0x0130`) near the end of the actions, after `0x013F`.
 
 ## 2. Filling in parameters
 
@@ -517,7 +571,7 @@ The Rename dialog (2324) is titled "Rename *name* rule" and starts with the rule
 
 What follows was seen by running Modify in Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are ticked on their pages, its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.
+Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at its first page. The rule's template and kind of message are chosen, its elements are first on their pages and ticked ([§1.5](#15-what-the-lists-show)), its values are set, and the last page shows its name, which isn't recomputed. A value changed there replaces the old one, and the name, the template and the other values are kept. Choosing the other kind of message asks first, as in §5, even before anything has been changed.
 
 Next on the first page asks the same question, "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?", without the user choosing anything, when the rule's event doesn't fit it. That was seen for a rule with no `0x0190`, a `0x0190` with no parameter, and a rule for sent messages (flags `0x4`) holding elements offered only for received ones.
 
@@ -901,7 +955,8 @@ The server form of such a rule has a condition that matches every message, becau
 
 **Modify** opens the wizard on its first page with no type selected.
 
-* The conditions, actions and exceptions pages list the rule's own elements first, ticked, and then the rest in their usual order.
+* The conditions, actions and exceptions pages list the rule's own elements first, ticked, and then the rest in their usual order ([§1.5](#15-what-the-lists-show)).
+* Next on the first page asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?" when the rule has an element that doesn't fit its event, as in Outlook 97 ([§7](#7-modifying-a-rule-in-outlook-97)). An imported rule can have one. Yes removes nothing, and the pages list the element with the others.
 * Finish on the first page keeps the rule as it is. A modified rule stays at its place in the window's list, and a rule that is turned off stays off.
 * Picking a type on the first page empties the rule and its name without a question. Finish is then disabled on the last page until a name is typed.
 * Cancel after a change asks "Any changes made to this rule are not yet saved; do you really wish to discard these changes?". Yes discards them, and No goes back to the wizard. Cancel with nothing changed asks nothing.
