@@ -1147,7 +1147,8 @@ In Outlook 2002 to 2007, a rule with a condition or action that can't be convert
 * a `RES_COUNT`;
 * a `RES_PROPERTY` and a `RES_CONTENT` on `PidTagSentMailSvrEid` (`0x674000FB`);
 * an `OP_DEFER_ACTION` with no data;
-* an `OP_MOVE` with an empty FolderEID.
+* an `OP_MOVE` and an `OP_COPY` with an empty FolderEID;
+* an empty `RES_AND`, and an empty `RES_OR` and `RES_AND` in a `RES_SUBRESTRICTION`.
 
 Each time the first rule was converted and turned off, and the second and third stayed on.
 

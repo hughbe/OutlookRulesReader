@@ -1034,16 +1034,14 @@ Some of the cases below lose a test or end Outlook. Only one of them is in those
 
 * a rule whose condition holds a `RES_COMMENT` with no properties (tried around a subject test);
 * a `RES_COMMENT` with no restriction in it (RestrictionPresent `0`), which MS-OXCDATA 2.12.11 says matches every message;
-* a `RES_OR` with no restrictions in it (RestrictCount `0`), at any depth: alone, inside a `RES_AND`, inside a `RES_OR`, or inside a `RES_NOT`;
+* a `RES_OR` with no restrictions in it (RestrictCount `0`), at any depth: alone, inside a `RES_AND`, a `RES_OR` or a `RES_NOT`, or in a `RES_SUBRESTRICTION`;
+* a `RES_AND` with no restrictions, alone or in a `RES_SUBRESTRICTION`;
 * a `RES_PROPERTY` or `RES_CONTENT` whose value is of type `PtypServerId` (`0x00FB`), run with `PidTagSentMailSvrEid` (`0x674000FB`);
 * an `OP_DEFER_ACTION` with no data;
 * an `OP_MOVE` or `OP_COPY` whose FolderEID is empty, which MS-OXORULE 2.2.5.1.2.1 allows when FolderInThisStore is `0`;
 * a `RES_COUNT` (MS-OXCDATA 2.12.12). The CD's Exchange client can't read a rule that holds one, so reading the rules table fails at that rule.
 
-Each but the first was run as the second of three rules. These stop it too, read from the code:
-
-* a `RES_AND` with no restrictions, and a `RES_SUBRESTRICTION` around one of these;
-* values of the types `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x00FD` and `0x00FE`, which aren't copied either.
+Each was run, most as the second of three rules. Values of the types `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x00FD` and `0x00FE` aren't copied either, so they stop it too (read from the code).
 
 **Rules that can't be converted** are reported with a reason, as in Outlook 98 ([§7.5](#75-how-outlook-98-converts-conditions-and-actions)), and the conversion goes on:
 
@@ -1145,7 +1143,7 @@ What follows was seen by running it ([Decompilation §4.7](Decompilation.md#47-m
 * **The Add-In Manager** (Tools, Options, Other, Advanced Options, Add-In Manager) shows the same setting as the box "Rules Wizard", which is empty after that choice. Ticking it brings "Rules Wizard..." back to the Tools menu at once, and clearing it puts "Inbox Assistant..." there.
 * **A server rule edited in the Inbox Assistant** keeps its name and provider data, and Outlook 98 converted it afterwards. The Inbox Assistant asked "This rule contains invalid actions. Do you wish to clear the actions?" when it opened a rule with `OP_DELETE`, which it doesn't offer.
 * **What happens on the server.** Each converted rule is deleted from the server during the conversion, before the user clicks OK. OK then turns off the Inbox Assistant rules that are left by clearing `ST_ENABLED`.
-  * It stops at a rule with a `RES_COUNT`, or with an `OP_MOVE` whose FolderEID is empty, so that rule and the ones after it stay on.
+  * It stops at a rule with a `RES_COUNT`, or with an `OP_MOVE` or `OP_COPY` whose FolderEID is empty, so that rule and the ones after it stay on.
 * **Progress.** With 10 rules a window titled "Importing Inbox Rules" was shown.
 * **Where they go.** The converted rules are added to the window's own rules, turned on.
 * **Cancel** in the window after Yes asks "Your Inbox Assistant rules have been converted to Rules Wizard rules. The converted rules have been deleted off of the Exchange Server. Are you sure you want to cancel now and permanently delete your converted rules?"
@@ -1171,12 +1169,13 @@ Which of the two Exchange 5.5's rules table did isn't known:
 
 **A rule that stops the conversion.** The conversion ends, with no message, at a rule with any of these ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)):
 
-* an empty `RES_OR` alone, inside a `RES_AND`, inside a `RES_OR` or inside a `RES_NOT`;
+* an empty `RES_OR` alone, or inside a `RES_AND`, a `RES_OR`, a `RES_NOT` or a `RES_SUBRESTRICTION`;
+* an empty `RES_AND`, alone or in a `RES_SUBRESTRICTION`;
 * a `RES_COMMENT` with no restriction or with no properties;
 * a `RES_COUNT`;
 * a `RES_PROPERTY` or `RES_CONTENT` with a `PtypServerId` value;
 * an `OP_DEFER_ACTION` with no data;
-* an `OP_MOVE` with an empty FolderEID.
+* an `OP_MOVE` or `OP_COPY` with an empty FolderEID.
 
 The rules before it have been converted and deleted from the server. It and the rules after it aren't converted, and OK turns them off as above.
 
