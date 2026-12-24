@@ -341,7 +341,7 @@ How Outlook handles tags:
   * It refuses the stream when the class descriptor's Schema isn't `0`, `CRuleElement`'s own, with "contains an incorrect schema." ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers of Outlook 97's formats SHOULD refuse it too.
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
   * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
-* **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking any of them, and they treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` as its first tag. Outlook 98 was read from the code.
+* **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC. After `0xFFFF` they read Schema, NameLength and the name without checking any of them, and they treat **any** other tag as a reference to `CRuleElement`. A stream can therefore repeat the class descriptor, or have `0x8001` or `0x0001` as its first tag.
 * **Writing.** Outlook 2000–2024 and Microsoft 365 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
 * **Empty slots.** Files from Outlook 2002–2024 and Microsoft 365 have no empty slot. Saving a rule whose element list has one ends Outlook before anything is written. When they read a file with the null tag `0x0000` between two elements, they refuse it ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)). No sample contains one.
 
@@ -616,9 +616,18 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * A file can hold a longer name ([§2.2](#22-string)).
 * Outlook 98–2024 and Microsoft 365 split the name at the first tab when loading and save only the part before it, so they drop the template name, and they would cut such a name at its own tab. Outlook 98 still keeps the template name in memory. When it was run, Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
-**Enabled, RunError and ServerRule in Outlook 97.** Outlook 97 keeps any value of these three fields, for example `2` or `0xFFFFFFFF`, and writes it back unchanged.
+**Unusual values.** Enabled, RunError and ServerRule should be `0` or `1`. When a file has another value, such as `2` or `0xFFFFFFFF`, Outlook loads the rule and writes these values back:
 
-**RunError.** Outlook 97 stores `1` here when an action fails. Outlook 98 sets the field after every action, and stored `1` when a move to a deleted folder failed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Outlook 2000–2007 store `1`, and Outlook 2010 and later write `0` or `1` whatever they read. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
+| Versions | Enabled | RunError | ServerRule |
+|---|---|---|---|
+| Outlook 97 and 2000 | Unchanged | Unchanged | Unchanged |
+| Outlook 98 | Changed by its Rules Wizard window (below) | Unchanged | Unchanged |
+| Outlook 2002–2007 | `0` or `1` | Unchanged | Unchanged |
+| Outlook 2010–2024 and Microsoft 365 | `0` or `1` | `0` or `1` | Unchanged |
+
+When the Rules Wizard window is closed with OK, Outlook 98 turns an Enabled of `2` into `0`, so the rule is off. It turns `3` into `1`, and `0xFFFFFFFF` into `3` ([Decompilation §22.18](Decompilation.md#2218-unusual-field-values)).
+
+**RunError.** Outlook 97 stores `1` here when an action fails. Outlook 98 sets the field after every action, and stored `1` when a move to a deleted folder failed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Outlook 2000 and later store `1`. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
 
 **ServerRule.** Outlook sets it to `1` once it has written the rule to the Exchange server's rules table, and back to `0` when that fails or the server rules are rebuilt ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
@@ -682,7 +691,7 @@ Parameter counts:
 * "Simple" elements, such as "sent only to me" and "delete it", have **0** parameters.
 * Most elements have **1** parameter.
 * Word-list elements ([WordParameter](Parameters/WordParameter.md)) have **one parameter per word or phrase**. The condition matches if any of them matches.
-* A simple element with a non-zero count is invalid. Outlook 97 reads one anyway: a Reserved field and one String ([§2.2](#22-string)), which it never uses, and saves them back with NumberOfParameters `1` and Reserved `0`. Readers of Outlook 97's formats SHOULD read them so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+* A simple element with a non-zero count is invalid. Every version reads one anyway: a Reserved field and one String ([§2.2](#22-string)), which it never uses, and saves them back with NumberOfParameters `1` and Reserved `0`. Readers SHOULD read them so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§22.18](Decompilation.md#2218-unusual-field-values)).
 
 **NumberOfParameters over time.**
 
@@ -737,7 +746,7 @@ Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's eleme
 * **Exceptions:** `0x0214`, `0x01F4`, `0x01F5`, `0x020E`, `0x01F6`, `0x020F`, `0x01F7`, `0x01F8`, `0x0211`, `0x0212`, `0x01F9`, `0x01FA`, `0x01FB`, `0x0213`, `0x01FC`, `0x01FE`, `0x01FF`, `0x0203`, `0x021A`, `0x0208`, `0x020A`, `0x020B`, `0x020C`, `0x020D`, `0x0210`, `0x0219`, `0x021B`, `0x0218`, `0x0215`, `0x0216`.
 * **"stop processing more rules"** (`0x0142`) comes last, after the exceptions.
 
-Outlook 97 doesn't need `0x0190` and `0x0064` when it reads: it loads a rule without `0x0190`, or with no elements at all, with no message, and saves it back unchanged ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers SHOULD accept such a rule.
+No version needs `0x0190` when it reads. Each loads a rule without it, or a rule with no elements at all, and saves it back unchanged ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it), [§22.18](Decompilation.md#2218-unusual-field-values)). Readers SHOULD accept such a rule.
 
 ### 5.5 Rules from newer versions
 
@@ -777,7 +786,9 @@ The footer is absent in G0. After the footer the stream MUST end: no sample has 
 
 Outlook 97 reads each footer field only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). Every stream with a version stamp is newer than that, so all three are always present. Outlook 98–2024 and Microsoft 365 apply the same three checks. G0s streams (version 0) are the one case where they matter: Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
-**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Its read also stops at a line break. A directory ending in CR LF or LF, `C:\TEMPLATES\r\n` (length 14) or `C:\TEMPLATES\n` (13), loads with the fields after it in place, and the next save writes `C:\TEMPLATES` with length 12. Outlook 2000–2024 and Microsoft 365 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
+**TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters. If the length is larger, it doesn't skip the rest: it reads Timestamp and Unknown from the directory's remaining characters, shows no message, and saves the shortened directory and those values. Its read also stops at a line break. A directory ending in CR LF or LF, `C:\TEMPLATES\r\n` (length 14) or `C:\TEMPLATES\n` (13), loads with the fields after it in place, and the next save writes `C:\TEMPLATES` with length 12.
+
+Outlook 98–2024 and Microsoft 365 don't stop at a line break, and keep a directory that has one. Outlook 2000–2024 and Microsoft 365 read at most 260 characters, and they don't skip the rest either, so the following fields are read from the wrong place.
 
 **Timestamp.** Outlook writes the time it last uploaded the rules to the Exchange server, and compares it with the server's rules to notice changes made elsewhere ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 

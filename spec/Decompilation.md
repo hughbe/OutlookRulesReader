@@ -232,6 +232,7 @@ This is the companion to the [Outlook Rules Wizard (.rwz) File Format](Rules.md)
   * [22.15 The wizard's lists](#2215-the-wizards-lists)
   * [22.16 Mail that isn't answered or forwarded](#2216-mail-that-isnt-answered-or-forwarded)
   * [22.17 Values and dialogs](#2217-values-and-dialogs)
+  * [22.18 Unusual field values](#2218-unusual-field-values)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -9990,3 +9991,38 @@ Each point was run in the versions named, with a test in the harness that runs O
 **The Date Received dialog** ([TimeParameter](Parameters/TimeParameter.md#in-the-rules-wizard), `tests/test_date_received_dialog.py`). The function that shows the dialog and stores its dates was run in Outlook 2002 to Microsoft 365, with OK or Cancel as the dialog's answer. The dates were 15 March 1997 14:37 and 20 March 1997 9:05. OK stored 15 March 23:59 and 20 March 0:00, and Cancel left them as they were. Outlook 2002's function is `0x34AC9E8C`.
 
 **Retention policies** ([RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md)). A rule at version `0x140000` with `0x0153` ("apply retention policy: *retention policy*") was loaded and saved in Outlook 2010 to Microsoft 365. Each wrote the element back byte for byte at `0x140000`, and left the rule out at 1000000, 980413 and 970812.
+
+### 22.18 Unusual field values
+
+Files with one unusual value each were loaded and saved in Outlook 98 to Microsoft 365 (`tests/test_odd_fields.py`). Outlook 97's results are in [§3.6](#36-checked-by-running-it).
+
+* **Outlook 98** was started. It imported each file, OK was clicked in the Rules Wizard, and the rules were exported. For the header and the footer, its own rules file was changed before it started.
+* **Outlook 2000 to Microsoft 365** had only their load and save functions run. Each was given its own rules file in its own format, and a file of version 980413 to import.
+
+**Header, rule and footer fields**
+
+| Field | Value in the file | Outlook 98 and 2000 | Outlook 2002–2007 | Outlook 2010–2016 | Outlook 2019–Microsoft 365 |
+|---|---|---|---|---|---|
+| Enabled | `2` | `0` in Outlook 98, `2` in Outlook 2000 | `1` | `1` | `1` |
+| RunError | `7` | `7` | `7` | `1` | `1` |
+| ServerRule | `5` | `5` | `5` | `5` | `5` |
+| Unknown1 | `5` | `5` | `0` | `0` | `0` |
+| Unknown2, Unknown3, ClearCategoriesRuleCreated | `6`, `7`, `8` | Unchanged | Unchanged | Unchanged | Unchanged |
+| ServerRulesOutOfDate, ServerUpdateMode | `1`, `1` | `1`, `1` (only tried in Outlook 2000) | `0`, `0` | `0`, `0` | `0`, `0` |
+| The two Inbox Assistant fields | `5`, `6` | `5`, `6` | `5`, `6` | `5`, `6` | `1`, `1` |
+| The footer's Unknown | `0x55` | `0x55` | `0x55` | `0x55` | `1` |
+| TemplateDirectory with a line break | `C:\One`, CR LF, `Two` | Unchanged | Unchanged | Unchanged | Unchanged |
+
+Outlook 98 changes Enabled in its window. The state of each rule's tick in the list comes from Enabled, and OK sets Enabled from the tick. An Enabled of `3` became `1`, and `0xFFFFFFFF` became `3`.
+
+**Rules and elements**
+
+| File | Result in every version |
+|---|---|
+| A name with a template after a tab | Saved without the template |
+| A rule with no elements, or without `0x0190` | Saved unchanged |
+| An element that needs no parameter but has one | Saved unchanged |
+| The first object tag is `0x0001` | Loaded. The class descriptor is written first when it is saved |
+| An element that lacks its parameter | Refused |
+| `0x00D1`, `0x00D4`, `0x00D5`, `0x00DA`, `0x00DB` or `0x0191` | Refused |
+| Elements in the wrong order | Sorted by Outlook 98's window, and on loading from Outlook 2019. The load and save functions of Outlook 2000–2016 kept the file's order |
