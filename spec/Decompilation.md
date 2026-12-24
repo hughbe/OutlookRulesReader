@@ -2610,7 +2610,7 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
 
 When Outlook 98 reads the server's rules (`0x6E77A1A7`) it notes whether any local rule could go to the server, and finds the newest timestamp in the server rules' provider data (`0x6E777A7A`). It then makes Outlook 97's check, with the same dialog and answers ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
-* The dialog is 234, with Client (ID 1), Server (ID 3) and Cancel (ID 2). Its text has two spaces before "Which rules do you want to save?". Outlook 2002 has the same buttons with new wording.
+* The dialog is 234, with Client (ID 1), Server (ID 3) and Cancel (ID 2). Its text has two spaces before "Which rules do you want to save?". Outlook 2000 and 2002 have the same buttons with new wording.
 * **Client** keeps the local rules to be uploaded. **Server** takes the server's timestamp and deletes the local rules that would go to the server (`0x6E77A309`).
 
 The message "Your client rules have been modified more recently than your Exchange Server rules" (string 59286) is still in the resources and still unused, as in Outlook 97.
@@ -3289,7 +3289,7 @@ Outlook 2002 itself hasn't been run. On its first start, Office asks for the pro
 ### 6.3 Exchange server rules
 
 * **Server rules** (upload `0x34AC6B1C`, provider data built at `0x34ABAFD0`, server rules read at `0x34ABAF64`). The provider data's layout is unchanged, but offset 0 now holds the embedded rule's own version stamp and offset 4 the rule's ServerRuleId ([§4](#4-outlook-98)). `PR_RULE_ID` is sent when known. While reading the server's rules, Outlook sets its ServerRuleId counter to the highest ID it finds.
-* **Footer Timestamp** (date helper `0x34ACD3D2`, check `0x3464018C`, server rules read at `0x346402E9`). See [Rules §6](Rules.md#6-rulesfooter). The conflict dialog is resource `0xEA` ("Rules Wizard", buttons Client / Server).
+* **Footer Timestamp** (date helper `0x34ACD3D2`, check `0x3464018C`, server rules read at `0x346402E9`). See [Rules §6](Rules.md#6-rulesfooter). The conflict dialog is resource `0xEA` ("Rules Wizard", buttons Client, Server and Cancel).
 
 Server rules are built at `0x34AC6B1C`. [Server rules §3](ServerRules.md#3-server-forms-of-elements) has the server form of each element, and how conditions and exceptions are combined.
 
@@ -9482,7 +9482,7 @@ More of each version's own functions were called without starting Outlook, on th
 | Outlook 2024 | `0x140A2C088` | `0x14172949C` |
 | Microsoft 365 | `0x140B03900` | `0x14097F388` |
 
-* **Without a client-only part.** 11 rules with one condition the server can test (`0x00CD`, `0x00D2`, `0x00E8`, `0x00CB`, `0x00C8`, `0x00DE`, `0x00DC`, `0x00E1`, `0x00E0`, `0x00D0` and `0x00E4`) and one with the exception `0x01F9` were handed back for a message that they don't match as new mail. Each ran its action. From Outlook 2003 on, so did a rule with "on this computer only" and another computer's ID.
+* **Without a client-only part.** 11 rules with one condition the server can test (`0x00CD`, `0x00D2`, `0x00E8`, `0x00CB`, `0x00C8`, `0x00DE`, `0x00DC`, `0x00E1`, `0x00E0`, `0x00D0` and `0x00E4`) and one with the exception `0x01F9` were handed back for a message that they don't match as new mail. Each ran its action. So did a rule with "on this computer only" and another computer's ID, alone and with a condition the server can test (`tests/test_outlook_deferredactions.py` in WindowsHarness).
 * **With one.** A rule with "invoice" in the subject and the category Work didn't run on a message with only the category. A rule with the category and the exception "invoice" in the subject ran on a message with the category, and not on one with both. All ten versions gave the same results. In Outlook 2003 the flag is set at `0x305FD323` and the whole rule tested by `0x305FC9F6`. In Microsoft 365 the flag is passed to the test `0x140B01AFC` at `0x14097F483`, and the actions run in `0x140B916CC`.
 * **Actions.** A category, "mark it as read", a move followed by "mark it as read", "stop processing more rules" and a New Item Alert ran on the original. "Play *a sound*" with a missing file added its line to Rules in Error. A custom action whose DLL is missing did nothing in Outlook 2002 to 2010. From Outlook 2013 on, it added "This action is not available in the current mode."
 * **The provider.** `RuleOrganizer` and `RuleOrganizer2` were handled. `Other` and `ruleorganizer2` were left in the folder.

@@ -132,7 +132,7 @@ What Outlook 97 and 98 do is in [§2.3](#23-recording-the-upload).
 
 The Inbox Assistant's rules use the provider `MSFT:TDX Rules`, and the Out of Office Assistant's `MSFT:TDX OOF Rules` ([§7](#7-inbox-assistant-and-out-of-office-rules)).
 
-A rule with "on this computer only" (`0x00EF`) carries the computer's ID to the server. From Outlook 2002, the GUID of that condition ([ProfileStampParameter](Parameters/ProfileStampParameter.md)) follows the name as 32 uppercase hex digits. In a run of Outlook 2002 to Microsoft 365, such a rule had `RuleOrganizer2` and the 32 digits. When the condition's GUID was all zeros, as in a rule imported before Outlook had made the computer's ID, the provider was `RuleOrganizer2` alone ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+A rule with "on this computer only" (`0x00EF`) carries the computer's ID to the server. From Outlook 2002, the GUID of that condition ([ProfileStampParameter](Parameters/ProfileStampParameter.md)) follows the name as 32 uppercase hex digits, byte by byte in the order the file has them. In a run of Outlook 2002 to Microsoft 365, such a rule had `RuleOrganizer2` and the 32 digits. When the condition's GUID was all zeros, as in a rule imported before Outlook had made the computer's ID, the provider was `RuleOrganizer2` alone ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
 
 What each version uses the ID for:
 
@@ -447,7 +447,7 @@ A rule with client-only parts still goes to the server, which hands each message
 This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the server matched and handed back. It was seen by running each version's own functions, without starting Outlook, with a deferred action message made from the row that the same version had uploaded ([Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365)).
 
 * **What is tested again.** The server has already matched the parts it can test.
-  * When the rule has no client-only condition or exception, Outlook runs its actions without testing anything. "On this computer only" (`0x00EF`) doesn't count as client-only here.
+  * When the rule has no client-only condition or exception, Outlook runs its actions without testing anything. "On this computer only" (`0x00EF`) doesn't count as client-only here: the computer was already checked by the ID in the provider name, before the message was handled.
   * When it has one, Outlook tests all the rule's conditions and exceptions again, also those the server has tested. A rule with "with *specific words* in the subject" and "assigned to *category* category" didn't run on a message that had the category and not the words.
   * From Outlook 2007 on, the RSS conditions `0x00F5` ("from RSS Feeds with *specified text* in the title") and `0x00F7` ("from any RSS Feed") and their exceptions `0x0219` ("except if from RSS Feeds with *specified text* in the title") and `0x021B` ("except if from any RSS Feed") count as client-only here (read from the code).
 * **Actions.** "Assign it to the *category* category", "mark it as read", "display *a specific message* in the New Item Alert window", "stop processing more rules" and a move followed by another action ran on the original message. An action that failed, such as "play *a sound*" with a missing file, was listed in Rules in Error.
@@ -582,7 +582,7 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
   * Client with no local rules, as after the rules file was lost, first asks "There are no rules in your current selection. Do you wish to proceed?" ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
   * After Client and OK with nothing changed, opening the window again asked nothing. Outlook 97 asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)).
   * When the user can't write the Rules Wizard's profile section, the window asks although the server's rules are Outlook's own ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
-* **Outlook 2000** makes the same check, with the same dialog and answers. Running it showed ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)):
+* **Outlook 2000** makes the same check with the same buttons, and new words (below). Running it showed ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)):
   * Started again with the rules it had uploaded, it showed no dialog and changed no timestamp.
   * Started with a server that held none of its rules, it showed dialog 234 when the Rules Wizard window opened. Client uploaded the local rule. The provider data on the server and the footer of Outlook's own copy then had the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)), where Outlook 98 writes the session's time.
   * Started with a server that held another rule, it showed the same dialog. Server replaced the local rule with the server's and uploaded it again. The export made afterwards had ServerRule `1` on that rule, where Outlook 98's has `0`. The server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)).
@@ -592,7 +592,7 @@ From Outlook 97, Outlook compares the rules it has with the rules on the server,
   * Client uploads nothing at once. The next save replaces the server's rules, and then Outlook doesn't ask again.
   * Cancel leaves everything as it was, and the question comes again at the next comparison.
   * When the times are equal but the server has lost one of two rules, Outlook 2002–2010 ask nothing on loading, as Outlook 97, 98 and 2000 do. Outlook 2013 and later compare the number of rules that are on, and ask.
-* **Outlook 2002** asks: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" (Client / Server).
+* **Outlook 2000 and 2002** ask: "The rules on this machine do not match the rules on your Exchange server. Only one set of rules can be kept. You will usually want to keep the rules on the server. Which rules do you want to keep?" The buttons are Client, Server and Cancel.
 * **Outlook 2003 and 2007** ask the same question. Outlook 2007 words it differently: "The rules on this computer do not match the rules on Microsoft Exchange. …".
   * Outlook counts the local rules that can go to the server and compares the footer Timestamp with the newest server timestamp. Any difference counts, whichever side is newer. If neither side has anything, nothing happens.
   * If the two differ, Outlook shows the prompt, but only on its main thread. On another thread it gives up. The prompt's buttons are Client (keep the local rules and this timestamp), Server (take the server's rules and timestamp) and Cancel (give up).
