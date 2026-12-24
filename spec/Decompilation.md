@@ -3123,12 +3123,15 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 | Empty, cut after 60 bytes, without its last 16 bytes, with the element `0x02FF`, or restamped 970102 | Message `0x17018A` ("There was an error reading your rules: bad schema"), no rules | Deleted (`0x3A86D332`) |
 | Cut after 60 bytes and read-only | The same | Kept |
 | Restamped 1000000, or text | Question `0x170187`. After Yes, no rules. After No, the error `0x80030104` | Yes: deleted. No: kept |
-| Restamped `0`, 960705, 970813, 980415 or 999999, or with 11 more bytes | One rule | Kept |
+| Restamped `0` or 960705 | One rule, with no elements | Kept |
+| Restamped 970813, 980415 or 999999, or with 11 more bytes | One rule | Kept |
 | Open for reading and writing in another program that shared both, or nothing | No rules, no message | Kept |
 
 * **The path** (`0x3A4968E7`) comes from `PR_PROFILE_NAME` (`0x3D12001E`). `0x3A45605C` changes the characters a file name can't hold, with a double-byte test (`0x3A4430DA` → `0x3A4430EC`) that reads the character. The test is used when the user's language or the ANSI code page is Japanese, Korean or Chinese (`0x3A42336D`–`0x3A4233B7`).
 * **Saves that failed.** A read-only file and one that another program had open without sharing writing gave errors ending in `0x80040102`, and the file was as before. On a full disk, a save of the same size worked, and one that had to grow the file gave an error and left 0 bytes.
 * **The profile section** (`f86ed2903a4a11cfb57e524153480001`, at `0x3A8E3B68`). The save opens it for writing (`OpenProfileSection` at `0x3A4F6CF8`) before the file. When that fails, it goes to its end (`0x3A4F6D54`) with no error. Run with the section's registry key read-only, the save returned `0` and wrote no file, and the load gave no rules.
+
+**Stamps that don't match the file** ([Rules §3.2](Rules.md#32-identifying-the-format)). Two files that Outlook 98 exported, with one rule and with two, were given eight stamps from `0` to 1000000 and loaded as an import by Outlook 2000 and every later version (`tests/test_version_stamps.py` in WindowsHarness). Outlook 97's loader and a started Outlook 98 were given the same two files. What was loaded from the one-rule file at an older stamp was exported again: the rule had its name and a NumberOfElements of 0.
 
 **Damaged files.** The load function (`0x3A498E27`) was also given 34 of the files in `Outlook98Corpus/Damaged`, as an import and as Outlook's own file, on a stream in memory. Files with a footer missing or cut, or with a wrong RuleCount, loaded as an import and gave `0x800300FD` as Outlook's own. Files stamped `0`, 960705 and 970102 gave `0x80004005` both ways, after two rules had been read. A file stamped 1000000 gave `0x80030104` as an import and `0x80040113` as Outlook's own.
 
@@ -3387,7 +3390,11 @@ The files were 4,190 of this library's samples. Files from Outlook 2002 and late
 * The other 5 at 980413 are rules with `0x00ED`, `0x0145`, `0x0147`, `0x0148` or `0x014A`, which Outlook 2002 left out and Outlook 2007 keeps ([Outlook bugs §43](OutlookBugs.md#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export)). The cause is the version check described in [§6.1](#61-format).
 * 216 of the Outlook 97 files with rules were exported at 970812 and at 980413 with rules that lack the Flags field. Outlook 2002's own load function read none of them back as they were: 155 returned `0x800300FD`, 33 stopped early and reported success, and 28 failed in another way. All of them, exported at 1000000, were read back ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 
-**Large counts.** Files with one rule of 65,534, 65,535 and 65,536 elements were loaded and exported at 1000000. The first came back with the count `0xFFFE`, and the others with `0xFFFF` and a 4-byte count. Outlook 2003 and 2007 gave the same results. Outlook 2000's own load and save functions ([§5.6](#56-running-its-functions-without-starting-outlook)) did the same with 65,533 and 65,535 elements.
+**Large counts.** Files with one rule of 65,534, 65,535 and 65,536 elements were loaded and exported at 1000000. The first came back with the count `0xFFFE`, and the others with `0xFFFF` and a 4-byte count. Outlook 2000's own load and save functions ([§5.6](#56-running-its-functions-without-starting-outlook)) and those of Outlook 2003–2016 gave the same results (`tests/test_counts.py` in WindowsHarness).
+
+* Outlook 2019 and later drop an element that a rule has twice, so they were given 65,535 rules instead. They wrote `0xFFFF` and a 4-byte count.
+* Outlook 98 was started, and imported and exported a rule with 65,534 and 65,535 document properties. The counts came back as `0xFFFE`, and as `0xFFFF` and 4 bytes.
+* A count of 3 or 4 elements in the 6-byte form was read by Outlook 2000 and every later version, and written back in 2 bytes.
 
 **A `PT_BOOLEAN` property.** One property of a "from" rule was changed to `PT_BOOLEAN`, with different bytes after the value. Exported at 1000000 and 980413 by Outlook 2002 and 2003, its eight value bytes were unchanged.
 

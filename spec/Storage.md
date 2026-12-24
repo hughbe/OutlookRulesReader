@@ -425,7 +425,9 @@ Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outl
 | 11 more bytes at the end | Loaded | Loaded |
 | An element Outlook 2000 doesn't define | Refused | Deleted |
 
-A low stamp alone doesn't make Outlook 2000 refuse a file. A file with one rule, "where my name is in the To box", loaded as Outlook's own with the stamps `0` and 960705. The stamp changes how some fields are read, so a file is refused when one of its rules has such a field.
+The files in this table have two or three rules. A file with only one rule can load with a stamp that is too old, but the rule then has no conditions and no actions ([Rules §3.2](Rules.md#32-identifying-the-format)). As Outlook 2000's own file it loads in this way at `0` and 960705, and is deleted at 970102.
+
+For a file stamped 1000000, Import Rules says "Could not import rules.  The rules were created with a later version."
 
 **Saves that fail.**
 

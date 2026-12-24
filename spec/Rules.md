@@ -264,7 +264,7 @@ A count written with MFC's `CArchive::WriteCount`:
 RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberOfProperties are counts. No sample has a count of 65535 or more.
 
 * **Outlook 97** writes all three with `WriteCount`, and reads both forms. It writes the 6-byte form only for 65535 or more: when it was run, a list of 65534 document properties got Count16 `0xFFFE`, and a list of 65535 got Count16 `0xFFFF` and Count32 `65535`. It writes a small count that it read in the 6-byte form back in the 2-byte form ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
-* **Outlook 2000 and later** write the same bytes, which was seen by running each version's own save function. **[Inferred]** So does Outlook 98.
+* **Every later version** writes the same bytes. Each was run with a count of 65535: document properties in Outlook 98, elements in Outlook 2000–2016, and rules in Outlook 2019–2024 and Microsoft 365 ([Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions)).
 
 ### 2.2 String
 
@@ -412,6 +412,19 @@ How each version of Outlook recognises a stream:
 * **Outlook 2003** does the same with 1100000 in place of 1000000: any stamp above 1100000 is read with the Outlook 2003 layout and kept as 1100000. It can't load the same G0 files.
 * **Outlook 2007** does the same with 1200000. It can't load the same G0 files.
 * **Outlook 2010–2024 and Microsoft 365** do the same with `0x140000`: a G0 stream is read as 970102, and any stamp above `0x140000` is read with the Outlook 2010 layout, which is the Outlook 2002 layout. So Outlook 2013–2024 and Microsoft 365 read a stream stamped `0x150000` with that layout too.
+
+**A stamp that doesn't match the file.** Outlook reads the fields that the stamp calls for, whatever the file holds. Below 970812 it doesn't expect the rule Flags field ([§5.1](#51-ruleheader)). In an Outlook 98 file with an older stamp, it therefore reads the first rule's Flags, which is `0`, as the rule's number of elements. The rule keeps its name but has no conditions and no actions, and the bytes after it are misread.
+
+A file with two rules is then refused, because the second rule can't be read. A file with one rule may still load, as an empty rule. These results are for files that Outlook 98 exported at 970812, given an older stamp:
+
+| Version | Two rules | One rule |
+|---|---|---|
+| Outlook 97, as its own file | Refused | Empty at 960706. Refused at 960705, 970101 and 970102 |
+| Outlook 98, Import Rules | Refused, or no rules at `0` | Empty at 970102 and 970811. Refused at 960705, and no rules at `0` |
+| Outlook 2000, Import Rules | Refused | Empty at `0`, 960705, 970102 and 970811 |
+| Outlook 2002–2024 and Microsoft 365, Import Rules | Refused | Empty at `0` and 960705. Refused at 970102 and 970811 |
+
+A stamp that is slightly too new does no harm here. Outlook 2000 and later loaded both files whole at 970813 and 980412.
 
 ### 3.3 Version stamps
 
