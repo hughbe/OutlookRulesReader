@@ -878,8 +878,9 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 * **Outlook 98.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." and leaves the window open.
   * Outlook 98 can't read the file it leaves ([Storage §4](Storage.md#4-outlook-98s-rules-file)). The rules are lost unless the user makes room and saves again while the window is open.
 * **Outlook 2000.** A save that has to grow the file gives an error and leaves a file of 0 bytes. OK ends with that error and the window stays open, so the rules can still be saved once there is room (read from the code).
-* **Outlook 2002–2007** (read from the code) read an older version's rules file only to take it over, when the store has no rules yet, or to import it.
-  * When Outlook 2002 or 2003 takes over a file that Outlook 97 or 98 left empty, it starts with no rules and shows no message.
+* **Outlook 2002–2007** read an older version's rules file only to take it over, when the store has no rules yet, or to import it.
+  * When the file is empty, they start with none of its rules and show no message. The file isn't changed.
+  * Outlook 2002 and 2003 read the file again at each load until the store has rules. Outlook 2007 saves a rule of its own, "Clear categories on mail (recommended)", in the same load, so it doesn't read the file again.
 * **Outlook 2010–2024 and Microsoft 365** don't read an older version's rules file at all (read from the code).
 
 **Checked.** Outlook 97 was run with a disk that had no free space:
@@ -1263,8 +1264,9 @@ The later versions were checked in these ways:
 **By version.**
 
 * **Outlook 98 and 2000** don't write the file either, and don't report it.
-* **Outlook 2002 and 2003** (read from the code) don't open the profile section to save the rules. They open it for writing to take over an older version's rules file.
-  * With a read-only section the old rules aren't taken over and no message is shown. Outlook tries again each time it loads the rules, until the store has rules of its own.
+* **Outlook 2002, 2003 and 2007** don't open the profile section to save the rules. They open it for writing to take over an older version's rules file. With a read-only section the old rules aren't taken over, and no message is shown.
+  * Outlook 2002 and 2003 try again each time they load the rules, and take the rules over once the section can be written.
+  * Outlook 2007 saves a rule of its own, "Clear categories on mail (recommended)", in the same load. So it doesn't try again, and the old rules stay in the file. Import Rules can still read them.
 
 **Checked.**
 
@@ -1272,6 +1274,7 @@ The later versions were checked in these ways:
 * **The profile's own key.** With that one read-only, Outlook 97 didn't start ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** was run with the same section read-only. The window asked about the conflict. After Client or Server, a new rule and OK, the rules file was as it was before.
 * **Outlook 2000.** Its own load and save functions were run. With the section read-only, the save wrote no file and the load gave no rules. With the section writable again, the save wrote the file.
+* **Outlook 2002, 2003 and 2007.** Their own functions that load and save the store's rules were run with the section read-only, and again with it writable.
 
 **Evidence.** [Decompilation §3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "A read-only profile"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
@@ -1289,15 +1292,18 @@ Outlook 97's test of whether a byte is a lead byte looks at the low byte of the 
 
 **By version.**
 
-* **Outlook 98.** The test reads the character, but Outlook uses it only when the user's language is Japanese, Korean or Chinese, and doesn't look at the code page (read from the code).
-* **Outlook 2000** uses the test when either the user's language or the ANSI code page is Japanese, Korean or Chinese (read from the code). So on such a code page it keeps both bytes of the character.
-* **Outlook 2002 and 2003** make the name only to find an older version's rules file, and keep both bytes (read from the code). A file whose name Outlook 97 or 98 split isn't found, so its rules aren't taken over, and no message is shown.
+* **Outlook 98.** The test reads the character, but Outlook uses it only when the user's language is Japanese, Korean or Chinese, and doesn't look at the code page.
+* **Outlook 2000** uses the test when either the user's language or the ANSI code page is Japanese, Korean or Chinese. So on such a code page it keeps both bytes of the character.
+* **Outlook 2002, 2003 and 2007** make the name only to find an older version's rules file, and keep both bytes. A file whose name Outlook 97 or 98 split isn't found, so its rules aren't taken over, and no message is shown.
 
-**Checked.** Both versions were run on Japanese Windows NT 4.0 (code page 932), with the profile 漾烟 (`E0 40 E0 7C`).
+**Checked.** Outlook 97 and 98 were run on Japanese Windows NT 4.0 (code page 932), with the profile 漾烟 (`E0 40 E0 7C`).
 
 * **English Outlook 97** created the rules file `C:\WINDOWS\` followed by `E0 40 E0 20` and `.RWZ`. The trail byte `7C` of 烟 was replaced with a space. The rules in the file were written correctly.
 * **Outlook 98, with US English as the user's language,** had the rules file `E0 40 E0 20` and `.RWZ` in the application data folder.
 * **Outlook 98, with Japanese as the user's language,** named the file 漾烟`.RWZ`, with both bytes kept.
+* **Outlook 2000.** Its own save function was run with English and Japanese as the user's language, on code pages 932 and 1252. On 932 it kept both bytes with either language.
+* **Outlook 2002, 2003 and 2007.** Their own load functions were run on code page 932. They took over the rules in 漾烟`.RWZ`, and none from the split name.
+* Korean and Chinese weren't run. That they count as Japanese does was read from the code.
 
 **Evidence.** [Decompilation §3.6.18](Decompilation.md#3618-code-page-932-and-windows-95) (Outlook 97, "Code page 932"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
