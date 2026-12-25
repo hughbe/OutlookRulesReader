@@ -753,7 +753,7 @@ The address from a comment has the entry ID, the display name, the search key an
 
 A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0` and `0x00C8` otherwise, whatever the relation. So "not equal to `1`" becomes `0x00C8`. In an Inbox Assistant's rule Outlook ignores the value, so the test gives `0x00C8` even for `0` ([§7.3](#73-how-outlook-97-converts-conditions-and-actions)).
 
-**What doesn't come back.** A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. Outlook drops it without a message. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
+**What doesn't come back.** Outlook passes over a server rule that is turned off (`ST_ENABLED` clear). A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. Outlook drops it without a message. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
 
 **A rule Outlook 97 can't copy** stops the read-back, with no message ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Outlook keeps the rules it read before that one and drops the rest. Which rules stop it is listed in [§7.2](#72-converting-in-outlook-97).
 
@@ -764,26 +764,37 @@ A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0`
 
 ### 5.2 Outlook 98 and 2000
 
-**Outlook 98** maps `PR_RULE_STATE`'s (`0x66770003`) `ST_ENABLED` (`0x1`) and `ST_EXIT_LEVEL` (`0x10`) to Enabled and a "stop processing more rules" action, and restores the rule's Flags from offset `0x18` of the provider data. In other rules' restrictions it recognises the same properties as Outlook 2003 ([§5.3](#53-outlook-2002-to-2007)), except `PR_NEWSGROUP_NAME` (`0x0E24001F`). Running it showed:
+**Outlook 98** maps `PR_RULE_STATE`'s (`0x66770003`) `ST_ENABLED` (`0x1`) and `ST_EXIT_LEVEL` (`0x10`) to Enabled and a "stop processing more rules" action, and restores the rule's Flags from offset `0x18` of the provider data. In other rules' restrictions it recognises the same properties as Outlook 2003 ([§5.3](#53-outlook-2002-to-2007)), except `PR_NEWSGROUP_NAME` (`0x0E24001F`) and a test of the message class on its own. Running it showed:
 
 * It took the server's rule when the user picked Server in the conflict dialog ([§6](#6-client-and-server-rules-conflict)). "Move a copy to Projects" came back with its name, and was uploaded again ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 * Started again with its own copy and the same rules on the server, it showed no dialog and uploaded nothing.
 * It reads back rules whose provider is `RuleOrganizer` in any case: a rule another client wrote under `ruleorganizer` came back too ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
 * "Delete it", uploaded as a move to Deleted Items with `ST_EXIT_LEVEL`, comes back as "move it to the Deleted Items folder" and "stop processing more rules" (`0x012C`, `0x0142`).
 * A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`, `0x0070001E`) is left out with no message, and the rules after it are read. Outlook 97 does the same.
+* Two of its own rules are left out in this way. One has "with *specific words* in the sender's address" (`0x00E6`) ([Outlook bugs §67](OutlookBugs.md#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address)), and the other has "which is an Out of Office message" (`0x00DC`). Their exceptions do the same.
+* A server rule that is turned off (`ST_ENABLED` clear) is passed over.
 
 These rules stop Outlook 98's read-back, with no message. It keeps the rules before that one and drops it and the rules after it ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)):
 
 * one with an empty `RES_OR` or `RES_AND`, or an empty `RES_OR` inside a `RES_AND`;
-* one with a `RES_COUNT`;
-* one with a `RES_EXIST` (on `PR_BODY`, `0x1000001E`).
+* one with a `RES_COUNT`.
 
 These rules end Outlook 98 with an access violation while the window is opening, after Server in the conflict dialog. They become elements that Outlook 98 doesn't define. Its rules file isn't changed:
 
 * A rule that tests `MSGFLAG_READ` in `PR_MESSAGE_FLAGS` (`0x0E070003`) becomes the condition `0x00DD`.
 * A rule with the action `OP_MARK_AS_READ`, `OP_OOF_REPLY` or `OP_BOUNCE` becomes the action `0x013D`.
 
+A rule whose deferred action is an alert with no `;` after its number ends it too.
+
 What the next upload leaves on the server depends on whether the server's table drops a removed row at once ([§2](#2-uploading-rules)). Against a table that does, one of the old rules stayed beside the uploaded ones in each of these runs. Against one that keeps its rows, each rule was there once.
+
+**What Outlook 2000 makes of a rule** that another client wrote:
+
+* It takes a rule that is turned off, and keeps it off.
+* It leaves out a test of a property it has no element for, and keeps the rule on with no message. The rule then runs on more messages than it did ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
+* A test of the message class gives "uses the *form name* form" (`0x00E4`). So its own rule for Out of Office messages comes back with that condition.
+* It leaves out a rule with an `OP_REPLY` whose template it can't open.
+* The rules that end Outlook 98 with an access violation end Outlook 2000 too.
 
 **Outlook 2000** builds local rules from the rows of the server's rules table in one of two ways (read from the code):
 
@@ -921,11 +932,24 @@ The tests for these forms are in [Decompilation §22.23](Decompilation.md#2223-t
 
 **A rule named `#NET FOLDERS#`** isn't read by any version but Outlook 97, whatever it tests. Outlook 98 to 2007 leave it on the server, and Outlook 2010 and later delete it. A name in another case, or with more text, is read as usual.
 
-**Actions.** These give no action, and the rule stays on: `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_DELEGATE`, `OP_MARK_AS_READ`, an action of type `0`, and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"`. `OP_REPLY` with a template Outlook can't open gives no action either, and Outlook 2003 and later turn the rule off.
+**Actions with no element** give this:
+
+| Action | Outlook 97 and 98 | Outlook 2000 | Outlook 2002 | Outlook 2003 and later |
+|---|---|---|---|---|
+| `OP_DELEGATE` | On, no action | On, no action | On, no action | On, no action |
+| `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_MARK_AS_READ` | Outlook crashes | Outlook crashes | On, no action | On, no action |
+| `OP_REPLY` with a template that can't be opened | On, "reply using *a specific template*" (`0x012F`) with an empty path | The rule is left out | On, no action | Off, no action |
+| `OP_DEFER_ACTION` with no data | Outlook stops reading there | Outlook stops reading there | Outlook crashes | Outlook crashes |
+
+In Outlook 2002 and later, an action of type `0` and an `OP_DEFER_ACTION` with the byte `"0"` or `"1"` give no action, and the rule stays on.
+
+**The rules around such a rule** come back as usual, except in two cases. When Outlook stops reading, it keeps only the rules before that one ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). When it crashes, nothing is read.
+
+In Outlook 97, 98 and 2000, `OP_DELEGATE` gives no action and the rule stays on. `OP_OOF_REPLY`, `OP_BOUNCE` and `OP_MARK_AS_READ` end Outlook with an access violation.
 
 **The rule's version** is WriterVersion in Outlook 2002 and 2003, and at least 1000000 in later versions. "Assigned to any category" and "clear message's categories" raise it to 1200000, the RSS conditions do the same in Outlook 2024 and Microsoft 365, and a retention policy raises it to `0x140000`. Below 1000000, letters outside the code page are lost ([Outlook bugs §61](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded)).
 
-**`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
+**`PR_RULE_STATE`** without `ST_ENABLED` gives a rule that is turned off in Outlook 2000 and later. Outlook 97 and 98 leave the rule out. The bit that runs a rule only while the user is out of office (`ST_ONLY_WHEN_OOF`, `0x4`) is ignored.
 
 **A `RuleOrganizer2` rule whose first action isn't a deferred action** gives a rule with no elements in Outlook 2002 to 2024, and Microsoft 365 passes over it. With a rule that had no actions at all, Outlook 2002 to 2024 read the memory that followed, and the result varied.
 
@@ -1268,7 +1292,7 @@ Rules that can't be converted are reported one by one, with a reason: "Inbox Ass
 
 The conversion leaves out some tests with no message, and converts the rest of the rule:
 
-* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)). In the read-back of Outlook's own rules, a `RES_EXIST` on `PR_BODY` stops the reading instead ([§5](#5-reading-server-rules-back)).
+* `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)).
 * A `RES_OR` of tests of a form property's several values, as in Outlook 97 (read from the code).
 
 Actions are converted by MAPI action type:

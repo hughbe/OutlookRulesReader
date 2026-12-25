@@ -440,6 +440,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
 | [§65 Outlook 98 still reminds of a message whose flag a rule cleared](OutlookBugs.md#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared) | Ran it |
 | [§66 Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) | Ran it |
+| [§67 Outlook 98 loses its own rule on words in the sender's address](OutlookBugs.md#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address) | Ran it |
 
 ## 3. Outlook 2000
 

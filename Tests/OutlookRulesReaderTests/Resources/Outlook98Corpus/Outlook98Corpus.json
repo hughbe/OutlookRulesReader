@@ -19005,13 +19005,22 @@
   "section": "OtherClients"
  },
  "Outlook98_OtherClients_ReadBack_Exist": {
-  "covers": "the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read",
+  "covers": "the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: that rule comes back without its condition, so it is for every message",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
     " sent directly to me",
     " move it to the Deleted Items folder",
     "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with beta in the subject",
+    " delete it"
    ]
   ],
   "messages": [],
@@ -19029,6 +19038,29 @@
     "values": {
      "0x012C": {
       "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Exist",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Beta",
+    "values": {
+     "0x00CD": {
+      "value": "beta"
      }
     }
    }

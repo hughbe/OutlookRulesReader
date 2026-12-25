@@ -247,6 +247,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.28 The lines of a description](#2228-the-lines-of-a-description)
   * [22.29 Conditions and actions in Outlook 97 and 98](#2229-conditions-and-actions-in-outlook-97-and-98)
   * [22.30 Outlook Express rules in Outlook 98 and 2000](#2230-outlook-express-rules-in-outlook-98-and-2000)
+  * [22.31 Server rules in Outlook 97, 98 and 2000](#2231-server-rules-in-outlook-97-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11059,6 +11060,47 @@ Outlook 97's `OUTLLIB.DLL` exports no `HrImportRules`, and its CD has no `IMPMAI
 **Outlook 2000** saved a rule with the words "one", "two" and "three" in the format 970812 with only "one". That was so with no rules file and with one in that format. With a file in the format 980413 it saved every word.
 
 **The reply in Outlook 98.** The imported rule was run on a message. `StgOpenStorage` was asked for the `.eml` file, and nothing was sent or shown. With the template that Outlook 2000's import made, the reply "RE: Hello" was in the Outbox.
+
+### 22.31 Server rules in Outlook 97, 98 and 2000
+
+Each version's own functions uploaded rules to a model of the server's rules table and read them back (`tests/test_elements_on_the_server.py`). Outlook 97 and 98 were started first, as in [§22.29](#2229-conditions-and-actions-in-outlook-97-and-98), and Outlook 2000 wasn't:
+
+| Function | Outlook 97 | Outlook 98 | Outlook 2000 |
+|---|---|---|---|
+| Make the object for the server's rules | `0x1004177D` | `0x6E775C0B` | `0x3A4F6F92` |
+| Open the rules table | `0x1004199B` | `0x6E775C5D` | `0x3A4F6FD0` |
+| Keep one provider's rules | `0x10044906` | `0x6E777B96` | `0x3A87EEEB` |
+| Read them | `0x10044240` | `0x6E7774B2` | `0x3A87E7AC` |
+| Upload | `0x1003A9AF` | `0x6E76AE28` | `0x3A871099` |
+
+**Every element** that the version uploads was in a rule of its own, and the rule was read back:
+
+* Elements with a server form came back with the bytes that were loaded, except for those in the tables of [Server rules §5](ServerRules.md#5-reading-server-rules-back).
+* A rule with a client-only part came back whole, from the copy in its provider data. In "with *selected properties* of documents or forms" (`0x00DF`), Outlook 98 and 2000 had changed the property's ID to the store's own, as they do whenever they load a rule.
+* A person in a condition came back with six properties in all three versions: the display name, `PR_RECIPIENT_TYPE`, `PR_SEARCH_KEY`, `PR_ADDRTYPE` (with the display name), the entry ID and `PR_DISPLAY_TYPE`.
+* Outlook 98 left out the rules with `0x00DC`, `0x0208`, `0x00E6` and `0x0212`, and Outlook 97 those with `0x00DC` and `0x0208`.
+
+**Rules from another client** had one restriction, action or state each:
+
+* Outlook 98 tests `ST_ENABLED` at `0x6E777843` and passes over a rule without it. Outlook 97 does the same.
+* A rule with `RES_EXIST` on `PR_BODY` or `RES_SIZE` came back without the test in all three versions, and so did the rules around it.
+* A `RES_BITMASK` other than the attachment one, `OP_MARK_AS_READ`, `OP_BOUNCE` and `OP_OOF_REPLY` gave an access violation in all three. In Outlook 98 it is at `0x6E40685A`, and in Outlook 2000 at `0x3A49709F`.
+* An alert with no `;` gave one in Outlook 98 (`0x7802CA5C`) and Outlook 2000 (`0x78002F3E`). Outlook 97 made "notify me using *a specific message*" (`0x0130`) from it.
+
+**One rule between two others.** The model's table held three rules, and the second had one of these. The same test was run in Outlook 2002 to Microsoft 365:
+
+| The second rule | Outlook 97 and 98 | Outlook 2000 | Outlook 2002 and later |
+|---|---|---|---|
+| `RES_EXIST` on `PR_BODY`, or `OP_DELEGATE` | All three | All three | All three |
+| A test of `PR_CONVERSATION_TOPIC` | First and third | All three | All three, the second off |
+| `ST_ENABLED` clear | First and third | All three, the second off | All three, the second off |
+| An empty `RES_OR` | Only the first | Only the first | All three |
+| `OP_REPLY` with a template that can't be opened | All three | First and third | All three. The second is off from Outlook 2003 |
+| `OP_DEFER_ACTION` with no data | Only the first | Only the first | Access violation |
+
+For an `OP_DEFER_ACTION` with no data, the Exchange client on Outlook 97's CD gives the Rules Wizard a length of 0 and a null pointer, and the model does the same. With a pointer to an empty buffer, Outlook 2002 to 2013 read the rule and gave it no action. What the Exchange clients of Outlook 2002 and later pass wasn't looked at.
+
+**Started versions** (`tests/test_rulesconflict_to_2000.py`). Outlook 97 and 98 uploaded a rule in one session and read it back after Server in another. The rule with words in the subject came back in both, the one with words in the sender's address only in Outlook 97, and the one for Out of Office messages in neither. The profile's own rule, which was never uploaded, was kept each time.
 
 ## Appendix. Open questions
 
