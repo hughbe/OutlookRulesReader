@@ -184,6 +184,8 @@ Each condition is a test on the message being processed. An exception is the sam
 
 **Identifiers that no version defines** can't be in a rule that Outlook has loaded ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Given to a loaded rule in memory, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` match no message in any version ([Decompilation §22.27](Decompilation.md#2227-identifiers-that-no-version-defines)).
 
+**A condition without its value** ends Outlook with an access violation in many cases, such as an importance that isn't set. Otherwise it matches no message, and an exception lets every message through. [Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) lists the elements for each version.
+
 **Outlook 97** has a test for every element in its table. It also has one for each of the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables), although it refuses to load a file that has one of those four.
 
 * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.

@@ -558,6 +558,7 @@ The window can hold a rule that lacks a value. OK treats two cases differently:
 | Outlook 2007–2024 and Microsoft 365 | Not checked | OK asks the same question and turns the rule off. |
 
 * From Outlook 98, "Rule description" is in single quotes in the first message.
+* With many conditions and actions, a rule that OK lets through ends Outlook when the next message arrives ([Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)).
 * In Outlook 97–2002, a rule with no people that OK lets through crashes Outlook when it is uploaded ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
 * Outlook 2010–2016 also have a message for when the window opens, "One or more rules contain errors. Delete or modify these rules." (read from the code).
 
@@ -581,7 +582,7 @@ Both tables come from running each version ([Decompilation §22.7](Decompilation
 
 ### 3.2 How Outlook 2002 and later describe a rule
 
-The description has one line for each element, with the texts of [Rules §7](Rules.md#7-rule-elements). A value that isn't set has the placeholder of its text, such as *specific words*.
+The description has one line for each element, with the texts of [Rules §7](Rules.md#7-elements). A value that isn't set has the placeholder of its text, such as *specific words*.
 
 | Value | What the line shows |
 |---|---|

@@ -286,6 +286,9 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 2. Outlook 98
 
@@ -441,6 +444,10 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§65 Outlook 98 still reminds of a message whose flag a rule cleared](OutlookBugs.md#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared) | Ran it |
 | [§66 Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) | Ran it |
 | [§67 Outlook 98 loses its own rule on words in the sender's address](OutlookBugs.md#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -559,6 +566,11 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§66 Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -646,6 +658,11 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§61 Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -723,6 +740,11 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§61 Outlook 2002 and 2003 lose letters from a server rule in rules that were never upgraded](OutlookBugs.md#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -796,6 +818,11 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -862,6 +889,11 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -926,6 +958,11 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -990,6 +1027,11 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§62 Outlook 2002 to 2016 turn off a rule from a newer Outlook](OutlookBugs.md#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook) | Ran it |
 | [§63 Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](OutlookBugs.md#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid) | Ran it |
+| [§68 Outlook 98 to 2016 crash on a server rule with long provider data](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1052,6 +1094,10 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1114,6 +1160,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1175,6 +1224,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1237,6 +1289,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
 | [§59 A huge count in a rules file ends Outlook 97, and Outlook 2019 and later](OutlookBugs.md#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
+| [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
+| [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 
 ## 14. Elements and parameters
 

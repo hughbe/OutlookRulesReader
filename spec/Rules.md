@@ -745,9 +745,9 @@ Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: thre
 * **Outlook 2003–2024 and Microsoft 365** tolerate bad rules that have them: if reading the elements of a rule with either bit set fails, Outlook moves back to where the elements began and carries on instead of failing the load.
   * It doesn't then skip DataSize bytes, so this only works when the rule is the last thing in the stream, as when Outlook reads one rule from a server rule's provider data.
   * In a rules stream, the next rule would be read from the wrong place.
-* **Outlook 2010–2024 and Microsoft 365** can also take Flags from a server rule, in one case of rebuilding a rule from it. They copy `PR_RULE_PROVIDER_DATA` from offset `0x18` on into the 4-byte Flags value.
+* **Outlook 98–2024 and Microsoft 365** also take Flags from a server rule that they rebuild. They are at offset `0x18` of `PR_RULE_PROVIDER_DATA` ([Server rules §2.1](ServerRules.md#21-provider-data)).
   * So bits that Outlook 98 or 2000 wrote there can come back.
-  * Outlook 2010, 2013 and 2016 copy `cb` − `0x18` bytes, so provider data longer than `0x1C` bytes would overrun the value. Outlook 2019–2024 and Microsoft 365 copy at most 4 bytes.
+  * Outlook 98 to 2016 copy everything from that offset, and longer data ends them ([Outlook bugs §68](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data)).
 
 No version up to Outlook 2024, nor Microsoft 365, sets the bits, so another writer sets them: **[Inferred]** a later Outlook or an Exchange client ([Appendix A](#appendix-a-open-questions)).
 

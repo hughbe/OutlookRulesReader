@@ -248,6 +248,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.29 Conditions and actions in Outlook 97 and 98](#2229-conditions-and-actions-in-outlook-97-and-98)
   * [22.30 Outlook Express rules in Outlook 98 and 2000](#2230-outlook-express-rules-in-outlook-98-and-2000)
   * [22.31 Server rules in Outlook 97, 98 and 2000](#2231-server-rules-in-outlook-97-98-and-2000)
+  * [22.32 More server rules in every version](#2232-more-server-rules-in-every-version)
+  * [22.33 Rules that lack a value, on a message](#2233-rules-that-lack-a-value-on-a-message)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -625,7 +627,7 @@ Supports [Rules §5.2](Rules.md#52-rule-flags).
 * **[O2007–2013]** Outlook 2007–2013 do the same (Outlook 2007: `0x308B2F95`; Outlook 2010: `0x303D274B`; Outlook 2013: `0xEF0B6D`).
 * **[O2010–2016]** Outlook 2010–2016 still take Flags from a server rule in one case.
   * When the last argument of the routine that rebuilds a rule from a server rule is `0`, the routine takes Flags from `PR_RULE_PROVIDER_DATA`. It copies the data from offset `0x18` on into the Flags value with `memcpy`, `cb` − `0x18` bytes into 4 bytes, and stores the value in the rule (Outlook 2010: `0x30A22801`, stored at `0x30A22A57`; Outlook 2013: `0xEF6EF7`, stored at `0xEF7188`; Outlook 2016: `0x141021517`–`0x14102152B`, stored at `0x14102188A`).
-  * Offset `0x18` is where Outlook 98 and 2000 keep Flags in a server rule, so bits written there by those versions can come back. Provider data longer than `0x1C` bytes would overrun the 4-byte value.
+  * Offset `0x18` is where Outlook 98 and 2000 keep Flags in a server rule, so bits written there by those versions can come back. Provider data longer than `0x1C` bytes overruns the 4-byte value ([§22.32](#2232-more-server-rules-in-every-version)).
 * **[O2010]** In Outlook 2010, the few writes of `1` to offset `0x70` found near the rules code are to other objects.
 * **[O2013]** Outlook 2013 itself doesn't set them: none of the 44 stores of `1`, `2`, `3` or `5` to `+0x70` anywhere in `OUTLOOK.EXE` is in or next to rules code (no rule vtable, rule method or rules trace tag nearby; for example `0xF00CB4`).
 * **[O2016]** Neither does Outlook 2016. Of the 14 stores of `1`, `2`, `3` or `5` to `+0xB0` (Flags in Outlook 2016) in `OUTLOOK.EXE`, the only one in the rules code (`0x141035D36`) is to a wizard object, which holds the rule at `+0x30`.
@@ -10996,7 +10998,7 @@ No file with one of these identifiers loads ([Rules §7.6](Rules.md#76-identifie
 
 | What was run | Result |
 |---|---|
-| The line of 103 elements, 30 of them exceptions, each with a value if it takes one | The texts of [Rules §7](Rules.md#7-rule-elements), with the changes listed in [Rules Wizard §3.2](RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule) |
+| The line of 103 elements, 30 of them exceptions, each with a value if it takes one | The texts of [Rules §7](Rules.md#7-elements), with the changes listed in [Rules Wizard §3.2](RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule) |
 | 10 and 12 people, people who all have to match, and an empty list | Ten names at most, and "[...]" from Outlook 2003 |
 | One, two and three words, and an empty one | Quotes only when there are several words |
 | A sound, a program and a reply template with the same path | The file's name for the first two, and the whole path for the template |
@@ -11101,6 +11103,63 @@ Each version's own functions uploaded rules to a model of the server's rules tab
 For an `OP_DEFER_ACTION` with no data, the Exchange client on Outlook 97's CD gives the Rules Wizard a length of 0 and a null pointer, and the model does the same. With a pointer to an empty buffer, Outlook 2002 to 2013 read the rule and gave it no action. What the Exchange clients of Outlook 2002 and later pass wasn't looked at.
 
 **Started versions** (`tests/test_rulesconflict_to_2000.py`). Outlook 97 and 98 uploaded a rule in one session and read it back after Server in another. The rule with words in the subject came back in both, the one with words in the sender's address only in Outlook 97, and the one for Out of Office messages in neither. The profile's own rule, which was never uploaded, was kept each time.
+
+### 22.32 More server rules in every version
+
+Supports [Server rules §5](ServerRules.md#5-reading-server-rules-back) and [Outlook bugs §68 to §72](OutlookBugs.md#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data). The upload and the reading were run as in [§22.31](#2231-server-rules-in-outlook-97-98-and-2000) and [§22.23](#2223-the-same-server-rules-in-every-version), in all 13 versions.
+
+**Provider data longer than the Flags** (`test_provider_data_longer_than_the_flags`). With 512 bytes from offset `0x18`:
+
+| Version | Where it ended |
+|---|---|
+| Outlook 98 and 2013 | A jump to `0x41414141`, which was in the data |
+| Outlook 2000 | `0x3A87EB0C` |
+| Outlook 2002 | `0x345FB67E` |
+| Outlook 2003 | `0x3062A8CF` |
+| Outlook 2007 | `0x304EFE37` |
+| Outlook 2010 | A jump to `0x00010002` |
+| Outlook 2016 | `0x141021718` |
+
+**A search key without an entry ID** (`test_a_search_key_without_an_entry_id`). The access violation is at `0x10044C9F` in Outlook 97, `0x6E777EA8` in Outlook 98, `0x3A87F224` in Outlook 2000, `0x34AC786B` in Outlook 2002, `0x3062AEB0` in Outlook 2003, `0x302C69B6` in Outlook 2007 and `0x30A1FD23` in Outlook 2010. Later versions end themselves in Office's library:
+
+* Outlook 2013 at `0x11597CA5` in `MSO.DLL`;
+* Outlook 2016 at offset `0x107BB8` of `MSO20WIN32CLIENT.DLL`;
+* Outlook 2019 at offset `0x279094` of the same file.
+
+**Dates** (`test_dates_are_uploaded_in_utc`, `test_dates_are_read_back_in_local_time`):
+
+| | Outlook 97 | Outlook 98 | Outlook 2000 | Outlook 2002 |
+|---|---|---|---|---|
+| Upload calls `LocalFileTimeToFileTime` | Yes | `0x6E77604A` | `0x3A87D630` | `0x34AC5F48` |
+| Reading calls `FileTimeToLocalFileTime` | `0x10050560` | No | No | `0x34AAEC23` |
+
+**A copy that is cut** (`test_a_copy_that_is_cut` in `tests/test_reading_server_rules_early.py`, and `test_a_copy_that_is_cut_on_the_server` in `tests/test_rulesconflict_to_2000.py`). In Outlook 97 the archive's exception leaves the reading loop (`0x10044362`), and the window procedure's handler shows the message. In a copy of 123 bytes:
+
+* cuts at 65, 69, 73, 83, 87, 91 and 101 bytes gave an access violation, from the call at `0x10033F45`;
+* cuts at 111 and 115 bytes gave the rule with its four elements, and cuts at 33 and 37 bytes gave it with none;
+* the other cuts gave the message.
+
+**The rest** is in these tests: `test_the_form_of_a_form_condition`, `test_where_the_copy_is`, `test_which_provider_data_holds_a_copy`, `test_the_people_that_come_back`, `test_a_person_known_only_by_name`, `test_what_the_rule_comes_back_as`, `test_a_property_that_the_row_hasnt` and `test_which_providers_are_outlooks`.
+
+### 22.33 Rules that lack a value, on a message
+
+Supports [Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value). The rules had one element with NumberOfParameters `0`, in each version's own format. `tests/test_elements_without_a_value.py` in WindowsHarness runs them:
+
+* **Conditions and exceptions:** each rule ran on a quarter of the messages of [§22.29](#2229-conditions-and-actions-in-outlook-97-and-98), and marked those it matched.
+* **Actions:** each rule ran on one plain message, and the message's properties were compared before and after.
+* **Outlook 97 and 98, started:** the rule was imported from a file as Outlook 97 exports it. OK saved it, and one message arrived. With no importance or no words, Outlook ended. With an importance, or with no flag text, it went on.
+
+Where the access violation is, for some of the conditions:
+
+| Condition | Outlook 2016 | Outlook 2019 | Outlook 2021 | Outlook 2024 | Microsoft 365 |
+|---|---|---|---|---|---|
+| `0x00D2` | `0x141014BA2` | `0x141570B2E` | – | – | – |
+| `0x00D3` | `0x141014C06` | `0x141570B8A` | – | – | – |
+| `0x00D7` | `0x141011651` | `0x14156DA0D` | `0x141581A88` | `0x14173C759` | `0x14155A155` |
+| `0x00E0` | `0x14102D368` | `0x1415712D4` | `0x141584EAD` | `0x14173EB9D` | `0x141B56D37` |
+| `0x00E1` | `0x14102DCE4` | `0x1415713E2` | `0x141584F84` | `0x14173EC80` | `0x141B56E2F` |
+| `0x00EF` | `0x140FFFA6F` | `0x14155C08D` | `0x1415621F4` | `0x14098D992` | `0x140B02395` |
+| `0x00F0` | `0x141027F8C` | `0x141588ADC` | `0x14155EC34` | `0x141727840` | `0x140F461AC` |
 
 ## Appendix. Open questions
 
