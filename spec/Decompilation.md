@@ -246,6 +246,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.27 Identifiers that no version defines](#2227-identifiers-that-no-version-defines)
   * [22.28 The lines of a description](#2228-the-lines-of-a-description)
   * [22.29 Conditions and actions in Outlook 97 and 98](#2229-conditions-and-actions-in-outlook-97-and-98)
+  * [22.30 Outlook Express rules in Outlook 98 and 2000](#2230-outlook-express-rules-in-outlook-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11037,6 +11038,27 @@ Sent Items had a copy each time, and "move it" and "move a copy" put another in 
 
 * "Delete it" put a copy in Deleted Items in Outlook 98. In Outlook 97 it moved the message there from the Outbox, because it calls `CopyMessages` with the flag to move (`0x1002ED68`).
 * The rule below ran after "move a copy", and not after "move it" or "delete it".
+
+### 22.30 Outlook Express rules in Outlook 98 and 2000
+
+Outlook 98 and 2000 have the import of [§6.6](#66-outlook-express-rule-import), each with its own `IMPMAIL.DLL` from its CD:
+
+| | Outlook 98 | Outlook 2000 |
+|---|---|---|
+| `IMPMAIL.DLL` | 8.5, 12 March 1998 | 9.0.2526, 27 January 1999 |
+| `ImportRules` in it | `0x6E174395` | `0x3A176F7D` |
+| `HrImportRules` in `OUTLLIB.DLL` | `0x6E76AAB5` | `0x3A86E1E2` |
+| Makes the table of 16 callbacks | `0x6E76AA4A` | `0x3A86E169` |
+
+Outlook 97's `OUTLLIB.DLL` exports no `HrImportRules`, and its CD has no `IMPMAIL.DLL`.
+
+**How they were run** (`tests/test_outlookexpress.py`). `HrImportRules` was called in both versions, and the rules were read from the file that it saved. Outlook 2000 asks Office's library for `IMPMAIL.DLL` by the number `0x1000F` (import 1835 of `MSO9.DLL`). That needs a started Office, so the run answered with the file.
+
+**Outlook 98** reads only the registry (`RegOpenKeyA` at `0x6E174524`), and creates no COM object. It splits addresses only at a space (`0x6E174EBE`), and copies the reply's path as it is (`0x6E17594F`).
+
+**Outlook 2000** saved a rule with the words "one", "two" and "three" in the format 970812 with only "one". That was so with no rules file and with one in that format. With a file in the format 980413 it saved every word.
+
+**The reply in Outlook 98.** The imported rule was run on a message. `StgOpenStorage` was asked for the `.eml` file, and nothing was sent or shown. With the template that Outlook 2000's import made, the reply "RE: Hello" was in the Outbox.
 
 ## Appendix. Open questions
 

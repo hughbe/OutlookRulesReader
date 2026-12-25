@@ -438,6 +438,8 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
 | [§64 Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test) | Ran it |
+| [§65 Outlook 98 still reminds of a message whose flag a rule cleared](OutlookBugs.md#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared) | Ran it |
+| [§66 Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -549,11 +551,13 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§47 Outlook 97, 98 and 2000 delete a rules file they can't read](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
+| [§52 Outlook 2000 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§56 Outlook 97, 2000 and 2002 forward only the first message with each subject](OutlookBugs.md#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject) | Ran it |
 | [§57 Outlook 2000 can't import some Outlook 97 files](OutlookBugs.md#57-outlook-2000-cant-import-some-outlook-97-files) | Ran it |
 | [§58 Outlook 97, 98 and 2000 import an Outlook 2010 file without saying that it added nothing](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |
+| [§66 Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -632,7 +636,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§52 Outlook 2000 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 | [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
@@ -710,7 +714,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§52 Outlook 2000 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 | [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§55 Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](OutlookBugs.md#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook) | Ran it |
@@ -785,7 +789,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§49 Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](OutlookBugs.md#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag) | Ran it |
 | [§50 Outlook 2007 to 2021 read their RSS conditions back as a form condition](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition) | Ran it |
 | [§51 Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on) | Ran it |
-| [§52 Outlook 2002 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
+| [§52 Outlook 2000 to 2007 change some Outlook Express rules as they import them](OutlookBugs.md#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them) | Ran it |
 | [§53 Outlook 2002, 2003 and 2007 keep part of a damaged older rule](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) | Ran it |
 | [§54 Outlook 97 to 2007 convert some server rules to rules for every message](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) | Ran it |
 | [§60 Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is) | Ran it |

@@ -1,10 +1,18 @@
 # Importing Rules from Outlook Express
 
-Outlook 2002, 2003 and 2007 can import mail rules from Outlook Express, and Outlook 2007 from Windows Mail too. Outlook 2010 and later can't. This document describes how the import works, and how each Outlook Express criterion and action becomes a rule element. It is a companion to the [file format specification](Rules.md), whose [§7](Rules.md#7-elements) lists the elements.
+Outlook 98 to 2007 can import mail rules from Outlook Express. This document describes how the import works, and how each Outlook Express criterion and action becomes a rule element. It is a companion to the [file format specification](Rules.md), whose [§7](Rules.md#7-elements) lists the elements.
 
-The import was run with Outlook 2002's own functions and `IMPMAIL.DLL`, and with the functions of Outlook 2003, 2007 and 2010 that make the rules. The four versions made the same rules, except for the names in [§3](#3-outlook-express-4). What was only read from the code is marked.
+| Version | What it imports |
+|---|---|
+| Outlook 97 | Nothing |
+| Outlook 98 | Outlook Express 4's rules |
+| Outlook 2000–2003 | Outlook Express 4's and 5's rules |
+| Outlook 2007 | Outlook Express's and Windows Mail's rules |
+| Outlook 2010–Microsoft 365 | Nothing ([§5](#5-later-versions-of-outlook)) |
 
-None of the four was started. Outlook Express 4's rules were put in the registry, and Outlook Express 5's came from a model of its rules manager ([Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import)).
+The import was run with the own functions and `IMPMAIL.DLL` of Outlook 98, 2000 and 2002. Outlook 2002's `IMPMAIL.DLL` was also run with the functions of Outlook 2003, 2007 and 2010 that make the rules. Where the versions made different rules, the text says so. What was only read from the code is marked.
+
+Outlook Express itself wasn't run. Outlook Express 4's rules were put in the registry, and Outlook Express 5's came from a model of its rules manager ([Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import)).
 
 ## Contents
 
@@ -16,16 +24,20 @@ None of the four was started. Outlook Express 4's rules were put in the registry
 
 ## 1. How the import works
 
-Outlook 2002's Import and Export Wizard can import mail rules from Outlook Express 4 and 5 ("Outlook Import Tool" → "Import Rules"). Two DLLs do the work:
+The Import and Export Wizard has the import ("Outlook Import Tool" → "Import Rules"). Two DLLs do the work:
 
 * `IMPMAIL.DLL` reads the Outlook Express rules, in its export `ImportRules`.
 * `OUTLLIB.DLL` makes the Outlook rules. Its export `HrImportRules` loads `IMPMAIL.DLL` and calls `ImportRules` with a table of callbacks. `IMPMAIL.DLL` creates a rule, its elements and their values through those callbacks, so it never writes this file format itself.
 
-**Imported rules are turned off.** When the import finishes, Outlook 2002 says "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." It says so even when no rule could be imported.
+**Imported rules are turned off.** When the import finishes, Outlook 98 to 2002 say "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." They say so even when no rule could be imported.
 
 **Rules that are left out.** A rule with a criterion or action that has no Outlook equivalent is left out completely, and the others are still imported. The exceptions are in [§4](#4-outlook-express-5).
 
-**Contacts.** The import makes a contact in the Contacts folder for each address in a "from" or "sent to" condition, named after the address. An address that is in two rules gives two contacts. No contact is made for the addresses a rule forwards to.
+**Contacts.** The import makes a contact in the Contacts folder for each address in a "from" or "sent to" condition, named after the address.
+
+* An address that is in two rules gives two contacts.
+* No contact is made for the addresses a rule forwards to.
+* From Outlook 2000 the address is the contact's first e-mail address, of type SMTP. In Outlook 98 it is only in the item's `PR_EMAIL_ADDRESS` (`0x3003001E`).
 
 ## 2. Element codes
 
@@ -53,18 +65,20 @@ Outlook 2002's Import and Export Wizard can import mail rules from Outlook Expre
 | 10 | `0x012D` delete it |
 | 100 | `0x0142` stop processing more rules |
 
+Outlook 98 has only the condition codes 0 to 4 and the action codes 1, 2, 3, 7 and 10. Every version returns `E_INVALIDARG` (`0x80070057`) for a code it doesn't have.
+
 ## 3. Outlook Express 4
 
 Rules are registry keys under `HKCU\Software\Microsoft\Outlook Express\Mail\Inbox Rules`, one subkey per rule. When the key is missing, the import fails with "Rules and Filters were not successfully imported."
 
-**Names.** Outlook Express 4 rules have no names, so Outlook 2002 and 2003 name each one "Outlook Express rule # *n*". Outlook 2007 and 2010 use "Outlook Express or Windows Mail rule # *n*". A rule that is left out still uses up its number.
+**Names.** Outlook Express 4 rules have no names, so Outlook 98 to 2003 name each one "Outlook Express rule # *n*". Outlook 2007 and 2010 use "Outlook Express or Windows Mail rule # *n*". A rule that is left out still uses up its number.
 
 **Criteria and actions** are values of the rule's key:
 
 | Value | Becomes |
 |---|---|
 | `All Messages` | With `1`, the rule has no conditions, and the other criteria are ignored. `0` is ignored. |
-| `To`, `CC` | Addresses added to one "sent to" (`0x00CC`) condition. Spaces and commas separate addresses, and a name in quotes is one address. |
+| `To`, `CC` | Addresses added to one "sent to" (`0x00CC`) condition. Spaces and commas separate addresses, and a name in quotes is one address. In Outlook 98 only spaces separate them, so a comma stays in the address. |
 | `From` | "from" (`0x00CB`). |
 | `Subject` | "with words in the subject" (`0x00CD`), with the whole text as one phrase. |
 | `Size` | "with a size in a specific range" (`0x00E0`), from *Size* + 1 KB to 999999 KB. |
@@ -81,12 +95,13 @@ Rules are registry keys under `HKCU\Software\Microsoft\Outlook Express\Mail\Inbo
 | `0x20` | Delete (`0x012D`). |
 
 * **Several bits.** Delete replaces move (`0x21`), and move comes before copy (`0x03`).
-* **A folder that wasn't imported.** A move or copy to it gives the action with no folder.
-* **A reply.** Outlook makes a template (`.oft`) from the reply file and stores its path, even when the reply file doesn't exist.
+* **A folder.** A move or copy goes to the folder that the import of mail made from Outlook Express's. When that folder wasn't imported, the action has no value. In Outlook 98 it has a value with an empty folder.
+* **A reply.** From Outlook 2000, Outlook makes a template (`.oft`) beside the reply file and stores its path, even when the reply file doesn't exist. The template has no text, and the reply file is attached to it.
+* **A reply in Outlook 98.** It stores the path of the reply file itself. That file isn't a template, so the rule never sends a reply ([Outlook bugs §66](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import)).
 
 ## 4. Outlook Express 5
 
-Rules come from Outlook Express's own rules manager, a COM object (CLSID `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}`, interface `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`). `IMPMAIL.DLL` reads these from each rule:
+Outlook 98 doesn't have this part. Rules come from Outlook Express's own rules manager, a COM object (CLSID `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}`, interface `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`). `IMPMAIL.DLL` reads these from each rule:
 
 | Property | Holds |
 |---|---|
@@ -121,7 +136,7 @@ The types become these elements:
 | 12 | stop processing more rules (`0x0142`) |
 | 0, 3, 4, 8–10, 13–15 | not imported |
 
-**Lists.** A criterion whose value is a list (`VT_BLOB` of strings) becomes one word parameter for each string ([WordParameter](Parameters/WordParameter.md)).
+**Lists.** A criterion whose value is a list (`VT_BLOB` of strings) becomes one word parameter for each string ([WordParameter](Parameters/WordParameter.md)). Outlook 2000 often saves only the first string ([Outlook bugs §66](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import)).
 
 **Importance.** `1` becomes low and `2` becomes high. Any other value ends the whole import with an error.
 
@@ -133,7 +148,7 @@ The types become these elements:
 * A rule with `0x1` on "from" is imported as if the flag weren't there.
 * A rule with `0x2` is imported when there is one word, and not when there are several.
 
-Three of these are mistakes in Outlook: ending the import for another importance value, dropping the other criterion of a rule with criterion 20, and dropping `0x1` on "from" ([Outlook bugs §52](OutlookBugs.md#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)).
+Three of these are mistakes in Outlook: ending the import for another importance value, dropping the other criterion of a rule with criterion 20, and dropping `0x1` on "from" ([Outlook bugs §52](OutlookBugs.md#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them)).
 
 ## 5. Later versions of Outlook
 
@@ -141,7 +156,7 @@ Outlook 2003 and 2007 map the codes exactly as Outlook 2002 does. Outlook 2010 h
 
 **Outlook 2003** ([Decompilation §7.5](Decompilation.md#75-import)):
 
-* A failed import returns `0x82004005`, where Outlook 2002 returns `0x80004005`.
+* A failed import returns `0x82004005`, where Outlook 98 to 2002 return `0x80004005`.
 * Its `IMPMAIL.DLL` (23 July 2003) still reads `Software\Microsoft\Outlook Express\5.0`, and creates the Outlook Express rules manager in the same way ([Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import)).
 * The completion message now points to "Tools | Rules and Alerts".
 

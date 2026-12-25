@@ -24,7 +24,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | The junk list's name several times | [§39](#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) |
 | On/off states or ServerRule values that don't show what the user chose or what the server has | [§28](#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload), [§38](#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) |
 | Rules laid out for another version than a reader expects | [§23](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses), [§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) |
-| Fewer rules or conditions than the user had | [§43](#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export), [§48](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions), [§52](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them) |
+| Fewer rules or conditions than the user had | [§43](#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export), [§48](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions), [§52](#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them), [§66](#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) |
 | A file that ends early, or is empty | [§25](#25-outlook-97-empties-its-rules-file-on-a-full-disk), [§27](#27-export-rules-and-import-rules-misreport-file-errors) |
 
 **If your program writes files for Outlook to load,** these things make Outlook fail or do something else than the rule says:
@@ -100,7 +100,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [49. Outlook 97 to Microsoft 365 crash reading back a server rule that tests the read flag](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag)
 * [50. Outlook 2007 to 2021 read their RSS conditions back as a form condition](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)
 * [51. Outlook 97 to Microsoft 365 drop some server conditions and leave the rule on](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)
-* [52. Outlook 2002 to 2007 change some Outlook Express rules as they import them](#52-outlook-2002-to-2007-change-some-outlook-express-rules-as-they-import-them)
+* [52. Outlook 2000 to 2007 change some Outlook Express rules as they import them](#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them)
 * [53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)
 * [54. Outlook 97 to 2007 convert some server rules to rules for every message](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)
 * [55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook](#55-outlook-2002-and-2003-lose-a-server-rule-when-their-rules-came-from-a-newer-outlook)
@@ -114,6 +114,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [63. Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid)
 * [64. Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test)
 * [65. Outlook 98 still reminds of a message whose flag a rule cleared](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared)
+* [66. Outlook 98 and 2000 lose parts of the Outlook Express rules that they import](#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1810,11 +1811,11 @@ Outlook itself never writes a restriction that changes the rule in this way, so 
 
 **Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back) and [§22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
 
-## 52. Outlook 2002 to 2007 change some Outlook Express rules as they import them
+## 52. Outlook 2000 to 2007 change some Outlook Express rules as they import them
 
 **What goes wrong.** Three kinds of Outlook Express 5 rule come in wrong ([Import §4](Import.md#4-outlook-express-5)). One is reversed, one applies to every message, and one ends the import.
 
-**Versions.** Outlook 2002, 2003 and 2007. Outlook 2010 has the same fault in its own part, but it can't import these rules, and neither can later versions ([Import §5](Import.md#5-later-versions-of-outlook)).
+**Versions.** Outlook 2000, 2002, 2003 and 2007. Outlook 2010 has the same fault in its own part, but it can't import these rules, and neither can later versions ([Import §5](Import.md#5-later-versions-of-outlook)).
 
 **What to do.** Nothing in the file shows that a condition was lost. The import leaves every rule turned off, so nothing happens until the user turns one on.
 
@@ -1824,9 +1825,9 @@ Outlook itself never writes a restriction that changes the rule in this way, so 
 * **"All messages" with another criterion.** The rule comes in with no conditions, so it applies to every message. A rule that deletes messages with a word in the subject becomes one that deletes everything.
 * **An importance other than low or high.** The import ends there with "Rules and Filters were not successfully imported.", and no rule is saved, not even those read before it.
 
-**Checked.** Outlook 2002's own import was run, and Outlook 2002's `IMPMAIL.DLL` with the functions of Outlook 2003 and 2007 that make the rules. The Outlook Express rules came from a model of its rules manager. Whether Outlook Express itself makes rules like these wasn't checked.
+**Checked.** The own imports of Outlook 2000 and 2002 were run, and Outlook 2002's `IMPMAIL.DLL` with the functions of Outlook 2003 and 2007 that make the rules. The Outlook Express rules came from a model of its rules manager. Whether Outlook Express itself makes rules like these wasn't checked.
 
-**Evidence.** [Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import), [§7.5](Decompilation.md#75-import) (Outlook 2003), [§8.6](Decompilation.md#86-import) (Outlook 2007), [§9.5](Decompilation.md#95-import) (Outlook 2010).
+**Evidence.** [Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import), [§7.5](Decompilation.md#75-import) (Outlook 2003), [§8.6](Decompilation.md#86-import) (Outlook 2007), [§9.5](Decompilation.md#95-import) (Outlook 2010), [§22.30](Decompilation.md#2230-outlook-express-rules-in-outlook-98-and-2000) (Outlook 2000).
 
 ## 53. Outlook 2002, 2003 and 2007 keep part of a damaged older rule
 
@@ -2132,3 +2133,27 @@ When the other test has a text, Outlook doesn't crash but changes the rule. "Fro
 No reminder window opened in Outlook 97 in these runs, not even for the message that no rule touched. In Outlook 2000 and later, the rules' own functions were called, and `PidLidReminderSet` became false.
 
 **Evidence.** [Decompilation §22.29](Decompilation.md#2229-conditions-and-actions-in-outlook-97-and-98).
+
+## 66. Outlook 98 and 2000 lose parts of the Outlook Express rules that they import
+
+**What goes wrong.** Some rules come in from Outlook Express with less than they had ([Import](Import.md)), and Outlook says that the import succeeded:
+
+| Rule | Version | What becomes of it |
+|---|---|---|
+| A reply, from Outlook Express 4 | Outlook 98 | The rule never sends a reply, and nothing is shown |
+| Addresses with a comma between them, from Outlook Express 4 | Outlook 98 | The comma becomes part of the address: "a@x.com, b@x.com" gives "a@x.com," and "b@x.com" |
+| Several words in one criterion, from Outlook Express 5 | Outlook 2000 | Only the first word is saved |
+
+**Versions.** Outlook 98 and 2000, as in the table. Outlook 2002 and later import these rules whole.
+
+**What to do.** Nothing in the file shows what was lost. A reply (`0x012F`) whose path ends in `.eml` probably came from this import.
+
+**How it happens.**
+
+* **The reply.** Outlook 98 stores the path of Outlook Express's own reply file. When the rule runs, it opens that file as a template, which it isn't.
+* **The comma.** Outlook 98 separates the addresses only at spaces.
+* **The words.** Outlook 2000 keeps its rules in Outlook 98's format until a rule needs its own, and an element in that format has one text. The import doesn't notice that a rule with several words needs the newer format. When the rules are already in the newer format, every word is saved.
+
+**Checked.** The imports of both versions were run with Outlook Express 4 rules in the registry, and Outlook 2000's with Outlook Express 5 rules from a model of its rules manager. The imported reply was then run on a message in Outlook 98. The same rule with a real template sent its reply.
+
+**Evidence.** [Decompilation §22.30](Decompilation.md#2230-outlook-express-rules-in-outlook-98-and-2000).
