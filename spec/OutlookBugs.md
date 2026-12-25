@@ -48,7 +48,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 **The other bugs** are in what Outlook does with the rules:
 
 * **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test).
-* **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject).
+* **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
@@ -113,6 +113,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [62. Outlook 2002 to 2016 turn off a rule from a newer Outlook](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook)
 * [63. Outlook 2002 to 2016 lose a server rule when two rules have the same ServerRuleId](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid)
 * [64. Outlook 97 and 98 crash reading a server rule that joins a sender's name with another test](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test)
+* [65. Outlook 98 still reminds of a message whose flag a rule cleared](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared)
 
 ## 4. Outlook 2002–2024 and Microsoft 365 end when they save an empty slot
 
@@ -1215,10 +1216,9 @@ When the message is in the Exchange mailbox and the server can't be reached, tha
 |---|---|---|
 | Outlook 97 and 98 | Nothing | Yes |
 | Outlook 2000 | "Cannot remove messages from the folder." in Rules in Error | No |
-| Outlook 2002–2007 | "Cannot remove messages from the folder." in Rules in Error, for each message | Yes |
+| Outlook 2002–Microsoft 365 | "Cannot remove messages from the folder." in Rules in Error, for each message | Yes |
 
-* When the store answers that it did only a part of the work (`MAPI_W_PARTIAL_COMPLETION`, `0x00040680`), Outlook 2003 and 2007 show nothing. Outlook 2000 and 2002 show the same as for an error.
-* Outlook 2010 and later weren't run with this failure, because their functions need a started Office for it.
+* When the store answers that it did only a part of the work (`MAPI_W_PARTIAL_COMPLETION`, `0x00040680`), Outlook 2003 and later show nothing. Outlook 2000 and 2002 show the same as for an error.
 
 **Checked.** Outlook 97 was run with the CD's Exchange client:
 
@@ -2100,3 +2100,35 @@ When the other test has a text, Outlook doesn't crash but changes the rule. "Fro
 **Checked.** Outlook 97 and 98 were started with such rules on a model of an Exchange server. Outlook 2000 and later were given the same rules by calling their functions.
 
 **Evidence.** [Decompilation §22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
+
+## 65. Outlook 98 still reminds of a message whose flag a rule cleared
+
+**What goes wrong.** A flagged message arrives with a reminder, and a rule with "clear the Message Flag" ([`0x0132`](Elements/0x0132.md)) runs on it. The flag goes, but Outlook still opens the reminder's window when it is due.
+
+**Versions.** Outlook 98 only. The rules of every other version turn the reminder off.
+
+**What to do.** A program that runs rules should set `PidLidReminderSet` (`0x8503`) to false when it clears a flag.
+
+**How it happens.** Outlook 98 looks up the IDs of six named properties and leaves the name of the last one out. So it uses the wrong ID for two of them:
+
+| What it means to write | Where it goes |
+|---|---|
+| `PidLidReminderSet` (`0x8503`), whether there is a reminder | A property of `PSETID_Common` with the number `0` |
+| `PidLidReminderSignalTime` (`0x8560`), when to show it | `PidLidReminderSet`, as a time |
+
+"Clear the Message Flag" writes false to the property with the number `0`, and leaves `PidLidReminderSet` true.
+
+"Flag message for *action in a number of days*" ([`0x0131`](Elements/0x0131.md#running)) has the same mistake. Outlook 98 still shows the reminder of a message that its own rule flagged. Its rules can also clear that reminder.
+
+**Checked.** Outlook 97 and 98 were started with four messages, one in each run. The clock was then moved on by three days:
+
+| Message | Outlook 97 | Outlook 98 |
+|---|---|---|
+| A rule flags it | In the Reminders folder | In the Reminders folder, and its window opens |
+| A rule flags it, and the next one clears the flag | Not in the folder | Not in the folder, and no window opens |
+| It arrives with a reminder | In the Reminders folder | In the Reminders folder, and its window opens |
+| It arrives with a reminder, and a rule clears the flag | Not in the folder | In the Reminders folder, and its window opens |
+
+No reminder window opened in Outlook 97 in these runs, not even for the message that no rule touched. In Outlook 2000 and later, the rules' own functions were called, and `PidLidReminderSet` became false.
+
+**Evidence.** [Decompilation §22.29](Decompilation.md#2229-conditions-and-actions-in-outlook-97-and-98).

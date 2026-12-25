@@ -28,11 +28,11 @@ This is a serialized MAPI `ADRLIST`: a count, then each `ADRENTRY`. Each entry's
 | MatchAny | 4 | How the rule's text joins the names. Non-zero gives " or ", and `0` gives " and ". |
 | IsCc | 4 | `1` for the action "Cc the message to *people or public group*" (`0x013C`), and `0` otherwise. |
 
-**MatchAny** changes only the text. In Outlook 2002–2024 and Microsoft 365, the conditions `0x00CB` and `0x00CC` and their exceptions match when any one of the addresses does, with either value ([Decompilation §18](../Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)).
+**MatchAny** changes only the text. In every version, the conditions `0x00CB` and `0x00CC` and their exceptions match when any one of the addresses does, with either value ([Decompilation §18](../Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365), [§22.29](../Decompilation.md#2229-conditions-and-actions-in-outlook-97-and-98)).
 
 Outlook 97 sets MatchAny to `1` for the conditions and exceptions (`0x00CB`, `0x00CC`, `0x01F7`, `0x01F8`) and to `0` for the actions, and the samples from every version agree.
 
-**IsCc** is never read by Outlook 97, because the Cc action always sets `PR_RECIPIENT_TYPE` (`0x0C150003`) to `MAPI_CC` itself.
+**IsCc** makes no difference when a rule runs, in any version. The Cc action always sets `PR_RECIPIENT_TYPE` (`0x0C150003`) to `MAPI_CC` itself.
 
 **[Inferred]** Two elements that no definition table has also carry an address list: [`0x00DA`](../Elements/0x00DA.md) ("sent to *people or public group* as Cc") and [`0x00DB`](../Elements/0x00DB.md) ("sent to *people or public group*"). No version reads or writes the bytes after these IDs. Outlook 97's rule evaluator and server-rule builder would read their parameter as an address list.
 
@@ -95,6 +95,17 @@ The property types don't depend on the format, so a G2 file can have `PT_STRING8
 | `0x39000003` | `PR_DISPLAY_TYPE` | |
 | `0x39FE001E`, `0x39FE000A` | `PR_SMTP_ADDRESS` | Stored as `PT_ERROR` `MAPI_E_NOT_FOUND` (`0x8004010F`) when unresolved. |
 | `0x3A13001F`, `0x3D010102`, … | `PR_ORIGINAL_DISPLAY_NAME`, `PR_AB_PROVIDERS` and others | Copied from the address book entry. |
+
+### Properties that the conditions need
+
+Outlook writes `PR_RECIPIENT_TYPE` and `PR_SEARCH_KEY` for every person. Rules without one of them were run in every version, with "from *people or public group*" (`0x00CB`) and "sent to *people or public group*" (`0x00CC`):
+
+| Left out | Outlook 97 | Outlook 98–Microsoft 365 |
+|---|---|---|
+| `PR_RECIPIENT_TYPE` (`0x0C150003`) | The condition never matches | The same messages match |
+| `PR_SEARCH_KEY` (`0x300B0102`) | The same messages match | The same messages match |
+
+So a program that writes a file for Outlook 97 MUST include `PR_RECIPIENT_TYPE`. "Cc the message to *people or public group*" ([`0x013C`](../Elements/0x013C.md#running)) needs it in every version.
 
 ### Values outside the block
 

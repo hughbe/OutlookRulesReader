@@ -205,6 +205,8 @@ Each condition is a test on the message being processed. An exception is the sam
 **Outlook 98** has the same design.
 
 * Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
+* A size is rounded down to whole kilobytes, where Outlook 97 rounds it up ([`0x00E0`](Elements/0x00E0.md#running)).
+* A person in the rule matches without a `PR_RECIPIENT_TYPE` (`0x0C150003`), which Outlook 97 needs ([AddressParameter](Parameters/AddressParameter.md#properties-that-the-conditions-need)).
 * The date span (`0x00E1`, "received *in a specific date span*") matches a few seconds more on the client than on the server at each end ([`0x00E1`](Elements/0x00E1.md#running)).
 * Two of the hidden conditions that only a file can bring in were run in Personal Folders ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). `0x00E7` (Net Folders) matched a message whose subject starts with `#NET FOLDERS#`, and `0x00E9` ("from senders on my *Exception List*") matched every message ([`0x00E7`](Elements/0x00E7.md#running), [`0x00E9`](Elements/0x00E9.md#running)).
 * Each of the 25 conditions the wizard offers for received messages was run in Personal Folders. Each matched the message it was given to match and not the other, and each of the 23 exceptions did the opposite ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Some of them were also run on sent mail.
@@ -307,19 +309,21 @@ The actions collect their changes to the message and save them together. Each ac
 **What was run.** In Outlook 2002–2024 and Microsoft 365, the actions were run on test messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Each page says what was seen. These actions weren't seen to finish, so what they do on success was read from the code:
 
 * "forward it to" and "print it", in every version;
-* "move a copy to" in Outlook 2010 and later, and "permanently delete it" in Outlook 2007 and later;
+* "permanently delete it", in Outlook 2007 and later;
 * "reply using", "forward it to *people or public group* as an attachment" and "run *a script*", which need a running Outlook, so only failures were run.
 
 ### 4.1 Rules for sent messages
 
-The Rules Wizard offers fewer conditions and actions for sent messages, but a rules file can hold any of them. Outlook runs them all as the message is sent. The conditions match the same messages as in a rule for received ones. Two actions work differently, in every version:
+The Rules Wizard offers fewer conditions and actions for sent messages, but a rules file can hold any of them. Outlook runs them all as the message is sent. The conditions match the same messages as in a rule for received ones. Two actions work differently:
 
 | Action | Received message | Message being sent |
 |---|---|---|
 | "move it to the *specified* folder" (`0x012C`) | Moves the message. The rules below still run on it, except in Outlook 97. | Copies the message to the folder. The message is still sent, and no rule below runs. |
-| "delete it" (`0x012D`) | Moves the message to Deleted Items. No rule below runs. | Copies the message to Deleted Items. The message is still sent, and no rule below runs. |
+| "delete it" (`0x012D`) | Moves the message to Deleted Items. No rule below runs. | Copies the message to Deleted Items, or in Outlook 97 moves it there. The message is still sent, and no rule below runs. |
 
-An action after "move it" in the same rule changes the message being sent. In Outlook 2003 and 2007 it changes the copy too, because they make the copy last. In Outlook 2010 and later, the copy is made by the same code as for "move a copy to", which wasn't seen to finish ([Decompilation §22.14](Decompilation.md#2214-rules-for-sent-messages)).
+An action after "move it" in the same rule changes the message being sent. In every version but Outlook 2002 it changes the copy too, because the copy is made last ([Decompilation §22.14](Decompilation.md#2214-rules-for-sent-messages)).
+
+**"Delete it" in Outlook 97** takes the message that is being sent out of the Outbox and puts it in Deleted Items. It is still sent, and Sent Items still gets a copy ([Decompilation §22.29](Decompilation.md#2229-conditions-and-actions-in-outlook-97-and-98)).
 
 ### 4.2 Mail that isn't answered or forwarded
 

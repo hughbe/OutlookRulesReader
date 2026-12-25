@@ -245,6 +245,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.26 The messages the server leaves for Outlook](#2226-the-messages-the-server-leaves-for-outlook)
   * [22.27 Identifiers that no version defines](#2227-identifiers-that-no-version-defines)
   * [22.28 The lines of a description](#2228-the-lines-of-a-description)
+  * [22.29 Conditions and actions in Outlook 97 and 98](#2229-conditions-and-actions-in-outlook-97-and-98)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -10112,7 +10113,8 @@ From Outlook 2007 on, the program is `OUTLOOK.EXE`. In Outlook 2002 the place is
 * **`0x0145` in Outlook 2013 and later.** A file that holds the parameter as text, as these versions read it, loaded, and the action left the message's relevance as it was. The rule with a number, as earlier versions write it, didn't load ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
 * **`0x0153`** was run in Outlook 2010 and later with a policy the mailbox doesn't have.
 * **`0x014F`** starts a thread that shows the alert. In Outlook 2003 (`0x314AF18C` in `MSO.DLL`) that thread was run, with the version's `MSOINTL.DLL` loaded and Windows XP reported. It opened a window named "Desktop Alert" and drew its background and icon. It ended at `0x30F75DF9`, where the text is drawn, because a structure that Office's start makes (`0x315F86EC`) wasn't there.
-* **Actions that reached the end point in the table above:** `0x012E` and `0x0148` in every version, `0x014A` from Outlook 2007 on, and `0x0139` from Outlook 2010 on.
+* **Actions that reached the end point in the table above:** `0x012E` and `0x0148` in every version, and `0x014A` from Outlook 2007 on.
+* **Moves and copies from Outlook 2010.** Before Outlook moves, copies or deletes a message, it asks the add-ins whether they object (Outlook 2010 `0x30497C31`, 2013 `0x8F5EB2`, 2016 `0x140353040`, 2019 `0x1403CAC04`, 2021 `0x14059E694`, 2024 `0x140560994`, Microsoft 365 `0x140548150`). That question needs a started Office. There were no add-ins, so the runs left the question out and went on as if nobody objected.
 * **`0x0136`.** The file was a real `.wav` file. Outlook 2002 and 2003 played it with the flags `SND_FILENAME` and `SND_ASYNC` (`0x20001`), and the later versions with `0x30001`. Outlook 2021 and later first asked for the path's security zone (`MapUrlToZone`).
 * **`0x012F`.** Each version asks COM for `Outlook.Application` (`CLSIDFromProgID`) and fails if it can't have it. A real template, made with the version's own MAPI, gave the same error as a missing one.
 * **`0x0147`.** Outlook 2010 asks for the Application object that Outlook's start makes, without making it if it is missing (`0x3002CF66`, which calls `0x30026538`). Without it, the action fails, and the message is the one about a data file.
@@ -10547,7 +10549,6 @@ Supports [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice
 * The first argument of the run is `1` for a deferred action message of one byte. Rules of versions 980413 and 1000000 were run with it, with "move it", "move a copy", "delete it" and a category.
   * With ServerRule `0`, none ran.
   * With ServerRule `1`, the category rule ran. The other three didn't when Outlook was online. Offline, "move it" and "move a copy" ran and "delete it" didn't.
-  * From Outlook 2010 on, "move a copy" ended where Office would start.
   * The test for being online was asked only with the first argument `1`. The runs answered it with the bit set and clear. It is at:
 
     | Version | Address |
@@ -10604,8 +10605,7 @@ The event's Flags were changed from `0x1` to `0x4` in rules for received message
   * In Outlook 97, a rule below that set the importance or copied the message to another folder had no effect. On top of "move it", each of them worked.
   * In Outlook 98, with Personal Folders as the default store, the moved message had the importance, whichever rule was on top.
 * **[O2002–365]** Every condition and exception matched the same messages as in a rule for received ones (`tests/test_outlook_conditions.py`), and every action was run (`tests/test_outlook_actions.py`).
-  * "Move it", with "mark as read" after it in the same rule, marked only the message being sent in Outlook 2002. In Outlook 2003 and 2007 the copy was marked too.
-  * In Outlook 2010 and later, "move it" and "delete it" were stopped where Office would have started, as "move a copy to" was.
+  * "Move it", with "mark as read" after it in the same rule, marked only the message being sent in Outlook 2002. In Outlook 2003 and later the copy was marked too. In Outlook 2000, with "mark it as *sensitivity*", the copy was changed as well.
 
 ### 22.15 The wizard's lists
 
@@ -11003,6 +11003,40 @@ No file with one of these identifiers loads ([Rules §7.6](Rules.md#76-identifie
 **The file's name.** No Windows function shortens the path. Each version calls a function of Office's library, which it finds by the number `0x3A2` in Outlook 2002 to 2007.
 
 **Numbers and dates from Outlook 2010.** These versions fill them in with a function of Office's library that needs Outlook to have started. Without that it returns the marks for the numbers, such as `<0D>`. The lines with a size, a date, a relevance or a number of days were therefore compared only in Outlook 2002 to 2007.
+
+### 22.29 Conditions and actions in Outlook 97 and 98
+
+Outlook 97 and 98 were started with Personal Folders as their only store. Once they waited for input, their own functions loaded rules and ran them, as in [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365). Outlook 97's are in `RULESWIZ.DLL`, at its own base, and Outlook 98's in `OUTLLIB.DLL`:
+
+| Function | Outlook 97 | Outlook 98 |
+|---|---|---|
+| Load the rules | `0x10001D13` | `0x6E4547C2` |
+| Make the job for a message | `0x100119A1` | `0x6E40801F` |
+| Run it | `0x10011C56` | `0x6E40809F` |
+| Free it | `0x100176F4` | `0x6E4095BC` |
+| Line in Rules in Error | `0x1003E516` | `0x6E769578` |
+| Line in New Messages of Interest | `0x1003E3FB` | `0x6E769468` |
+
+**Conditions** (`tests/test_outlook_conditions.py`). The rules and messages of [§18.3](#183-conditions) gave the results of Outlook 2002, but for these:
+
+* A size is rounded up in Outlook 97. With 10 to 12 KB, messages of 9217 to 12288 bytes matched.
+* A form matched only its own class in both versions. `IPM.Note.Vacation.Long` didn't match `IPM.Note.Vacation`.
+* A person without `PR_RECIPIENT_TYPE` never matched in Outlook 97. This was run in every version, as was a person without `PR_SEARCH_KEY`.
+
+**Actions** (`tests/test_outlook_actions.py`).
+
+* Outlook 98 calls `GetIDsFromNames` with six names (`0x6E408696`): `Keywords`, `0x8530`, `0x8560`, `0x8502`, `0x8503` and one that it never fills in, which is the number `0`. It then uses the fifth ID as that of the reminder's signal time and the sixth as that of `PidLidReminderSet` ([Outlook bugs §65](OutlookBugs.md#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared)).
+* "Forward it to" put a whole copy in the Outbox. Outlook 98 added "-----Original Message-----" and the sender above the text, and Outlook 97 left the text as it was.
+* "Cc the message to" gave a `MAPI_CC` recipient for a rule with the type `0`, `1`, `2` or `3`, and no Cc recipient for one without a type. An IsCc of `1` or `2` changed nothing. Both were run in every version.
+
+**Reminders** (`tests/test_reminders_of_flagged_messages.py`). The search folder "Reminders" of both versions finds the items whose `PidLidReminderSet` is true. The store found a message whose value was a time there, as Outlook 98 writes it, and its window opened when it was due.
+
+**Sent through Exchange** (`tests/test_sent_through_exchange.py`). A message was sent from each version, with a rule for sent messages above or below one that sets the importance. It always reached the recipient.
+
+Sent Items had a copy each time, and "move it" and "move a copy" put another in the chosen folder.
+
+* "Delete it" put a copy in Deleted Items in Outlook 98. In Outlook 97 it moved the message there from the Outbox, because it calls `CopyMessages` with the flag to move (`0x1002ED68`).
+* The rule below ran after "move a copy", and not after "move it" or "delete it".
 
 ## Appendix. Open questions
 
