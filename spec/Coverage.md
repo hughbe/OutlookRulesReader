@@ -326,9 +326,9 @@ What these runs didn't reach was read from Outlook 98's code ([Decompilation §4
 | A profile name with double-byte characters | Ran it | [Outlook bugs §35](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) |
 | Outlook 97's file taken over when Outlook 98 has none | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The `#NET FOLDERS#` rule it puts first in its own copy, and the copies saved with "Update Exchange server" set to Manually that don't have it | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
-| The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
-| The Organize pane's Junk E-mail page, and the colours it gives messages | Read the code | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
+| The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
+| The Organize pane's Junk E-mail page (read), and the colours it gives messages | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
 | Rules made on the Organize pane's Using Folders page | Read the code | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
@@ -486,7 +486,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | The `#NET FOLDERS#` rule it puts first in its own copy | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | Its own file stamped 980412 or 980414 when Outlook starts again | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
 | Its file missing or damaged, and saves that fail | Ran it | [Storage §5](Storage.md#5-outlook-2000s-rules-file) |
-| The junk filter | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) |
+| The junk filter | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
 
 ### 3.3 Making rules
 
@@ -616,7 +616,7 @@ These of its functions were run on their own:
 | Finding, creating and saving the rules message | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Taking over an older version's rules file | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Saves that fail | Ran it | [Storage §1](Storage.md#1-the-rules-message), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
-| The junk filter | Ran it | [Storage §2.3](Storage.md#23-outlook-98s-junk-filter), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
+| The junk filter | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 
 ### 4.3 Making and running rules
 

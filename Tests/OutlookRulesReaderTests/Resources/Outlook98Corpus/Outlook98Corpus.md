@@ -675,7 +675,7 @@ The Inbox Assistant's rules on the server when the Rules Wizard opens: its quest
 | `Yes_Cancel_Yes` | two Inbox Assistant rules converted, then the Rules Wizard window's Cancel, and Yes to its question: the converted rules are gone from Outlook; then the window again |
 | `Yes_Cancel_No` | the same with No to the question: the window stays open, and OK keeps the rules |
 | `Yes_OK` | two Inbox Assistant rules converted and OK; the window again |
-| `UseAssistant` | No and "I want to use the Inbox Assistant instead", and OK; the Rules Wizard window opens all the same, a rule is made and OK: the Tools menu then has Inbox Assistant... in place of Rules Wizard... |
+| `UseAssistant` | No and "I want to use the Inbox Assistant instead", and OK: the Rules Wizard closes without showing its window, and the Tools menu has Inbox Assistant... in place of Rules Wizard...; the Rules Wizard chosen again in the Add-In Manager, and a rule made with No to the question |
 | `No_Prompt` | No and "Do not prompt me again"; a rule, OK and the window again: nothing is asked, and the header says so |
 | `Yes_Prompt` | Yes, with which "Do not prompt me again" and the Inbox Assistant's box are greyed: a click on the first does nothing |
 | `Yes_Beside` | a rule made and saved with No to the conversion; the window again and Yes: the converted rules beside it |
@@ -796,7 +796,7 @@ Outlook 98's junk filter (OUTLAS.DLL): the rules Outlook makes when Junk E-mail 
 | `Set_Before` | Junk messages turned on, and messages that arrive with 0x1083 already set (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Menu_Junk_NotOn` | Actions > Junk E-mail > Add to Junk Senders list before the feature is turned on |
 | `Menu_Adult_NotOn` | Actions > Junk E-mail > Add to Adult Content Senders list before the feature is turned on |
-| `Menu_Junk` | Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones: Sender with his address, OK, and OK in Edit Junk Senders; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Menu_Junk` | Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones, and OK in the message that says it was done; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Menu_Adult` | the same with Add to Adult Content Senders list: his next message is marked 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Dialog_Junk` | the page's link to Edit Junk Senders: two entries added, the first edited, a third added and deleted, OK (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Dialog_Cancel` | Edit Junk Senders: an entry added and Cancel: no file is written (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
@@ -865,7 +865,7 @@ The Exchange client's Inbox Assistant and Out of Office Assistant opened from Ou
 | `Wizard_No` | the same, with No: the rule stays on the server |
 | `Wizard_Off` | the same, with the rule turned off in the Inbox Assistant |
 | `Wizard_OutOfOffice` | a rule and an AutoReply text made in the Out of Office Assistant, and the Rules Wizard: nothing is asked, and OK leaves both on the server |
-| `Instead` | an Inbox Assistant rule on the server: No, "I want to use the Inbox Assistant instead" and OK, and the Rules Wizard window's OK; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again |
+| `Instead` | an Inbox Assistant rule on the server: No, "I want to use the Inbox Assistant instead" and OK, which closes the Rules Wizard; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again |
 | `Instead_Edit` | the same choice, and the Inbox Assistant opened: it lists the rule, whose OP_DELETE isn't one of its actions; its subject is changed and Delete ticked. The row keeps its name and provider data, and Yes in the Rules Wizard converts it |
 | `Own_Rules` | a client-only rule made in the Rules Wizard and saved; the Inbox Assistant chosen in the Add-In Manager and opened, which lists nothing; Budget mail arrives; then the Rules Wizard chosen and opened: its rules are still there |
 

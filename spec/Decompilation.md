@@ -260,6 +260,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.41 Failed rules, lost folders and meeting requests](#2241-failed-rules-lost-folders-and-meeting-requests)
   * [22.42 What the rules say about the server](#2242-what-the-rules-say-about-the-server)
   * [22.43 The dialog for a reply template](#2243-the-dialog-for-a-reply-template)
+  * [22.44 The junk filter's rules and lists in three versions](#2244-the-junk-filters-rules-and-lists-in-three-versions)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1222,7 +1223,7 @@ The parameter is a serialized MAPI `ADRLIST` **[O97]**. For each `ADRENTRY`, Out
 
 **[SendersListParameter](Parameters/SendersListParameter.md).**
 
-**[O98]** Outlook 98's junk filter is a hidden rule that Outlook builds in memory (`0x6E408934`). [Storage §2.3](Storage.md#23-outlook-98s-junk-filter) describes the rule, its keyword lists and its lists of senders. `OUTLAS.DLL` turns the keyword lists into MAPI restrictions from `0x6E241F22` onwards, and has the dialogs that edit the lists of senders.
+**[O98]** Outlook 98's junk filter is a hidden rule that Outlook builds in memory (`0x6E408934`). [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) describes the rule, its keyword lists and its lists of senders. `OUTLAS.DLL` turns the keyword lists into MAPI restrictions from `0x6E241F22` onwards, and has the dialogs that edit the lists of senders.
 
 **[O98–2002]** The client test doesn't read the parameter.
 
@@ -3040,7 +3041,7 @@ The library and Import Rules differ on two kinds of file. Outlook 98 refuses 970
 **The Inbox Assistant conversion** ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). The question is dialog 2323, with controls 3300 to 3304.
 
 * `Conversion_Ten` had 10 rules on the server and converted 5. `Conversion_Fifty` had 51 and converted 26. The model's rules table drops a deleted row at once, as MS-OXCTABL 3.1.1 describes, and Outlook 98 then goes on to the next position (§4.6). Most of the other cases have an extra rule after each one, for Outlook to pass over.
-* "I want to use the Inbox Assistant instead" sets bit `0x4000` of the `DWORD` at offset 12 of the `Settings` value of `HKLM\Software\Microsoft\Office\8.0\Outlook`.
+* "I want to use the Inbox Assistant instead" clears bit `0x4000` of the `DWORD` at offset 12 of the `Settings` value of `HKLM\Software\Microsoft\Office\8.0\Outlook`. The window's own function for `WM_INITDIALOG` then calls `EndDialog` (`0x6E77AA62`), and Windows doesn't show a dialog that ends there.
 * The reasons a rule wasn't converted are strings 59530 to 59534, of which 59533 ("Inbox Assistant rule #%1 failed to import; it has a reply template that is not yet supported.") never appeared. "Some Inbox Assistant rules could not be converted." is string 59275. The question after Cancel is string 59537.
 * The messages about a full server are strings 59208 ("There is not enough space on the Microsoft Exchange Server to store your rules. …") and 59536 ("There is not enough space on the Microsoft Exchange Server to store all of your rules. …").
 
@@ -3102,7 +3103,7 @@ It used the same emulator, MAPI and model of an Exchange server as §4.5 to §4.
 
 **The files.** 102 cases have both Export Rules' file and Outlook 98's own copy. The other 26 have only the own copy, which holds `#NET FOLDERS#` alone, because Outlook had no rules of its own to export. That makes 230 files, and this library reads them and writes them back byte for byte. `Outlook98CorpusTests.testFourthRoundOwnCopies` compares each own copy with its export, `testJunkFilterRules` checks the rules the filter makes, and `testHeaderValues` their Flags.
 
-**The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)).
+**The junk filter** ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)).
 
 * The Organize pane shows `ORG.HTM` with Internet Explorer 4, which the emulator doesn't have. The cases call Outlook's own handler for the page's links, with the commands the page's script sends.
 * `ORG.HTM` is a resource of type 2110 in `OUTLWVW.DLL`, from `CORE.CAB` on the CD. Its script fills each colour list from a list of 17 names, and selects index 8 (Gray) for junk and index 2 (Maroon) for adult content. The program reads the selection from the page (`junk_action_color` and `adult_action_color`, in the table of the two kinds at `0x6E455308`).
@@ -3158,7 +3159,7 @@ The fourth round ran 8,145 blocks, 98,136 bytes, that the first three didn't.
 
 **What isn't known.**
 
-* The Organize pane's page was read, but neither the page nor the colours it gives messages were seen on the screen.
+* The Organize pane's page was read, but neither the page nor the colours it gives messages were seen on the screen. The formatting rules that give the colours were read from the view ([§22.44](#2244-the-junk-filters-rules-and-lists-in-three-versions)).
 * Exchange 5.5's own rules table wasn't checked, so it isn't known whether it drops a deleted row at once, or what it gives for a missing `PR_RULE_PROVIDER_DATA`. [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) has what Microsoft's documents say.
 * `Inbox_Move_Personal` showed "The operation failed." after the Inbox Assistant's OK, though the rule was saved. The error came from Outlook's own work on its "Reminders" folder: when Personal Folders opens, it deletes that folder on the server and then tries to open it. Whether that happens with a real server isn't known.
 
@@ -3170,7 +3171,7 @@ The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-by
 * **Save version** (`[rules + 0x130]`). 970812 for a new profile, the loaded stamp (at least 970102) after a load, and 980413 once the user accepts a rule that needs it ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). The check that a rule can be saved at a version is `0x3A526103`, which asks each element's definition (`0x3A526149`).
 * **Version check** (`0x3A529056`). A stamp of 1000000 or more is refused, and a stamp newer than 980413 gets a warning.
 * **Element reader** (`0x3A5286D9`). It reads the ID, rewrites `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"), looks up the definition (`0x3A52663B`: conditions `0x00C8`–`0x00EE`, actions `0x012C`–`0x014A`; anything else fails the load), then reads NumberOfParameters as a **count** and that many parameters. The writer writes the count of the element's parameter list, or at most 1 at version 970812.
-* **Built-in rules** (`0x3A8723C6`, table at `0x3A4FE7E0`). These are the junk-mail rules, with the flags in [Rules §5.2](Rules.md#52-rule-flags). `0x3A528163` creates the `#NET FOLDERS#` rule with the elements `0x00E7` and `0x0141` and adds it to the rules. Outlook finds it again by name.
+* **Built-in rules** (`0x3A8722AE`; `0x3A872B31` for Exception List; the table of the two kinds is at `0x3A4DA758`). These are the junk-mail rules, with the flags in [Rules §5.2](Rules.md#52-rule-flags). `0x3A528163` creates the `#NET FOLDERS#` rule with the elements `0x00E7` and `0x0141` and adds it to the rules. Outlook finds it again by name.
 * **Running client rules** (`0x3A873D94`). The action switch is at `0x3A873EF9`. A failing action sets RuleHeader RunError to `1` and disables the rule ([Rules §5.1](Rules.md#51-ruleheader)).
 * **Download Options** (dialog 1129, `0x3A86F375`). The dialog builds the large-message rule with Flags `0x40`.
 * **Definition tables** (40-byte records, the same layout as Outlook 98's): item type `0x3A5271A8`, conditions `0x3A5271D0` (29), actions `0x3A527658` (28), exceptions `0x3A527AB8` (24), event `0x3A527E78`.
@@ -3441,7 +3442,7 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 * **§32.** The end of the run drops the result of the save (`0x3A8735BD`; the save is `0x3A876620`). An original that can't be removed: `0x3A873583` and `0x3A8735AA`.
 * **§33.** `0x3A89143F` (`0x6E7875E3`) leaves at `0x3A89149B` when the store can't be opened.
 
-**The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). `0x3A874252` builds the hidden rule, with `0x013F` and the location `4.0;<Office path>\outlas9.dll;1;00000101001100`. `0x3A874188` tests whether to run it: rules with `0x00E9`, `0x00EB` or `0x00EC`, the feature's switch and `Disable`. It runs before the user's rules (`0x3A8733E8`). Outlook 98's functions are `0x6E408934`, `0x6E4087C7` and `0x6E408847`. The keyword list was compared entry by entry with the one in Outlook 98's `OUTLAS.DLL`.
+**The junk filter** ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). `0x3A874252` builds the hidden rule, with `0x013F` and the location `4.0;<Office path>\outlas9.dll;1;00000101001100`. `0x3A874188` tests whether to run it: rules with `0x00E9`, `0x00EB` or `0x00EC`, the feature's switch and `Disable`. It runs before the user's rules (`0x3A8733E8`). Outlook 98's functions are `0x6E408934`, `0x6E4087C7` and `0x6E408847`. The keyword list was compared entry by entry with the one in Outlook 98's `OUTLAS.DLL`.
 
 ### 5.6 Running its functions without starting Outlook
 
@@ -3469,7 +3470,7 @@ The functions of the English build (`OUTLLIB.DLL` 9.0.0.2711) that run rules on 
 * **Kinds of run.** On a message that was already in a folder (mode 4), rules for received messages with a subject condition, delete, category, importance and redirect did what they do on new mail. On a sent message (mode 2), they didn't run.
 * **After a failure** the rules were saved. The failed rule was off, with RunError `1`, and the rule below it was on.
 
-**The junk filter** ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). `OUTLAS9.DLL` ran inside the run of the rules, on messages made for each entry of the keyword list.
+**The junk filter** ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). `OUTLAS9.DLL` ran inside the run of the rules, on messages made for each entry of the keyword list.
 
 * All 36 ways to match the junk list gave `1`, and all 22 ways to match the adult list gave `2`, in the list's letters, in capitals and in small letters. One half of a test that needs two words gave nothing.
 * The scan (`0x3A35142A`) tests Exception List (`0x3A3515DA`), Junk Senders (`0x3A3515E8`), Adult Content Senders (`0x3A3515F6`), the words for junk e-mail (`0x3A351604`) and the words for adult content (`0x3A351659`), in that order. Before the words it asks for a COM object (class `{5A1F1ED6-2586-11D2-BCA4-00A0C9C9E2F1}`), and goes on without it.
@@ -10336,9 +10337,9 @@ The filter was run with the real `OUTLAS.DLL`, by running rules on messages that
 
 * **Marks.** Junk words gave `1` and adult words `2`, and both gave `1`. A sender in Junk Senders gave `1`, one in Adult Content Senders `2`, one in both `1`, and one in Exception List no mark.
 * **Order.** Senders are tested before words: an adult sender with junk words gave `2`, and a junk sender with adult words `1`.
-* **Senders' addresses.** Addresses that start with seven, eight or nine digits gave no mark. An empty address gave `1`. No address gave no mark on a plain message.
+* **Senders' addresses.** Addresses that start with seven, eight or nine digits gave no mark. An empty address gave `1`, and so did a message without the property.
 * **A message already marked.** `2` stayed on a plain message and became `1` with junk words. `1` stayed on a message from an excepted sender.
-* **The keyword list.** 58 entries were tried alone, 36 for junk and 22 for adult content, and each gave its mark. The strings are Outlook 2000's.
+* **The lists of words.** 58 entries were tried alone, 36 for junk and 22 for adult content, and each gave its mark. The strings are Outlook 2000's.
 * **When it runs.** With the feature off, a rule with `0x00E9`, `0x00EA`, `0x00EB` or `0x00EC` started it, and a turned-off rule or one that tests the subject didn't. With the feature on, any run did, also with no rules.
 * **`Disable`** set to `1` under `...\Office\10.0\Outlook\JunkEmail` stopped it. Under `9.0` it had no effect.
 * **New mail** (read from the code). The caller for arriving mail (`0x34768A43`) first tests a field of the rules collection (`+0x44`, at `0x34768AA6`). In the runs, a load set it to `1` only when the rules had one for received messages that was turned on.
@@ -11339,6 +11340,32 @@ The underlined value of `0x012F` was clicked in every version. Outlook 97, 98 an
 * **An empty path** was put in a file. The rule's description then had the words of an unset value, and Outlook 2003 and later said at OK that the rule wasn't complete.
 
 Outlook 2002 starts Office's library in the function at `0x345F481F`. The functions of `MSO.DLL` that it calls include `MsoInitGimme`, ordinal 2609 and `MsoFCreateStdComponentManager`, in this order. For Outlook 2003, MAPI's `HrEnsureMsoInited` was called.
+
+### 22.44 The junk filter's rules and lists in three versions
+
+**Outlook 98 and 2000** were started, and Outlook was given the commands of the Organize pane's page ([§4.8](#48-the-junk-filter-the-assistants-and-size-bounds)). In Outlook 2000 the handler is `0x3A85696D`, with the explorer's view at `+0x288`.
+
+* **The rules.** 17 series of commands turned the kinds on and off, changed "move" and "color", chose another folder and cancelled the folder's dialog. Both versions had the same rules afterwards, with the same Flags, elements and order.
+* **"color".** The formatting rules were read from the view. Their colours were `0x808080` and `0x000080`, and `0x0000FF` when Red was picked, as `COLORREF` values. The folder's hidden messages had no such rule while the folder was open.
+* **The senders' lists.** The dialogs were opened with their links and used, and the files read. The menu commands were chosen with a message from Bob Jones selected.
+  * Outlook 98 shows no dialog for the sender because the dialog procedure (`0x6E242798` in `OUTLAS.DLL`) does what OK does and calls `EndDialog` when it gets `WM_INITDIALOG`.
+* **The settings.** `FiddledWithJunkEmail` is setting `0xB` in Outlook 98 and `0xE5` in Outlook 2000.
+
+**Outlook 2002** wasn't started. Its function for the page's commands (`0x3483F06A`, called by the handler at `0x346EAF7A`) was called on the rules of a store. It got objects in place of the page and of Outlook's main window, and Outlook's own session.
+
+* It turned the two kinds on and off in eight series with "move" to Deleted Items, and once with the folder "Junk E-mail" that was there. The rules were those of the older versions.
+* A renamed rule and a deleted one were put in the stored rules before the feature was turned off and on.
+* `0x34ACBC8F` makes or turns on Exception List, `0x34ACBE1E` turns a kind on or off, and `0x34ACB361` makes a rule. The table of the two kinds is at `0x346F0040`.
+* "color" and Create New Folder weren't run, as they need the main window.
+
+**The marks** were read from messages after each version's own functions had run a rule with `0x00EB` or `0x00EC` on them.
+
+* The messages had each entry of the lists of words, each part of an entry with two words, and senders' addresses with seven to nine digits, empty or missing.
+* The lists of words were read from the string tables: `OUTLAS.DLL` for Outlook 98 (from string 10000 for junk and 20000 for adult content), and `OUTLLIBR.DLL` for the others (32000 and 42000).
+
+**The window.** Rules with each flag were opened in the rules window of every version from Outlook 98 on, with the junk filter's elements and with ordinary ones.
+
+**The page and the dialogs** were read from the resources. `ORG.HTM` has the junk mail part in Outlook 98, 2000 and 2002, and not in Outlook 2003. The dialogs for the lists are 1000 and 1001 in Outlook 98's `OUTLAS.DLL`, and 23000 and 23001 in `OUTLLIBR.DLL` of Outlook 2000 to 2003. The elements' texts are there up to Outlook 2007.
 
 ## Appendix. Open questions
 

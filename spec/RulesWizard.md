@@ -291,7 +291,7 @@ The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, wi
 | "Select Custom Action" | 2309 | An action and an "Action value" |
 | "Relevance" | 2332 | A number |
 | "Account" | 2333 | An account |
-| "Edit Exception List" | 23001 | The junk-mail lists |
+| "Edit Junk Senders", "Edit Exception List" | 23000, 23001 | The junk-mail lists |
 
 **Other dialogs:**
 
@@ -1214,7 +1214,7 @@ What follows was seen by running Outlook 98's Rules Wizard, which is in `OUTLLIB
 **What the lists offer.** Each list offers the elements whose event mask overlaps the rule's ([§1.2](#12-the-masks)), in the order of Outlook 98's definitions, with two exceptions:
 
 * "from senders on my *Exception List*" (`0x00E9`) isn't offered, although its event mask has `0x1`. The conditions and exceptions pages leave out every element whose parameter is of `0x00E9`'s kind, and `0x00E9` is the only such element.
-* The junk-mail conditions `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") and `0x00EC` ("containing adult content or from *Adult Content Senders*") aren't offered when the junk filter is disabled in the registry ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter), [Decompilation §4.5](Decompilation.md#45-checked-by-running-it), [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
+* The junk-mail conditions `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*") and `0x00EC` ("containing adult content or from *Adult Content Senders*") aren't offered when the junk filter is disabled in the registry ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002), [Decompilation §4.5](Decompilation.md#45-checked-by-running-it), [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
 
 The hidden elements `0x00E7` and `0x0141` (Net Folders), `0x0140` and `0x0143` ("Do not search message for commercial or adult content") have empty masks, so they aren't offered.
 
@@ -1505,14 +1505,22 @@ On a full disk with room for one cluster of 4,096 bytes, an export of 4,426 byte
 
 ### 12.13 The junk filter's rules
 
-Turning on Outlook 98's junk filter adds up to three rules to the window's list: "Junk E-mail Rule", "Adult Content Rule" and "Exception List" ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)). This was seen by running Outlook 98 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)):
+Turning on the junk filter of Outlook 98, 2000 or 2002 adds up to three rules to the window's list: "Junk E-mail Rule", "Adult Content Rule" and "Exception List" ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). The window goes by a rule's Flags ([Rules §5.2](Rules.md#52-rule-flags)) and not by its name or elements. All three versions were run ([Decompilation §22.44](Decompilation.md#2244-the-junk-filters-rules-and-lists-in-three-versions)):
 
-* Modify is disabled for all three, and Copy for Exception List.
-* A copy of Junk E-mail Rule is an ordinary rule with Flags `0`, turned off like every copy.
-* A renamed rule keeps its Flags, and Outlook still turns it on and off with the junk e-mail feature.
-* Turning off or deleting Exception List asks "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?". No keeps the rule as it was. Turning off Junk E-mail Rule asks nothing.
-* Turning off the rules in the window doesn't turn off the feature.
-* The rules can be reordered: Exception List was moved above Junk E-mail Rule.
+| Rule | Flags | Modify | Copy | Turning it off or deleting it |
+|---|---|---|---|---|
+| Junk E-mail Rule | `0x08` | Off | On | As for other rules |
+| Adult Content Rule | `0x10` | Off | On | As for other rules |
+| Exception List | `0x20` | Off | Off | Asks first (below) |
+| The Download Options rule | `0x40` | On | On | As for other rules |
+
+* **The question** is "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?". No keeps the rule as it was.
+* **A copy** is an ordinary rule with Flags `0`, turned off.
+* **A renamed rule** keeps its Flags, and Outlook still turns it on and off with the junk e-mail feature.
+* **The feature** stays on when its rules are turned off in the window.
+* **The order** can be changed: Exception List was moved above Junk E-mail Rule.
+
+**Outlook 2003 and later** leave out the rules with Flags `0x08`, `0x10` or `0x20` as the window opens, and say nothing. The rules are gone from the stored rules once the user saves a change.
 
 ### 12.14 The limits Microsoft lists
 

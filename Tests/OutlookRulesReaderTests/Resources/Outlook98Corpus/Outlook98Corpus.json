@@ -1990,7 +1990,7 @@
   "section": "Assistants"
  },
  "Outlook98_Assistants_Instead": {
-  "covers": "an Inbox Assistant rule on the server: No, \"I want to use the Inbox Assistant instead\" and OK, and the Rules Wizard window's OK; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again",
+  "covers": "an Inbox Assistant rule on the server: No, \"I want to use the Inbox Assistant instead\" and OK, which closes the Rules Wizard; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again",
   "descriptions": [],
   "messages": [
    "There are no rules defined for export."
@@ -7418,7 +7418,7 @@
   "section": "Conversion"
  },
  "Outlook98_Conversion_UseAssistant": {
-  "covers": "No and \"I want to use the Inbox Assistant instead\", and OK; the Rules Wizard window opens all the same, a rule is made and OK: the Tools menu then has Inbox Assistant... in place of Rules Wizard...",
+  "covers": "No and \"I want to use the Inbox Assistant instead\", and OK: the Rules Wizard closes without showing its window, and the Tools menu has Inbox Assistant... in place of Rules Wizard...; the Rules Wizard chosen again in the Add-In Manager, and a rule made with No to the question",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -15288,7 +15288,7 @@
   "section": "JunkFilter"
  },
  "Outlook98_JunkFilter_Menu_Junk": {
-  "covers": "Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones: Sender with his address, OK, and OK in Edit Junk Senders; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4)",
+  "covers": "Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones, and OK in the message that says it was done; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4)",
   "descriptions": [
    [
     " Apply this rule after the message arrives",

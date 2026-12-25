@@ -695,7 +695,8 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * The Rename dialog of Outlook 98–2024 and Microsoft 365 has a limit of 256 characters too. This was read from the code.
 * A file can hold a longer name ([§2.2](#22-string)).
 * Outlook 98–2024 and Microsoft 365 split the name at the first tab when loading and save only the part before it. So they drop the template name, and they would cut such a name at its own tab.
-  * Outlook 98 still keeps the template name in memory.
+  * Outlook 98 and 2000 keep the template's name in memory, also from an imported file. When the user modifies the rule, the wizard's first page has that template chosen. A name that isn't in their list shows the first row, "Check messages when they arrive".
+  * Outlook 2002 always shows its first template, "Move new messages from someone".
   * When it was run, Outlook 97's rule names, imported and exported again, had lost the tab and the template name ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
 **Unusual values.** Enabled, RunError and ServerRule should be `0` or `1`. When a file has another value, such as `2` or `0xFFFFFFFF`, Outlook loads the rule and writes these values back:
@@ -737,7 +738,7 @@ Every version was run to see when the value changes ([Decompilation §22.42](Dec
 
 ### 5.2 Rule flags
 
-Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: three junk-mail rules, and in Outlook 2000 and 2002 the Download Options rule. They then look for them by flag, not by name, which is why a renamed rule is still recognised. Copying a rule in the Rules Wizard clears all flags on the copy.
+Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: three junk-mail rules, and in Outlook 2000 and 2002 the Download Options rule. They then look for them by flag, not by name, which is why a renamed rule is still recognised. A copy of a rule has Flags `0` and is turned off, in every version from Outlook 98 on.
 
 | Bit | Rule | Elements |
 |---|---|---|
@@ -752,7 +753,7 @@ Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: thre
 * the actions `0x0130` ("display *a specific message* in the New Item Alert window") and `0x012C` ("move it to the *specified* folder");
 * the exceptions `0x01F7` ("except if from *people or public group*"), `0x01FE` ("except if it is marked as *importance*") and `0x01FC` ("except if it is flagged for *action*").
 
-**Where the elements come from.** They are those Outlook 2000 creates, from a built-in table. When run, Outlook 98 made the first three rules with the same elements ([Storage §2.3](Storage.md#23-outlook-98s-junk-filter)), and they are in `Outlook98Corpus/JunkFilter/`. The sample `ExceptionList/Outlook2000_ExceptionList_*.rwz` holds the `0x20` rule as Outlook 2000 creates it.
+**Where the elements come from.** Outlook 98, 2000 and 2002 made the first three rules with these elements when they were run ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). Outlook 98's files are in `Outlook98Corpus/JunkFilter/`. The samples `ExceptionList/Outlook2000_ExceptionList_*.rwz` hold the `0x20` rule as Outlook 2000 creates it. The elements of the Download Options rule were read from Outlook 2000's code.
 
 **Bits `0x01` and `0x02`.**
 

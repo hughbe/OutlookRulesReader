@@ -22,7 +22,7 @@ SendersListParameter holds the name of a senders list.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Name | variable | String. Observed values: `Exception List`, `Junk Senders` and `Adult Content Senders`. |
 
-The parameter holds only a list's name. The senders are in text files beside Outlook 98's rules file, which its junk filter reads ([Storage §2.3](../Storage.md#23-outlook-98s-junk-filter)).
+The parameter holds only a list's name. The senders are in text files beside Outlook 98's rules file, which its junk filter reads ([Storage §2.3](../Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)).
 
 The name doesn't decide what the conditions match. Outlook 98–2002 test `0x00EA`, `0x00EB` and `0x00EC` with a property of the message, and `0x00E9` matches every message ([`0x00EB`](../Elements/0x00EB.md#junk-mail)).
 

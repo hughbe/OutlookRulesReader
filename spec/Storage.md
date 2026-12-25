@@ -17,7 +17,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
 * [2. Rules Outlook creates itself](#2-rules-outlook-creates-itself)
   * [2.1 By version](#21-by-version)
   * [2.2 The "Clear categories on mail" rule](#22-the-clear-categories-on-mail-rule)
-  * [2.3 Outlook 98's junk filter](#23-outlook-98s-junk-filter)
+  * [2.3 The junk filter in Outlook 98, 2000 and 2002](#23-the-junk-filter-in-outlook-98-2000-and-2002)
 * [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
   * [3.1 The file name](#31-the-file-name)
   * [3.2 Reading](#32-reading)
@@ -151,7 +151,7 @@ It marks most of them with bits of the rule's Flags field. [Rules §5.2](Rules.m
 
 ### 2.1 By version
 
-* **Outlook 98** makes up to three junk-mail rules when the user turns on its junk filter, and finds them again by their flags. These rules are saved in the file. The filter itself is a hidden rule in memory, which isn't saved ([§2.3](#23-outlook-98s-junk-filter)).
+* **Outlook 98** makes up to three junk-mail rules when the user turns on its junk filter, and finds them again by their flags. These rules are saved in the file. The filter itself is a hidden rule in memory, which isn't saved ([§2.3](#23-the-junk-filter-in-outlook-98-2000-and-2002)).
 * **Outlook 98 and 2000** have a feature named Net Folders, which adds a hidden rule named `#NET FOLDERS#` ([§4.3](#43-the-net-folders-rule)). The rule has the Net Folders condition `0x00E7` and action `0x0141`, which have no text. Outlook finds it again by its name ([Rules §7.3](Rules.md#73-conditions)).
 * **Outlook 2000 and 2002** create the four rules listed in [Rules §5.2](Rules.md#52-rule-flags), and find them again by their flags.
 * **Outlook 2003** replaces the junk-mail rules with its Junk E-mail Filter. Every save first deletes the older junk-mail rules (next list). It keeps the Download Options rule (`0x40`), but at version 1100000 writes it with no element list ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
@@ -192,11 +192,35 @@ So a user who deletes the rule doesn't get it back, because the bit stays set. O
 
 **Outlook 2013–2024 and Microsoft 365** still load and save the field, but no longer make the rule, and don't have the registry value `AcceptCategories`. So they only keep a `1` they find ([Rules §4.3](Rules.md#43-clearcategoriesrulecreated)). The rule's name is gone from Outlook 2013 too.
 
-### 2.3 Outlook 98's junk filter
+### 2.3 The junk filter in Outlook 98, 2000 and 2002
 
-Outlook 98 can look for junk e-mail and adult content in the mail that arrives, and mark the messages it finds. The user turns this on, separately for "Junk" and "Adult Content" messages, on the Junk E-mail page of the Organize pane, and chooses between "color" and "move".
+Outlook 98, 2000 and 2002 can look for junk e-mail and adult content in the mail that arrives, and mark the messages they find. The user turns this on for "Junk" messages, for "Adult Content" messages, or for both, on the Junk E-mail page of the Organize pane. Outlook then colours the messages of that kind or moves them to a folder.
 
-This section describes what Outlook 98 did when it was run ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)), except where it says that something was read from the code. The Organize pane is a web page that needs Internet Explorer 4, and it wasn't shown. Outlook was given the commands that the page's links send, and the page itself was read from the CD.
+Outlook 2003 no longer has this page, and it removes the rules that the older versions made ([Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules)).
+
+All three versions were run, except where this section says that something was read from the code ([Decompilation §22.44](Decompilation.md#2244-the-junk-filters-rules-and-lists-in-three-versions)). The page needs Internet Explorer 4 and wasn't shown. Outlook was given the commands that the page's links send.
+
+The three versions differ in these points:
+
+| | Outlook 98 | Outlook 2000 | Outlook 2002 |
+|---|---|---|---|
+| The filter's DLL | `OUTLAS.DLL` | `OUTLAS9.DLL` | `OUTLAS.DLL` |
+| Lines in its lists of words | 88 | 87 | 87 |
+| A message with junk words from a sender in Adult Content Senders | Marked `1` | Marked `2` | Marked `2` |
+| A message whose sender has no address, or an empty one | Not marked for that | Marked `1` | Marked `1` |
+| A sender's address that starts with eight or more digits | Marked `1` | Not marked for that | Not marked for that |
+| Runs when no rule is there | No | No | Yes, if the feature is on |
+| The Actions menu when the filter is disabled in the registry | Keeps "Junk E-mail" | Leaves it out | Not checked |
+
+#### The Junk E-mail page
+
+This was read from the page itself, which is the same in all three versions. It has one sentence for each kind, with a Turn on button that becomes Turn off:
+
+* "Automatically *color* **Junk** messages *Gray*", and "Automatically *color* **Adult Content** messages *Maroon*". These are the values the page starts with.
+* The first list has "move" and "color". With "move", the sentence ends in a list of folders: "Junk E-Mail", "Deleted Items" and "Other Folder...". "Junk E-Mail" is the value it starts with.
+* The colours are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text colour. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
+* When a kind is on, the page says "New **Junk** messages will appear *Gray*." or "New **Junk** messages will be moved to *'Junk E-Mail'*."
+* "For more options click here" leads to the links "Edit Junk Senders", "Edit Adult Content Senders" and "Outlook Web Site".
 
 #### The rules it makes
 
@@ -209,38 +233,29 @@ Turning the feature on adds these rules to Outlook's own, turned on, with the Fl
 | Adult Content Rule | `0x10` | [`0x00EC`](Elements/0x00EC.md) ("containing adult content or from *Adult Content Senders*"), [`0x012C`](Elements/0x012C.md) | Adult Content messages are turned on with "move" |
 
 * **Order.** The newest "move" rule is first and Exception List is last.
-* **Finding them again.** Outlook finds the rules by their Flags, so a renamed rule was still turned off with the feature. A deleted rule is made again.
-* **Exports** hold the three rules with the same Flags, and importing such a file keeps them.
-* **Uploads.** With an Exchange mailbox, the rules are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` (`0x66780003`) is `0`, and the Flags are in the copy of the rule in the provider data.
+* **Turning a kind off** keeps its rule with Enabled `0`. When both are off, Exception List is off too.
+* **Turning a kind on again** turns the same rule on, and asks for no folder.
+* **Changing from "move" to "color"** turns the kind's rule off.
+* **Finding them again.** Outlook finds the rules by their Flags, so a renamed rule is still turned on and off with the feature. A deleted rule is made again.
+* **Exports** hold the three rules with the same Flags, and importing such a file keeps them (Outlook 98 and 2000).
+* **Uploads** (Outlook 98 and 2000). With an Exchange mailbox, the rules are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` (`0x66780003`) is `0`, and the Flags are in the copy of the rule in the provider data.
 
-**Turning a kind off** keeps its rule with Enabled `0`. When both are off, Exception List is off too. Turning a kind on again turns the same rule on, and asks for no folder. Changing from "move" to "color" turns the kind's rule off.
+**The folder.** "move" with "Junk E-Mail" uses the folder "Junk E-mail" if there is one. Otherwise Outlook 98 and 2000 open Create New Folder:
 
-**The folder.** "move" offers Deleted Items, a "Junk E-mail" folder or another folder. When there is no "Junk E-mail" folder, Outlook opens Create New Folder:
-
-* It then asks "Would you like a shortcut to this folder added to your Outlook Bar?".
+* They then ask "Would you like a shortcut to this folder added to your Outlook Bar?". Outlook 98 asks in a message box, and Outlook 2000 in the Office Assistant's balloon.
 * Cancelling Create New Folder leaves the feature off, and Exception List in the list, turned off.
-* When the user gave the new folder another name ("Spam"), Outlook's file still called it "Junk E-mail", with the right entry ID. An export made later had the name "Spam".
+* When the user gives the new folder another name ("Spam"), Outlook's file still calls it "Junk E-mail", with the right entry ID. An export that Outlook 98 made later had the name "Spam".
 
 What the Rules Wizard does with these rules is in [Rules Wizard §12.13](RulesWizard.md#1213-the-junk-filters-rules).
 
-#### The Junk E-mail page
-
-This was read from the page and the code. The page has one sentence for each kind, with a Turn on button that becomes Turn off:
-
-* "Automatically *color* **Junk** messages *Gray*", and "Automatically *color* **Adult Content** messages *Maroon*". These are the values the page starts with.
-* The first list has "move" and "color". With "move", the sentence ends in a list of folders: "Junk E-Mail", "Deleted Items" and "Other Folder...". "Junk E-Mail" is the value it starts with.
-* The colours are Auto, Black, Maroon, Green, Olive, Navy, Purple, Teal, Gray, Silver, Red, Lime, Yellow, Blue, Fuchsia, Aqua and White. Auto is the system's window text colour. Gray is RGB(128, 128, 128) and Maroon is RGB(128, 0, 0).
-* When a kind is on, the page says "New **Junk** messages will appear *Gray*." or "New **Junk** messages will be moved to *'Junk E-Mail'*."
-* "For more options click here" leads to the links "Edit Junk Senders", "Edit Adult Content Senders" and "Outlook Web Site".
-
 #### What "color" does
 
-This was read from the code. Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen colour. It isn't one of the user's rules, and the rules file doesn't hold it. The two are:
+Outlook adds an automatic formatting rule to the folder's current view, which gives the messages' font the chosen colour. This was run in Outlook 98 and 2000. The formatting rule isn't one of the user's rules, and the rules file doesn't hold it:
 
-| Name | Condition |
-|---|---|
-| Commercial e-mail | "Junk E-mail Type" equals "Junk E-mail" |
-| Adult Content | "Junk E-mail Type" equals "Adult Content" |
+| Name | Condition | Colour the page starts with |
+|---|---|---|
+| Commercial e-mail | "Junk E-mail Type" equals "Junk E-mail" | Gray |
+| Adult Content | "Junk E-mail Type" equals "Adult Content" | Maroon |
 
 "Junk E-mail Type" is the field for the junk-mail property (`0x10830003`), which the filter sets.
 
@@ -248,11 +263,19 @@ This was read from the code. Outlook adds an automatic formatting rule to the fo
 
 The filter sets the junk-mail property (`0x10830003`) on a message: `1` for junk e-mail, `2` for adult content. It sets nothing on other messages. The conditions `0x00EB` and `0x00EC` then test that property ([`0x00EB`: Junk mail](Elements/0x00EB.md#junk-mail)).
 
+It goes through these tests and stops at the first that gives an answer:
+
+| Step | Outlook 98 | Outlook 2000 and 2002 |
+|---|---|---|
+| 1 | Sender in Exception List: no mark | Sender in Exception List: no mark |
+| 2 | Sender in Junk Senders: `1` | Sender in Junk Senders: `1` |
+| 3 | Words for junk e-mail: `1` | Sender in Adult Content Senders: `2` |
+| 4 | Sender in Adult Content Senders: `2` | Words for junk e-mail: `1` |
+| 5 | Words for adult content: `2` | Words for adult content: `2` |
+
 * It looks for both kinds, whichever of the two is turned on. With only Junk messages turned on, a message marked `2` stays where it is.
-* A message that has both kinds of word is marked `1`.
 * Words are compared without regard to case. A word that the list has for the body isn't found in the subject.
-* Some tests of the subject need two words, and a subject with one of them isn't marked.
-* A sender's address that starts with eight digits is marked `1`, and one that starts with seven isn't.
+* Some tests need two words, and a message with one of them isn't marked.
 * A message that arrives with the property already set keeps its value, unless the filter finds something in it.
 
 #### The lists of senders
@@ -261,70 +284,51 @@ The lists are text files in the folder that holds Outlook's rules file ([§4](#4
 
 * They have one entry on each line, in 8-bit characters, and Outlook ends each line with CRLF. It also reads a file whose lines end with LF, that has empty lines, or whose last line has no end.
 * An entry matches every sender's address that contains it, in capitals or small letters. So an entry can be an address, a domain, or any part of one.
-* The rules hold only the list's name.
+* The rules hold only the list's name. Outlook reads `Exception List.txt` even when the rule named Exception List is turned off.
 
-The filter tests the lists in this order:
+The user has two ways to change the lists. Both were run in Outlook 98 and 2000:
 
-1. Exception List. The filter marks nothing from a sender this list matches. It reads `Exception List.txt` even when the rule named Exception List is turned off.
-2. Junk Senders and the words for junk e-mail, which give `1`.
-3. Adult Content Senders and the words for adult content, which give `2`.
+* **The dialogs** "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List". The Organize page opens the first two. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one. OK writes the file and Cancel doesn't.
+* **The menu.** Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list". They add the selected message's sender at once, without showing the sender, and then say "The senders of the selected messages have been added to your Junk E-mailers list.", with the advice where to find the feature.
 
-The user has two ways to change the lists:
-
-* **The dialogs** "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List", which the Organize page opens. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one too. OK writes the file and Cancel doesn't.
-* **The menu.** Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list", which add the selected message's sender.
+Two texts name the wrong list. The note in "Edit Adult Content Senders" and the message after "Add to Adult Content Senders list" both speak of the junk list, though the right file is changed.
 
 Before the feature has been turned on, both menu commands say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
 
 #### When it runs
 
-Outlook runs the filter on new mail in these two cases:
+Outlook 98 and 2000 run the filter on new mail in these two cases:
 
 * The feature is on, and Outlook has at least one rule. That rule can be any rule, or one that is turned off. When Exception List was the only rule and was deleted, the filter stopped, though the feature was still on.
 * The feature has never been turned on, but a rule that is turned on has the condition `0x00EB` or `0x00EC`. The code does the same for `0x00E9`. A rule that is turned off, or a client-only rule without these conditions, doesn't start it.
 
-**The feature's switch** is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Once the feature has been turned on, the value `FiddledWithJunkEmail` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` is `1`.
-
-**Disabling it.** With the DWORD value `Disable` set to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\JunkEmail`, the filter never runs, and the Rules Wizard doesn't offer `0x00EB` and `0x00EC`. A rule that has one of them still matches a message that arrives with the property set. The commands on the Actions menu stay.
-
-#### The filter itself
-
-What follows was read from the code. Outlook 98 keeps the filter as a hidden rule that it builds in memory rather than saving. The rule has one "perform *a custom action*" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`.
-
-`OUTLAS.DLL` is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns its built-in keyword lists, one for junk and one for adult content, into MAPI restrictions:
-
-* `SUBJECT` tests `PR_NORMALIZED_SUBJECT` (`0x0E1D001F`), `BODY` tests `PR_BODY` (`0x1000001F`), `HEADER` tests `PR_TRANSPORT_MESSAGE_HEADERS` (`0x007D001F`) and `FROM` tests `PR_SENDER_EMAIL_ADDRESS` (`0x0C1F001F`).
-* `BEGIN_AND` and `BEGIN_OR` tokens group the tests.
-
-The file `filters.txt` on the CD describes the same lists in prose.
-
-#### The filter in Outlook 2000 and 2002
-
-Outlook 2000 and 2002 build the same hidden rule and run it before the user's rules. Each version's filter was run by itself (Outlook 2000: [Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook); Outlook 2002: [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010)). These things are different from Outlook 98:
-
-* The DLL is `OUTLAS9.DLL` in Outlook 2000 and `OUTLAS.DLL` in Outlook 2002.
-* The keyword lists are strings in `OUTLLIBR.DLL`. They have 97 entries where Outlook 98's have 98: `BODY:Dear friend` is gone. Outlook 2002's entries are the same as Outlook 2000's.
-* Outlook 2000 reads `Disable` under `HKEY_CURRENT_USER\Software\Microsoft\Office\9.0\Outlook\JunkEmail`, and Outlook 2002 under `...\Office\10.0\Outlook\JunkEmail`.
-
-The three filters mark these messages differently:
-
-| Message | Outlook 98 | Outlook 2000 | Outlook 2002 |
-|---|---|---|---|
-| Its sender is in Adult Content Senders and it has junk words | `1` | `2` | `2` |
-| It has no sender's address | Not marked for that | `1`, whatever it says | Not marked for that |
-| Its sender's address is empty | Not marked for that | `1`, whatever it says | `1` |
-| Its sender's address starts with eight or nine digits | `1` | Not marked for that | Not marked for that |
-
-The first row differs because Outlook 2000 tests both lists of senders before any words. A sender in Junk Senders whose message has adult words is marked `1` in every version. Each of the 58 entries of Outlook 2002's keyword list that were tried alone, 36 for junk and 22 for adult content, gave its mark.
-
-**When it runs.** Outlook 2000's filter runs in the same cases as Outlook 98's. When Outlook 2002 runs its rules on a message, it filters the message first in these cases:
+Outlook 2002 filters a message before it runs its rules on it, in these two cases:
 
 * The feature is on. This is so even when there are no rules, or none is turned on.
 * The feature is off, but a rule that is turned on has the condition `0x00E9`, `0x00EA` (the older form of `0x00EB`), `0x00EB` or `0x00EC`.
 
 Outlook 2002 runs its rules on new mail only when a rule for received messages is turned on (read from the code). So without such a rule, it doesn't filter new mail.
 
-**What is the same.** The rest is the same in both as in Outlook 98: the marks, the test of Exception List first, matching part of an address in capitals or small letters, what happens to a property that is already set, and the names of the files with the lists of senders.
+#### Its settings
+
+**The feature's switch** is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Outlook 98 also sets the value `FiddledWithJunkEmail` to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` once the feature has been turned on. Outlook 2000 has the value's name in its code but didn't write it.
+
+**Disabling it.** An administrator can disable the filter with the DWORD value `Disable`, set to `1`, under `HKEY_CURRENT_USER\Software\Microsoft\Office\<version>\Outlook\JunkEmail`. The version is `8.0` for Outlook 98, `9.0` for Outlook 2000 and `10.0` for Outlook 2002, and each version ignores the others' keys. Then:
+
+* the filter never runs;
+* the Rules Wizard doesn't offer `0x00EB` and `0x00EC`;
+* a rule that has one of them still matches a message that arrives with the property set.
+
+#### The filter itself
+
+What follows was read from the code. Outlook keeps the filter as a hidden rule that it builds in memory rather than saving, and runs it before the user's rules. In Outlook 98 the rule has one "perform *a custom action*" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`. In Outlook 2000 the location names `outlas9.dll`.
+
+The DLL is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns two lists of words, one for junk and one for adult content, into MAPI restrictions:
+
+* `SUBJECT` tests `PR_NORMALIZED_SUBJECT` (`0x0E1D001F`), `BODY` tests `PR_BODY` (`0x1000001F`), `HEADER` tests `PR_TRANSPORT_MESSAGE_HEADERS` (`0x007D001F`) and `FROM` tests `PR_SENDER_EMAIL_ADDRESS` (`0x0C1F001F`).
+* `BEGIN_AND` and `BEGIN_OR` lines group the tests.
+
+Outlook 98 has 58 lines for junk e-mail and 30 for adult content. Outlook 2000 and 2002 have them as strings in `OUTLLIBR.DLL`, without the line `BODY:Dear friend`. Each entry was tried alone, and each gave its mark. The file `filters.txt` on Outlook 98's CD describes the same lists in prose.
 
 ## 3. Outlook 97's rules file
 
@@ -462,7 +466,7 @@ The file is a G1 stream at version 970812, the same layout as Outlook 98's expor
 * With Manually, both fields are `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 * Both Inbox Assistant fields are `1` until the user answers the question about converting the Inbox Assistant's rules. No makes ConvertInboxAssistantRules `0`, and "Do not prompt me again" makes PromptToConvertInboxAssistantRules `0` ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 
-Every rule has Flags `0` except the ones the junk filter makes ([§2.3](#23-outlook-98s-junk-filter)), and RunError `0` except in exports made after an action has failed ([Running §5](Running.md#5-errors)).
+Every rule has Flags `0` except the ones the junk filter makes ([§2.3](#23-the-junk-filter-in-outlook-98-2000-and-2002)), and RunError `0` except in exports made after an action has failed ([Running §5](Running.md#5-errors)).
 
 ### 4.3 The `#NET FOLDERS#` rule
 
