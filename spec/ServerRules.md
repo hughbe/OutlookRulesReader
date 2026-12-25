@@ -753,7 +753,7 @@ The address from a comment has the entry ID, the display name, the search key an
 
 A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0` and `0x00C8` otherwise, whatever the relation. So "not equal to `1`" becomes `0x00C8`. In an Inbox Assistant's rule Outlook ignores the value, so the test gives `0x00C8` even for `0` ([§7.3](#73-how-outlook-97-converts-conditions-and-actions)).
 
-**What doesn't come back.** Outlook passes over a server rule that is turned off (`ST_ENABLED` clear). A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. Outlook drops it without a message. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
+**What doesn't come back.** Outlook passes over a server rule that is turned off (`ST_ENABLED` clear), unless it holds a copy ([§5.5](#55-the-same-rules-in-each-version)). A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. Outlook drops it without a message. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
 
 **A damaged copy.** When the provider data has the copy of a rule and it is cut short, Outlook 97 shows a message and lists no rules ([Outlook bugs §72](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules)).
 
@@ -774,7 +774,7 @@ A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0`
 * "Delete it", uploaded as a move to Deleted Items with `ST_EXIT_LEVEL`, comes back as "move it to the Deleted Items folder" and "stop processing more rules" (`0x012C`, `0x0142`).
 * A rule with a test of a property it has no element for (`PR_CONVERSATION_TOPIC`, `0x0070001E`) is left out with no message, and the rules after it are read. Outlook 97 does the same.
 * Two of its own rules are left out in this way. One has "with *specific words* in the sender's address" (`0x00E6`) ([Outlook bugs §67](OutlookBugs.md#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address)), and the other has "which is an Out of Office message" (`0x00DC`). Their exceptions do the same.
-* A server rule that is turned off (`ST_ENABLED` clear) is passed over.
+* A server rule that is turned off (`ST_ENABLED` clear) is passed over, unless it holds a copy ([§5.5](#55-the-same-rules-in-each-version)).
 
 These rules stop Outlook 98's read-back, with no message. It keeps the rules before that one and drops it and the rules after it ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)):
 
@@ -808,7 +808,6 @@ What the next upload leaves on the server depends on whether the server's table 
 | `970812`, `980413` | Rebuilt from the restriction and actions | Read from the copy | Read from the copy |
 | `1000000` and later | Rebuilt from the restriction and actions | Read from the copy | The rule is left out, with no message |
 
-* A rule that is read from its copy has the copy's name, whatever `PR_RULE_NAME` says. Bytes after the copy are ignored.
 * Outlook 98 and 2000 leave out a rule whose copy is cut short, and read the rules after it.
 * Outlook 2000 always writes `980413` and a copy in that format, even when it keeps its own rules in Outlook 98's format.
 * In a rule that is rebuilt, `ST_ENABLED` turns the rule on, and `ST_EXIT_LEVEL` adds "stop processing more rules".
@@ -889,6 +888,14 @@ What the next upload leaves on the server depends on whether the server's table 
 ### 5.5 The same rules in each version
 
 Outlook 2002 to Microsoft 365 were run on the same server rules ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
+
+**A rule that holds a copy of itself** is read from the copy in every version from Outlook 97, whether the copy is in the provider data or in the deferred action ([§2.1](#21-provider-data)):
+
+* It has the copy's name, whatever `PR_RULE_NAME` says.
+* It is on when the copy says so, even when the server's rule is off (`ST_ENABLED` clear).
+* Bytes after the copy are ignored.
+
+**The length of the provider data.** For a rule without a copy, Outlook 97 to 2016 need only the version, the first 4 bytes. Outlook 2019 and later leave out a rule with less than the version, the ServerRuleId and the timestamp (`0x10` bytes), with no message.
 
 **A rule that is whole in its deferred action** comes back with every element. The junk-mail condition `0x00EA` comes back as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"), the newer identifier for the same condition.
 
