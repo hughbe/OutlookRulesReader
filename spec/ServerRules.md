@@ -219,12 +219,22 @@ After writing a rule, Outlook sets its ServerRule field, and its ServerRuleId wh
 
 This was seen by running each version with rules one step and more newer than it.
 
-**When the server refuses a rule**, Outlook 97 leaves its ServerRule at `0`. It turns the rule off if the server would have run it by itself, and leaves a rule the server hands back to Outlook on. Then it shows "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
+**When the server refuses a rule**, Outlook 97, 98 and 2000 leave its ServerRule at `0`. They turn the rule off if the server would have run it by itself, and leave a rule that only Outlook can run on. Then they show "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
 
 * **No default store.** The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). In the run, the mailbox and Personal Folders were both in the profile and neither was the default store.
   * Outlook opened on Public Folders, the first store, and OK with "sent directly to me, delete it" failed to upload.
   * Both rules in the rules file were saved turned off, with ServerRulesOutOfDate `0`.
-* **Outlook 98** also deactivates the rules that failed to upload, and shows the same message. A rule with only the hidden action `0x0140`, loaded from a file, can't be uploaded, so this happens to it too ([`0x0140`](Elements/0x0140.md)).
+* **A rule with only the hidden action `0x0140`,** loaded from a file, can't be uploaded, so this happens to it in Outlook 98 too ([`0x0140`](Elements/0x0140.md)).
+
+**Later versions** also turn off the rules that only Outlook can run. What they do depends on whether the server had the rules before:
+
+| Versions | The server refuses the first upload | The server refuses a change to rules it has |
+|---|---|---|
+| Outlook 2002–2016 | Every rule is turned off, with ServerRule `0`, and a message is shown | Every rule is turned off, with ServerRule `0`, and a message is shown. A rule that the user turned off keeps ServerRule `1` |
+| Outlook 2019–2024 and Microsoft 365 | Every rule is turned off, with ServerRule `0`, and a message is shown | Nothing is shown, and the rules keep ServerRule `1` ([Outlook bugs §79](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change)) |
+
+* Outlook 2002 and 2003 say "One or more rules could not be uploaded to Exchange server and have been deactivated. This could be because some of the parameters are not supported or there is insufficient space to store all of your rules."
+* Outlook 2007–2024 and Microsoft 365 say "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules."
 
 **ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 writes the rule into `PR_RULE_PROVIDER_DATA`, writes `PR_RULE_STATE` and the other server-rule properties through MAPI, and then sets this field to `1`. It clears the field again if saving fails or the server rules are reset.
 
@@ -234,8 +244,6 @@ Every later version, up to Outlook 2024, reads and writes the field in the same 
 * it sets `0` when that fails, or when the rule isn't uploaded, for example because its version is newer than Outlook's own;
 * it resets every rule to `0` before the server rules are rebuilt;
 * from Outlook 2000, it sets `1` on a rule it rebuilds from a server rule ([§5](#5-reading-server-rules-back)). Outlook 2000 also enables the rule there when the server rule is enabled, and Outlook 2002 does so for rules it didn't create.
-
-In Outlook 2002 and later, a rule that the server refuses is turned off with ServerRule `0`, whether or not the server would have run it by itself.
 
 Outlook 2003 also reads the field in one other place. When the junk-mail options or the Download Options dialog save their own special rule, Outlook keeps the stored rule unchanged if its ServerRule and Enabled match the new rule's. Otherwise it replaces the rule and marks the rules as changed.
 
@@ -388,6 +396,11 @@ In the run, the rules file held two rules, and ServerRulesOutOfDate was `1`. "Tw
   * The answer itself uploads nothing, so ServerRulesOutOfDate is still `1`. The window, set to update the server automatically, then uploads the rules it has just read back.
   * OK, after that change, uploads them again and saves ServerRulesOutOfDate `0`.
   * Each upload removes Outlook's old rules by their position in the table ([§2](#2-uploading-rules)). Against a server whose rules table drops a removed row at once, the server ended with three `RuleOrganizer` rules: "Two exceptions", "First" and "Two exceptions".
+
+**Outlook 2002 and later.** When Outlook can't open the server's rules, OK saves the change in Outlook's copy and shows no message. The versions differ once the server is back ([Outlook bugs §78](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached)):
+
+* **Outlook 2002–2010** ask nothing at the next opening, and OK uploads nothing. The next change uploads every rule.
+* **Outlook 2013–2024 and Microsoft 365** compare how many rules are on with the server's rules, and ask which rules to keep when the numbers differ.
 
 **Down when OK is clicked.** Outlook saves the rules file, the update can't open the mailbox, and no message is shown. ServerRulesOutOfDate is set to `1`, and ServerRule stays `0` ([§2.4](#24-keeping-the-server-up-to-date)).
 
@@ -1057,7 +1070,7 @@ Outlook 2000 and each later version were run on all of these cases, and Outlook 
 | Outlook 97 | The rules are uploaded at once in place of the server's, and keep their Timestamp. The rules file is written only if the user then changes something in the window. Otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)). |
 | Outlook 98 | The rules are uploaded, with the new session's time in their provider data. After OK, opening the window again asks nothing. |
 | Outlook 2000 | The rules are uploaded. Their provider data and the footer of Outlook's copy then have the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)). The next start asks nothing. |
-| Outlook 2002–2024 and Microsoft 365 | Nothing is uploaded yet. The next save replaces the server's rules, and Outlook then doesn't ask again. |
+| Outlook 2002–2024 and Microsoft 365 | Nothing is uploaded yet. The next save replaces the server's rules, with the time of that upload, and Outlook then doesn't ask again. |
 
 **Server** takes the server's rules. Which of Outlook's own rules stay depends on the version:
 
@@ -1069,16 +1082,25 @@ Outlook 2000 and each later version were run on all of these cases, and Outlook 
 
 So from Outlook 2003, choosing Server loses every rule that exists only in Outlook, unless Outlook 2019 or later has a copy of it in the `ClientRules` message ([§6.4](#64-when-the-check-is-skipped)).
 
-After Server, Outlook 98 and 2000 also upload the rules again:
+After Server, OK uploads the rules again, except in Outlook 2021–2024 and Microsoft 365. The rules read back then have these values ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
 
-* **Outlook 98.** An export made then has ServerRule `0` on the server's rules, and the Timestamp of the copy Outlook started with. Outlook's own copy, written later, has ServerRule `1` and the new session's time.
-* **Outlook 2000.** The export has ServerRule `1`. In the run the server then held the rule twice, which can depend on whether its table drops a removed row at once ([§2](#2-uploading-rules)). The next start asks nothing.
+| Version | An export made before OK | Outlook's own copy after OK |
+|---|---|---|
+| Outlook 97 | ServerRule `0` and no Timestamp | ServerRule `1` and the server's Timestamp |
+| Outlook 98 | ServerRule `0` and the Timestamp of the copy Outlook started with | ServerRule `1` and the server's Timestamp |
+| Outlook 2000 | ServerRule `1` and the Timestamp of the copy Outlook started with | ServerRule `1` and the server's Timestamp |
+| Outlook 2002–2019 | ServerRule `1` and the server's Timestamp | ServerRule `1` and the time of the new upload |
+| Outlook 2021–2024 and Microsoft 365 | ServerRule `1` and the server's Timestamp | ServerRule `1` and the server's Timestamp |
+
+* When the user also changes something in the window, the own copy of Outlook 97 and 98 has the time of the session instead.
+* Outlook 97, 98 and 2000 can leave the rule on the server twice, when its table drops a removed row at once ([§2](#2-uploading-rules)).
+* The next start asks nothing. This was seen in Outlook 2000.
 
 If the server has no rules, its timestamp is invalid. In Outlook 97, OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
 
-**Cancel** keeps the Rules Wizard window from opening in Outlook 97. In Outlook 2002 and later it leaves everything as it was, and the question comes again at the next check.
+**Cancel** keeps the rules window from opening, in every version except Outlook 2000, where it wasn't checked. Everything stays as it was, and the question comes again at the next check.
 
-**When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". In Outlook 97, No shows the first question again. In Outlook 98 this was seen with Client after the rules file was lost ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+**When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". No shows the first question again. Outlook 2000 and later don't ask.
 
 The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server) and [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server).
 
@@ -1265,8 +1287,8 @@ When Outlook 98 finds active Inbox Assistant rules on the server, and the option
 
 What follows was seen by running it ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)), except where it says it was read from the code.
 
-* **The prompt.** Yes is chosen when it opens, and both check boxes are greyed while Yes is chosen. With No, they can be ticked.
-* **Which rules bring it up.** Any active rule of the Inbox Assistant's provider. With the only one turned off, or with only the Out of Office Assistant's rules, Outlook asked nothing and left them on the server.
+* **The prompt.** The last answer is chosen when it opens ([Rules §4.5](Rules.md#45-inbox-assistant-settings)). Both check boxes are greyed while Yes is chosen. With No, they can be ticked.
+* **Which rules bring it up.** Any active rule of the Inbox Assistant's provider. Outlook asks nothing, and leaves the rules on the server, when the only one is turned off, when its provider is written in lower case, or when there are only the Out of Office Assistant's rules.
 * **"I want to use the Inbox Assistant instead"** with No still opens the Rules Wizard window. Once the window is closed, the Tools menu has "Inbox Assistant..." in place of "Rules Wizard...", and it stays so when Outlook is started again.
   * The choice isn't stored in the rules file. It is bit `0x4000` of the DWORD at offset 12 of the binary value `Settings` under `HKEY_LOCAL_MACHINE\Software\Microsoft\Office\8.0\Outlook`: set for the Rules Wizard, clear for the Inbox Assistant.
   * The rules made in the Rules Wizard stay in Outlook's file, and its client-only rules still ran while the Inbox Assistant was chosen. The Inbox Assistant doesn't list them.
@@ -1379,7 +1401,7 @@ Outlook 2002 to 2007 also have code that converts as Outlook starts, deletes the
 
 Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …" (read from the code).
 
-**OK deletes every rule of the Inbox Assistant from the server**, when there was one to convert. That includes the rules that are off and the ones that couldn't be converted.
+**OK deletes every rule of the Inbox Assistant from the server.** That includes the rules that are off and the ones that couldn't be converted. Outlook 2002 to 2007 also delete a rule whose provider is `msft:tdx rules`, in lower case, even when it is the only one.
 
 **Some rules stop the conversion or end Outlook.** Where the table says "Stops", the rules before that one are converted, it and the rules after it aren't, and no message is shown. If OK then deletes them from the server, they are lost ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). "Crashes" means that Outlook ends with an access violation.
 

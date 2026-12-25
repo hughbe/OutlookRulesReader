@@ -22,7 +22,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | A document property with another property's tag, another number than the user typed, or no value | [§8](#8-outlook-97-98-and-2000-cant-test-some-form-fields), [§19](#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag), [§20](#20-outlook-97-98-and-2000-save-a-number-they-refuse), [§21](#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) |
 | A custom action without its export number | [§9](#9-outlook-97-to-2010-lose-a-custom-actions-export-number) |
 | The junk list's name several times | [§39](#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) |
-| On/off states or ServerRule values that don't show what the user chose or what the server has | [§28](#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload), [§38](#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) |
+| On/off states or ServerRule values that don't show what the user chose or what the server has | [§28](#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload), [§38](#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) |
 | Rules laid out for another version than a reader expects | [§23](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses), [§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them), [§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) |
 | Fewer rules or conditions than the user had | [§43](#43-outlook-2002-leaves-rules-out-of-its-outlook-2000-export), [§48](#48-outlook-2002-to-2024-and-microsoft-365-export-a-newer-rule-without-its-conditions-and-actions), [§52](#52-outlook-2000-to-2007-change-some-outlook-express-rules-as-they-import-them), [§66](#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import) |
 | A file that ends early, or is empty | [§25](#25-outlook-97-empties-its-rules-file-on-a-full-disk), [§27](#27-export-rules-and-import-rules-misreport-file-errors) |
@@ -47,10 +47,10 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 
 **The other bugs** are in what Outlook does with the rules:
 
-* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read).
+* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
 * **Running rules on a message:** [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
-* **The Rules Wizard's windows:** [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
+* **The Rules Wizard's windows:** [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
 ## Contents
 
@@ -125,6 +125,9 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [74. Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read)
 * [75. Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails)
 * [76. Outlook 97 can't import its own rules file, and can end](#76-outlook-97-cant-import-its-own-rules-file-and-can-end)
+* [77. Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000)
+* [78. Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached)
+* [79. Outlook 2019 to Microsoft 365 don't say that the server refused a change](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -2404,3 +2407,59 @@ Each exception has the opposite result, so a rule with "except where my name is 
 **Checked.** Outlook 97 was started, saved its rules, and imported the file it had saved. Files with one, two and three rules were refused. So were files with one rule whose name had three or five letters, and files whose only rule was off.
 
 **Evidence.** [Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests).
+
+## 77. Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000
+
+**What goes wrong.** Export Rules writes a question mark for each letter that the computer's code page doesn't have, when the file is for Outlook 98 or Outlook 2000. On Windows with a Western European code page, a rule named "жук" is exported as "???". Outlook shows no message.
+
+**Versions.** Outlook 2002–2024 and Microsoft 365.
+
+**What to do.** Export with the first file type, "Rules Wizard rules (\*.rwz)", or for Outlook 2002. Both keep every letter. The first type writes an older format only for rules that were never upgraded ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
+
+**How it happens.** The formats of Outlook 98 and 2000 hold text in the computer's ANSI code page ([Rules §2.2](Rules.md#22-string)). Windows replaces the letters that this code page doesn't have.
+
+**Checked.** The rule was exported from each version's rules window in every file type. The names were lost in the types for Outlook 98 and 2000 and in no other. On code page 932, Japanese text was kept in every type.
+
+**Evidence.** [Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server).
+
+## 78. Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached
+
+**What goes wrong.** The user changes a rule while Outlook can't open the server's rules, and clicks OK. Outlook saves the change in its own copy and shows no message. When the server is back, it can go on running the old rules.
+
+**Versions.** Outlook 2002–2024 and Microsoft 365. From Outlook 2013 this happens only when the number of rules that are on stays the same.
+
+**What to do.** Make another change once the server can be reached. It uploads every rule.
+
+**How it happens.** Outlook doesn't record that the server is out of date, because these versions don't use ServerRulesOutOfDate ([Rules §4.4](Rules.md#44-server-settings)). At the next opening it compares its rules with the server's:
+
+* **Outlook 2002–2010** find no difference, whatever the change was. A rule that the user turned off goes on running on the server.
+* **Outlook 2013–2024 and Microsoft 365** compare how many rules are on. After one was turned off, they ask which rules to keep. After a change that keeps the number, such as a new order, they ask nothing.
+
+After the user picks Client, Outlook 2019 uploads every rule and still says that rules "cannot be uploaded to Microsoft Exchange and have been deactivated". The rules are on the server, and none was turned off.
+
+**Checked.** The server's rules couldn't be opened as the window opened, at OK, or both. One rule was turned off, and in another run two rules changed places. The window was then opened again with the server back, and OK was clicked.
+
+**Evidence.** [Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server).
+
+## 79. Outlook 2019 to Microsoft 365 don't say that the server refused a change
+
+**What goes wrong.** The user changes a rule and clicks OK, and the Exchange server refuses the change. Outlook shows no message, and the server goes on running the rules as they were.
+
+**Versions.** Outlook 2019–2024 and Microsoft 365. Outlook 2002–2016 show a message and turn every rule off ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
+
+**What to do.** Open the rules window again after a change, and check that the change is still there.
+
+* ServerRule `1` in a file from these versions doesn't show that the server has the rule as it is in the file.
+
+**How it happens.** After the upload, Outlook looks whether each rule is on the server. It finds the old copies there and takes the upload as done.
+
+**By version.** The versions differ at the next opening:
+
+* **Outlook 2019** asks which rules to keep.
+* **Outlook 2021–2024 and Microsoft 365** ask nothing and take the server's rules, so the change is undone. A rule that the user turned off is on again.
+
+When the server refuses the first upload, it has no old copies. Every version then shows the message and turns the rules off.
+
+**Checked.** Three rules were uploaded. One was then turned off while the server refused every change, and the window was opened again.
+
+**Evidence.** [Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server).

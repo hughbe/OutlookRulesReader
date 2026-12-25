@@ -396,7 +396,7 @@ The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each
 | A rule can't be uploaded | "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules." |
 | A rule has no name, in the wizard | "This rule must have a name. Specify a name for this rule." |
 | A rule has no name, in Rename | "The rule must have a name. Type one in the New name of rule box, or click Cancel." |
-| A file is from a later version | "Cannot import rules. The rules were created with a later version." |
+| The server has rules from a later version | "Cannot import rules. The rules were created with a later version." |
 | Outlook can't use its own rules | "Outlook detected existing rules created by an unsupported version. If you want to use rules in this version of Outlook, the existing rules must be deleted. Delete rules now?" |
 
 "Please" is gone from several messages, such as "Enter a whole number between *n* and *m*." and "Enter a valid date."

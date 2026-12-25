@@ -258,6 +258,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.39 The order of the tests, and what Outlook reads for them](#2239-the-order-of-the-tests-and-what-outlook-reads-for-them)
   * [22.40 Outlook's tests and the server's](#2240-outlooks-tests-and-the-servers)
   * [22.41 Failed rules, lost folders and meeting requests](#2241-failed-rules-lost-folders-and-meeting-requests)
+  * [22.42 What the rules say about the server](#2242-what-the-rules-say-about-the-server)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2947,13 +2948,13 @@ The messages each case sent are in its `covers`. In `Conditions_Run_0x00E4` and 
 * The other 93 own copies, every one written when the rules were uploaded, start with the rule, with ServerRule `1` on it and on every rule for received messages. `Server_Update_Manually` has the mailbox as its default store, so the default store doesn't decide it.
 * With `#NET FOLDERS#` taken out, each own copy is its case's export, except in the cases `Outlook98CorpusTests.testSecondRoundExceptions` and `testFailedMove` check.
 
-**The footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)). Every file of the second round has a valid Timestamp: `35065.0`, the machine's clock in the first session, or `35066.0` in the second. That includes the own copies saved with Manually, which uploaded nothing. In `Server_Start_Conflict_Client` and `Server_Start_Conflict_Server` the own copy written in the second session has `35066.0`, and the export made afterwards `35065.0`, the Timestamp of the own copy Outlook read at start-up. In every other case the export has the own copy's Timestamp.
+**The footer Timestamp** ([Rules §6](Rules.md#6-rulesfooter)). Every file of the second round has a valid Timestamp: `35065.0`, the machine's clock in the first session, or `35066.0` in the second. That includes the own copies saved with Manually, which uploaded nothing. In `Server_Start_Conflict_Client` and `Server_Start_Conflict_Server` the own copy written in the second session has `35066.0`. For Client this is the session's time, and for Server it is the time that the server's rule already had ([§22.42](#2242-what-the-rules-say-about-the-server)). The export has `35065.0` in both, the Timestamp of the own copy Outlook read at start-up. In every other case the export has the own copy's Timestamp.
 
 **Starting again** ([Server rules §5](ServerRules.md#5-reading-server-rules-back), [§6](ServerRules.md#6-client-and-server-rules-conflict)). These cases started Outlook 98 again with an earlier case's own copy as its rules file.
 
 * `Server_Start_ReadBack`: started after `Actions_Run_0x012C_Server`, with its rule still on the server. The Rules Wizard window opened with no conflict dialog, nothing was uploaded again (the server's rows kept the first session's provider-data timestamp), and the server moved the new Budget mail to Projects.
 * `Server_Start_Conflict_Client`: the same own copy, and a server with no rules. Opening the Rules Wizard window showed dialog 234; Client kept the local rule and uploaded it, with the second session's timestamp in its provider data.
-* `Server_Start_Conflict_Server`: the same own copy, and the server of `Actions_Run_0x0139_Server`, holding "move a copy to Projects". Dialog 234; Server replaced the local rule with the server's, "Element 0x0139", which the export has with ServerRule `0` and the own copy with ServerRule `1`. Outlook uploaded it again, with the second session's timestamp in its provider data.
+* `Server_Start_Conflict_Server`: the same own copy, and the server of `Actions_Run_0x0139_Server`, holding "move a copy to Projects". Dialog 234; Server replaced the local rule with the server's, "Element 0x0139", which the export has with ServerRule `0` and the own copy with ServerRule `1`. Outlook uploaded it again, with the timestamp that it had on the server.
 * `Server_Deferred_WhileClosed`: started after `Actions_Run_0x0133_Server` (client-only), with Budget mail delivered while Outlook wasn't running. After the start, the message in the Inbox had the category Business, and the Deferred Action Folder was empty, so Outlook 98 ran the waiting deferred action message and deleted it.
 * `Server_Deferred_MoveWhileClosed`: the same after `Actions_Run_0x0139_Server`. The server copied the mail to Projects by itself, and there was no deferred action message.
 
@@ -3298,7 +3299,7 @@ The messages are also the same.
 
 * `Server_Start_ReadBack`: with the rules it had uploaded still on the server, Outlook asked nothing and changed no timestamp.
 * `Server_Start_Conflict_Client`: with none of its rules on the server, dialog 234 opened with the Rules Wizard window. Client uploaded the local rule. The provider data and the own copy's footer have the Timestamp `-109205.0`.
-* `Server_Start_Conflict_Server`: with another rule on the server, the same dialog. Server replaced the local rule, and the server's table then had "Copy to Projects" twice. The export has ServerRule `1`, and the own copy's Timestamp is the second session's.
+* `Server_Start_Conflict_Server`: with another rule on the server, the same dialog. Server replaced the local rule, and the server's table then had "Copy to Projects" twice. The export has ServerRule `1`, and the own copy's Timestamp is the server's, which another session had written ([§22.42](#2242-what-the-rules-say-about-the-server)).
 * `Server_Start_After_Client` and `Server_Start_After_Server`: the next start asked nothing.
 * A message that arrived while Outlook was closed, for an uploaded rule with "assign it to the category", got its category at the next start.
 * `Versions_Own_Stamp980412` and `Versions_Own_Stamp980414`: Outlook's own file with these stamps was read with no question, and the export and the own copy keep the stamp ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
@@ -11308,6 +11309,23 @@ These were run in every version. The windows of Outlook 97, 98 and 2000 were tho
 * **Rules that the server has, in Outlook 97, 98 and 2000.** Rules with ServerRule `0` and `1` were run as for a deferred action message and as for new and sent mail, in Personal Folders and in a store that Outlook takes for an Exchange mailbox.
   * For a deferred action message, Outlook 97 ran every rule. Outlook 98 and 2000 ran only those with ServerRule `1` and a part for the client.
   * For other mail in the mailbox, Outlook 97 left out the rules with ServerRule `1` that the server can do by itself. Outlook 98 and 2000 left out every rule with ServerRule `1`.
+
+### 22.42 What the rules say about the server
+
+These were run in every version, with a model of the Exchange server. Outlook 97, 98 and 2000 were started. In the later versions the rules window was opened by itself.
+
+* **Before and after an upload.** The file held a rule for the server, a rule with "notify me using" and a rule for sent messages. The rules were exported before the first OK and again after the window had been opened a second time, and Outlook's own copy was read in between.
+* **Manual updates.** In Outlook 97, 98 and 2000 the file had ServerUpdateMode `1`, or Manually was chosen in Options. Update Now, Automatically, and Manually followed by Update Now were each clicked before OK.
+* **The conflict question in one session.** The Timestamp in the server's rules was changed to `35060.5` after the upload, and the window was opened again. Server was picked, with nothing else changed and with a new order of the rules.
+* **The conflict question after a restart.** Outlook 97, 98 and 2000 were started again a day after their upload. The server had other rules with the time `35060.5`.
+  * After Server, the own copy and the server's rules had `35060.5` in all three.
+  * After Client, they had the first upload's time in Outlook 97, `35066.0` (the clock of the second session) in Outlook 98 and `-109205.0` in Outlook 2000.
+* **Refused uploads.** The server's rules table returned an error for every change, at the first upload and at a later one. For Outlook 97, 98 and 2000 the server had no room for the rules.
+* **The server out of reach.** Opening the rules table failed as the window opened, at OK, or both. A rule was turned off, and in another run the order was changed. The window was then opened again with the server back.
+* **The Inbox Assistant's rules.** The server had one rule, with the provider `MSFT:TDX Rules`, `msft:tdx rules` or `MSFT:TDX OOF Rules`, on or off. In Outlook 97 and 98 the prompt was answered with No, with No and "Do not prompt me again", and closed with Esc. OK was then clicked with and without a change, and the window was opened again.
+* **The code page.** Each version's own functions loaded and saved a rule named 予算会議 on code page 932, and one with Latin text on 932 and 1252.
+* **Letters outside the code page.** On code page 1252, a rule named "жук" was exported from the rules window of Outlook 2002 and later in each file type.
+* **The file types.** The file dialogs of Export Rules and Import Rules were opened in Outlook 97, 98 and 2000. In the later versions the texts that Outlook passes to Office were loaded with Outlook's own function: Outlook 2002 `0x345F58BA`, 2003 `0x3004BD84`, 2007 `0x30009AC4`, 2010 `0x3000D56C`, 2013 `0x416328`, and 2016 `0x140023B2C`.
 
 ## Appendix. Open questions
 

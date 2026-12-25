@@ -316,12 +316,13 @@ Writers MUST use the shortest encoding:
 
 **The code page.** A String8 is in the ANSI code page of the computer that wrote it. Nothing in the file names that code page, so a reader has to know it from elsewhere.
 
-English Outlook 97 on Japanese Windows NT 4.0 (code page 932) writes Japanese text as its 932 bytes ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)):
+On Windows with a Japanese code page (932), every version writes Japanese text in the ANSI generations as its 932 bytes ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
 
 * The length counts bytes, not characters. 予算会議 (four characters) is written as `08 97 5C 8E 5A 89 EF 8B 63`.
 * The trail byte `5C` of 予, which has the value of a backslash, is written unchanged.
 * Lengths and offsets that depend on a string's size, such as those in an address block ([AddressParameter](Parameters/AddressParameter.md)), change with it.
-* A rule with only Latin text was written byte for byte the same on code pages 932 and 1252.
+* A rule with only Latin text is written byte for byte the same on code pages 932 and 1252.
+* When Outlook 2002 or later exports to an ANSI format, it writes a question mark for each letter that the code page doesn't have ([Outlook bugs §77](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000)).
 
 ### 2.3 Counted entry ID
 
@@ -549,7 +550,7 @@ The other file types always write their own stamps ([§9.4](#94-exporting-to-old
 * `0` for both server settings, and the value that Outlook loaded for ClearCategoriesRuleCreated;
 * a whole footer, which the writer always adds.
 
-**Importing it.** Outlook 2002 and later import the rules and don't read the footer. Outlook 2007 and later can't import a rule with document properties, because they expect MatchIfMissing ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)). Outlook 97 and 98 find no rules in the file ([§3.2](#32-identifying-the-format)).
+**Importing it.** Outlook 2000 and later import the rules, with or without the footer. Outlook 2002 and later don't read the footer. Outlook 2007 and later can't import a rule with document properties, because they expect MatchIfMissing ([Outlook bugs §45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)). Outlook 97 and 98 find no rules in the file ([§3.2](#32-identifying-the-format)).
 
 **Checked.** The function that saves an export was run in Outlook 2002–2024 and Microsoft 365. Each wrote the same bytes for rules with words, a form, a folder and a document property ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
 
@@ -603,12 +604,25 @@ Every sample with `1` was written by Outlook 2007 (stamp 1200000), by Outlook 20
 * **ServerUpdateMode** records the "Update server" option of the Rules Wizard's Options dialog in Outlook 97–2000 ("Update Exchange server" in Outlook 98 and 2000). With `0`, Outlook 97's Rules Wizard window never updates the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
 * **Outlook 2002–2024 and Microsoft 365** discard both fields when loading and write `0` for both. No "Update server" option was found in the resources of Outlook 2003–2024.
 
+**What Outlook 97, 98 and 2000 save.** ServerUpdateMode is `1` for Manually and `2` for Automatically. The table shows ServerRulesOutOfDate and then ServerUpdateMode in Outlook's own copy, for a file that had ServerRulesOutOfDate `1` before ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
+
+| What the user does before OK | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| Changes a rule, with automatic updates | `0`, `2` | `0`, `2` |
+| Changes a rule, with manual updates | `1`, `1` | `0`, `1`, although the server doesn't have the change |
+| Clicks Update Now, with manual updates | `1`, `1` | `0`, `1` |
+| Chooses Manually and clicks Update Now | `1`, `1` | `0`, `2`, the setting from before |
+| Goes back to Automatically | `0`, `2` | `0`, `2` |
+
+After Update Now, an export from Outlook 98 or 2000 has `1` and `1`.
+
 ### 4.5 Inbox Assistant settings
 
 Before Outlook, Exchange users kept server rules with the Exchange client's *Inbox Assistant*. Outlook offers to convert them into its own rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Both fields are `1` in every sample. Outlook 97 and 98 also wrote `0` when they were run.
 
 * **PromptToConvertInboxAssistantRules** is the option "Prompt to convert Inbox Assistant rules" of Outlook 97 and 98. With `0`, Outlook 97 never converts them. Outlook 2000's Options dialog has no such option.
-* **ConvertInboxAssistantRules** is the last answer to the prompt. Outlook 97 starts the prompt on that answer.
+* **ConvertInboxAssistantRules** is the last answer to the prompt. Outlook 97 and 98 start the prompt on that answer.
+* Outlook 97 and 98 save an answer of No only when OK also saves a change to the rules. Until Outlook is closed, they go by the answer even when it wasn't saved. Closing the prompt with Esc changes neither field.
 * **Outlook 2002–2016** only keep both fields: they load, save and copy them unchanged. No such option was found in the resources of Outlook 2003–2024.
 * **Outlook 2019–2024 and Microsoft 365** keep each field as `0` or `1`: they load any non-zero value as `1` and write back `0` or `1`. So a value other than `0` or `1` doesn't survive a save.
 
@@ -699,12 +713,13 @@ When the Rules Wizard window is closed with OK, Outlook 98 turns an Enabled of `
 
 **ServerRule.** Outlook sets it to `1` once it has written the rule to the Exchange server's rules table, and back to `0` when that fails or the server rules are rebuilt ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
-Outlook 98 was run to see when the value changes:
+Every version was run to see when the value changes ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
 
-* **With automatic updates**, it set `1` at the Rules Wizard window's OK on every rule for received messages, including client-only rules and its turned-off `#NET FOLDERS#` rule. Its rules for sent messages kept `0` ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
-* **Export Rules** writes the value the rule has: `0` before the first upload and `1` after it ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
-* **With "Update Exchange server" set to Manually**, it uploaded no rule at OK, and every rule in its own copy and its exports had `0`. Update Now, or going back to Automatically, uploaded the rules and set `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
-* **After Server in the conflict dialog**, the rule read back from the server had `0` in the export made afterwards and `1` in its own copy, which Outlook wrote with a later Timestamp ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+* **After an upload**, every rule for received messages has `1`, including the rules that only Outlook can run and Outlook 98's turned-off `#NET FOLDERS#` rule ([Storage §4](Storage.md#4-outlook-98s-rules-file)). Rules for sent messages keep `0`.
+* **Export Rules** writes the value the rule has at that moment, which is `0` before the first upload and `1` after it. Outlook 97, 2007 and 2010 can upload the rules as the window opens, so their exports can have `1` before the user has clicked OK.
+* **With "Update Exchange server" set to Manually** in Outlook 97, 98 and 2000, OK uploads nothing, and every rule has `0`. Update Now, or going back to Automatically, uploads the rules and sets `1` ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
+* **After Server in the conflict question**, the rules read back have `1` once OK has saved them. In an export made before that, Outlook 97 and 98 write `0` ([Server rules §6.3](ServerRules.md#63-what-each-answer-does)).
+* **After a refused upload**, the rules that Outlook turns off have `0` ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
 
 **Flags** ([§5.2](#52-rule-flags)).
 
@@ -897,9 +912,10 @@ Observed values:
 
 * Status is null in 233 of the 304 samples that have a footer: those rules were never synchronized with an Exchange server.
 * A valid timestamp of `-109205.0` is 1601-01-01 00:00, the `FILETIME` epoch. It is a zero `FILETIME` converted to an OLE date, and means "never saved".
-* When Outlook 98 was run, its exports made before the first upload had `-109205.0`, and its own copy, written at the upload, had the time of the upload. An export made after an upload had the own copy's Timestamp ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
-* Outlook 98's own copies saved with "Update Exchange server" set to Manually, which uploaded none of the user's rules, also had a valid Timestamp, the time of that session.
-* After the client and server conflict at start-up, Outlook 98's export kept the Timestamp of the own copy Outlook had started with, and the own copy written afterwards had the second session's time ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
+* Outlook's own copy has the time of the last upload. This was seen in every version ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)).
+* An export made before the first upload has the Timestamp that Outlook loaded, such as `-109205.0`. An export made after an upload has the own copy's. Outlook 97's exports have no footer.
+* With "Update Exchange server" set to Manually, Outlook 97, 98 and 2000 give their own copy the time of the session that saved it, though nothing was uploaded.
+* After a conflict between Outlook's rules and the server's, the Timestamp depends on the answer and the version ([Server rules §6.3](ServerRules.md#63-what-each-answer-does)).
 * Twelve samples hold `-649728.2264`, about the year 120 AD. **[Inferred]** This is garbage: an uninitialised value or a conversion bug.
 
 ---
@@ -1325,11 +1341,13 @@ Two cases aren't what you would expect from the table:
 
 | File type | Offered by | Stamp |
 |---|---|---|
-| "Rules Wizard rules (\*.rwz)" | Outlook 2002–2024 and Microsoft 365 | The stamp at WriterVersion's index ([§9.1](#91-version-words)) |
+| "Rules Wizard rules (\*.rwz)" | Every version | None in Outlook 97, 970812 in Outlook 98 and 980413 in Outlook 2000. From Outlook 2002, the stamp at WriterVersion's index ([§9.1](#91-version-words)) |
 | "Outlook 2002 Compatible Rules Wizard rules" | Outlook 2003–2024 and Microsoft 365 | 1000000 |
 | "Outlook 2000 Compatible Rules Wizard rules" | Outlook 2002–2024 and Microsoft 365 | 980413 |
-| "Outlook 98 Compatible Rules Wizard rules" | Outlook 2002–2024 and Microsoft 365 | 970812 |
+| "Outlook 98 Compatible Rules Wizard rules" | Outlook 2000–2024 and Microsoft 365 | 970812 |
 
+* Import Rules offers the same types.
+* From Outlook 98, both dialogs also have "All Files". They are titled "Save Exported Rules as" and "Import Rules from". Outlook 97's are titled "Save As" and "Open".
 * The first type gives stamp 0, the G0s layout, for a WriterVersion whose stamp the version doesn't know ([§3.5](#35-version-0-streams-g0s)).
 * From Outlook 2007, the first type writes no newer stamp than the version's own. This matters for rules last saved by a newer Outlook:
   * Outlook 2007 exports rules with a WriterVersion of `0x140000` at 1200000;
@@ -1365,6 +1383,8 @@ Yes makes the save version 980413 for good. It stays there when the rule is dele
 | 980413 | "The Rules Wizard is trying to import a rule that was created by Outlook 2000. If you import this rule, you cannot use your rules with Outlook 98 and earlier versions. … Do you want to import this rule?" |
 | 980412 or 980414 | "The Rules Wizard is trying to import a rule that will update your rules. If you import this rule, you may not be able use your rules with previous versions of Outlook. … Do you want to import this rule?" |
 | 1000000 | Refuses it: "Could not import rules.  The rules were created with a later version." |
+
+Outlook 2002 and later import a file stamped 980412 or 980414 without a question.
 
 After Yes, the save version becomes the file's stamp only when the user presses OK in the Rules Wizard window.
 
