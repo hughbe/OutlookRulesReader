@@ -243,6 +243,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.24 Uploading rules in every version](#2224-uploading-rules-in-every-version)
   * [22.25 Converting the Inbox Assistant's rules in Outlook 2000 to 2007](#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)
   * [22.26 The messages the server leaves for Outlook](#2226-the-messages-the-server-leaves-for-outlook)
+  * [22.27 Identifiers that no version defines](#2227-identifiers-that-no-version-defines)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1597,7 +1598,7 @@ Otherwise Outlook warns that the rule "is a client-only rule, and will process o
 
 The switch that builds a condition's server form (table `0x1006E098`) also covers elements that no rules file can hold ([Server rules §3](ServerRules.md#3-server-forms-of-elements)) **[O97]**:
 
-* `0x00D4` goes to `0x10043417`, then `0x10042AE8`, and `0x00D5` to `0x1004342C`, then `0x10042BA4`. Their exceptions `0x0200` and `0x0201` go to `0x10043C03` and `0x10043C4A`.
+* `0x00D4` goes to `0x10043417`, then `0x10042AE8`, and `0x00D5` to `0x1004342C`, then `0x10042BA4`. Their exceptions `0x0200` and `0x0201` go to `0x10043C03` and `0x10043C4A`, which add no `RES_NOT` ([§22.27](#2227-identifiers-that-no-version-defines)).
 * `0x00D6` and `0x00D8` share the case of "from" (`0x00CB`), and `0x00D9` that of "words in the body" (`0x00CE`).
 
 ### 3.4 The rule evaluator
@@ -10955,6 +10956,34 @@ The functions for a row, and those that list an error:
 * In Outlook 2003 to Microsoft 365 the row's function passes an error to Outlook's main thread. The tests call the listing directly.
 * The row's function compares the class with the deferred action class first, and only then looks at `PR_DAM_BACK_PATCHED`. So the property makes no difference for an error message.
 * The time limit for old messages is compared with `PR_CREATION_TIME`, and the limit itself counts as old.
+
+### 22.27 Identifiers that no version defines
+
+No file with one of these identifiers loads ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). To see what Outlook does with one, a rule was loaded with an ordinary element, and the element's definition was then given the other identifier in memory. An element points to its definition, which holds the identifier after its class pointer. In Outlook 97, the identifier was changed at the evaluator's switch (`0x100122CF`) instead for the tests on messages.
+
+| Test file | What it covers | Versions |
+|---|---|---|
+| `test_identifiers_without_a_definition` | Loading each identifier; which messages the conditions match; which classes are meetings; exceptions; actions | 98 to Microsoft 365 |
+| `test_ruleswiz` | Which messages the conditions match (`test_the_evaluator_s_other_tests_outside_the_table`, `test_the_evaluator_s_address_tests_outside_the_table`) | 97 |
+| `test_server_rule_details_early` | The server forms of all of them except `0x013D` | 97, 98 and 2000 |
+| `test_server_rule_details` | The server forms | 2002 to Microsoft 365 |
+
+**On messages.** Each rule was run on messages that match the element it was loaded with.
+
+| Identifier | Versions | Result |
+|---|---|---|
+| `0x00D4`, `0x00D5` | 97 to 2003 | Match a meeting that is sent to the user, or that isn't |
+| `0x00D4`, `0x00D5` | 2007 to Microsoft 365 | Match nothing |
+| `0x00DA`, `0x00DB` | All | Match a Cc recipient, and a To or Cc recipient |
+| `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DD` | All | Match nothing |
+| `0x0202`, `0x0204`, `0x0205` | 2000 to Microsoft 365 | The rule runs on no message, whether or not the original exception matches it |
+| `0x0134`, `0x0135`, `0x013D` | 2000 to Microsoft 365 | Nothing happens, no error is shown, and the rule's other actions run |
+
+**On the server.** [Server rules §3](ServerRules.md#3-server-forms-of-elements) has the forms. An identifier without one had these results:
+
+* Outlook 97, 98 and 2000 left the rule out of the upload. Outlook 97 and 98 showed the message about space on the server, and Outlook 2000's upload function returned `E_FAIL` (`0x80004005`).
+* Outlook 2002 uploaded a condition as a restriction of type `0xFFFFFFFF`, and Outlook 2003 and later as a `RES_COMMENT` with no properties and no restriction. Each of these versions uploaded an exception as `RES_NOT` around an empty `RES_AND`.
+* The test server took these rows as they were. What Exchange does with them isn't known.
 
 ## Appendix. Open questions
 

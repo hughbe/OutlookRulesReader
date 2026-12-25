@@ -182,6 +182,8 @@ This was seen by calling the functions that run their rules on test messages, wi
 
 Each condition is a test on the message being processed. An exception is the same test with the result inverted. Each condition's page gives its test in each version ([Elements](Elements/README.md)). This section compares the versions.
 
+**Identifiers that no version defines** can't be in a rule that Outlook has loaded ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Given to a loaded rule in memory, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` match no message in any version ([Decompilation §22.27](Decompilation.md#2227-identifiers-that-no-version-defines)).
+
 **Outlook 97** has a test for every element in its table. It also has one for each of the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables), although it refuses to load a file that has one of those four.
 
 * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.
@@ -200,7 +202,7 @@ Each condition is a test on the message being processed. An exception is the sam
 * Those conditions then ask the address book (`IAddrBook::PrepareRecips`) to fill in each row's `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE`. If the address book can't, they use the table as it is. No other condition or action uses the address book while rules run.
 * Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-**Outlook 98** has the same design. Five identifiers that no version defines, `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`, have no test.
+**Outlook 98** has the same design.
 
 * Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * The date span (`0x00E1`, "received *in a specific date span*") matches a few seconds more on the client than on the server at each end ([`0x00E1`](Elements/0x00E1.md#running)).
@@ -215,7 +217,7 @@ Each condition is a test on the message being processed. An exception is the sam
 
 **Outlook 2002** fetches the message body only if a rule needs it. The conditions that need it are `0x00CE` ("with *specific words* in the body"), `0x00CF` ("with *specific words* in the subject or body"), the exceptions of those two, and the junk-mail conditions (`0x00E9`–`0x00EC`).
 
-* `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD` count as no match, and `0x00E9` matches every message.
+* `0x00E9` matches every message.
 * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use only the recipient table. They don't use `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or `PR_MESSAGE_RECIP_ME`.
 * Three conditions give a different result on the client than on the server:
   * the size bounds (`0x00E0`) are inclusive on the client only;

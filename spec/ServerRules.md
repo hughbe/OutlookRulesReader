@@ -479,16 +479,26 @@ Other actions on the server:
 * "Stop processing more rules" sets `ST_EXIT_LEVEL`, and a rule with no other server action is still handed back to Outlook.
 * `0x013C` ("Cc the message to *people or public group*") and the hidden `0x0140` become an action whose type is `0` and that has no data. MS-OXORULE defines no such action.
 
-**Identifiers outside the definition tables.** When it builds server rules and runs rules, Outlook also recognises identifiers that no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). None of them has a text.
+**Identifiers outside the definition tables.** No version loads a file with one of these, and none of them has a text ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Outlook still has server forms for some of them. Each was tried in every version by giving it to an element of a rule that was already loaded ([Decompilation §22.27](Decompilation.md#2227-identifiers-that-no-version-defines)).
 
-* The conditions `0x00D1`, `0x00D6`, `0x00D8`, `0x00D9` and `0x00DD`:
-  * Every version sends `0x00D6` and `0x00D8` to the server as "from" (`0x00CB`).
-  * Outlook 97, 98, 2002–2024 and Microsoft 365 send `0x00D9` as "with *specific words* in the body" (`0x00CE`). Outlook 2000 treats it separately.
-  * Outlook 98, 2002 and 2003 have no client test for any of the five ([Running §3](Running.md#3-condition-tests)).
-  * Rebuilding a rule from a server rule can ask for `0x00DD` ([§5](#5-reading-server-rules-back)), which then fails.
-* The exceptions `0x0202`, `0x0204` and `0x0205` (when Outlook 2003 builds server rules).
-* The actions `0x0134`, which Outlook 98–2024 build on the server as a move, and `0x0135`, treated as forward. Outlook does nothing for either when it runs a rule itself.
-* The action `0x013D`, which Outlook 98 makes when it converts an Inbox Assistant rule whose action it can't express ([§7.5](#75-how-outlook-98-converts-conditions-and-actions)). Outlook does nothing for it when it runs a rule.
+| Identifier | What Outlook sends | Versions |
+|---|---|---|
+| [`0x00D4`](Elements/0x00D4.md#on-the-exchange-server), [`0x00D5`](Elements/0x00D5.md#on-the-exchange-server) | A meeting request that is sent to the user, or that isn't | 97–2003 |
+| `0x0200`, `0x0201` | Their exceptions. Outlook 97 leaves out the `RES_NOT`, so it sends the conditions instead | 97–2003 |
+| `0x00D6`, `0x00D8` | "from" (`0x00CB`) | All |
+| `0x0202`, `0x0204` | "except if from" (`0x01F7`) | All |
+| `0x00D9` | "with *specific words* in the body" (`0x00CE`) | All |
+| `0x0205` | "except with *specific words* in the body" (`0x01FA`) | All |
+| [`0x00DA`](Elements/0x00DA.md#on-the-exchange-server), [`0x00DB`](Elements/0x00DB.md#on-the-exchange-server) | "sent to" (`0x00CC`) | 97 |
+| `0x0206` | "except where my name is in the Cc box" (`0x020E`) | 97 |
+| `0x0207` | "except if sent to" (`0x01F8`) | 97 |
+| `0x00DD` | No test. The rule becomes one that needs the client | All |
+| `0x0134` | A move | All |
+| `0x0135` | A forward | All |
+
+* **Without a form.** Outlook 97, 98 and 2000 don't upload a rule that has one of the others, such as `0x00D1` or `0x0209`. They say "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated." Outlook 2002 and later still send the rule, with an empty test in that place.
+* **Reading back.** Rebuilding a rule from a server rule can ask for `0x00DD` ([§5](#5-reading-server-rules-back)), which then fails.
+* The action `0x013D`, which Outlook 98 makes when it converts an Inbox Assistant rule whose action it can't express ([§7.5](#75-how-outlook-98-converts-conditions-and-actions)). Outlook 2002 and later send it as an action whose type is `0`. Outlook does nothing for it when it runs a rule ([Running §4](Running.md#4-actions)).
 
 ## 4. Client-only parts and deferred actions
 
