@@ -1231,7 +1231,7 @@ Compared with Outlook 97 ([§5](#5-making-a-rule-in-outlook-97)), the lists for 
 * People: the address book. For a name from the Outlook Address Book, the wizard kept the display name "Alice Example (E-mail)".
 * Folders: Outlook 98's own folder chooser. A folder under the mailbox's top folder was chosen.
 * Forms (`0x00E4`, `0x0210`): Outlook 98's own Choose Form dialog. For a form from the Standard Forms Library, the wizard kept its display name and message class ([FormTypeParameter](Parameters/FormTypeParameter.md)).
-* Reply templates (`0x012F`) and sounds (`0x0136`): Office's own file dialog rather than Windows' Open dialog. As in Outlook 97, choosing a template stores its folder, with no final backslash, as the footer's TemplateDirectory ([Rules §6](Rules.md#6-rulesfooter)).
+* Reply templates (`0x012F`) and sounds (`0x0136`): Office's own file dialog rather than Windows' Open dialog. As in Outlook 97, choosing a template stores its folder, with no final backslash, as the footer's TemplateDirectory, and the next dialog starts there ([Rules §6](Rules.md#6-rulesfooter)).
 * Custom actions (`0x013F`): Microsoft's AdContac action was chosen.
 * Words, flags, importance, sensitivity, categories, sizes, dates, minutes and notification messages: the value is typed or chosen in the element's dialog.
 * The junk-mail conditions (`0x00EB`, `0x00EC`) keep their list names, "Junk Senders" and "Adult Content Senders", which the wizard stores without the user choosing anything ([SendersListParameter](Parameters/SendersListParameter.md)).
@@ -1569,7 +1569,7 @@ These elements of Outlook 2000's weren't offered:
 
 * **Words.** The dialog for words in the subject, the body, or either (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words. The dialogs for words in addresses (`0x00E5`, `0x00E6`) and in the message header (`0x00E8`) take one.
 * **Forms** (`0x00E4`, `0x0210`). The value is chosen in MAPI's Choose Forms dialog, which can take several forms.
-* **Reply templates** (`0x012F`). A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog.
+* **Reply templates** (`0x012F`). A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog. It doesn't start in the last template's folder ([TemplateParameter](Parameters/TemplateParameter.md#in-the-rules-wizard)).
 * **Applications** (`0x0149`, "start *application*"), which Outlook 98 doesn't have. The program is chosen in Office's file dialog, which gives its path.
 * **People** for "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) come from the address book, as for "forward it to".
 * **The message for "have server reply using *a specific message*"** (`0x0146`). Clicking the underlined words opens a message window. Closing it asks "Do you want to save changes?", and Yes keeps the message as the reply ([`0x0146`](Elements/0x0146.md), [Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).

@@ -890,7 +890,7 @@ The footer is absent in G0. After the footer the stream MUST end: no sample has 
 
 **When Outlook reads the footer.** Every stream with a version stamp has all three fields. Outlook 97–2024 and Microsoft 365 read each one only if the stream's version is new enough: TemplateDirectory from 960723, Timestamp from 960820, and Unknown from 960925 ([§3.4](#34-version-dependent-fields)). This matters only for G0s streams (version 0). Outlook 2003 reads them without the footer, though it writes one ([§3.5](#35-version-0-streams-g0s)).
 
-**TemplateDirectory.** Outlook 97 stores the chosen template's folder with no final backslash, and starts the next dialog there. While the field is empty, the dialog starts in `..\templates\outlook` ([Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97)).
+**TemplateDirectory.** Every version stores the folder of the template that the user chose for "reply using *a specific template*", with no final backslash. Only Outlook 97 and 98 start the next dialog there ([TemplateParameter](Parameters/TemplateParameter.md#in-the-rules-wizard)).
 
 **TemplateDirectory length.** Outlook 97 reads at most 259 bytes into a 260-byte buffer, so writers MUST keep it under 260 characters.
 

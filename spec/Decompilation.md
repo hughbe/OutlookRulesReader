@@ -259,6 +259,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.40 Outlook's tests and the server's](#2240-outlooks-tests-and-the-servers)
   * [22.41 Failed rules, lost folders and meeting requests](#2241-failed-rules-lost-folders-and-meeting-requests)
   * [22.42 What the rules say about the server](#2242-what-the-rules-say-about-the-server)
+  * [22.43 The dialog for a reply template](#2243-the-dialog-for-a-reply-template)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11326,6 +11327,18 @@ These were run in every version, with a model of the Exchange server. Outlook 97
 * **The code page.** Each version's own functions loaded and saved a rule named 予算会議 on code page 932, and one with Latin text on 932 and 1252.
 * **Letters outside the code page.** On code page 1252, a rule named "жук" was exported from the rules window of Outlook 2002 and later in each file type.
 * **The file types.** The file dialogs of Export Rules and Import Rules were opened in Outlook 97, 98 and 2000. In the later versions the texts that Outlook passes to Office were loaded with Outlook's own function: Outlook 2002 `0x345F58BA`, 2003 `0x3004BD84`, 2007 `0x30009AC4`, 2010 `0x3000D56C`, 2013 `0x416328`, and 2016 `0x140023B2C`.
+
+### 22.43 The dialog for a reply template
+
+The underlined value of `0x012F` was clicked in every version. Outlook 97, 98 and 2000 were started. In the later versions the element's own method was called for a rule from a file, and it opened Outlook's own dialog. Office's library had to be started first in Outlook 2002 and 2003.
+
+* **Where it starts.** The rules' TemplateDirectory was a folder with files, empty, or a folder that didn't exist. Each folder that could be meant had another number of `.oft` files. Outlook 97's dialog was asked for its folder, and Outlook 98's showed how many files it had found.
+* **Outlook's own dialog.** "User Templates in File System" was picked in Look In, with TemplateDirectory `C:\STORED`. The only search for files was `C:\WINDOWS\Application Data\Microsoft\Templates\*.oft`.
+* **A typed path.** `C:\MINE\Reply.oft` was typed and opened when the file existed, when only its folder existed, and when neither did.
+* **Cancel** was clicked with and without a template in the rule.
+* **An empty path** was put in a file. The rule's description then had the words of an unset value, and Outlook 2003 and later said at OK that the rule wasn't complete.
+
+Outlook 2002 starts Office's library in the function at `0x345F481F`. The functions of `MSO.DLL` that it calls include `MsoInitGimme`, ordinal 2609 and `MsoFCreateStdComponentManager`, in this order. For Outlook 2003, MAPI's `HrEnsureMsoInited` was called.
 
 ## Appendix. Open questions
 
