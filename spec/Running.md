@@ -366,7 +366,7 @@ All of this was run in each version ([Decompilation §22.16](Decompilation.md#22
 
 ## 5. Errors
 
-When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running. In Outlook 98 and 2000, a later action of the same rule that succeeds turns the rule on again.
+When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running. In Outlook 97, 98 and 2000, a later action of the same rule that succeeds turns the rule on again and clears RunError. From Outlook 2002 it clears only RunError. The rules below the failed one still run ([Decompilation §22.37](Decompilation.md#2237-a-failing-action-in-every-version)).
 
 ### 5.1 What counts as a failure
 
@@ -403,7 +403,7 @@ New rules have RunError `0`. Outlook 97 copies and saves the field but doesn't r
 
 **What the file holds.** These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard.
 
-* The file then gets RunError `1`. Turning the rule back on in the Rules Wizard doesn't clear it: the file has Enabled `1` and RunError `1`.
+* The file then gets RunError `1`. Turning the rule back on in the Rules Wizard doesn't clear it: the file has Enabled `1` and RunError `1`. RunError goes back to `0` in memory when the rule next runs without an error.
 * A failed move also leaves the rule's folder unset, as the Rules Wizard shows it.
 * Importing a rule whose folder no longer exists gives it Enabled `0` and RunError `1`, with the folder unset.
 

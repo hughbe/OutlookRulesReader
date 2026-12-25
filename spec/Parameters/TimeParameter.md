@@ -34,6 +34,19 @@ The parameter is 36 bytes in every format.
 
 **A bound that doesn't apply** still has a date stored, which is ignored.
 
+**Dates that Outlook doesn't write** load without a message in every version. What a version saves and shows for them differs ([Decompilation §22.38](../Decompilation.md#2238-what-the-rules-window-saves)):
+
+| After | Outlook 97 saves | Outlook 98 and later save |
+|---|---|---|
+| Status `1` (invalid) | The same | Status `0` and the date `0`, 30 December 1899 |
+| Status `2` (null) | The same | The same |
+| `3000000.0`, after the year 9999 | The same | `17383.82`, 4 August 1947 |
+| `-700000.0`, before the year 100 | The same | The same date, to within a minute |
+
+* From Outlook 98, a date is kept as a number of minutes in 32 bits, and a later date starts again from 1899.
+* Outlook 97's description shows whatever was in its memory instead of a date. Outlook 98 to 2007 show another date, except that Outlook 2000 to 2007 show "None" for a null one. Later versions' descriptions weren't checked.
+* Writers MUST write a valid date for a bound that applies.
+
 **Time zone.** After and Before are local times, and the file doesn't say in which time zone:
 
 * **Uploading to an Exchange server.** Outlook 2002–2024 and Microsoft 365 convert them to UTC ([`0x00E1`](../Elements/0x00E1.md#on-the-exchange-server)).

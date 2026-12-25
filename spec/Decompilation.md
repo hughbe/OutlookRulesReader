@@ -251,6 +251,10 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.32 More server rules in every version](#2232-more-server-rules-in-every-version)
   * [22.33 Rules that lack a value, on a message](#2233-rules-that-lack-a-value-on-a-message)
   * [22.34 The versions that the rules window saves](#2234-the-versions-that-the-rules-window-saves)
+  * [22.35 Long strings and large counts](#2235-long-strings-and-large-counts)
+  * [22.36 An empty slot in Outlook 97, 98 and 2000](#2236-an-empty-slot-in-outlook-97-98-and-2000)
+  * [22.37 A failing action in every version](#2237-a-failing-action-in-every-version)
+  * [22.38 What the rules window saves](#2238-what-the-rules-window-saves)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -5153,7 +5157,7 @@ The files were this library's 4,195 samples. Files stamped 0, or 1000000 and abo
 
 **Unknown elements.** With one condition's identifier changed in a file of version 1000000, the same ten identifiers as in Outlook 2007 made loading fail right after the identifier: `0x00D1`, `0x00D4`, `0x00D5`, `0x00D6`, `0x00D8`, `0x00D9`, `0x00DA`, `0x00DB`, `0x00DD` and `0x00F2`.
 
-**Empty slots.** In a file of version 1000000 with two elements, a null tag (`0x0000`) was put between them and the number of elements raised to 3. Outlook 2002, 2003, 2007 and 2010 all stopped at the same byte with the error they give for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+**Empty slots.** In a file of version 1000000 with two elements, a null tag (`0x0000`) was put between them and the number of elements raised to 3. Outlook 2002, 2003, 2007 and 2010 all stopped at the same byte with the error they give for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 
 **Address lists.** Some bytes that MAPI's property structure leaves unused differ from the file's:
 
@@ -5748,7 +5752,7 @@ The files were the 4,195 samples that Outlook 2010 was given, and they were load
 * actions `0x0134`, `0x0135`, `0x013D`, `0x014D` and `0x014E`;
 * exceptions `0x01FD`, `0x0200`, `0x0201`, `0x0202`, `0x0204`, `0x0205`, `0x0206`, `0x0207`, `0x0209` and `0x0217`.
 
-**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 
 **Saving.** Of the 4,147 files, 4,021 were saved at their own version with the same bytes as by Outlook 2010. The other 126 differ in three ways:
 
@@ -6473,7 +6477,7 @@ As in Outlook 2013:
 
 **Unknown elements.** With one element's identifier changed in a file of version 1000000, the same identifiers as in Outlook 2013 made loading fail right after the identifier.
 
-**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 
 **Saving.** The saved files are the same as Outlook 2013's, byte for byte, for 3,874 of the 4,147 files.
 
@@ -7182,7 +7186,7 @@ The files were the 4,195 samples that Outlook 2016 was given, and they were load
 
 **Unknown elements.** With one element's identifier changed in a file of version 1000000, the same identifiers as in Outlook 2016 made loading fail right after the identifier.
 
-**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+**Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load with the error for an unknown identifier ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 
 **Saving.** The saved files are the same as Outlook 2016's, byte for byte, for 4,039 of the 4,147 files. The other 108 differ in these ways:
 
@@ -7767,7 +7771,7 @@ The files were the 4,195 samples that Outlook 2019 was given, and they were load
 **The questions put to Outlook 2019.** These were put to both versions again, on the same files, and Outlook 2021 gave Outlook 2019's answer to each.
 
 * **Unknown elements.** With one element's identifier changed in a file of version 1000000, 168 identifiers were tried. 105 loaded, and the other 63 made loading fail right after the identifier.
-* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 * **Unsafe actions** ([Running §6](Running.md#6-unsafe-actions)). Without the registry value `EnableUnsafeClientMailRules`, a rule with `0x013F`, `0x0149` or `0x014B` was saved with Enabled `1` and RunError `1`. With the value set to `1`, `0x0149` and `0x014B` were saved with RunError `0`, and `0x013F` still with `1`. A rule with "delete it" was saved with `0` in both cases.
 * **Element order** ([Rules §5.4](Rules.md#54-element-order)). A rule of elements without values was loaded in the order of the file, with each group reversed, with every element reversed, and with exceptions, actions and conditions in that order.
   * Each was saved with the conditions first, then the actions and then the exceptions, each group in its own order.
@@ -8324,7 +8328,7 @@ The files were the 4,195 samples that Outlook 2021 was given, and they were load
 **The questions put to Outlook 2021.** These were put to both versions again, on the same files, and Outlook 2024 gave Outlook 2021's answer to each ([§13.9](#139-running-its-load-and-save-functions) has the details).
 
 * **Unknown elements.** Of the 168 identifiers tried, the same 105 loaded.
-* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+* **Empty slots.** A null tag (`0x0000`) between two elements of a file of version 1000000 stops the load ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 * **Unsafe actions** ([Running §6](Running.md#6-unsafe-actions)). `EnableUnsafeClientMailRules` has the same effect on `0x0149` and `0x014B`, and none on `0x013F`.
 * **Element order** ([Rules §5.4](Rules.md#54-element-order)). Conditions are saved first, then actions and then exceptions, whatever the order of the file.
 * **Address values outside their block** ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)). The same values loaded and the same values failed with `0x8004011B`.
@@ -10230,7 +10234,7 @@ More of each version's own functions were called without starting Outlook, on th
 
 This table gives the places where a run ended with an access violation:
 
-| Version | [§4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot), own save | §4, export | [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people), upload |
+| Version | [§4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list), own save | §4, export | [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people), upload |
 |---|---|---|---|
 | Outlook 2002 | `0x34AB8E88` | `0x34AB8E88` | `0x34AC7B04` |
 | Outlook 2003 | `0x306183AA` | `0x3061870C` | `0x30628FF1` |
@@ -11189,6 +11193,59 @@ Supports [Rules §9.1](Rules.md#91-version-words) to [§9.3](Rules.md#93-upgradi
 **Flags:** a change in the wizard saved `0x1`, `0x2` and `0x81` as `0`, and kept `0x80`. Outlook 98 and 2000 did the same.
 
 **A rule from a newer version:** `tests/test_newer_rules.py` runs one that sets the importance on a message that arrives. With the program's own version it changed the message. With a version one higher, or `0x20000` higher, it changed nothing, and nothing was shown.
+
+### 22.35 Long strings and large counts
+
+Supports [Rules §2.1](Rules.md#21-count), [§2.2](Rules.md#22-string) and [Outlook bugs §74](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read). `tests/test_long_strings_and_counts.py` in WindowsHarness calls each version's own load, save and server functions, from Outlook 97 to Microsoft 365. Each version used the newest format it writes.
+
+**A rule's name in a file:**
+
+| Length in the file | Outlook 97 | Outlook 98 and later |
+|---|---|---|
+| 254, 255 and 65,533 characters, in the short forms | Loaded | Loaded, and saved with the same bytes |
+| 65,534 and 65,535 characters, with `FF FE FF` and `FF FF FF` | Refused | Loaded, and saved with the same bytes |
+| 70,000 characters, with a 4-byte length | Loaded, and saved with a 4-byte length | Refused, or loaded without the name |
+
+**A server rule's name**, as the bytes before its first character:
+
+| Characters | Outlook 97 (adds a tab to the name) | Outlook 98 to 2007 | Outlook 2010 and later |
+|---|---|---|---|
+| 300 | `FF 2D 01` | `FF 2C 01` | `FF 2C 01` |
+| 65,535 | `FF FF FF 00 00 01 00` | `FF FF FF` | `FF FF FF` |
+| 65,536 | `FF FF FF 01 00 01 00` | `FF 00 00` | `FF FF FF`, and 65,535 characters |
+| 70,000 | `FF FF FF 71 11 01 00` | `FF 70 11` | `FF FF FF`, and 65,535 characters |
+
+**Counts.** A rule of 65,534 elements was saved with the count `FE FF`, one of 65,535 with `FF FF FF FF 00 00`, and one of 65,536 with `FF FF 00 00 01 00`. Outlook 97, 2019–2024 and Microsoft 365 kept 3 of the elements, because the others were the same. They wrote the first two of these counts for 65,534 and 65,535 rules.
+
+### 22.36 An empty slot in Outlook 97, 98 and 2000
+
+Supports [Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list). `tests/test_empty_element_slot.py` in WindowsHarness calls each version's own load and save functions.
+
+* **Saving.** A rule with three elements was loaded, and the pointer to its second one was set to zero in memory. The save ended with an access violation in all three versions (Outlook 97 at `0x1003B58B`, as it writes the element, and Outlook 98 at `0x6E4068D8`). With the pointer put back, the rule was saved as before.
+* **Loading.** A null tag was put before the second element, and the number of elements raised by one. Outlook 97 ended with an access violation. Outlook 98 and 2000 refused the file.
+
+### 22.37 A failing action in every version
+
+Supports [Running §5](Running.md#5-errors) and [Rules §5.1](Rules.md#51-ruleheader). `tests/test_run_error.py` in WindowsHarness has each version's own functions run rules on two messages, one after the other, and then save the rules. The failing action copied the message to a folder that had been deleted.
+
+| Rule | Outlook 97, 98 and 2000 | Outlook 2002 to Microsoft 365 |
+|---|---|---|
+| The copy only | Enabled `0`, RunError `1`. It didn't run on the second message | As before 2002 |
+| The copy, then "delete it" | Enabled `1`, RunError `0`. It failed again on the second message | Enabled `0`, RunError `0`. It didn't run on the second message |
+| Stored with RunError `1`, and an action that works | Enabled `1`, RunError `0` | As before 2002 |
+| A second rule below the failing one | It ran on both messages | As before 2002 |
+
+Each failure added one line to Rules in Error.
+
+### 22.38 What the rules window saves
+
+Supports [Rules §4](Rules.md#4-rulesheader), [§5.1](Rules.md#51-ruleheader), [§5.4](Rules.md#54-element-order) and [TimeParameter](Parameters/TimeParameter.md#values). `tests/test_what_the_rules_window_saves.py` in WindowsHarness opens the Rules Wizard of Outlook 97 to 2002, and Rules and Alerts of Outlook 2003 to Microsoft 365, clicks as a user would and reads what OK saves.
+
+* **The first rule.** It had Enabled `1`, RunError `0` and Flags `0`. In the header, Unknown1 to Unknown3 were `0` and both Inbox Assistant fields `1`. ServerUpdateMode was `2` in Outlook 97, 98 and 2000, and `0` later.
+* **The order of new elements.** Three conditions, two actions and two exceptions were ticked from the bottom up. Every version saved them in the order of the wizard's lists.
+* **A stored rule in another order.** With no change, OK left the stored bytes as they were. After another rule was turned off, every version saved the rule sorted.
+* **A tab in a name.** Every version kept a tab that was put into the box of Rename.
+* **Dates.** The four dates in [TimeParameter](Parameters/TimeParameter.md#values) were stored in a rule, and the rule was turned off. 3,000,000 days are 4,320,000,000 minutes, and 2³² less than that is 25,032,704 minutes, or 17,383.82 days.
 
 ## Appendix. Open questions
 

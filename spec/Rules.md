@@ -273,7 +273,7 @@ RulesHeader.NumberOfRules, RuleHeader.NumberOfElements and FormParameter.NumberO
 * **Outlook 97** writes all three with `WriteCount`, and reads both forms ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
   * It writes the 6-byte form only for 65535 or more. When it was run, a list of 65534 document properties got Count16 `0xFFFE`, and a list of 65535 got Count16 `0xFFFF` and Count32 `65535`.
   * It writes a small count that it read in the 6-byte form back in the 2-byte form.
-* **Every later version** writes the same bytes. Each was run with a count of 65535: document properties in Outlook 98, elements in Outlook 2000–2016, and rules in Outlook 2019–2024 and Microsoft 365 ([Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions)).
+* **Every later version** writes the same bytes. Outlook 98 to 2016 were run with 65534, 65535 and 65536 elements in a rule. Outlook 97, 2019–2024 and Microsoft 365 keep one of each element ([§5.4](#54-element-order)), so they were run with 65534 and 65535 rules ([Decompilation §22.35](Decompilation.md#2235-long-strings-and-large-counts)).
 
 ### 2.2 String
 
@@ -304,7 +304,7 @@ Writers MUST use the shortest encoding:
 
 * They write 65534 and 65535 characters as `FF FE FF` and `FF FF FF`, and have no Unicode marker.
 * They misread an Outlook 97 string that has Length32 ([Outlook bugs §44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files)).
-* Outlook 98 writes a longer string with the low 16 bits of its length and all of its characters, which would leave a file that can't be read (read from the code).
+* A longer text can still reach them, as the name of a rule on the Exchange server. Outlook 98 to 2007 then write the low 16 bits of its length and all of its characters, and can't read the rules again ([Outlook bugs §74](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read)). Outlook 2010 and later cut the name to 65535 characters.
 
 **Outlook 97.** Export Rules and its own copy write rule names of 65533 characters with Length16, and of 65534 and 65535 characters with Length32 ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
@@ -361,14 +361,14 @@ How Outlook handles tags:
   * It refuses the stream when the class descriptor's Schema isn't `0`, `CRuleElement`'s own, with "contains an incorrect schema." ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)). Readers of Outlook 97's formats SHOULD refuse it too.
   * It also refuses a stream whose first tag is `0x8001`, with no class descriptor before it. It accepts one that repeats the descriptor.
   * An object back-reference to the class entry (`0x0001`) makes it fail without a message.
-  * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. A rule that loads with an empty slot makes Outlook 97 fail later, when it uses the missing element.
+  * The null tag `0x0000` stands for an empty slot with nothing after it, so the bytes that follow are read as the next tag. Outlook 97 ends when it next goes through the rule's elements ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
 * **Reading.** Outlook 98–2024 and Microsoft 365 are looser than MFC.
   * After `0xFFFF` they read Schema, NameLength and the name without checking any of them.
   * They treat **any** other tag as a reference to `CRuleElement`, `0x0000` included. A stream can therefore repeat the class descriptor, or have `0x8001` or `0x0001` as its first tag.
 * **Writing.** Outlook 2000–2024 and Microsoft 365 write the class descriptor once per archive, before the stream's first element, and `0x8001` after that.
-* **Empty slots.** Files from Outlook 2002–2024 and Microsoft 365 have no empty slot, and no sample contains one ([Outlook bugs §4](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot)).
+* **Empty slots.** No version writes an empty slot, and no sample contains one ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
   * Saving a rule whose element list has one ends Outlook before anything is written.
-  * When a file has the null tag `0x0000` and then nothing for the empty slot, they read the next bytes as an element and refuse the file. This is the same in Outlook 98 and 2000.
+  * When a file has the null tag `0x0000` and then nothing for the empty slot, Outlook 98 and later read the next bytes as an element and refuse the file.
 
 ### 2.6 GUID
 
@@ -676,7 +676,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 
 * Every Outlook 97 sample has the tab, and samples from later versions sometimes do.
 * Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it.
-* Outlook 97's wizard and its Rename accept names of up to 256 characters, before the template is added, and Rename keeps a tab typed into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
+* The Rules Wizard and Rename accept names of up to 256 characters in every version. Outlook 97 counts them before it adds the template. Rename keeps a tab that is pasted into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
 * Outlook 98's wizard keeps the first 256 characters of a name ([Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule)).
 * The Rename dialog of Outlook 98–2024 and Microsoft 365 has a limit of 256 characters too. This was read from the code.
 * A file can hold a longer name ([§2.2](#22-string)).
@@ -695,7 +695,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 
 When the Rules Wizard window is closed with OK, Outlook 98 turns an Enabled of `2` into `0`, so the rule is off. It turns `3` into `1`, and `0xFFFFFFFF` into `3` ([Decompilation §22.18](Decompilation.md#2218-unusual-field-values)).
 
-**RunError.** Outlook 97 stores `1` here when an action fails. Outlook 98 sets the field after every action, and stored `1` when a move to a deleted folder failed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Outlook 2000 and later store `1`. A later action that succeeds can set it back to `0`. How each version sets it is in [Running §5](Running.md#5-errors).
+**RunError.** Every version sets this after each action: `1` when it failed and `0` when it succeeded. So a rule that failed has `0` again once a later action, or its next run, succeeds ([Decompilation §22.37](Decompilation.md#2237-a-failing-action-in-every-version)). How each version sets it is in [Running §5](Running.md#5-errors).
 
 **ServerRule.** Outlook sets it to `1` once it has written the rule to the Exchange server's rules table, and back to `0` when that fails or the server rules are rebuilt ([Server rules §2](ServerRules.md#2-uploading-rules)).
 
@@ -1336,7 +1336,10 @@ Two cases aren't what you would expect from the table:
   * Outlook 2010–2024 and Microsoft 365 export rules with a WriterVersion of `0x150000` at `0x140000`.
 * Outlook 2002 and 2003 have no such limit. Both write 1200000 or 1300000 when WriterVersion has that stamp, and Outlook 2002 also writes 1100000.
 
-**Checking descriptions first.** In Outlook 2007–2024 and Microsoft 365, when the rule list has been changed in the dialog since it was last loaded, Export Rules first checks that every element with a parameter has a complete description. Otherwise it stops with an error message.
+**Values that aren't set.** Export Rules stops with an error message when an element of a rule lacks its value ([Rules Wizard §3.1](RulesWizard.md#31-missing-values-and-run-rules-now)):
+
+* Outlook 97 to 2002 look for this only after the user has changed a value in the window. Otherwise they write the rule.
+* Outlook 2003–2024 and Microsoft 365 always look.
 
 ### 9.5 How Outlook 2000 chooses the stamp
 

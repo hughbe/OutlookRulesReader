@@ -256,6 +256,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 
 | Bug | Checked |
 |---|---|
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§6 Outlook 97's size exception misses the bounds](OutlookBugs.md#6-outlook-97s-size-exception-misses-the-bounds) | Ran it |
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
@@ -413,6 +414,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 
 | Bug | Checked |
 |---|---|
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Ran it |
@@ -448,6 +450,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -534,6 +537,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 
 | Bug | Checked |
 |---|---|
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
@@ -571,6 +575,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -628,7 +633,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
@@ -663,6 +668,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -714,7 +720,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
@@ -745,6 +751,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -793,7 +800,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
@@ -823,6 +830,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -868,7 +876,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
@@ -938,7 +946,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
@@ -1007,7 +1015,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 2002 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
@@ -1076,7 +1084,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
@@ -1142,7 +1150,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
@@ -1207,7 +1215,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
@@ -1272,7 +1280,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 
 | Bug | Checked |
 |---|---|
-| [§4 Outlook 2002–2024 and Microsoft 365 end when they save an empty slot](OutlookBugs.md#4-outlook-20022024-and-microsoft-365-end-when-they-save-an-empty-slot) | Ran it |
+| [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
