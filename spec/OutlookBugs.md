@@ -1454,7 +1454,7 @@ Whether a file holds the copies depends on its stamp:
 
 * Outlook 2000.
 * The Outlook Address Book provider (`CONTAB32.DLL`) of Outlook 97, 98 and 2002–2007 has the same fault.
-* Outlook 2010–2024 and Microsoft 365 give no address in the same case, and don't end. By their code they still read a bad pointer in two other cases, which weren't seen.
+* Outlook 2010–2024 and Microsoft 365 give no address in the same case, and don't end. They end only for an entry with an address type, in a file that has no ID for the name of the address.
 
 **What to do.** Nothing in the rules file shows it. The rule is stored as any forward is, with the contact's address in it, and the failure comes only when the rule runs on a message.
 
@@ -1494,11 +1494,13 @@ When the contact is there, `PrepareRecips` replaces the rule's address and searc
 
 A Personal Folders file makes the IDs when it is asked to, so Outlook 2000–2003 end only with a store that refuses. A Personal Folders file marked read-only doesn't open in any version.
 
-This was read from the code:
+**A type without an address.** Outlook 2010–Microsoft 365 also end with an access violation, for an entry that has an address type, in a file that has no ID for the name of the address. `PrepareRecips` was run for such a contact:
 
-* **Outlook 2010–2024 and Microsoft 365.** The provider tests only for `PT_ERROR`, and a name that the store has no ID for gives `PT_NULL`, as in Outlook 2007.
-  * When both properties are `PT_NULL`, the function that measures the strings refuses the null pointer, and the provider says that the address has no search key.
-  * It would read through a bad pointer when `PR_ADDRTYPE` isn't text and its value isn't empty, or when `PR_ADDRTYPE` is Unicode text and `PR_EMAIL_ADDRESS` is `PT_NULL`. A contact that is gone doesn't give either of these.
+| Its address type | Outlook 97 and 98 | Outlook 2000–2003 | Outlook 2007–Microsoft 365 |
+| --- | --- | --- | --- |
+| ANSI text | Access violation | Leaves the person as they were | Access violation |
+| Unicode text | Leaves the person as they were | Leaves the person as they were | Access violation |
+| A number or bytes | Leaves the person as they were | Leaves the person as they were | Leaves the person as they were |
 
 **Checked.**
 
