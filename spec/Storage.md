@@ -471,7 +471,7 @@ It then goes on with no rules. OK in the Rules Wizard writes no file while nothi
 | "Out of memory." | An object tag that names an object where a class should be |
 | "An attempt was made to access  past its end.", after two spaces and with two before "past" | A read past the end of the stream |
 
-A read past the end happens, for example, in a file of 0 bytes, or in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
+A read past the end happens, for example, in a file of 0 bytes, in a file whose count of rules is wrong, or in a stream at a version before 970102 whose DocumentProperty records have MatchIfMissing.
 
 **A stream that ends early** doesn't always get a message. Depending on where it ends, Outlook 97 refused it with one of these messages or with "contained an unexpected object.", accepted it, or failed without a message. The result depends only on the stream and where it ends. With other bytes left in memory, every length gave the same result.
 
@@ -479,6 +479,8 @@ A read past the end happens, for example, in a file of 0 bytes, or in a stream a
 * A read of a 4-byte value that finds only 2 or 3 of its bytes gets no message either. Outlook builds the value from those bytes and the bytes before them in its read buffer, and every later 4-byte read gives the same value.
 
 For example, a file cut after 6 bytes holds the stamp and half of the next value. It loaded with no rules and no message, and the next save wrote each of the eight header values after the stamp as `0x000E0000`. That value is the 2 bytes `00 00` followed by the stamp's last 2 bytes, `0E 00`.
+
+**Import Rules** says "The file you are trying to import has an improper format. No rules were added." for a damaged export. A cut one can also load with rules that have no name, or end Outlook ([Outlook bugs §18](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file)). A file whose count of rules is too small, and one with more bytes at its end, load without a message.
 
 ## 4. Outlook 98's rules file
 
@@ -490,10 +492,10 @@ This section describes what Outlook 98 did when it was run with an Exchange mail
 
 **When the file is made.** Outlook 98 doesn't make the file when it starts. Besides OK in the Rules Wizard window ([§4.4](#44-saving)), these write it:
 
-* **The Rules Wizard window opens and there is no file.** Outlook writes one of 162 bytes, which holds only the `#NET FOLDERS#` rule ([§4.3](#43-the-net-folders-rule)). It is there even if the user then cancels the window.
+* **The Rules Wizard window opens, there is no file, and the profile has an Exchange mailbox.** Outlook writes a file of 162 bytes, which holds only the `#NET FOLDERS#` rule ([§4.3](#43-the-net-folders-rule)). It is there even if the user then cancels the window. Without a mailbox, there is no file until rules are saved.
 * **The user finishes Create Rule** in a message's window ([Rules Wizard §12.10](RulesWizard.md#1210-create-rule)).
 
-When the file is already there, Outlook reads its rules and shows them in the Rules Wizard window.
+When the file is already there, Outlook reads its rules as the Rules Wizard window opens, and shows them.
 
 **The file's name.** Outlook changes the profile's name where a file name can't hold it:
 
@@ -559,7 +561,9 @@ The window's OK writes the file. With "Update Exchange server" set to Automatica
 
 With Manually, OK writes the file without the `#NET FOLDERS#` rule and uploads none of the user's rules. Every rule has ServerRule `0`, and the footer's Timestamp is the time of the Outlook session that wrote the file ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 
-OK with nothing changed doesn't write the file.
+OK with nothing changed doesn't write the file. A rule that was turned off and on again counts as a change.
+
+**How the file is written.** Outlook 98 empties the file it has and writes each value on its own. Outlook 97 deletes the file and writes it in one piece. While Outlook 98 reads or writes the file, other programs can read and delete it.
 
 ### 4.5 Missing and damaged files
 
@@ -574,6 +578,8 @@ OK with nothing changed doesn't write the file.
 The window has none of the file's rules, and the next save makes a new file.
 
 **Another program has the file open for writing, or open without sharing it, when Outlook starts.** Outlook has no rules and shows no message. OK then fails ([§4.6](#46-saves-that-fail)) and the file is kept.
+
+**Another program has locked a part of the file.** Outlook takes the file for a damaged one, and says "bad schema". It deletes the file if the other program lets others do that ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
 
 **The file is read-only.** The rules load, and OK fails.
 
@@ -596,11 +602,11 @@ Outlook 98 takes the stamps 960706 to 970812 ([Rules §3.2](Rules.md#32-identify
 
 ### 4.6 Saves that fail
 
-**The file is read-only, or another program has it open without sharing it for writing.** The window's OK says "The operation failed. An object could not be found." and the file is kept as it was. When the other program shares reading and writing, the save works.
+**The file is read-only, or another program has it open.** The window's OK says "The operation failed. An object could not be found." and the file is kept as it was. The save works only when the other program doesn't write the file itself and lets others write it.
 
 **The disk is full.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used.", and the window stays open.
 
-* The file is left cut short (3,950 of 4,514 bytes when this was run), so if Outlook is closed at that point, it can't read the file afterwards.
+* The file is left cut short (3,950 of 4,514 bytes when this was run), so if Outlook is closed at that point, it can't read the file afterwards. The first save of a profile without a mailbox leaves 0 bytes.
 * By then the rules have been uploaded to the server.
 * A save that needs no more disk clusters than the old file works on a full disk.
 
@@ -610,7 +616,7 @@ After a failed save, the rules in the window take each other's on/off states ([O
 
 ## 5. Outlook 2000's rules file
 
-Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running Outlook 2000 with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). What it does with missing and damaged files, and when a save fails, was seen by running its own load and save functions without starting Outlook ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
+Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ` ([§4](#4-outlook-98s-rules-file)). This was seen by running Outlook 2000 with an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). What it does with missing and damaged files, and when a save fails, was seen in its Rules Wizard window ([Decompilation §22.47](Decompilation.md#2247-the-rules-file-of-outlook-97-98-and-2000)).
 
 * **The layout.** A G1 stream, stamped 970812 or, once the rules need it, with a later stamp ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
 * **Compared with Outlook 98's file.** For the same rules at 970812, the file is the same byte for byte, except for the footer's Timestamp and values that belong to the mailbox, such as entry IDs.
@@ -622,14 +628,15 @@ Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outl
 
 ### 5.1 Missing and damaged files
 
-* **The file is missing.** There are no rules and no message. The first save writes a file of 162 bytes with only the `#NET FOLDERS#` rule, as Outlook 98 does.
+* **The file is missing.** There are no rules and no message. With an Exchange mailbox, Outlook 2000 writes a file of 162 bytes as it starts, with only the `#NET FOLDERS#` rule. Outlook 98 does that when the Rules Wizard window opens.
 * **The file is damaged.** Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
 * **Another program has the file open for writing**, whether or not it shares the file. There are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
+* **Another program has locked a part of the file.** Outlook 2000 takes the file for a damaged one, as Outlook 98 does.
 * **The file is read-only.** The rules load.
 
 **The file is stamped 1000000 or later.** Outlook says "Outlook has detected existing rules created by an unsupported version.", and asks whether to delete the rules. Yes deletes the file without another message. No keeps the file, and Outlook has no rules. A text file gets the same question, because its first four characters are read as the stamp.
 
-**Damaged files.** This table shows what Outlook 2000 does with the files of [§4.5](#45-missing-and-damaged-files)'s table, loaded both as an import and as its own file. "Refused" for an import means an error, for which Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" means that Outlook shows the "bad schema" message and deletes the file.
+**Damaged files.** This table shows what Outlook 2000 does with the files of [§4.5](#45-missing-and-damaged-files)'s table, as an import and as its own file. "Refused" for an import means that Import Rules says "The file you are trying to import has an improper format. No rules were added." "Deleted" means that Outlook shows the "bad schema" message and deletes the file.
 
 | Damage | Import | Outlook's own file |
 |---|---|---|
@@ -651,8 +658,10 @@ For a file stamped 1000000, Import Rules says "Could not import rules.  The rule
 
 ### 5.2 Saves that fail
 
-* **The file is read-only, or another program has it open without sharing it for writing.** The save fails with an error and the file is kept. When the other program shares reading and writing, the save works.
-* **The disk is full.** When the file has to grow, the save fails with an error and leaves the file with 0 bytes. A save of the same size works.
+The Rules Wizard's window says the same as in Outlook 98 ([§4.6](#46-saves-that-fail)), and stays open:
+
+* **The file is read-only, or another program has it open.** The file is kept. The save works only when the other program doesn't write the file itself and lets others write it.
+* **The disk is full.** When the file has to grow, it is left cut short, and the next start can't read it. The first save leaves 0 bytes. A save of the same size works.
 * **The profile's settings can't be written.** Outlook writes nothing and gives no error ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
-On a full disk, OK ends with the error and the window stays open, as in Outlook 98 (read from the code, [Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)). What the Rules Wizard window says for these errors wasn't seen.
+OK works once there is room, or once the file can be written ([Outlook bugs §25](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk)).

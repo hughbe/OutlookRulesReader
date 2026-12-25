@@ -263,6 +263,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.44 The junk filter's rules and lists in three versions](#2244-the-junk-filters-rules-and-lists-in-three-versions)
   * [22.45 The Download Options dialog](#2245-the-download-options-dialog)
   * [22.46 The rules message in every version](#2246-the-rules-message-in-every-version)
+  * [22.47 The rules file of Outlook 97, 98 and 2000](#2247-the-rules-file-of-outlook-97-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11418,6 +11419,25 @@ The function that loads a store's rules takes flags. The window passes `0`. With
 | Microsoft 365 | `0x1402F47A8` |
 
 In Microsoft 365, two callers pass constants with that bit: `0x14069009B` (`0x3C`) and `0x140B993A7` (`0x1C`). What they are for wasn't traced. The function was run with both values.
+
+### 22.47 The rules file of Outlook 97, 98 and 2000
+
+Outlook 97, 98 and 2000 were started with the same rules files, and the Rules Wizard's window was opened, in a profile with an Exchange mailbox and in one without.
+
+**How the file is opened.** Every call that opened, read, wrote or deleted the file was recorded.
+
+| | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| Reading | As Outlook starts, sharing reading, in one read | As the window opens, sharing reading and deleting, 63 reads for two rules |
+| Saving | `DeleteFile`, then a new file that shares nothing, in one write | `CREATE_ALWAYS`, sharing reading and deleting, 63 writes |
+
+**Damaged files.** A file of three rules was damaged in 17 ways, and given to Outlook as its own file and to Import Rules. For Outlook 97, own files and exports were also cut at each length up to 140 bytes. The result changed with nearly every byte.
+
+**Files that can't be written.** The file was read-only, or another program had it open in one of five ways, or the disk had no free cluster. On the full disk there was a save of the same size, one that needed another cluster of 4,096 bytes, and a first save.
+
+**Other programs.** The file was held or locked before Outlook started. A program that locked it either shared reading and writing, or deleting too.
+
+**Names.** Profiles with 8 names were made and used. MAPI's own `CreateProfile` was given names with each byte from 1 to 255, on code page 1252, and seven Japanese names on 932. Each version ran with its own MAPI, and all three refused the same names.
 
 ## Appendix. Open questions
 

@@ -617,6 +617,7 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 
 **By version.**
 
+* **Outlook 97** treats a cut file in the same way when Import Rules reads it.
 * **Outlook 98.** Import Rules accepts a file whose count of rules is one too many. It reads the footer's bytes as another rule, with no name and turned off, and shows no message. As its own rules file, Outlook 98 refuses the same file ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 * **Outlook 2000** does the same with that file as an import, and has one rule more than the file holds. As its own rules file, it refuses it.
 * **Outlook 2002–2024 and Microsoft 365** refuse such a file. A read that gives fewer bytes than it asked for ends the load with an error.
@@ -900,7 +901,7 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 
 * **Outlook 98.** OK says "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." and leaves the window open.
   * Outlook 98 can't read the file it leaves ([Storage §4](Storage.md#4-outlook-98s-rules-file)). The rules are lost unless the user makes room and saves again while the window is open.
-* **Outlook 2000.** A save that has to grow the file gives an error and leaves a file of 0 bytes. OK ends with that error and the window stays open, so the rules can still be saved once there is room (read from the code).
+* **Outlook 2000** does the same, with the same message.
 * **Outlook 2002–2007** read an older version's rules file only to take it over, when the store has no rules yet, or to import it.
   * When the file is empty, they start with none of its rules and show no message. The file isn't changed.
   * Outlook 2002 and 2003 read the file again at each load until the store has rules. Outlook 2007 saves a rule of its own, "Clear categories on mail (recommended)", in the same load, so it doesn't read the file again.
@@ -935,7 +936,7 @@ The later versions were checked in these ways:
 
 What follows depends on whether the rules were uploaded to an Exchange server:
 
-* **[Inferred]** Without uploaded rules, the Rules Wizard window shows no rules. If the other program has closed the file by the time the user saves changed rules, the save replaces the file with only the rules made since.
+* Without uploaded rules, the Rules Wizard window shows no rules. If the other program has closed the file by the time the user saves changed rules, the save replaces the file with only the rules made since.
 * With uploaded rules, the window asks about the conflict with the server's rules ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)):
   * **Client** keeps no rules and takes Outlook's rules off the server, and the next save replaces the file.
   * **Server** brings back only the rules the server runs, without the rules for sent messages and with "delete it" changed to "move it to the Deleted Items folder".
@@ -944,8 +945,9 @@ While the other program still has the file open without letting others delete it
 
 **By version.**
 
-* **Outlook 98** starts with no rules and no message in the same way.
-* **Outlook 2000** gives no rules, no error and no message when another program has the file open for reading and writing. When the other program has it open only for reading and shares reading, the rules load.
+* **Outlook 98 and 2000** also have no rules and show no message when another program has the file open for writing, or doesn't share it. When the other program only reads the file and shares reading, the rules load.
+  * When the other program has locked a part of the file, they take it for a damaged file ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
+  * A new rule and OK replace the file once the other program has closed it, as in Outlook 97.
 * **Outlook 2002, 2003 and 2007** read the older version's rules file when the store has no rules yet. None of them reported an error or showed a message, and the file was never changed.
 
 This is what the last three did with an Outlook 98 file of two rules:
@@ -974,7 +976,7 @@ The later versions were checked in these ways:
 * **Outlook 98** was run with the file open for reading and writing in a program that shared both, and in one that shared nothing. The rules had been uploaded, so the window asked about the conflict.
   * After Client and a new rule, OK said "The operation failed. An object could not be found." because the other program still had the file, which kept its rules.
   * A read-only file loaded as usual.
-* **Outlook 2000.** Its own load function was run, with a program that shared both and with one that shared nothing. The file was kept.
+* **Outlook 2000**'s Rules Wizard window was opened with the file held in each of these ways.
 * **Outlook 2002, 2003 and 2007.** Their own functions that load a store's rules were run.
 
 **Evidence.** [Decompilation §3.6.2](Decompilation.md#362-loading-and-saving-the-rules-file) (Outlook 97, "File errors"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§21.3](Decompilation.md#213-an-older-versions-rules) (Outlook 2002, 2003 and 2007), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
@@ -1292,7 +1294,7 @@ The later versions were checked in these ways:
 **How it happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all.
 
 * **As the window opens**, it can't tell that this profile wrote the server's rules. So it asks about the conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)) every time, even when the rules are the same.
-* **Client** says "There are no rules in your current selection. Do you wish to proceed?", and the window starts with no rules. The rules in the rules file aren't shown.
+* **Client** says "There are no rules in your current selection. Do you wish to proceed?", and the window starts with no rules. The rules in the rules file aren't shown. Outlook 2000 doesn't ask this.
 * **OK** opens the section before it writes the rules file. When that fails, it doesn't write the file. With Server, OK still uploads the rules to the server.
 
 **By version.**
@@ -1307,7 +1309,7 @@ The later versions were checked in these ways:
 * **Outlook 97** was run with the CD's Exchange client, with the Rules Wizard's profile section key (`f86ed2903a4a11cfb57e524153480001`) made read-only for the user. Every open of the section failed with `MAPI_E_NO_ACCESS` (`0x80070005`). After OK, the rules file was byte for byte the file that was there before.
 * **The profile's own key.** With that one read-only, Outlook 97 didn't start ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** was run with the same section read-only. The window asked about the conflict. After Client or Server, a new rule and OK, the rules file was as it was before.
-* **Outlook 2000.** Its own load and save functions were run. With the section read-only, the save wrote no file and the load gave no rules. With the section writable again, the save wrote the file.
+* **Outlook 2000** was run in the same way as Outlook 98, with the same result. When its own save function was called with the section writable again, it wrote the file.
 * **Outlook 2002, 2003 and 2007.** Their own functions that load and save the store's rules were run with the section read-only, and again with it writable.
 
 **Evidence.** [Decompilation §3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "A read-only profile"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
@@ -1326,6 +1328,7 @@ Outlook 97's test of whether a byte is a lead byte looks at the low byte of the 
 
 **By version.**
 
+* **Outlook 97** names the file in the same way whatever the user's language.
 * **Outlook 98.** The test reads the character, but Outlook uses it only when the user's language is Japanese, Korean or Chinese, and doesn't look at the code page.
 * **Outlook 2000** uses the test when either the user's language or the ANSI code page is Japanese, Korean or Chinese. So on such a code page it keeps both bytes of the character.
 * **Outlook 2002, 2003 and 2007** make the name only to find an older version's rules file, and keep both bytes. A file whose name Outlook 97 or 98 split isn't found, so its rules aren't taken over, and no message is shown.
@@ -1419,12 +1422,13 @@ So this is what is written:
 
 **By version.**
 
-* **Outlook 2000** (read from the code). OK puts the `#NET FOLDERS#` rule at the head of the window's rules before it saves, and reads a row's on/off state, as Outlook 98 does.
+* **Outlook 2000** does the same as Outlook 98.
 * **Outlook 2002** (read from the code). OK copies the window's rules into the store's, and never puts a `#NET FOLDERS#` rule first. The window closes after OK, whether or not the save worked.
 
 **Checked.** Outlook 98 was run:
 
 * With a read-only file, OK failed for "Second", turned off, above "Renamed", turned on. The file was then made writable, and the rules exported and saved. Both files have `#NET FOLDERS#` turned off, "Second" turned on and "Renamed" with Enabled `3`.
+* Outlook 2000 was run with a read-only file too, and four rules in the window.
 * A rule that was on, with 7 copies that were off, was saved on a full disk. Room was made and the rules exported. The export has `#NET FOLDERS#` turned on, the first rule and all but the last copy turned off, and the last copy with Enabled `3`.
 
 **Evidence.** [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
@@ -1703,7 +1707,7 @@ Few files have these elements. Outlook 2000–2007 offer them only with a regist
 
 ## 47. Outlook 97, 98 and 2000 delete a rules file they can't read
 
-**What goes wrong.** When Outlook can't read its rules file, it deletes the file, and its message doesn't say so. The user can't get the rules back from the file, even the ones before the damage.
+**What goes wrong.** When Outlook can't read its rules file, it deletes the file, and its message doesn't say so. The user can't get the rules back from the file, even the ones before the damage. Outlook 98 and 2000 can delete a file that has nothing wrong with it.
 
 **Versions.** Outlook 97, 98 and 2000. Outlook 2002–2007 don't delete an older version's file they can't read. Outlook 2010–2024 and Microsoft 365 don't read that file.
 
@@ -1711,9 +1715,11 @@ Few files have these elements. Outlook 2000–2007 offer them only with a regist
 
 **How it happens.** Outlook says "There was an error reading your rules:", with "bad schema" after it in Outlook 98 and 2000. When the file is deleted depends on the version:
 
-* **Outlook 97** deletes the file for a version it doesn't take, an element it doesn't know or a stream that ends early. With an Exchange mailbox it also takes its own rules off the server ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
+* **Outlook 97** deletes the file for a version it doesn't take, an element it doesn't know or a stream that ends early. With an Exchange mailbox it also takes its own rules off the server ([Storage §3](Storage.md#3-outlook-97s-rules-file)). Outlook 98 and 2000 leave them there.
 * **Outlook 98** leaves the file alone when it starts and when mail arrives, and deletes it when the Rules Wizard opens.
-* **Outlook 2000**'s own load function deletes the file. For a version stamp of 1000000 or more, Outlook 2000 asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
+* **Outlook 2000** also deletes it when the Rules Wizard opens. For a version stamp of 1000000 or more, Outlook 2000 asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
+
+**A locked file.** Another program, such as one that makes backups, can lock a part of the file while it reads it. Outlook 98 and 2000 then say "bad schema" as well, and delete the file if the other program lets others delete it. Outlook 97 has no rules and says nothing, and keeps the file.
 
 Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although Import Rules reads every rule in it ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
@@ -1723,7 +1729,8 @@ Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although 
 
 * **Outlook 97** was run with files it can't read ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** was run with a file cut inside a rule. The file was deleted as the Rules Wizard opened, and not before.
-* **Outlook 2000.** Its own load function was run on an empty file, a file cut after 60 bytes, a file without its footer, a file with an element Outlook 2000 doesn't define and a file restamped 970102. Each was deleted. A damaged file marked read-only was kept.
+* **Outlook 2000** was run with 17 damaged files, and so were the other two. [Storage §5.1](Storage.md#51-missing-and-damaged-files) lists what it did. A damaged file marked read-only was kept.
+* **A locked file** was run in all three, with its first 16 bytes or a part of its second rule locked.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.8](Decompilation.md#68-where-the-rules-are-kept) and [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007).
 
