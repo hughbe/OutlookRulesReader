@@ -473,6 +473,8 @@ New rules have RunError `0`. Outlook 97 copies and saves the field but doesn't r
 
 The order of the rows was seen with three failing client rules and a failing server rule, and with a failed deferred action followed by three client failures.
 
+Outlook 98–2007 make the window at the first failure instead. Its rows, its order and its Close button are the same as in Outlook 97 ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
+
 **A message that is gone** before the rules run adds a row for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon).
 
 **A server that can't be reached.** A "move it to" rule whose folder is in the Exchange mailbox fails when the server can't be reached as its actions run. Rules in Error lists the rule's name, such as "To Projects", with "Cannot move to the 'Projects' folder.", and the mail stays in the Inbox ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
@@ -485,11 +487,11 @@ The order of the rows was seen with three failing client rules and a failing ser
 
 **A failed save of the message.** The changes a run makes to the message itself, such as a category, are saved once when the run ends ([§2](#2-processing-the-rules)). That save can fail, as when the message is in the Exchange mailbox and the server can't be reached.
 
-Outlook 97 ignores the failure. The message keeps none of the changes, no row is added to Rules in Error, no message is shown, and the rule stays on ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
+Outlook ignores the failure in every version. The message keeps none of the changes, no row is added to Rules in Error, no message is shown, and the rule stays on ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
 
 **Open in the New Item Alert window** can also fail ([`0x0130`](Elements/0x0130.md#running)):
 
-* For a message it can't open, Outlook says "That message is no longer available;  it may have been deleted." (two spaces after the semicolon), and the row stays in the list. The message may be in a mailbox whose server can't be reached, or deleted from Personal Folders.
+* For a message it can't open, Outlook says "That message is no longer available;  it may have been deleted." (two spaces after the semicolon), and the row stays in the list. Outlook 2002 says "This message is no longer available. It may have been moved or deleted.". The message may be in a mailbox whose server can't be reached, or deleted from Personal Folders.
 * For a message whose class it doesn't open there, such as a meeting request or a task request, it says "The selected item cannot be opened from the New Messages of Interest dialog box. Please open the request from the message list."
 
 ### 5.3 Failures in Outlook 98 and 2000
