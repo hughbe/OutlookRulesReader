@@ -244,6 +244,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.25 Converting the Inbox Assistant's rules in Outlook 2000 to 2007](#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)
   * [22.26 The messages the server leaves for Outlook](#2226-the-messages-the-server-leaves-for-outlook)
   * [22.27 Identifiers that no version defines](#2227-identifiers-that-no-version-defines)
+  * [22.28 The lines of a description](#2228-the-lines-of-a-description)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -10986,6 +10987,22 @@ No file with one of these identifiers loads ([Rules §7.6](Rules.md#76-identifie
 * Outlook 97, 98 and 2000 left the rule out of the upload. Outlook 97 and 98 showed the message about space on the server, and Outlook 2000's upload function returned `E_FAIL` (`0x80004005`).
 * Outlook 2002 uploaded a condition as a restriction of type `0xFFFFFFFF`, and Outlook 2003 and later as a `RES_COMMENT` with no properties and no restriction. Each of these versions uploaded an exception as `RES_NOT` around an empty `RES_AND`.
 * The test server took these rows as they were. What Exchange does with them isn't known.
+
+### 22.28 The lines of a description
+
+`tests/test_description_lines.py` in the harness loads a rule with one element into Outlook 2002 to Microsoft 365. It then calls the version's own function that writes a line of the description, for every line of the rule. Outlook itself isn't started.
+
+| What was run | Result |
+|---|---|
+| The line of 103 elements, 30 of them exceptions, each with a value if it takes one | The texts of [Rules §7](Rules.md#7-rule-elements), with the changes listed in [Rules Wizard §3.2](RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule) |
+| 10 and 12 people, people who all have to match, and an empty list | Ten names at most, and "[...]" from Outlook 2003 |
+| One, two and three words, and an empty one | Quotes only when there are several words |
+| A sound, a program and a reply template with the same path | The file's name for the first two, and the whole path for the template |
+| Every flag colour from `0` to `7`, and every follow-up time from `0` to `7` | A name for `1` to `6`, and a time for `1` to `4` and `7` |
+
+**The file's name.** No Windows function shortens the path. Each version calls a function of Office's library, which it finds by the number `0x3A2` in Outlook 2002 to 2007.
+
+**Numbers and dates from Outlook 2010.** These versions fill them in with a function of Office's library that needs Outlook to have started. Without that it returns the marks for the numbers, such as `<0D>`. The lines with a size, a date, a relevance or a number of days were therefore compared only in Outlook 2002 to 2007.
 
 ## Appendix. Open questions
 

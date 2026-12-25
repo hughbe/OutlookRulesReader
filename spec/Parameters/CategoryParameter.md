@@ -51,8 +51,8 @@ The wizard fills it in from the Categories dialog, called Color Categories from 
 |---|---|---|
 | Outlook 97 | Ran it | The Categories dialog (2308) takes names separated by `;`, and tidies them ([Values](#values)). |
 | Outlook 98–2000 | Ran it | The Categories dialog stores the name as typed, and the rule's description shows it, as in "assigned to Business" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002–2003 | Read the code | The Categories dialog opens with the parameter's categories ticked. OK stores the ticked ones, joined with a semicolon and a space, and Cancel changes nothing. The rule's description joins them with " and ". |
-| Outlook 2007–Microsoft 365 | Read the code | Like Outlook 2003, but the dialog is Color Categories, and says "To select a Color Category, select its category check box." OK stores the ticked categories in one string, separated by `;`. |
+| Outlook 2002–2003 | Ran it | The rule's description shows " and " in place of each semicolon. Read from the code: the Categories dialog opens with the parameter's categories ticked. OK stores the ticked ones, joined with a semicolon and a space, and Cancel changes nothing. |
+| Outlook 2007–Microsoft 365 | Ran it | The description is like Outlook 2003's. Read from the code: the dialog is Color Categories, and says "To select a Color Category, select its category check box." OK stores the ticked categories in one string, separated by `;`. |
 
 ## Evidence
 

@@ -130,10 +130,10 @@ The wizard fills the list in from the address book, and shows the names in the r
 | Outlook 97 | Ran it | Keeps the recipients exactly as the address book gives them, with every property of each, in the address book's order. A recipient with only a display name keeps only that. |
 | Outlook 98 | Ran it | Keeps the recipient as the address book gives it. A rule that has run saves it as the action left it ([below](#after-a-rule-has-run)). |
 | Outlook 2000 | Ran it | Takes names from the address book. A rule that has run saves them as the action left them ([below](#after-a-rule-has-run)). Read from the code: the rule's description shows at most 10 names, each from a `PT_STRING8` `PR_DISPLAY_NAME` (`0x3001001E`). |
-| Outlook 2002 | Read the code | The address book opens with one box, "From" for a condition or exception on the sender and "To" for the others. The rule's description shows at most 10 names, from `PR_DISPLAY_NAME` (`0x3001001F`). |
-| Outlook 2003–2007 | Read the code | Like Outlook 2002. When there are more than 10 names, the description shows "[...]" after the tenth. |
-| Outlook 2010–2024 | Read the code | Like Outlook 2003, but it asks other questions about groups ([below](#questions-about-groups)). |
-| Microsoft 365 | Read the code | Like Outlook 2024, but it has a feature that can refuse to add or change the people of the actions `0x012E`, `0x0144` and `0x0147`. [`0x012E`](../Elements/0x012E.md#in-the-rules-wizard) says when. |
+| Outlook 2002 | Ran it | The rule's description shows at most 10 names, from `PR_DISPLAY_NAME` (`0x3001001F`). Read from the code: the address book opens with one box, "From" for a condition or exception on the sender and "To" for the others. |
+| Outlook 2003–2007 | Ran it | Like Outlook 2002. When there are more than 10 names, the description shows "[...]" after the tenth. |
+| Outlook 2010–2024 | Ran it | The description is like Outlook 2003's. Read from the code: it asks other questions about groups ([below](#questions-about-groups)). |
+| Microsoft 365 | Ran it | The description is like Outlook 2003's. Read from the code: it is otherwise like Outlook 2024, but it has a feature that can refuse to add or change the people of the actions `0x012E`, `0x0144` and `0x0147`. [`0x012E`](../Elements/0x012E.md#in-the-rules-wizard) says when. |
 
 ### Questions about groups
 

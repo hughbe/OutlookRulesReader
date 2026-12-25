@@ -34,6 +34,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [Outlook 2019](#outlook-2019)
   * [Outlook 2021–2024 and Microsoft 365](#outlook-20212024-and-microsoft-365)
   * [3.1 Missing values and Run Rules Now](#31-missing-values-and-run-rules-now)
+  * [3.2 How Outlook 2002 and later describe a rule](#32-how-outlook-2002-and-later-describe-a-rule)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -577,6 +578,37 @@ The rest depends on the version:
 | Outlook 2010–2024 and Microsoft 365 | `0x140000` | Left out |
 
 Both tables come from running each version ([Decompilation §22.7](Decompilation.md#227-rules-with-a-missing-value), [§22.2](Decompilation.md#222-run-rules-now)). Outlook 97 has the "Run Rules Now" dialog in its resources and never opens it. Outlook 98 doesn't have it.
+
+### 3.2 How Outlook 2002 and later describe a rule
+
+The description has one line for each element, with the texts of [Rules §7](Rules.md#7-rule-elements). A value that isn't set has the placeholder of its text, such as *specific words*.
+
+| Value | What the line shows |
+|---|---|
+| People | Their names joined with " or ", or with " and " when all of them have to match. It shows ten names at most. From Outlook 2003, "[...]" follows the tenth when there are more. |
+| One word | The word as it was typed: with alpha in the subject |
+| Several words | Each in quotes: with 'alpha' or 'beta' in the subject |
+| Categories | " and " in place of each semicolon: assigned to Business and Personal category |
+| Importance | low importance, normal importance or high importance. An unknown number shows as normal. |
+| Sensitivity | normal sensitivity, personal, private or confidential |
+| Sound and program | The file's name without its folder: play DING.WAV |
+| Reply template | The whole path: reply using C:\TEMPLATES\REPLY.OFT |
+| Office alert | The part of the name before its last U+0001. Nothing is shown for a name without one. |
+| Flag colour | The colour's name. `0` shows the placeholder "a colored flag". `7`, which is no colour, shows "Unknown", or "None" in Outlook 2003. |
+| Follow-up | The flag's text and the time, such as Follow up This Week. `7` is "No Date". `0`, `5` and `6` show the placeholder "follow up at this time". |
+| Document properties | Always "selected properties" |
+
+Some texts changed with the version:
+
+| Element | Text |
+|---|---|
+| `0x00DC`, `0x0208` | "Out of Office message" before Outlook 2010, and "automatic reply" from it |
+| `0x00EF` | "on this machine only" before Outlook 2010, and "on this computer only" from it |
+| `0x0130` | "notify me using *a specific message*" in Outlook 2002, and "display *a specific message* in the New Item Alert window" from Outlook 2003 |
+| `0x00E9` to `0x00EC` | From Outlook 2010, "(none)" and the name of the list that the rule has. The texts are gone. |
+| `0x0143` | From Outlook 2010, "(none)" |
+
+This was seen by running each version's own function for a line ([Decompilation §22.28](Decompilation.md#2228-the-lines-of-a-description)). How Outlook 2010 and later write numbers and dates wasn't checked, because Office's library fills them in.
 
 ## 4. Import, export and folders in Outlook 97
 

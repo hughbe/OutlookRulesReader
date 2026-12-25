@@ -47,7 +47,7 @@ The wizard fills it in from the Message Size dialog (2315), in the versions that
 | Outlook 97–98 | Not in this version | |
 | Outlook 2000 | Ran it | Doesn't offer the condition ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: it needs the registry key, which wasn't there. |
 | Outlook 2002 | Read the code | The dialog takes the two numbers ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2007 | Read the code | The dialog takes two whole numbers, "At least" and "At most", in a box headed "Size (kilobytes)". The rule's description shows them without " kilobytes". |
+| Outlook 2003–2007 | Ran it | The rule's description shows the numbers without " kilobytes", as in "with a relevance at least 5 and at most 90". Read from the code: the dialog takes two whole numbers, "At least" and "At most", in a box headed "Size (kilobytes)". |
 | Outlook 2010 | Read the code | Doesn't offer the condition in RTM ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–Microsoft 365 | Read the code | Never offers the condition. |
 

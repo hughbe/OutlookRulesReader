@@ -22,7 +22,7 @@ FlagColorParameter holds the colour of a message flag.
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | Color | 4 | The flag's colour, one of six. It is a value of `PR_FLAG_ICON` (`0x10950003`), from `1` (purple) to `6` (red), which the action writes to the message ([Running §4](../Running.md#4-actions)). `0` removes the color. |
 
-Outlook 2003 shows the colour's name in the rule's description, or nothing for `0`. Outlook 2007's follow-up action writes `6` for its red flag, which confirms the numbering ([`0x0151`](../Elements/0x0151.md#follow-up-flags)).
+The rule's description shows the colour's name, and the placeholder "a colored flag" for `0` ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). Outlook 2007's follow-up action writes `6` for its red flag, which confirms the numbering ([`0x0151`](../Elements/0x0151.md#follow-up-flags)).
 
 ## Versions
 

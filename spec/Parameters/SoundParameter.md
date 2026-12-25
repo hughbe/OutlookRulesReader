@@ -42,7 +42,7 @@ The wizard fills it in from a file dialog, "Select a Sound to Play". It stores t
 |---|---|---|
 | Outlook 97 | Ran it | The Open dialog shows wave files (`*.wav`) or all files ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | Office's file dialog gives the path. The rule's description shows it whole, as in "play C:\WINDOWS\MEDIA\DING.WAV" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Read the code | The dialog shows sounds (`*.wav`) or all files. The rule's description shows the path whole. |
+| Outlook 2002–Microsoft 365 | Ran it | The rule's description shows only the file's name, as in "play DING.WAV" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). Read from the code: the dialog shows sounds (`*.wav`) or all files. |
 
 ## Evidence
 

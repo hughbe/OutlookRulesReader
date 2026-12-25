@@ -43,7 +43,7 @@ Outlook 2007's samples are listed on [`0x00F3`](../Elements/0x00F3.md#samples).
 
 ## In the Rules Wizard
 
-The wizard doesn't fill it in. Only an Office alert makes "which is an *Alert E-mail*" (`0x00F3`).
+The wizard doesn't fill it in. Only an Office alert makes "which is an *Alert E-mail*" (`0x00F3`). The rule's description shows the part of Name before its last U+0001, and nothing for a name without one ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)).
 
 | Versions | Checked | What it does |
 |---|---|---|

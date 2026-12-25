@@ -36,13 +36,13 @@ Outlook 2007's samples are listed on [`0x0149`](../Elements/0x0149.md#samples).
 
 ## In the Rules Wizard
 
-The wizard fills it in from a file dialog. It stores the program's whole path, and the rule's description shows it whole.
+The wizard fills it in from a file dialog. It stores the program's whole path.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version | |
 | Outlook 2000 | Ran it | Office's file dialog gives the path, shown as in "start C:\WINDOWS\NOTEPAD.EXE" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Read the code | The file dialog "Select an Application to Execute" shows programs (`*.exe`) or all files. |
+| Outlook 2002–Microsoft 365 | Ran it | The rule's description shows only the file's name, as in "start NOTEPAD.EXE" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). Read from the code: the file dialog "Select an Application to Execute" shows programs (`*.exe`) or all files. |
 
 ## Evidence
 
