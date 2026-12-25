@@ -1083,24 +1083,24 @@ Outlook 2019 and 2021 also keep the older way of writing the rules, which does a
 
 **By version.** Outlook 98 runs the rules when the server is back.
 
-Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the message's own rule, before they delete the deferred action message, also when they read the folder again after an outage. They differ in when they delete a message whose rule didn't run properly. This was read from the code:
+Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the message's own rule, before they delete the deferred action message. They do so when they read the folder again after an outage too. When something fails, they do this:
 
-* **Outlook 2000** deletes it whether or not the run worked, so a run that fails while the server accepts the deletion still loses the message.
-* **Outlook 2002** keeps it when the run fails, and deletes it when the mail can't be opened.
-* **Outlook 2003** looks on the server, in Cached Exchange Mode, for a mail that it can't open on the computer, and keeps the message when the mail is there.
-* **Outlook 2007** keeps it when a network error or a lost session stops it from opening the message. After any other error, or a run that fails, it deletes it.
-* **Outlook 2010** keeps it when the message can't be opened because of a network error. It deletes it in these cases:
-  * the message can't be opened for another reason;
-  * the run fails;
-  * the mail it refers to can't be found;
-  * it is an old message for another computer's or profile's rule.
-* **Outlook 2013–2024 and Microsoft 365** keep it when the mail can't be opened because of a network error, and delete it when the run fails for another reason.
+| What fails | Outlook 2000–2003 | Outlook 2007–2024 and Microsoft 365 |
+|---|---|---|
+| Reading the deferred action message or its list of actions | They delete the message | They keep it when the connection was lost (errors `0x80040115`, `0x80040125` and `0x80040126`), and delete it after any other error |
+| Opening the mail that it refers to | They delete the message | They keep it, whatever the error is, and also when the mail has been deleted |
+| Reading or saving the mail while the rule runs | They delete the message | They delete the message |
+
+* No version shows a message in any of these cases.
+* In Cached Exchange Mode, Outlook 2003 asks the server for a mail that isn't on the computer. It keeps the deferred action message when the server has the mail.
+* When the server is down, deleting the message fails too. Outlook then finds the message again later and runs the rule again.
 
 **Checked.**
 
 * **Outlook 97** was run with the CD's Exchange client and an uploaded client-only rule that shows the New Item Alert window. Mail that matched it was delivered, the server was stopped before Outlook was told of the mail, and the server was started again.
   * The deferred action message was deleted, the mail stayed in the Inbox, and the window was never shown.
 * **Outlook 98** was run in the same way, with an uploaded client-only rule that assigns a category. It showed "The operation failed." When the server was back, the mail got its category.
+* **Outlook 2000–2024 and Microsoft 365.** Each version's own function for one deferred action message was run, with each of the steps in the table made to fail.
 
 **Evidence.** [Decompilation §3.6.15](Decompilation.md#3615-when-the-server-cant-be-reached) (Outlook 97, "When the server can't be reached"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
@@ -1204,12 +1204,21 @@ When the message is in the Exchange mailbox and the server can't be reached, tha
 **By version.**
 
 * **Outlook 98** shows "The operation failed." When the server is back, the mail gets its category.
-* **Outlook 2000** (read from the code). As in Outlook 98, the result of saving the message is ignored and nothing is added to Rules in Error. But the deferred action message stays in its folder, so the rule runs again later.
+* **Outlook 2000** ignores the result of saving the message, as Outlook 98 does, and adds nothing to Rules in Error.
 * **Outlook 2002–2024 and Microsoft 365** try the save once and ignore the failure, as Outlook 97 does. With `0x80040109`, which means that something else changed the message, they save again and the category is kept. When the second save fails too, the category is lost in the same way.
-* **Outlook 2002 and 2003** can still run the rule again when it ran for a deferred action message (read from the code). Deleting that message also needs the server, and if it fails, the message is found again later. So the category is lost only when the deletion works.
+* **A rule that ran for a deferred action message** can run again, in Outlook 2000 and later. Deleting that message also needs the server. If the deletion fails, Outlook finds the message again later, runs the rule again, and the mail gets its category. So the category is lost only when the deletion works.
 * **Outlook 2010 with Cached Exchange Mode** saves the message in the copy on the computer (read from the code). What that save returns when the server can't be reached wasn't settled, in Outlook 2007 or 2010.
 
-A related failure is handled differently (read from the code). When a rule has moved a message and the original then can't be removed, Outlook 2000 adds "Cannot remove messages from the folder." to Rules in Error and turns the rule off. Outlook 98 ignores that failure.
+**A move whose original can't be removed.** When the store refuses to move a message, Outlook copies it to the folder and then deletes the original. If that fails too, the message is in both folders:
+
+| Version | What Outlook shows | Whether the rule stays on |
+|---|---|---|
+| Outlook 97 and 98 | Nothing | Yes |
+| Outlook 2000 | "Cannot remove messages from the folder." in Rules in Error | No |
+| Outlook 2002–2007 | "Cannot remove messages from the folder." in Rules in Error, for each message | Yes |
+
+* When the store answers that it did only a part of the work (`MAPI_W_PARTIAL_COMPLETION`, `0x00040680`), Outlook 2003 and 2007 show nothing. Outlook 2000 and 2002 show the same as for an error.
+* Outlook 2010 and later weren't run with this failure, because their functions need a started Office for it.
 
 **Checked.** Outlook 97 was run with the CD's Exchange client:
 
@@ -1222,6 +1231,7 @@ The later versions were checked in these ways:
 * **Outlook 98** was run with "with Budget in the subject, assign it to the Business category". The server was stopped as Outlook 98 started on the rule's actions.
 * **Outlook 2000.** With the save failing in a run of its functions, none of them showed a message. Outlook 98's "The operation failed." comes from outside the rules code, so only a started Outlook 2000 could show whether it has the same message.
 * **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run on a message in Personal Folders whose save was made to fail with `MAPI_E_NETWORK_ERROR` and with `0x80040109`.
+* **The move** was run in Outlook 97 to 2007 on two messages in a row. The store's functions that move and delete messages were made to fail.
 
 **Evidence.** [Decompilation §3.6.15](Decompilation.md#3615-when-the-server-cant-be-reached) (Outlook 97, "When the server can't be reached" and "A category lost"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002–2024 and Microsoft 365).
 

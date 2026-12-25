@@ -704,7 +704,7 @@ This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the serve
 * These actions ran on the original message: "assign it to the *category* category", "mark it as read", "display *a specific message* in the New Item Alert window", "stop processing more rules" and a move followed by another action.
 * An action that failed, such as "play *a sound*" with a missing file, was listed in Rules in Error.
 * A rule that is off isn't run.
-* Afterwards Outlook deletes the deferred action message, also when an action failed or nothing ran.
+* Afterwards Outlook deletes the deferred action message, also when an action failed or nothing ran. When the message or its mail can't be opened, Outlook 2007 and later can keep it ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
 
 **An assistant's name with one of Outlook's own rules.** A message with `MSFT:TDX Rules`, whose data was one of Outlook's own rules, stayed in the folder in Outlook 2002 and 2003. Outlook 2007–2024 and Microsoft 365 deleted it without running the rule.
 
