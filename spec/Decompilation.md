@@ -4049,7 +4049,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
 5. The conditions and exceptions are tested ([§7.8](#78-evaluating-conditions-on-the-client)). If they all pass, the actions run in order (`0x305FD1F2`), with RunError and Enabled updated after each ([Rules §5.1](Rules.md#51-ruleheader)).
 6. After the rule, the run stops if one of its actions set the stop flag, and otherwise moves to the next rule. "Stop processing more rules" (`0x0142`) and the Net Folders action (`0x0141`) set it (`0x305FD012`). So do "delete it" and "permanently delete", which also mark the message as gone (`0x305FCBB4`, `0x305FCBCF`), so deleting a message always ends processing.
 
-When the run finishes, Outlook saves the rules (`0x305FD5E2`, calling the save routine `0x30619C51`) if any action returned `1` (`0x305FD554`). An action returns `1` when it failed and has already reported the error itself, as the script and redirect handlers do, so the save records the changed RunError.
+When the run finishes, Outlook saves the rules (`0x305FD5E2`, calling the save routine `0x30619C51`) if any action returned `1` (`0x305FD554`). An action returns `1` when it failed, so the save records the changed RunError ([§22.41](#2241-failed-rules-lost-folders-and-meeting-requests)).
 
 **Deferred actions.** For a rule that the server matched and handed back with a deferred action, Outlook 2003 runs a shorter routine (`0x305FD29E`).
 
@@ -11292,6 +11292,10 @@ Each version's own functions ran a rule with one condition on 79 messages in a P
 These were run in every version. The windows of Outlook 97, 98 and 2000 were those of the started program, and in the later versions the rules window was opened by itself.
 
 * **A failed rule's folder.** The folder of a "move it to" and of a "move a copy to" rule was deleted before the rule ran. After the failure, the rules that Outlook saved still held the folder's entry IDs and name.
+* **The save after a failure.** The first of two rules had a move to a folder that was gone, a sound with no file, or a redirect.
+  * In Outlook 2002 and later, the rules window loaded the rules from the hidden message, and the same list of rules was then run on a message. After each failure the hidden message had the first rule off with RunError `1`, and it was unchanged when nothing failed.
+  * In Outlook 97, 98 and 2000 the rules file was the same before and after each run.
+* **A timeout.** `IMAPIFolder::CopyMessages` and `CreateMessage` returned `0x800CCC19`, and in a second run `0x80004005`. Only the second was listed in Rules in Error in Outlook 2002 and later, and both were in Outlook 97, 98 and 2000. The second try was seen only in the code, because Outlook makes it once it is started.
 * **RunError in the window.** A rule with Enabled `0` and RunError `1` or `5` was turned on, renamed, left alone while another rule was turned off, and exported. RunError stayed `1`, and `5` stayed `5` up to Outlook 2007 and became `1` from Outlook 2010.
 * **An imported rule whose folder is lost.** The folder was deleted, or could only be read. Both gave the results in [Running §5](Running.md#5-errors).
 * **Outlook 97's own rules file as an import.** Files with one, two and three rules were saved by Outlook 97 and imported again ([Outlook bugs §76](OutlookBugs.md#76-outlook-97-cant-import-its-own-rules-file-and-can-end)). The access violation is at `0x10033F43`, which also faults on a class tag that is null ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).

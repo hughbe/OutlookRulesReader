@@ -119,7 +119,7 @@ These actions set the stop flag:
 * "permanently delete it" (`0x014A`), in the same way, except in Outlook 2000, where the rules below still run;
 * in Outlook 2000–2007, the Net Folders action (`0x0141`).
 
-When the run finishes, Outlook saves the rules if an action failed and reported its own error, as the script and redirect actions do. The save records the changed RunError.
+When the run finishes, Outlook 2002 and later save the rules if an action failed. The stored rule is then off, with RunError `1`. Outlook 97, 98 and 2000 don't save them ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
 The order of the steps was read from the code of Outlook 2003 and 2010–2016. In Outlook 2019–2024, steps 3 to 5 were read and are the same, and the rest of the run matches Outlook 2016's. So does Microsoft 365's ([Decompilation §12](Decompilation.md#12-outlook-2019), [§15](Decompilation.md#15-microsoft-365)). What each step does was seen by running every version from 2002 ([§2.2](#22-what-each-version-does)).
 
@@ -426,6 +426,7 @@ When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.
 
 * **The folder.** A rule whose folder is gone still names it when Outlook saves the rules after the failure. The rules window finds that the folder is lost. Outlook 97–2002 then unset the folder and turn the rule off as the window opens, and Outlook 2003 and later only mark the rule with an error.
 * **RunError.** Turning the rule on again in the rules window doesn't clear it. Neither does renaming the rule, changing another one or exporting them. It goes back to `0` when the rule next runs without an error.
+* **The stored rules.** Outlook 2002 and later save the rules at the end of a run in which an action failed. Outlook 97, 98 and 2000 leave their rules file as it was until the rules are next saved from the Rules Wizard.
 * **An imported rule.** When a rule's folder doesn't exist, Outlook 97–2002 import the rule with Enabled `0`, RunError `1` and the folder unset. Outlook 2003 and later don't look for the folder. The rule is on, with the folder's name from the file. OK then says that some rules don't have all their options set, and Yes saves this one with Enabled `0`, RunError `0` and the folder unset.
 
 ### 5.1 What counts as a failure
@@ -451,10 +452,9 @@ Running the actions in Outlook 97 ([`0x0140`](Elements/0x0140.md#running)) and i
 
 Outlook 2010 and 2013 post the update to their main thread when needed.
 
-**Moves and copies that fail.** Two more points were read from the code of Outlook 2019–2024 and Microsoft 365 ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)):
+**A move or copy that times out** (`0x800CCC19`) doesn't turn the rule off from Outlook 2002 on, and nothing is shown. The message stays, and the rules below run. The code of Outlook 2019–2024 and Microsoft 365 puts the move or copy in a queue to try it again later. Outlook 97, 98 and 2000 treat a timeout like any other failure ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
-* A move or copy that times out (`0x800CCC19`) doesn't turn the rule off. Outlook puts it in a queue and tries it again later.
-* With Windows Information Protection on, a rule fails when it moves or copies a protected message to a store that belongs to another identity. The Rules in Error window gets a message for this case.
+**Protected messages.** With Windows Information Protection on, a rule fails when it moves or copies a protected message to a store that belongs to another identity. The Rules in Error window gets a message for this case. This was read from the code of Outlook 2019–2024 and Microsoft 365 ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
 
 ### 5.2 Failures in Outlook 97
 
