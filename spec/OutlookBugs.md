@@ -1453,7 +1453,7 @@ Whether a file holds the copies depends on its stamp:
 **Versions.**
 
 * Outlook 2000.
-* The Outlook Address Book provider (`CONTAB32.DLL`) of Outlook 98 and of Outlook 2002–2007 has the same fault.
+* The Outlook Address Book provider (`CONTAB32.DLL`) of Outlook 97, 98 and 2002–2007 has the same fault.
 * Outlook 2010–2024 and Microsoft 365 give no address in the same case, and don't end. By their code they still read a bad pointer in two other cases, which weren't seen.
 
 **What to do.** Nothing in the rules file shows it. The rule is stored as any forward is, with the contact's address in it, and the failure comes only when the rule runs on a message.
@@ -1470,16 +1470,18 @@ An entry ID in Personal Folders holds the file's ID and the item's number. A del
 * the contact's number was never saved, because Outlook ended first;
 * the file was replaced with an older copy.
 
-**By version.** The address book and Personal Folders providers of Outlook 98–2024 and Microsoft 365 were run on their own, without Outlook. Each was asked for a contact's address by the contact's entry ID:
+**By version.** The address book and Personal Folders providers of every version from Outlook 97 to Microsoft 365 were run on their own, without Outlook. Each was asked for a contact's address by the contact's entry ID:
 
-| The entry ID | Outlook 98 and 2007 | Outlook 2000, 2002 and 2003 | Outlook 2010–2024 and Microsoft 365 |
-| --- | --- | --- | --- |
-| Of a contact that was deleted | `MAPI_E_NOT_FOUND` (`0x8004010F`) | The same | The same |
-| Of a contact that was never written | `MAPI_E_NOT_FOUND` | The same | The same |
-| Of a message, in a file that has never held a contact | Access violation (`0xC0000005`) | No address, and no crash | No address, and no crash |
-| Of a message, in a file that has held a contact | No address, and no crash | The same | The same |
+| The entry ID | Outlook 97, 98 and 2007 | Outlook 2000–2003 and 2010–Microsoft 365 |
+| --- | --- | --- |
+| Of a contact that was deleted | `MAPI_E_NOT_FOUND` (`0x8004010F`) | `MAPI_E_NOT_FOUND` |
+| Of a contact that was never written | `MAPI_E_NOT_FOUND` | `MAPI_E_NOT_FOUND` |
+| Of a message, in a file that has never held a contact | Access violation (`0xC0000005`) | No address, and no crash |
+| Of a message, in a file that has held a contact | No address, and no crash | No address, and no crash |
 
 After `MAPI_E_NOT_FOUND`, `IAddrBook::PrepareRecips` still succeeds. A rule keeps the person's address type, address and search key, and every version left them as they were, so the rule still forwards to that address.
+
+When the contact is there, `PrepareRecips` replaces the rule's address and search key with the contact's in Outlook 97–2016. Outlook 2019 and later replace only the search key and keep the address in the rule.
 
 The rest was read from the code:
 
