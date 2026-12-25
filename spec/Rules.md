@@ -617,7 +617,7 @@ Before Outlook, Exchange users kept server rules with the Exchange client's *Inb
 No version studied puts data in ExtraData. **[Inferred]** It is room for later versions to add header data that older ones keep.
 
 * Outlook 2002–2024 and Microsoft 365 load these bytes and write them back unchanged, and nothing else reads them.
-* When Outlook 2002 copies the rules in memory, the copy loses them; Outlook 2003 and later keep them.
+* When Outlook 2002 copies the rules in memory, the copy loses them; Outlook 2003 and later keep them. A change that the user makes in the Rules Wizard window keeps them in every version, Outlook 2002 included.
 * Outlook 2010–2024 and Microsoft 365 write nothing of their own there: they write ExtraDataSize `0` when they hold no bytes.
 * In Outlook 2019–2024 and Microsoft 365 only loading and copying set it, and a new profile has none.
 
@@ -1209,10 +1209,11 @@ The index lets versions with different stamp schemes compare versions. A stamp m
 * **Loading.** Every version from Outlook 2002 works out the index again when the table's entry there is below the low 24 bits. The new index is the position of the same stamp in the table, or that of the table's last entry when the stamp isn't there. For example, Outlook 2002 and 2003 both load `0x000F4240` as `0x030F4240` and `0x03140000` as `0x07140000` ([Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version)).
 * **Outlook 2002** raises both parts when it upgrades the rules ([§9.3](#93-upgrading-rules)), and uses the stamp at the index as the default format for Export Rules ([§9.4](#94-exporting-to-older-formats)).
   * That load raises the index in WriterVersion, but not in the rules' own VersionStamps ([§9.2](#92-a-rules-own-version)).
-  * A store with no rules message yet starts at index 0. So until Outlook has loaded a saved rules message, Export Rules writes the format of 970102 by default.
-* **Outlook 2003** does the same. With a stamp it doesn't know, such as Outlook 2010's `0x140000`, its default export then writes a G0s stream ([§3.5](#35-version-0-streams-g0s)). A new profile stays at index 0 until the index is next set.
-* **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6. Otherwise it handles the word as Outlook 2003 does.
-* **Outlook 2010–2024 and Microsoft 365** handle the word the same way, with a table that is one entry longer. They raise a new profile's index to 6 the next time they read the rules.
+  * A store with no rules message yet starts at index 0. So until Outlook has loaded a saved rules message, Export Rules writes the format of 970102 by default. Outlook 2003 does the same, and Outlook 2007 and later write 1000000.
+* **Outlook 2003** does the same. With a stamp it doesn't know, such as Outlook 2010's `0x140000`, its default export then writes a G0s stream ([§3.5](#35-version-0-streams-g0s)).
+* **Outlook 2007** knows Outlook 2010's stamp, because its table has `0x140000` at index 6.
+* **Outlook 2010–2024 and Microsoft 365** handle the word the same way, with a table that is one entry longer.
+* **The first rule in a store.** Outlook 2002 and 2003 save WriterVersion with index 0. Outlook 2007 and later raise the index to 3 when the user adds a rule in Rules and Alerts, so they save `0x03124F80` or `0x03140000`. In every version the index becomes the program's own (3 to 6) the next time Outlook reads the rules.
 
 Observed WriterVersion values:
 
@@ -1235,20 +1236,28 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 
 **Which version a rule starts at.**
 
-* **Outlook 2002** gives a new rule the store's WriterVersion word ([§9.1](#91-version-words)).
+* **Outlook 2002 and 2003** give a new rule the store's WriterVersion word ([§9.1](#91-version-words)). In a store with rules from Outlook 98, that is `0x010ED03C`.
   * In a store with no rules message yet that word has index 0, so the rule counts as 970102, and still does after Outlook has saved and loaded it.
-  * Adding an element that needs 980413 or 1000000 to such a rule asks about earlier versions of Outlook, though the rule is already stamped 1000000.
-  * Outlook 2002 raises a rule's version when the user accepts a prompt that the rule needs a newer one, and when it upgrades all the rules ([§9.3](#93-upgrading-rules)).
-* **Outlook 2003** starts new rules at 970812 and raises them as Outlook 2002 does.
-* **Outlook 2007** starts new rules at 1000000 instead. The rule it creates itself gets 1200000 ([§4.3](#43-clearcategoriesrulecreated)). A rule below 980413 whose word condition has more than one word is raised to 980413.
-* **Outlook 2010** also starts new rules at 1000000, and gives the Clear categories rule 1200000. A rule rebuilt from a server rule gets the version its actions need: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
-* **Outlook 2013–2024 and Microsoft 365** are the same as Outlook 2010, except that they no longer make the Clear categories rule.
+  * In Outlook 2002, adding an element that needs 980413 or 1000000 to such a rule asks about earlier versions of Outlook, though the rule is already stamped 1000000.
+* **Outlook 2007–2024 and Microsoft 365** give a new rule `0x030F4240`, which is 1000000 with its index. They raise the store's WriterVersion to that too when it is lower, even if the user has just said No to upgrading the rules.
+* **The Clear categories rule** that Outlook 2007 and 2010 make themselves gets 1200000 ([§4.3](#43-clearcategoriesrulecreated)). Later versions don't make it.
+* **A rule rebuilt from a server rule** gets the version its actions need in Outlook 2010 and later: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
+
+**When a rule's version goes up.** This is the same in every version from Outlook 2002, except where the table says otherwise:
+
+| The user | The rule's new version | Outlook asks first |
+|---|---|---|
+| Gives a word condition a second text | 980413, if it was lower | Yes. No leaves the rule as it was |
+| Ticks an element that needs 1000000, such as "mark it as read" | 1000000 if it was lower, with index 3 in any case | Outlook 2002 always. Later versions only when WriterVersion is below 1000000 |
+| Accepts the upgrade of all the rules ([§9.3](#93-upgrading-rules)) | The program's own | Yes |
+
+Outlook 2002 writes the raised 980413 with index 0, and later versions with index 2.
 
 **Outlook's own copy and exports.** The rules in the mailbox are loaded and saved in a different mode from Export Rules and Import Rules (Outlook 2002–2024 and Microsoft 365):
 
 * **Outlook's own copy** reads and writes every rule's VersionStamp and ServerRuleId, whatever the version. The rest of each rule follows its own stamp.
 * **Export Rules** writes those two fields only from version 1000000, and writes the target version as each rule's VersionStamp. It leaves out the rules the target version can't hold ([§9.4](#94-exporting-to-older-formats)).
-* **Import Rules** reads those two fields only from 1000000, and clears ServerRuleId. Outlook 2002's also puts the importing computer's ID in every "on this computer only" (`0x00EF`).
+* **Import Rules** reads those two fields only from 1000000, and clears ServerRuleId. It also puts the importing computer's ID in every "on this computer only" (`0x00EF`).
 * **An imported rule keeps its stamp** in Outlook 2002. A rule from an Outlook 97 file keeps 970102, and is written without the Flags field even in an export with a later stamp ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 * **The `ClientRules` message of Outlook 2019–2024 and Microsoft 365** ([Storage §1.1](Storage.md#11-the-clientrules-message)) uses a fourth mode. It writes like Outlook's own copy. When loading, it clears ServerRuleId, as Import Rules does, and keeps only the rules the Exchange server can't hold, in practice rules on sent messages.
 
@@ -1267,21 +1276,20 @@ Outlook doesn't move rules to its own version by itself. The user does it with "
 | Outlook 2007 | 1200000 |
 | Outlook 2010–2024 and Microsoft 365 | `0x140000`, never `0x150000` |
 
-**Outlook 2002.** The Options dialog has a "Rules upgrade" section: "We recommend that you upgrade your rules for better performance, unless you also use a previous version of Outlook". Its button is enabled only while the rules are older, and asks the user to confirm.
+**Outlook 2002.** The Options dialog has a "Rules upgrade" section: "We recommend that you upgrade your rules for better performance, unless you also use a previous version of Outlook". Its button is enabled only while the rules are older, and asks the user to confirm. The button and the offer below go by the stamp and not its index, so they leave rules stamped 1000000 with index 0 as they are ([§9.1](#91-version-words)).
 
-* Opening the Rules Wizard window on rules whose WriterVersion is below 1000000 also offers the upgrade: Yes upgrades, No keeps the rules as they are, and Cancel stops.
-* A store with no rules is upgraded without asking.
-* The button and the offer go by the stamp and not its index, so they leave rules stamped 1000000 with index 0 as they are ([§9.1](#91-version-words)).
+**Later versions** have the button too, enabled while WriterVersion is below the version's own stamp in the table above. From Outlook 2010 the dialog's advice reads "unless you also use Outlook 2002 or earlier".
 
-**Outlook 2010 and later.** The button is enabled only while WriterVersion is below `0x140000`. The Options dialog's advice now reads "unless you also use Outlook 2002 or earlier".
+**Rules below 1000000.** Outlook 2002–2024 and Microsoft 365 offer the upgrade themselves when they open the Rules Wizard or Rules and Alerts on such rules:
 
-**Rules below 1000000.** When there are rules and they are below 1000000, Outlook 2007–2024 and Microsoft 365 ask before going on. Yes raises them, to 1200000 in Outlook 2007 and to `0x140000` in later versions. Cancel fails the operation.
+| Answer | What happens |
+|---|---|
+| Yes | The rules are raised to the program's own version. |
+| No | The rules stay as they are, and the window opens. |
+| Cancel | The window doesn't open. |
 
-* With no rules, Outlook raises the version without asking. Outlook 2007 doesn't count a first rule named `#NET FOLDERS#`, so a profile holding only the Net Folders rule is raised without asking; Outlook 2010 counts every rule.
-* Outlook asks after loading the rules in three places:
-  * next to the Create Rule dialog;
-  * in Run Rules Now;
-  * when Rules and Alerts loads a store's rules.
+* A store without rules is raised without a question. So is one that holds only the hidden rule `#NET FOLDERS#`.
+* Outlook 2007 and later also ask next to the Create Rule dialog and in Run Rules Now.
 * Outlook 2007 asks in a fourth place too: code that loads a store's rules and then sets up a rule on "from" (`0x00CB`) or "sent to" (`0x00CC`).
   * **[Inferred]** It is the Organize pane's "Create a rule to always move messages from / sent to", which Outlook 2010 no longer has.
 

@@ -250,6 +250,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.31 Server rules in Outlook 97, 98 and 2000](#2231-server-rules-in-outlook-97-98-and-2000)
   * [22.32 More server rules in every version](#2232-more-server-rules-in-every-version)
   * [22.33 Rules that lack a value, on a message](#2233-rules-that-lack-a-value-on-a-message)
+  * [22.34 The versions that the rules window saves](#2234-the-versions-that-the-rules-window-saves)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1390,7 +1391,7 @@ Supports [Rules §9](Rules.md#9-versions-and-compatibility).
   * The getter for the stamp at the index is `0x304DDCF4`. "Upgrade Now" raises WriterVersion and every rule (`0x304EC800`).
 * **[O2007–2024]** When the rules are below 1000000 and there are rules, Outlook asks before going on (message `0x390030`, [Rules §9.3](Rules.md#93-upgrading-rules)). On Yes it raises them to its own stamp: Outlook 2007 to 1200000 (`0x304EC7D3`), and Outlook 2010 (`0x30A19FA4`), 2013 (`0xF24A81`) and 2016 (`0x14106205E`, in `0x141061FE0`) to `0x140000`.
   * Cancel fails with `MAPI_E_USER_CANCEL`, and with no rules the version is raised without asking. In Outlook 2007 the two are at `0x304EC758` and `0x30287D06` (in `0x304EC764`). In Outlook 2010 the version is raised without asking at `0x30A19FD6`. Outlook 2016's `0x141061FE0` does both.
-  * When Outlook 2007 counts the rules, it doesn't count a first rule named `#NET FOLDERS#` (`0x304DC1F9`, comparing through `MSO.DLL` ordinal 639 at `0x3099DF4B`). Outlook 2010 counts every rule.
+  * When Outlook 2007 counts the rules, it doesn't count a first rule named `#NET FOLDERS#` (`0x304DC1F9`, comparing through `MSO.DLL` ordinal 639 at `0x3099DF4B`). Outlook 2010 counts every rule, but it has dropped that one as it loaded the rules, so it doesn't ask either ([§22.34](#2234-the-versions-that-the-rules-window-saves)).
   * Outlook 2007 calls the prompt in four places.
     * Three match Outlook 2010's by their trace tags: next to the Create Rule code (`0x304DBA89`; Outlook 2010: `0x309DF763`), the folder pass of Run Rules Now (`0x304DD27C`; Outlook 2010: `0x309E4707`), and the Rules and Alerts code that loads a store's rules (`0x304E8655`; Outlook 2010: `0x30A073F3`).
     * The fourth (`0x3066846B`, reached from `0x3079CF7E` through `0x3028A116` and `0x304F53F2`) has no counterpart in Outlook 2010, whose code has none of its trace tags.
@@ -11160,6 +11161,34 @@ Where the access violation is, for some of the conditions:
 | `0x00E1` | `0x14102DCE4` | `0x1415713E2` | `0x141584F84` | `0x14173EC80` | `0x141B56E2F` |
 | `0x00EF` | `0x140FFFA6F` | `0x14155C08D` | `0x1415621F4` | `0x14098D992` | `0x140B02395` |
 | `0x00F0` | `0x141027F8C` | `0x141588ADC` | `0x14155EC34` | `0x141727840` | `0x140F461AC` |
+
+### 22.34 The versions that the rules window saves
+
+Supports [Rules §9.1](Rules.md#91-version-words) to [§9.3](Rules.md#93-upgrading-rules) and [§5.5](Rules.md#55-rules-from-newer-versions). `tests/test_rule_versions_in_the_window.py` in WindowsHarness opens the Rules Wizard of Outlook 2002 and Rules and Alerts of Outlook 2003 to Microsoft 365 on stored rules, clicks through them as a user would, and reads what OK saves. Versions are in hexadecimal, with the index in the high byte.
+
+**A new rule, after No to the offer to upgrade:**
+
+| Stored WriterVersion | Outlook 2002 and 2003: WriterVersion and the new rule | Outlook 2007 to Microsoft 365: both |
+|---|---|---|
+| `0x000ECD76` (970102) | `0x000ECD76` | `0x030F4240` |
+| `0x010ED03C` (970812) | `0x010ED03C` | `0x030F4240` |
+| `0x020EF5BD` (980413) | `0x020EF5BD` | `0x030F4240` |
+| `0x030F4240` (1000000) | `0x030F4240` | `0x030F4240` |
+
+**The first rule in a store:**
+
+| Version | WriterVersion | The rule | WriterVersion after the next change |
+|---|---|---|---|
+| Outlook 2002 | `0x000F4240` | `0x000F4240` | `0x030F4240` |
+| Outlook 2003 | `0x0010C8E0` | `0x0010C8E0` | `0x0410C8E0` |
+| Outlook 2007 | `0x03124F80` | `0x030F4240` | `0x05124F80` |
+| Outlook 2010 to Microsoft 365 | `0x03140000` | `0x030F4240` | `0x06140000` |
+
+**"Mark it as read" (`0x014C`) added to a stored rule:** the rule's version became `0x030F4240` when it was 1000000 or lower, `0x0310C8E0` from 1100000, `0x03124F80` from 1200000 and `0x03140000` from `0x140000`. With No the rule kept its version and didn't get the action.
+
+**Flags:** a change in the wizard saved `0x1`, `0x2` and `0x81` as `0`, and kept `0x80`. Outlook 98 and 2000 did the same.
+
+**A rule from a newer version:** `tests/test_newer_rules.py` runs one that sets the importance on a message that arrives. With the program's own version it changed the message. With a version one higher, or `0x20000` higher, it changed nothing, and nothing was shown.
 
 ## Appendix. Open questions
 
