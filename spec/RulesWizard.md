@@ -266,7 +266,7 @@ The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, wi
 
 * The Options dialog (2322) no longer has the Inbox Assistant option.
 * The prompt (2323) is still in the resources, unchanged, but Outlook 2000 doesn't show it. It converts the Inbox Assistant's rules without asking ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
-* The Download Options dialog (1129) builds the rule with Flags `0x40` ([Rules §5.2](Rules.md#52-rule-flags)).
+* The Download Options dialog (1129) makes the rule with Flags `0x40` ([Storage §2.4](Storage.md#24-the-download-options-rule)).
 
 ### Outlook 2002
 
@@ -298,7 +298,7 @@ The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, wi
 * "Rules in Error" (2326) lists the client rules that failed while running ([Running §5](Running.md#5-errors)).
 * "Run Rules Now" (2330) runs chosen rules on a folder, optionally with subfolders.
 * Options (2322) has "Import and export" with Export Rules and Import Rules buttons, and "Rules upgrade" with Upgrade Now ([Rules §9.3](Rules.md#93-upgrading-rules)).
-* Download Options (1129) builds the Flags `0x40` rule. Dialog 2215, "Offline rules turned on", offers "Turn off big item rule" and "Move big items back to Inbox".
+* Download Options (1129) makes the rule with Flags `0x40`, as in Outlook 2000 ([Storage §2.4](Storage.md#24-the-download-options-rule)). Dialog 2215, "Offline rules turned on", offers "Turn off big item rule" and "Move big items back to Inbox".
 * Remote mail's "Filter Messages" (1910), "Download only header for items larger than…", doesn't create a rule. Only "Download Options" does.
 * The conflict dialog is resource 234 ("Rules Wizard", buttons Client / Server).
 

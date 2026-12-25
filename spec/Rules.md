@@ -746,14 +746,9 @@ Outlook 98, 2000 and 2002 create some rules themselves and set their Flags: thre
 | `0x08` | Junk e-mail rule | Condition `0x00EB` (junk senders), action `0x012C` ("move it to the *specified* folder"). |
 | `0x10` | Adult content rule | Condition `0x00EC` (adult content senders), action `0x012C`. |
 | `0x20` | "Exception List" rule | Condition `0x00E9` (senders on my Exception List), action `0x0143` (don't search for commercial or adult content). |
-| `0x40` | The "big item rule" of the "Download Options" dialog | Condition `0x00E0` (size), actions `0x0130` and `0x012C`, exceptions `0x01F7`, `0x01FE` and `0x01FC` (below). |
+| `0x40` | The Download Options rule, "Large Message Rule" | Condition `0x00E0` (size), actions `0x0130` and `0x012C`, and up to three exceptions, `0x01F7`, `0x01FE` and `0x01FC` ([Storage §2.4](Storage.md#24-the-download-options-rule)). |
 
-**The Download Options rule.** The dialog offers "Don't download messages larger than *n* KB", with exceptions for chosen senders, high importance and a flag, and a "Restore Default Rule" button. The rule's elements besides the size are:
-
-* the actions `0x0130` ("display *a specific message* in the New Item Alert window") and `0x012C` ("move it to the *specified* folder");
-* the exceptions `0x01F7` ("except if from *people or public group*"), `0x01FE` ("except if it is marked as *importance*") and `0x01FC` ("except if it is flagged for *action*").
-
-**Where the elements come from.** Outlook 98, 2000 and 2002 made the first three rules with these elements when they were run ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). Outlook 98's files are in `Outlook98Corpus/JunkFilter/`. The samples `ExceptionList/Outlook2000_ExceptionList_*.rwz` hold the `0x20` rule as Outlook 2000 creates it. The elements of the Download Options rule were read from Outlook 2000's code.
+**Where the elements come from.** Outlook 98, 2000 and 2002 made the first three rules with these elements when they were run ([Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002)). Outlook 98's files are in `Outlook98Corpus/JunkFilter/`. The samples `ExceptionList/Outlook2000_ExceptionList_*.rwz` hold the `0x20` rule as Outlook 2000 creates it. Outlook 2000 and 2002 made the Download Options rule when their dialog was run.
 
 **Bits `0x01` and `0x02`.**
 

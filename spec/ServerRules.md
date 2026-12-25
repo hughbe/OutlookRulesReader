@@ -245,8 +245,6 @@ Every later version, up to Outlook 2024, reads and writes the field in the same 
 * it resets every rule to `0` before the server rules are rebuilt;
 * from Outlook 2000, it sets `1` on a rule it rebuilds from a server rule ([§5](#5-reading-server-rules-back)). Outlook 2000 also enables the rule there when the server rule is enabled, and Outlook 2002 does so for rules it didn't create.
 
-Outlook 2003 also reads the field in one other place. When the junk-mail options or the Download Options dialog save their own special rule, Outlook keeps the stored rule unchanged if its ServerRule and Enabled match the new rule's. Otherwise it replaces the rule and marks the rules as changed.
-
 **ServerRuleId** ([Rules §5.1](Rules.md#51-ruleheader)) matches Outlook's rules with the server's.
 
 * When Outlook 2002 first saves a rule to the server, it gives the rule the next number from a counter.

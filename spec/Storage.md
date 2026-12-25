@@ -18,6 +18,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [2.1 By version](#21-by-version)
   * [2.2 The "Clear categories on mail" rule](#22-the-clear-categories-on-mail-rule)
   * [2.3 The junk filter in Outlook 98, 2000 and 2002](#23-the-junk-filter-in-outlook-98-2000-and-2002)
+  * [2.4 The Download Options rule](#24-the-download-options-rule)
 * [3. Outlook 97's rules file](#3-outlook-97s-rules-file)
   * [3.1 The file name](#31-the-file-name)
   * [3.2 Reading](#32-reading)
@@ -143,7 +144,7 @@ Outlook creates some rules by itself:
 | Rules | Versions |
 |---|---|
 | Junk-mail rules | Outlook 98–2002 |
-| A Download Options rule | Outlook 2000–2002 |
+| A Download Options rule ([§2.4](#24-the-download-options-rule)) | Outlook 2000–2002 |
 | A Net Folders rule | Outlook 98–2000 |
 | A "Clear categories on mail" rule | Outlook 2007–2010 |
 
@@ -329,6 +330,46 @@ The DLL is an Exchange client extension that exports `ScanMessage` and `HrGetAnt
 * `BEGIN_AND` and `BEGIN_OR` lines group the tests.
 
 Outlook 98 has 58 lines for junk e-mail and 30 for adult content. Outlook 2000 and 2002 have them as strings in `OUTLLIBR.DLL`, without the line `BODY:Dear friend`. Each entry was tried alone, and each gave its mark. The file `filters.txt` on Outlook 98's CD describes the same lists in prose.
+
+### 2.4 The Download Options rule
+
+Outlook 2000 and 2002 can keep large messages out of the Inbox. The user sets this in the "Download Options" dialog, and Outlook makes a rule for it, named "Large Message Rule" (Flags `0x40`).
+
+* **In Outlook 2000** the button is "Download Options..." in the settings for offline folders.
+* **In Outlook 2002** it is "Limit Message Size..." in the settings of a send/receive group.
+* **Outlook 2003 and 2007** still contain the dialog, but no button opens it and no code uses the rule's name.
+
+The dialog was run in both versions ([Decompilation §22.45](Decompilation.md#2245-the-download-options-dialog)).
+
+#### The rule
+
+| Element | Value |
+|---|---|
+| `0x00E0` ("with a size *in a specific range*") | At least the dialog's number, which is 50 at first, and at most 999999 KB |
+| `0x0130` ("display *a specific message* in the New Item Alert window") | "These messages have been moved to the Large Messages folder. To view the messages, go online or synchronize the Large Messages folder." |
+| `0x012C` ("move it to the *specified* folder") | "Large Messages", which Outlook makes in the user's own Exchange mailbox |
+| `0x01F7` ("except if from *people or public group*") | The people in the dialog's From box |
+| `0x01FE` ("except if it is marked as *importance*") | High importance |
+| `0x01FC` ("except if it is flagged for *action*") | The text beside "Flagged to" |
+
+The three exceptions are there only when the user ticks their boxes.
+
+#### What the dialog accepts
+
+* **The size** is a number from 1 to 999,999. For `0`, Outlook says "Please enter a size between 1 and 999,999 Kilobytes". When the user empties the box, the tick beside "Don't download messages larger than" goes, and OK saves the rule turned off with the size 50.
+* **A name typed in the From box** isn't looked up in the address book. The rule gets the name and no address.
+* **The list of people** is saved with five places, or more if there are more people. The places left over are [entries with no properties](Parameters/AddressParameter.md#adrentry). They make no difference when the rule runs, and the rule's description leaves them out.
+* **"Flagged to" without a text** adds no exception.
+* **Without an Exchange mailbox** OK makes no rule. Outlook says "The operation could not be completed. Please check your parameters. If the problem persists, try with the Rules Wizard on the Tools menu.".
+
+#### When the rule is already there
+
+Outlook finds the rule by its flag. A renamed rule is still found, and another rule named "Large Message Rule" isn't.
+
+* **A rule with anything else in it** can only be turned on or off, or restored. Outlook shows the line '"*name*" rule has additional exceptions which were not set here. To edit this rule, use the Rules Wizard on the Tools menu.' and turns the other boxes off. It does so when an element was added, when the size, the message or the folder is missing, and when the importance isn't high.
+* **A changed setting** makes Outlook write all the elements again. The rule keeps its name and its folder, but loses an upper size and a message that the user had set ([Outlook bugs §81](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule)). OK without a change saves nothing.
+* **"Restore Default Rule"** deletes the rule and makes a new one at once. Cancel doesn't bring the old rule back.
+  * When the rules had been sent to an Exchange server, Outlook 2000 first asked which rules to keep. After Client or Server it made the new rule. After Cancel the old rule was gone and there was no new one.
 
 ## 3. Outlook 97's rules file
 

@@ -261,6 +261,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.42 What the rules say about the server](#2242-what-the-rules-say-about-the-server)
   * [22.43 The dialog for a reply template](#2243-the-dialog-for-a-reply-template)
   * [22.44 The junk filter's rules and lists in three versions](#2244-the-junk-filters-rules-and-lists-in-three-versions)
+  * [22.45 The Download Options dialog](#2245-the-download-options-dialog)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -573,7 +574,7 @@ Supports [Rules §5.1](Rules.md#51-ruleheader) and [Rules §9.2](Rules.md#92-a-r
     * `0x34AC830A` sets `0` on a rule the upload loop skips (stamp above 1000000, among other checks).
   * **[O2003]** Rule `+0xA4`. The setter is shared with unrelated classes by identical-code folding (`0x301DEED1`).
     * It has the same six callers as Outlook 2002: `0x3062582D` (all `0`), `0x3062BC3C`, `0x3062BE3E` (save at `0x3061A780`), `0x30629D98`, `0x3062A9E8` (server rule Outlook didn't create) and `0x3062C094`.
-    * Besides the serializer and copy routine, one other routine reads ServerRule (`0x30619E21`). The junk-mail options (`0x305FA19B`) and the Download options (`0x305FE8BF`) call it to save their own special rule ([Server rules §2.3](ServerRules.md#23-recording-the-upload)). When it replaces the stored rule, it marks the rules changed (collection `+0x54`).
+    * Besides the serializer and copy routine, one other routine reads ServerRule (`0x30619E21`). It puts a new rule at the top of the list, below a `#NET FOLDERS#` rule if that is the first, and marks the rules changed (collection `+0x54`). It compares ServerRule and Enabled only when the new rule is another `#NET FOLDERS#` rule, and leaves the list as it is when both match. The Create Rule window (dialog 3002, `0x305FA19B`), the wizard opened from it (`0x305FE8BF`) and the rules window (`0x3061C22B`, `0x3061C3C9`) call it.
     * The code at `0x3062E65C` reads an account-settings row, not ServerRule.
   * **[O2007]** Rule `+0x90`, setter `0x3004459A` (also shared by folding). The same pattern appears at `0x304DC30B` (all `0`), `0x304EFFC2` (server rule Outlook didn't create), `0x306658D0`, `0x3099D357` and `0x3099D426` (`1`). The skip path is at `0x302891C1`, for stamps above 1200000.
   * **[O2010]** Rule `+0x74`, setter `0x3013FB51` (shared by folding; 12 callers, six in the rules code). `0x30A1C9D3` sets every rule to `0`; `0x30A22475` sets `1` once the server actions are built; `0x30A226F6` sets `1` if saving the server rule succeeded, else `0`; `0x30A20E55` and `0x30A229B7` set `1`; `0x30A22E12` is the skip path, which tests for stamps above `0x140000` (`0x30A22D38`).
@@ -3173,7 +3174,7 @@ The CD image (an Alcohol 120% `.mdf`, a Turkish Outlook 2000) stores raw 2448-by
 * **Element reader** (`0x3A5286D9`). It reads the ID, rewrites `0x00EA` (older form of junk senders) as `0x00EB` ("suspected to be junk e-mail or from *Junk Senders*"), looks up the definition (`0x3A52663B`: conditions `0x00C8`–`0x00EE`, actions `0x012C`–`0x014A`; anything else fails the load), then reads NumberOfParameters as a **count** and that many parameters. The writer writes the count of the element's parameter list, or at most 1 at version 970812.
 * **Built-in rules** (`0x3A8722AE`; `0x3A872B31` for Exception List; the table of the two kinds is at `0x3A4DA758`). These are the junk-mail rules, with the flags in [Rules §5.2](Rules.md#52-rule-flags). `0x3A528163` creates the `#NET FOLDERS#` rule with the elements `0x00E7` and `0x0141` and adds it to the rules. Outlook finds it again by name.
 * **Running client rules** (`0x3A873D94`). The action switch is at `0x3A873EF9`. A failing action sets RuleHeader RunError to `1` and disables the rule ([Rules §5.1](Rules.md#51-ruleheader)).
-* **Download Options** (dialog 1129, `0x3A86F375`). The dialog builds the large-message rule with Flags `0x40`.
+* **Download Options** (dialog 1129, constructor `0x3A86EF05`). The dialog makes the rule with Flags `0x40` ([§22.45](#2245-the-download-options-dialog)).
 * **Definition tables** (40-byte records, the same layout as Outlook 98's): item type `0x3A5271A8`, conditions `0x3A5271D0` (29), actions `0x3A527658` (28), exceptions `0x3A527AB8` (24), event `0x3A527E78`.
 * **New elements:** `0x00ED` (relevance range, client-only), `0x00EE` ("through the *specified* account") and `0x0214` (account, client-only), `0x0144` (redirect), `0x0145` (add to relevance, client-only), `0x0146` (server reply), `0x0147` (forward as attachment), `0x0148` (print, client-only), `0x0149` (start application, client-only) and `0x014A` (permanently delete, client-only). "Play a sound" (`0x0136`) moved to a new parameter class with the same layout.
 * **Parameter factory** (jump table `0x3A5269F4`, kinds 1–`0x20`). New kinds: `0x1C` add to relevance (Reserved, u32), `0x1D` server reply (Reserved, entry ID, String), `0x1E` account (Reserved, String, String), and `0x1F`/`0x20` sound and application paths (Reserved, String). Every other kind's layout is unchanged from Outlook 98.
@@ -11366,6 +11367,30 @@ Outlook 2002 starts Office's library in the function at `0x345F481F`. The functi
 **The window.** Rules with each flag were opened in the rules window of every version from Outlook 98 on, with the junk filter's elements and with ordinary ones.
 
 **The page and the dialogs** were read from the resources. `ORG.HTM` has the junk mail part in Outlook 98, 2000 and 2002, and not in Outlook 2003. The dialogs for the lists are 1000 and 1001 in Outlook 98's `OUTLAS.DLL`, and 23000 and 23001 in `OUTLLIBR.DLL` of Outlook 2000 to 2003. The elements' texts are there up to Outlook 2007.
+
+### 22.45 The Download Options dialog
+
+Dialog 1129 is in the resources of Outlook 2000, 2002, 2003 and 2007. The first two also have the button that opens it. In Outlook 2003 and 2007, no code uses the dialog's number or the numbers of the texts "Large Messages" and "Large Message Rule".
+
+* **Outlook 2000** was started with and without an Exchange mailbox, and the function behind the button was called in the main window.
+* **Outlook 2002**'s functions were called with a store's rules. For the runs with a mailbox, the program's copy of the Exchange mailbox's provider ID was changed to the test store's, so that Outlook took that store for the mailbox.
+
+| Function | Outlook 2000 | Outlook 2002 |
+|---|---|---|
+| Constructor | `0x3A86EF05` | `0x34AA668C` |
+| Reads the rule | `0x3A87022A` | `0x34AA7C46` |
+| Shows it | `0x3A86F893` | `0x34AA70C0` |
+| Finds or makes the folder | `0x3A86FBB1` | `0x34AA7437` |
+| Writes the rule | `0x3A86FE18` | `0x34AA76DD` |
+
+**The dialog's own work.** Each box was used alone, and OK clicked. The sizes were empty, 0, 100, 999999 and 1000000. The box takes six digits, so the last became 100000.
+
+**A stored rule** had the default elements, one element more or one less, another importance, an upper size of 300 KB, or its own message. It was opened with its name changed, with a long name, turned off, and without its flag.
+
+* The line with the rule's name cuts a name of more than 25 characters, to 21 in Outlook 2000 and 20 in Outlook 2002, and adds "...".
+* People were in the rule with and without `PR_RECIPIENT_TYPE`, which Outlook always writes. Without it the dialog showed nobody, and a change of the size removed the exception.
+
+**The list with empty places** was put in the condition `0x00CB` and the exception `0x01F7` of rules that ran on a message, with a matching and another person. Each rule did the same as with the short list.
 
 ## Appendix. Open questions
 

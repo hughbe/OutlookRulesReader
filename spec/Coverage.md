@@ -583,6 +583,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 | [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -680,6 +681,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
 
 ## 5. Outlook 2003
 
