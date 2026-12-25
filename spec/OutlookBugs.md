@@ -48,14 +48,14 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 **The other bugs** are in what Outlook does with the rules:
 
 * **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read).
-* **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
+* **Running rules on a message:** [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
-* **The Rules Wizard's windows:** [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
+* **The Rules Wizard's windows:** [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
 ## Contents
 
 * [4. Outlook 97 to Microsoft 365 end on an empty slot in an element list](#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)
-* [5. Outlook 2002 to 2016 compare the date span in UTC](#5-outlook-2002-to-2016-compare-the-date-span-in-utc)
+* [5. Outlook 98 to 2016 compare the date span in UTC](#5-outlook-98-to-2016-compare-the-date-span-in-utc)
 * [6. Outlook 97's size exception misses the bounds](#6-outlook-97s-size-exception-misses-the-bounds)
 * [7. Outlook 97 forwards a message twice](#7-outlook-97-forwards-a-message-twice)
 * [8. Outlook 97, 98 and 2000 can't test some form fields](#8-outlook-97-98-and-2000-cant-test-some-form-fields)
@@ -124,6 +124,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [73. Outlook 97 to Microsoft 365 crash running a rule that lacks a value](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)
 * [74. Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read)
 * [75. Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails)
+* [76. Outlook 97 can't import its own rules file, and can end](#76-outlook-97-cant-import-its-own-rules-file-and-can-end)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -152,15 +153,17 @@ Outlook 97 reads the null tag as an empty slot. The next time it goes through th
 
 **Evidence.** [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions) (Outlook 2002–2010), [§10.8](Decompilation.md#108-running-its-load-and-save-functions) (Outlook 2013), [§11.9](Decompilation.md#119-running-its-load-and-save-functions) (Outlook 2016), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§20.3](Decompilation.md#203-the-bugs) (the save, in each version), [§22.36](Decompilation.md#2236-an-empty-slot-in-outlook-97-98-and-2000) (Outlook 97, 98 and 2000).
 
-## 5. Outlook 2002 to 2016 compare the date span in UTC
+## 5. Outlook 98 to 2016 compare the date span in UTC
 
 **What goes wrong.** "Received *in a specific date span*" (`0x00E1`) goes by UTC instead of local time, so the span is off by the time zone's offset. In a time zone five hours behind UTC, "after 1 January 2007 00:00" matches mail from 19:00 on 31 December.
 
 **Versions.** It happens when Outlook runs the rule itself, in these versions:
 
-* Outlook 2002–2013;
+* Outlook 98–2013;
 * Outlook 2016 before its update 16.0.5149.1000, which fixes it when an Office update switch is on;
 * Outlook 2019–2024 and Microsoft 365, but only if an Office setting turns the fix off.
+
+Outlook 97 doesn't have it: it compares in local time.
 
 **What to do.** The dates in the file are local times ([TimeParameter](Parameters/TimeParameter.md)). A program that runs the rule has to compare them with the received time in local time.
 
@@ -169,10 +172,11 @@ Outlook 97 reads the null tag as an empty slot. The next time it goes through th
 **Checked.** This was seen by running each version's own functions, with the computer in UTC, five hours behind it and five hours ahead of it.
 
 * Outlook 2002–2016 matched the same messages in all three time zones. Outlook 2016 was run without the update.
+* Outlook 98 and 2000 were run five hours behind UTC, and matched the same messages as Outlook 2002. Outlook 97 matched by local time there.
 * Outlook 2019–2024 and Microsoft 365 matched by local time in each.
 * The uploaded condition had the right time in UTC in every version.
 
-**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (every version).
+**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) (every version).
 
 ## 6. Outlook 97's size exception misses the bounds
 
@@ -2386,3 +2390,17 @@ Each exception has the opposite result, so a rule with "except where my name is 
 **Checked.** Every version ran the seven conditions and their exceptions on four messages, with an address book that works and with one that returns an error. The error was made by the test. What makes a real address book fail here isn't known.
 
 **Evidence.** [Decompilation §22.39](Decompilation.md#2239-the-order-of-the-tests-and-what-outlook-reads-for-them).
+
+## 76. Outlook 97 can't import its own rules file, and can end
+
+**What goes wrong.** Import Rules in Outlook 97 doesn't read the rules file that Outlook 97 itself keeps, for example one copied from another computer. It says "The file you are trying to import has an improper format. No rules were added." With some files Outlook ends with an access violation instead, and changes that weren't saved are lost.
+
+**Versions.** Outlook 97. Outlook 98 and later import the file.
+
+**What to do.** Use Export Rules in Outlook 97 to make a file for its Import Rules.
+
+**How it happens.** An export of Outlook 97 holds only the rules and how many there are. Its own rules file also has a version and a header before them ([Rules §3.1](Rules.md#31-generations)). Import Rules reads every file as an export, so it takes the wrong bytes for the rules. It ended with a file whose only rule was on and had a name of four letters. Outlook 97 adds a tab to the name, which makes it five bytes long.
+
+**Checked.** Outlook 97 was started, saved its rules, and imported the file it had saved. Files with one, two and three rules were refused. So were files with one rule whose name had three or five letters, and files whose only rule was off.
+
+**Evidence.** [Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests).

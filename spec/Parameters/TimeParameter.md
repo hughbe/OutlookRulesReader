@@ -49,8 +49,8 @@ The parameter is 36 bytes in every format.
 
 **Time zone.** After and Before are local times, and the file doesn't say in which time zone:
 
-* **Uploading to an Exchange server.** Outlook 2002–2024 and Microsoft 365 convert them to UTC ([`0x00E1`](../Elements/0x00E1.md#on-the-exchange-server)).
-* **Running the rule in Outlook.** Outlook 2016's later updates, Outlook 2019–2024 and Microsoft 365 first convert the message's received time to this computer's local time. Outlook 2002–2013 and Outlook 2016 before those updates compare it in UTC ([Outlook bugs §5](../OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc)).
+* **Uploading to an Exchange server.** Every version converts them to UTC ([`0x00E1`](../Elements/0x00E1.md#on-the-exchange-server)).
+* **Running the rule in Outlook.** Outlook 2016's later updates, Outlook 2019–2024 and Microsoft 365 first convert the message's received time to this computer's local time. Outlook 97 does too. Outlook 98–2013 and Outlook 2016 before those updates compare it in UTC ([Outlook bugs §5](../OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc)).
 
 ## Versions
 

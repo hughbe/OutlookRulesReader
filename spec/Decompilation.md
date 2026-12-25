@@ -256,6 +256,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.37 A failing action in every version](#2237-a-failing-action-in-every-version)
   * [22.38 What the rules window saves](#2238-what-the-rules-window-saves)
   * [22.39 The order of the tests, and what Outlook reads for them](#2239-the-order-of-the-tests-and-what-outlook-reads-for-them)
+  * [22.40 Outlook's tests and the server's](#2240-outlooks-tests-and-the-servers)
+  * [22.41 Failed rules, lost folders and meeting requests](#2241-failed-rules-lost-folders-and-meeting-requests)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3571,7 +3573,7 @@ Server rules are built at `0x34AC6B1C`. [Server rules §3](ServerRules.md#3-serv
   * For `0x00ED` and `0x0145` the definition's function doesn't look at the field. It returns whether the registry has the `Relevance` key (`0x34ACC08A`), so `0x0145` fails with the same message without it ([§18.4](#184-actions)).
 * **Where the client and the server differ.** The server forms are built by `0x34AC6B1C`, after a counting pass at `0x34AC6993`; the condition jump tables are `0x34AC731A` and `0x34AC739E`.
   * `0x00E0` (size): the bounds are inclusive on the client. On the server they are strict, `RELOP_GT` against the lower bound times 1,024 and `RELOP_LT` against the upper one.
-  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc)).
+  * `0x00E1` (date span): the client compares the time in UTC with dates in local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc)).
   * `0x00E8` (message header): the client compares with case and the server without.
 * **The computer's ID** (`0x346405E2` → `0x34640607`) is read once into the global `0x34B85EF8`, from a property of the user's profile. When the property isn't there, `0x34AA3DB7` opens another profile section, reads property `0x60020048` there, makes the ID with `CoCreateGuid` when that is missing too (`0x34AA3E02`), and saves it (`0x34AA3E38`). It then stores a copy as binary (`0x34AA3E54`–`0x34AA3E71`).
 
@@ -11272,6 +11274,33 @@ Each version's own functions ran hand-made rules on a message in a Personal Fold
 * **The actions.** Each action was run by itself too. Those that need a started Office weren't: "forward it to" from Outlook 2000, "print it" from Outlook 2002 and "permanently delete it" from Outlook 2007.
 * **The user.** The message had one recipient, made of parts of the user's and of another person's properties. The user was found when the search key was the user's in Outlook 97–2002, and when the entry ID was in Outlook 2003 and later. When `PrepareRecips` returned an error, the search key decided in every version.
 * **The address book's error.** `PrepareRecips` returned `0x8004010F`. The results are in [Outlook bugs §75](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails). In Outlook 97 the search for a recipient returns "not found" at `0x1002C893` when the call fails, and leaves the table in place for the next search.
+
+### 22.40 Outlook's tests and the server's
+
+Each version's own functions ran a rule with one condition on 79 messages in a Personal Folders file, and uploaded the same rule to a rules table. MAPI's contents table of the folder was then restricted with the uploaded condition (`IMAPITable::Restrict`), which tests it as the server does. The messages had the properties that a server sets on delivered mail, and the computer was five hours behind UTC.
+
+* **Added messages.** Besides the messages of [§18](#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365), there were some at the edges of a test:
+  * sizes of 10,239 to 10,241 and 102,399 to 103,424 bytes, for a size from 10 to 100 KB;
+  * mail received at 1 January 2007 00:00 in local time and in UTC, and one second before and after the first;
+  * the classes `IPM.Note.Vacations` and `IPM.Schedule.Meeting.Requests`, and two classes in lower case.
+* **Different results.** They are in [Running §3.4](Running.md#34-where-outlook-and-the-server-disagree). In Outlook 98 to 2016, "after 1 January 2007" matched the message received at 00:00 UTC, which is 19:00 on 31 December on that computer.
+* **The time functions.** Outlook 97 called `FileTimeToLocalFileTime` as it tested a message's date. Outlook 98, 2000 and 2002 called no function that converts the received time. All four called `LocalFileTimeToFileTime` for the upload.
+* **Conditions that only Outlook tests** were uploaded as a test that `PR_MESSAGE_CLASS` (`0x001A001E`) exists.
+
+### 22.41 Failed rules, lost folders and meeting requests
+
+These were run in every version. The windows of Outlook 97, 98 and 2000 were those of the started program, and in the later versions the rules window was opened by itself.
+
+* **A failed rule's folder.** The folder of a "move it to" and of a "move a copy to" rule was deleted before the rule ran. After the failure, the rules that Outlook saved still held the folder's entry IDs and name.
+* **RunError in the window.** A rule with Enabled `0` and RunError `1` or `5` was turned on, renamed, left alone while another rule was turned off, and exported. RunError stayed `1`, and `5` stayed `5` up to Outlook 2007 and became `1` from Outlook 2010.
+* **An imported rule whose folder is lost.** The folder was deleted, or could only be read. Both gave the results in [Running §5](Running.md#5-errors).
+* **Outlook 97's own rules file as an import.** Files with one, two and three rules were saved by Outlook 97 and imported again ([Outlook bugs §76](OutlookBugs.md#76-outlook-97-cant-import-its-own-rules-file-and-can-end)). The access violation is at `0x10033F43`, which also faults on a class tag that is null ([Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list)).
+* **Meeting requests.** The flag actions ran on messages of the classes `IPM.Schedule.Meeting.Request`, `IPM.Schedule.Meeting.Request.Custom`, `IPM.Schedule.Meeting.Canceled`, `IPM.Schedule.Meeting.Resp.Pos` and `IPM.TaskRequest`. In Outlook 2007 and later, the first three kept their flag's status and their reminder.
+* **Two actions that only the server has.** From Outlook 2000 on, `0x0144` ("redirect it to") and `0x0146` ("have server reply using") were run in Personal Folders and in a store that Outlook takes for an Exchange mailbox. The store made a difference only in Outlook 2000.
+* **A failing move beside a change to the message.** The rule set the importance or a category and moved the message to a folder that was gone. The change was made and the message stayed. From Outlook 2002 on, the rule was also handed back by the server, with the same result.
+* **Rules that the server has, in Outlook 97, 98 and 2000.** Rules with ServerRule `0` and `1` were run as for a deferred action message and as for new and sent mail, in Personal Folders and in a store that Outlook takes for an Exchange mailbox.
+  * For a deferred action message, Outlook 97 ran every rule. Outlook 98 and 2000 ran only those with ServerRule `1` and a part for the client.
+  * For other mail in the mailbox, Outlook 97 left out the rules with ServerRule `1` that the server can do by itself. Outlook 98 and 2000 left out every rule with ServerRule `1`.
 
 ## Appendix. Open questions
 

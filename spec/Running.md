@@ -140,7 +140,7 @@ So a rule that the server has already carried out on new mail runs again in Outl
 
 The table was seen by running each version's own functions with "move it", "delete it" and a category, and in the last row "move a copy" too ([Decompilation §22.11](Decompilation.md#2211-rules-on-new-mail-that-are-on-the-server)). That the second and third rows are for sent mail and Run Rules Now was matched by reading Outlook 2007's code.
 
-**Outlook 97, 98 and 2000.** Outlook 97 leaves out a rule with ServerRule `1` that the server can do, on new mail too, when the message is in an Exchange mailbox. Outlook 98 and 2000 run their rules in the mailbox only for deferred action messages. They then leave out a rule with ServerRule `0`, and one that has nothing for the client to do ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
+**Outlook 97, 98 and 2000.** Outlook 97 leaves out a rule with ServerRule `1` that the server can do, on new mail too, when the message is in an Exchange mailbox. Outlook 98 and 2000 run their rules in the mailbox only for deferred action messages. They then leave out a rule with ServerRule `0`, and one that has nothing for the client to do ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)). Outlook 97 runs every rule for a deferred action message ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
 ### 2.2 What each version does
 
@@ -249,7 +249,7 @@ No other condition uses the address book while rules run. Neither does any actio
 * Document properties are matched with MatchIfMissing pairs ([FormParameter: MatchIfMissing](Parameters/FormParameter.md#matchifmissing)).
 * A size is rounded down to whole kilobytes, where Outlook 97 rounds it up ([`0x00E0`](Elements/0x00E0.md#running)).
 * A person in the rule matches without a `PR_RECIPIENT_TYPE` (`0x0C150003`), which Outlook 97 needs ([AddressParameter](Parameters/AddressParameter.md#properties-that-the-conditions-need)).
-* The date span (`0x00E1`, "received *in a specific date span*") matches a few seconds more on the client than on the server at each end ([`0x00E1`](Elements/0x00E1.md#running)).
+* The date span (`0x00E1`, "received *in a specific date span*") is compared in UTC, where Outlook 97 uses local time ([Outlook bugs §5](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc)).
 * Two of the hidden conditions that only a file can bring in were run in Personal Folders ([Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)). `0x00E7` (Net Folders) matched a message whose subject starts with `#NET FOLDERS#`, and `0x00E9` ("from senders on my *Exception List*") matched every message ([`0x00E7`](Elements/0x00E7.md#running), [`0x00E9`](Elements/0x00E9.md#running)).
 * Each of the 25 conditions the wizard offers for received messages was run in Personal Folders. Each matched the message it was given to match and not the other, and each of the 23 exceptions did the opposite ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)). Some of them were also run on sent mail.
 
@@ -263,21 +263,17 @@ No other condition uses the address book while rules run. Neither does any actio
 
 * `0x00E9` matches every message.
 * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use only the recipient table. They don't use `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or `PR_MESSAGE_RECIP_ME`.
-* Three conditions give a different result on the client than on the server:
-  * the size bounds (`0x00E0`) are inclusive on the client only;
-  * the date span (`0x00E1`) is compared in UTC on the client ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc));
-  * words in the message header (`0x00E8`) must have the same case on the client only.
 
 **The later versions** differ from Outlook 2002 in a few tests:
 
-* **Outlook 2003** has the same tests as Outlook 2002 for the conditions on the user, on addresses and on the date span, with the same three differences from the server. A fourth is in its new condition on meeting invitations ([`0x00F1`](Elements/0x00F1.md#running)).
+* **Outlook 2003** has the same tests as Outlook 2002 for the conditions on the user, on addresses and on the date span, and adds one on meeting invitations ([`0x00F1`](Elements/0x00F1.md#running)).
 * **Outlook 2007** adds tests for its new conditions, each described on its page.
 * **Outlook 2010** has the same tests as Outlook 2007, except that the Net Folders condition ([`0x00E7`](Elements/0x00E7.md)) never matches.
 * **Outlook 2013** is the same as Outlook 2010, except that `0x00ED` ("with a relevance *in a specific range*") never matches.
 * **Outlook 2016** tests every condition as Outlook 2013 does, with two differences ([Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element)):
   * It no longer tests the InfoPath form type (`0x00F4`), which never matches.
   * When it compares two e-mail addresses for "from *people or public group*" (`0x00CB`) and "sent to *people or public group*" (`0x00CC`), a domain name with characters outside ASCII and its encoded form (`xn--…`) count as the same. Outlook 2013 treats them as different.
-* **Outlook 2019–2024 and Microsoft 365** are the same as Outlook 2016, and also compare domain names in this way ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)). The date span (`0x00E1`) is the exception: they compare it in local time, unless an Office setting turns this off ([Outlook bugs §5](OutlookBugs.md#5-outlook-2002-to-2016-compare-the-date-span-in-utc)).
+* **Outlook 2019–2024 and Microsoft 365** are the same as Outlook 2016, and also compare domain names in this way ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)). The date span (`0x00E1`) is the exception: they compare it in local time, unless an Office setting turns this off ([Outlook bugs §5](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc)).
 
 **Outlook 2002–2024 and Microsoft 365** were run with rules for 38 of the conditions and 29 of their exceptions on 80 messages ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). Outlook 2016, 2019, 2021, 2024 and Microsoft 365 gave the same result for every rule and message. The other results differed only where a version changed:
 
@@ -286,6 +282,24 @@ No other condition uses the address book while rules run. Neither does any actio
 * the Net Folders condition (`0x00E7`) matches in Outlook 2002–2007 only;
 * the relevance range (`0x00ED`) works in Outlook 2002–2010 only;
 * the InfoPath form type (`0x00F4`) matches in Outlook 2007–2013 only.
+
+### 3.4 Where Outlook and the server disagree
+
+The same condition can match a message when the Exchange server tests it and not when Outlook does, or the other way round. These conditions do:
+
+| Condition | Outlook's test | The server's test |
+|---|---|---|
+| Size (`0x00E0`) | Whole kilobytes, with both bounds included | Bytes. Outlook 97's form includes the bounds, and the later ones leave them out |
+| Date span (`0x00E1`) | To the nearest minute, with both bounds included. In UTC in Outlook 98–2016, and in local time in Outlook 97 and from Outlook 2019 | To the second, without the bounds, and at the right time |
+| Form (`0x00E4`), from Outlook 2002 | The form's class, or that class followed by "." and more | Any class that starts with the form's class, such as `IPM.Note.Vacations` for `IPM.Note.Vacation` |
+| Words in the message header (`0x00E8`), from Outlook 2002 | The case must be the same | The case doesn't matter |
+| Meeting invitation (`0x00F1`), from Outlook 2003 | One of two classes, or one of them followed by "." and more | Any class that starts with one of the two |
+
+Outlook 2000's own test of a form is the server's: it matches `IPM.Note.Vacations` too. Outlook 97 rounds dates and sizes in its own way ([`0x00E0`](Elements/0x00E0.md#running), [`0x00E1`](Elements/0x00E1.md#running)).
+
+Some conditions have no form that the server can test. The server then hands every message to Outlook, which tests the condition itself ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). These are the words in the recipient's address, categories, document properties, the account, the relevance range, the InfoPath form type and the junk-mail conditions, and from Outlook 2010 the Net Folders condition.
+
+The other conditions matched the same messages on both sides in every version ([Decompilation §22.40](Decompilation.md#2240-outlooks-tests-and-the-servers)).
 
 ## 4. Actions
 
@@ -331,7 +345,7 @@ The actions collect their changes to the message and save them together. Each ac
 * "Redirect it to" (`0x0144`) fails with "The redirect action is not currently supported with Run Rules Now."
 * "Have server reply using" (`0x0146`) runs like "reply using *a specific template*" (`0x012F`).
 
-**Outlook 2007** adds `0x0151` ("flag message for *follow up at this time*") and `0x0152` ("clear message's categories"). Otherwise it is as Outlook 2003. On a meeting request or cancellation, the flag actions leave the flag's status and its reminder alone, and "clear the Message Flag" (`0x0132`) leaves the flag's text alone too.
+**Outlook 2007** adds `0x0151` ("flag message for *follow up at this time*") and `0x0152` ("clear message's categories"). Otherwise it is as Outlook 2003. On a meeting request or cancellation, the flag actions leave the flag's status and its reminder alone, and "clear the Message Flag" (`0x0132`) leaves the flag's text alone too. Outlook 97–2003 treat such a message like any other.
 
 **Outlook 2010** adds `0x0153` ("apply retention policy: *retention policy*"). Otherwise it is as Outlook 2007, with these differences:
 
@@ -408,6 +422,12 @@ All of this was run in each version ([Decompilation §22.16](Decompilation.md#22
 
 When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.1](Rules.md#51-ruleheader)), and adds it to the "Rules in Error" window, which lists the client rules that failed while running. In Outlook 97, 98 and 2000, a later action of the same rule that succeeds turns the rule on again and clears RunError. From Outlook 2002 it clears only RunError. The rules below the failed one still run ([Decompilation §22.37](Decompilation.md#2237-a-failing-action-in-every-version)).
 
+**What stays in the rule.** These points hold in every version, except where one is named ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)):
+
+* **The folder.** A rule whose folder is gone still names it when Outlook saves the rules after the failure. The rules window finds that the folder is lost. Outlook 97–2002 then unset the folder and turn the rule off as the window opens, and Outlook 2003 and later only mark the rule with an error.
+* **RunError.** Turning the rule on again in the rules window doesn't clear it. Neither does renaming the rule, changing another one or exporting them. It goes back to `0` when the rule next runs without an error.
+* **An imported rule.** When a rule's folder doesn't exist, Outlook 97–2002 import the rule with Enabled `0`, RunError `1` and the folder unset. Outlook 2003 and later don't look for the folder. The rule is on, with the folder's name from the file. OK then says that some rules don't have all their options set, and Yes saves this one with Enabled `0`, RunError `0` and the folder unset.
+
 ### 5.1 What counts as a failure
 
 **An action Outlook has nothing to do for** ([§4](#4-actions)) isn't a failure. Outlook 2003–2024 and Microsoft 365 have a message for this case, but give it only for an action they may not use:
@@ -424,6 +444,7 @@ Running the actions in Outlook 97 ([`0x0140`](Elements/0x0140.md#running)) and i
 | "Play *a sound*", with no such file | `The sound file "C:\ding.wav" doesn't exist or is invalid.` |
 | "Reply using", with no such template | "Unable to reply to message." in Outlook 2002 and 2003, "Cannot reply to message." in Outlook 2007 and later |
 | "Redirect it to" | "This action is not available in the current mode." in Outlook 2002, "The redirect action is not currently supported with Run Rules Now." in Outlook 2003 and later |
+| "Have server reply using" | "This action is not available in the current mode." in Outlook 2002, "Unable to reply to message." in Outlook 2003, "Cannot reply to message." in Outlook 2007 and later |
 | "Start *application*", with no such program | An empty text in Outlook 2000–2016 |
 | "Run *a script*", with no VBA project | "The operation failed." in Outlook 2002–2016 |
 | An unsafe action that is refused ([§6](#6-unsafe-actions)) | "This action is not available in the current mode." in Outlook 2019–2024 and Microsoft 365 |
@@ -441,11 +462,7 @@ When an action fails, Outlook 97 sets RunError to `1` and Enabled to `0`, and ad
 
 New rules have RunError `0`. Outlook 97 copies and saves the field but doesn't read it. This was seen by running it on Windows Messaging's own MAPI and Internet Mail, and with an Exchange mailbox ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
-**What the file holds.** These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard.
-
-* The file then gets RunError `1`. Turning the rule back on in the Rules Wizard doesn't clear it: the file has Enabled `1` and RunError `1`. RunError goes back to `0` in memory when the rule next runs without an error.
-* A failed move also leaves the rule's folder unset, as the Rules Wizard shows it.
-* Importing a rule whose folder no longer exists gives it Enabled `0` and RunError `1`, with the folder unset.
+**What the file holds.** These changes are made only to the rules in memory. Outlook 97 doesn't save the rules after a failure or when it exits, so the file keeps Enabled `1` and RunError `0` until the rules are next saved from the Rules Wizard. The file then gets RunError `1`.
 
 **The Rules in Error window** is made, hidden, when Outlook's main window opens. At the first failure it is shown, and each time it gets a row it is brought to the front and activated.
 
@@ -508,6 +525,7 @@ In each case, the next Export Rules wrote the rule with Enabled `0`, RunError `1
 * With "move a copy to", "print it" and "notify me using", the first two failed and the third succeeded. The rule was then on, with RunError `0`, and the window had a row for each failure.
 * With "move it to" and "assign it to the Business category", the category was set first and the move then failed, so the rule was left off.
 * A folder that had been deleted gave Outlook 98's messages: `Cannot move to the "Archive" folder.` or `Cannot copy to the "Archive" folder.`, and "Folder to move/copy to doesn't exist" when the server ran the rule. The message stayed in the Inbox.
+* "Redirect it to" and "have server reply using" fail when Outlook runs the rule itself. In Personal Folders both say "This action is not available in the current mode." In an Exchange mailbox the redirect says "The redirect action is not currently supported with Run Rules Now.", and the server reply does nothing and the rule stays on ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 * "Reply using" a template that doesn't exist sent nothing and showed nothing. Outlook counts it as a success, so the rule stays on. "Play *a sound*" with no such file also did nothing and showed nothing.
 
 A file saved or exported after a failure holds these values: the failed rule was off, with RunError `1`, and the rule below it was on ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)). When the folder is gone, an export from the window also has the folder unset, as in Outlook 98, because the window empties the folder as it lists the rule.
