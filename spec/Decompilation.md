@@ -10875,6 +10875,7 @@ The tests are:
 | Flags `0`, `1`, `2`, `4`, `5` and `8` in the event, with "delete it" and with a client-only action | The table on [`0x0190`](Elements/0x0190.md#on-the-exchange-server), the same in every version |
 | A size with one or both limits, and dates in three time zones | A limit of `0` is left out, and dates go up in UTC |
 | Seven addresses in "from" and "sent to" | The forms on [`0x00CB`](Elements/0x00CB.md#on-the-exchange-server) |
+| An Exchange user in the rule whose entry in the address book has another search key and name, no search key, or is a list | The address book's search key goes into the test when there is one. The name, entry ID and kind in the `RES_COMMENT` are the rule's (`test_an_address_is_uploaded_with_the_address_books_search_key`) |
 | The version of each rule that is read back | 1000000, except for the elements named in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version) |
 | "Ω日" in the rule's name and "Ω日café" in its words, with WriterVersion 980413 | "O?" and "O?café" in Outlook 2002 and 2003, unchanged in Outlook 2007 and later |
 
@@ -10933,6 +10934,7 @@ These tests are about the deferred action and error messages in the Deferred Act
 |---|---|---|
 | `test_server_errors_in_every_version` | Every `PR_RULE_ERROR` from `0` to `17`, `99` and `0x80000001`; 21 provider names on error and action messages; other classes; old messages; `PR_DAM_BACK_PATCHED` | 97 to Microsoft 365 |
 | `test_handed_back_rules_early` | Which rules run for a message that is handed back, by ServerRule, Enabled and conditions | 97, 98 and 2000 |
+| `test_outlook_deferredactions` | Which rules run for a message that is handed back, and that every client-only condition and exception except `0x00EF` is tested again | 2002 to Microsoft 365 |
 | `test_deferred_messages_in_outlook_98` | New mail, new and changed rows, `TABLE_CHANGED`, and an error that arrives while Outlook runs | 98, and the last also in 97 |
 
 The functions for a row, and those that list an error:
