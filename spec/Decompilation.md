@@ -255,6 +255,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.36 An empty slot in Outlook 97, 98 and 2000](#2236-an-empty-slot-in-outlook-97-98-and-2000)
   * [22.37 A failing action in every version](#2237-a-failing-action-in-every-version)
   * [22.38 What the rules window saves](#2238-what-the-rules-window-saves)
+  * [22.39 The order of the tests, and what Outlook reads for them](#2239-the-order-of-the-tests-and-what-outlook-reads-for-them)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -4166,7 +4167,7 @@ The later versions:
 
 ### 7.8 Evaluating conditions on the client
 
-`0x305FC9F6` tests a rule's conditions and exceptions in order and stops at the first that fails, so they are combined with AND. `0x305FC012` tests one element by calling a method of the message being processed (vtable `0x301253E8`). Exceptions are tested as their condition with the result inverted.
+`0x305FC9F6` tests a rule's conditions and exceptions in the order of a list that Outlook sorts first ([§22.39](#2239-the-order-of-the-tests-and-what-outlook-reads-for-them)), and stops at the first that fails, so they are combined with AND. `0x305FC012` tests one element by calling a method of the message being processed (vtable `0x301253E8`). Exceptions are tested as their condition with the result inverted.
 
 The test for each element is on its page ([Elements](Elements/README.md)), and the addresses are in [§7.11](#711-evidence-for-each-element). `0x00C9` (sent only to me) has its own test, `0x306123D5`, and `0x00EF` (on this computer only) compares the parameter's GUID with this computer's ID at `0x30701BD0`.
 
@@ -11246,6 +11247,31 @@ Supports [Rules §4](Rules.md#4-rulesheader), [§5.1](Rules.md#51-ruleheader), [
 * **A stored rule in another order.** With no change, OK left the stored bytes as they were. After another rule was turned off, every version saved the rule sorted.
 * **A tab in a name.** Every version kept a tab that was put into the box of Rename.
 * **Dates.** The four dates in [TimeParameter](Parameters/TimeParameter.md#values) were stored in a rule, and the rule was turned off. 3,000,000 days are 4,320,000,000 minutes, and 2³² less than that is 25,032,704 minutes, or 17,383.82 days.
+
+### 22.39 The order of the tests, and what Outlook reads for them
+
+Each version's own functions ran hand-made rules on a message in a Personal Folders file. MAPI's `IMessage::GetRecipientTable`, the reads of `PR_BODY` and `IAddrBook::PrepareRecips` were counted during the run.
+
+* **The order.** Rules were given two tests, of which one fails and the other reads the recipients, in both orders. Whether the recipients were read was the same for both orders, and the same in every version:
+
+  | The test that fails | The test that reads the recipients | Recipients read |
+  |---|---|---|
+  | `0x00D2` (importance) | `0x00C8` ("where my name is in the To box") | Yes |
+  | `0x00D2` | `0x00E5` (words in the recipient's address) | No |
+  | `0x00CB` (from) | `0x00E5` | No |
+  | `0x00D2` | `0x01F4` (the exception of `0x00C8`) | No |
+  | `0x01FE` (the exception of `0x00D2`) | `0x01F4` | No |
+  | `0x01F7` (the exception of `0x00CB`) | `0x00C8` | No |
+
+* **The whole order in Outlook 2003.** One rule had every condition and exception except the document properties, and each test was made to pass. The identifier of each tested element was read at `0x305FC034`. The order was the same for the elements in ascending and in descending order of their identifiers:
+  * `0x01F7`, before the conditions.
+  * Conditions: `0x00C8`, `0x00C9`, `0x00E2`, `0x00E3`, `0x00CA`, `0x00EE`, `0x00CB`, `0x00CC`, `0x00E4`, `0x00CD`, `0x00CE`, `0x00CF`, `0x00E8`, `0x00D0`, `0x00D2`, `0x00D3`, `0x00D7`, `0x00DC`, `0x00DE`, `0x00E0`, `0x00E1`, `0x00E5`, `0x00E6`, `0x00E7`, `0x00E9`, `0x00EB`, `0x00EC`, `0x00ED`, `0x00F0`, `0x00F1`, `0x00EF`, `0x00F3`.
+  * Exceptions: `0x01FE`, `0x01FF`, `0x0208`, `0x0203`, `0x020A`, `0x0214`, `0x01F4`, `0x01F5`, `0x020E`, `0x020F`, `0x01F6`, `0x0210`, `0x01F8`, `0x01F9`, `0x01FA`, `0x01FB`, `0x01FC`, `0x020C`, `0x020D`, `0x0211`, `0x0212`, `0x0213`, `0x0215`, `0x0216`.
+* **The body.** It was read once for a rule whose first test fails, for a rule below "delete it", and for a rule for sent messages. It wasn't read for a rule that is off. Outlook 97 read it every time.
+* **The recipients.** A list with a rule for each of the seven conditions read the table once and called `PrepareRecips` once. Every other condition and exception was run by itself, and none of them did either.
+* **The actions.** Each action was run by itself too. Those that need a started Office weren't: "forward it to" from Outlook 2000, "print it" from Outlook 2002 and "permanently delete it" from Outlook 2007.
+* **The user.** The message had one recipient, made of parts of the user's and of another person's properties. The user was found when the search key was the user's in Outlook 97–2002, and when the entry ID was in Outlook 2003 and later. When `PrepareRecips` returned an error, the search key decided in every version.
+* **The address book's error.** `PrepareRecips` returned `0x8004010F`. The results are in [Outlook bugs §75](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails). In Outlook 97 the search for a recipient returns "not found" at `0x1002C893` when the call fails, and leaves the table in place for the next search.
 
 ## Appendix. Open questions
 

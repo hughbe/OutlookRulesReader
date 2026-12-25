@@ -106,7 +106,7 @@ Outlook goes through the rules in list order. For each rule, Outlook 2002–2024
 2. Outlook skips a rule it can't run. That is a rule newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), or one it has marked in memory. The mark isn't in the file's Flags.
 3. Outlook skips a rule that it leaves to the server ([§2.1](#21-rules-left-to-the-server)).
 4. Outlook skips a rule that is turned off.
-5. Outlook tests the conditions and exceptions in order, and stops at the first that fails, so they are combined with AND ([§3](#3-condition-tests)).
+5. Outlook tests the conditions and then the exceptions, and stops at the first that fails, so they are combined with AND ([§3.1](#31-the-order-of-the-tests)).
 6. If they all pass, the actions run one after the other, in the order below. Outlook updates RunError and Enabled after each one ([Rules §5.1](Rules.md#51-ruleheader)).
 7. The run stops if one of the actions set the stop flag. Otherwise Outlook goes on to the next rule.
 
@@ -186,22 +186,62 @@ Each condition is a test on the message being processed. An exception is the sam
 
 **A condition without its value** ends Outlook with an access violation in many cases, such as an importance that isn't set. Otherwise it matches no message, and an exception lets every message through. [Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) lists the elements for each version.
 
+### 3.1 The order of the tests
+
+Outlook tests a rule's conditions first, then its exceptions, and stops at the first that fails. Within each group it uses an order of its own, whatever order the file has them in. It isn't the order in [Rules §5.4](Rules.md#54-element-order).
+
+* Words in the recipient's address (`0x00E5`) are tested after the importance (`0x00D2`), for example.
+* "Except if from *people or public group*" (`0x01F7`) is tested before anything else, even the conditions.
+
+Every version gave the same results for the pairs of tests it was given. [Decompilation §22.39](Decompilation.md#2239-the-order-of-the-tests-and-what-outlook-reads-for-them) has the whole order in Outlook 2003.
+
+The order makes a difference only when a test crashes. A rule with a condition that has no value ends Outlook only if every test before it passes ([Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)).
+
+### 3.2 What Outlook reads for the tests
+
+**The body.** Outlook fetches the message's body once, before the first rule, when any rule that is on needs it. That includes rules the run never gets to, such as those below "delete it", and rules for sent messages.
+
+| Versions | What needs the body |
+|---|---|
+| Outlook 97 | Nothing in particular. It always fetches the body |
+| Outlook 98–2002 | Words in the body (`0x00CE`), words in the subject or body (`0x00CF`), their exceptions, and the junk-mail conditions (`0x00E9`–`0x00EC`) |
+| Outlook 2003–2024 and Microsoft 365 | Words in the body, words in the subject or body, and their exceptions |
+
+**The recipients.** Outlook reads the message's recipient table when the first of these tests runs, and uses the same rows for the rest of the run:
+
+* `0x00C8` ("where my name is in the To box");
+* `0x00C9` ("sent only to me");
+* `0x00CA` ("where my name is not in the To box");
+* `0x00CC` ("sent to *people or public group*");
+* `0x00E2` ("where my name is in the Cc box");
+* `0x00E3` ("where my name is in the To or Cc box");
+* `0x00E5` ("with *specific words* in the recipient's address");
+* the exceptions of these seven.
+
+**The address book.** Outlook then asks the address book (`IAddrBook::PrepareRecips`) to fill in these properties of each row:
+
+| Versions | Properties |
+|---|---|
+| Outlook 97 | `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE` |
+| Outlook 98–2002 | Outlook 97's five, and `PR_EMAIL_ADDRESS` |
+| Outlook 2003–2024 and Microsoft 365 | Outlook 98's six, and `PR_SMTP_ADDRESS` (`0x39FE001F`) |
+
+No other condition uses the address book while rules run. Neither does any action that could be run without starting Office. If the address book returns an error, the first of these tests gets a wrong result ([Outlook bugs §75](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails)).
+
+**The user.** Outlook recognises the user by a recipient's `PR_SEARCH_KEY` (`0x300B0102`). The name and the e-mail address make no difference.
+
+* **Outlook 97, 98 and 2000** compare it with the search key of the address entry that `IMAPISession::QueryIdentity` gives. They also use what the mail service says about the user in the message ([§3.3](#33-what-each-version-does)).
+* **Outlook 2002 and later** compare it with the search keys of the user's own addresses.
+* **From Outlook 2003** the address book gives each row the search key of the recipient's address book entry. So the row's `PR_ENTRYID` (`0x0FFF0102`) decides, and the search key that the message had is lost.
+
+### 3.3 What each version does
+
 **Outlook 97** has a test for every element in its table. It also has one for each of the four conditions in [Rules §7.6](Rules.md#76-identifiers-outside-the-tables), although it refuses to load a file that has one of those four.
 
 * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.
-* The user is the address entry `IMAPISession::QueryIdentity` gives, recognised by its `PR_SEARCH_KEY` ([`0x00C8`](Elements/0x00C8.md#running)).
 * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use `PR_MESSAGE_TO_ME` and `PR_MESSAGE_CC_ME`, and also look for the user among the recipients.
   * When `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is "EX", an Exchange mailbox received the mail, and only the two properties count.
   * Outlook 98 and 2000 do the same ([Decompilation §22.19](Decompilation.md#2219-the-conditions-on-the-user)).
-* The conditions on recipients and on the user, and their exceptions, read the message's recipient table once. They are:
-  * `0x00C8` ("where my name is in the To box");
-  * `0x00C9` ("sent only to me");
-  * `0x00CA` ("where my name is not in the To box");
-  * `0x00CC` ("sent to *people or public group*");
-  * `0x00E2` ("where my name is in the Cc box");
-  * `0x00E3` ("where my name is in the To or Cc box");
-  * `0x00E5` ("with *specific words* in the recipient's address").
-* Those conditions then ask the address book (`IAddrBook::PrepareRecips`) to fill in each row's `PR_ENTRYID`, `PR_SEARCH_KEY`, `PR_RECIPIENT_TYPE`, `PR_DISPLAY_NAME` and `PR_ADDRTYPE`. If the address book can't, they use the table as it is. No other condition or action uses the address book while rules run.
 * Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 **Outlook 98** has the same design.
@@ -219,7 +259,7 @@ Each condition is a test on the message being processed. An exception is the sam
 * Each condition and exception its wizard offers was run on a message it matches and one it doesn't, in Personal Folders and in the mailbox. Those offered for sent messages were also run on mail being sent ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)).
 * The size conditions ([`0x00E0`](Elements/0x00E0.md)) and the ones the wizard doesn't offer were run by themselves ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
 
-**Outlook 2002** fetches the message body only if a rule needs it. The conditions that need it are `0x00CE` ("with *specific words* in the body"), `0x00CF` ("with *specific words* in the subject or body"), the exceptions of those two, and the junk-mail conditions (`0x00E9`–`0x00EC`).
+**Outlook 2002** has the same design too, with these differences:
 
 * `0x00E9` matches every message.
 * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use only the recipient table. They don't use `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` or `PR_MESSAGE_RECIP_ME`.

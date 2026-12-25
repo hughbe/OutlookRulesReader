@@ -813,7 +813,7 @@ So a file that Outlook 98 to 2016 export from the window is sorted. Their own co
 
 A rule that has the same element twice loses the second one at the same step, in every version.
 
-**When a rule runs,** every version runs its actions in the sorted order, even while the file keeps another ([Running §2](Running.md#2-processing-the-rules)).
+**When a rule runs,** every version runs its actions in the sorted order, even while the file keeps another ([Running §2](Running.md#2-processing-the-rules)). It tests the conditions and exceptions in a different order, which doesn't depend on the file either ([Running §3.1](Running.md#31-the-order-of-the-tests)).
 
 Readers SHOULD NOT depend on this order. Writers SHOULD write Outlook 97's elements in this order: Outlook writes them so, and Outlook 97 sorts any other order when it loads the file.
 

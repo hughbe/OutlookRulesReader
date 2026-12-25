@@ -290,6 +290,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 2. Outlook 98
 
@@ -451,6 +452,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -576,6 +578,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§71 Outlook 98 and 2000 move the date span when they read their own rule back](OutlookBugs.md#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -669,6 +672,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -752,6 +756,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -831,6 +836,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -902,6 +908,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -971,6 +978,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1040,6 +1048,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1106,6 +1115,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§70 Outlook 97 to 2019 crash uploading a person with a search key and no entry ID](OutlookBugs.md#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1171,6 +1181,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1235,6 +1246,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1300,6 +1312,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§69 Outlook 2000 and later lose a form that isn't installed when they read their own rule back](OutlookBugs.md#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back) | Ran it |
 | [§72 A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) | Ran it |
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
+| [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 
 ## 14. Elements and parameters
 

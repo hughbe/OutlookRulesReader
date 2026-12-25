@@ -48,7 +48,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 **The other bugs** are in what Outlook does with the rules:
 
 * **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read).
-* **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value).
+* **Running rules on a message:** [§5](#5-outlook-2002-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
@@ -123,6 +123,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [72. A damaged copy in a server rule stops Outlook 97, and Outlook 2002 and later, reading the rules](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules)
 * [73. Outlook 97 to Microsoft 365 crash running a rule that lacks a value](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)
 * [74. Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read)
+* [75. Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -2357,3 +2358,31 @@ In Outlook 97, a copy that ends exactly between two numbers can also end Outlook
 **Checked.** Each version's own functions read a server rule with names of 300, 65,535, 65,536 and 70,000 characters, saved the rules and loaded them again. The programs weren't started for this, so what the user is shown is not known.
 
 **Evidence.** [Decompilation §22.35](Decompilation.md#2235-long-strings-and-large-counts).
+
+## 75. Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails
+
+**What goes wrong.** Outlook asks the address book about a message's recipients before it tests a condition on them. If the address book returns an error, the first such condition of the run gets a wrong result. In Outlook 97, 98 and 2000, "where my name is not in the To box" then matches every message.
+
+**Versions.** Outlook 97 to Microsoft 365.
+
+**What to do.** Nothing in the rules helps. The next message is tested correctly once the address book works again.
+
+**How it happens.** Outlook reads the message's recipients and calls `IAddrBook::PrepareRecips` ([Running §3.2](Running.md#32-what-outlook-reads-for-the-tests)). When the call fails, the test ends as if there were no recipients. Outlook keeps the rows it read, so the next condition on recipients in the same run uses them and gets the right result.
+
+**By version.** This is what the first condition matches after the error:
+
+| Condition | Outlook 97–2000 | Outlook 2002–2024 and Microsoft 365 |
+|---|---|---|
+| `0x00C8` ("where my name is in the To box") | No message | No message |
+| `0x00C9` ("sent only to me") | No message | No message |
+| `0x00CA` ("where my name is not in the To box") | Every message | No message |
+| `0x00CC` ("sent to *people or public group*") | The right messages | The right messages |
+| `0x00E2` ("where my name is in the Cc box") | The right messages | No message |
+| `0x00E3` ("where my name is in the To or Cc box") | Only messages with the user in the Cc box | No message |
+| `0x00E5` ("with *specific words* in the recipient's address") | No message | No message |
+
+Each exception has the opposite result, so a rule with "except where my name is in the To box" runs on the messages it should leave alone.
+
+**Checked.** Every version ran the seven conditions and their exceptions on four messages, with an address book that works and with one that returns an error. The error was made by the test. What makes a real address book fail here isn't known.
+
+**Evidence.** [Decompilation §22.39](Decompilation.md#2239-the-order-of-the-tests-and-what-outlook-reads-for-them).
