@@ -1483,13 +1483,19 @@ After `MAPI_E_NOT_FOUND`, `IAddrBook::PrepareRecips` still succeeds. A rule keep
 
 When the contact is there, `PrepareRecips` replaces the rule's address and search key with the contact's in Outlook 97–2016. Outlook 2019 and later replace only the search key and keep the address in the rule.
 
-The rest was read from the code:
+**The missing IDs.** A contact's `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` are kept in named properties. The provider asks the store for the IDs of those names. When the store has no ID for one of them, the provider gets `PT_NULL` for that property.
 
-* **Outlook 2002 and 2003.** When the store has no ID for the name of a contact's property, the provider gets `PT_NULL` for it, and reads the string's length through a null pointer.
-  * Like Outlook 2000, both ask the store to make a missing ID, and ask again without that only when the store refuses. So they get `PT_NULL` only when the store refuses.
-* **Outlook 2007.** `PR_ADDRTYPE` and `PR_EMAIL_ADDRESS` of a contact are kept in named properties. When the store has no ID for one of those names, the provider gets `PT_NULL` for it and reads the string through a null pointer.
-  * A contact that can't be opened gives an error before that. So Outlook ends only when the entry ID opens an item in a store that has never had those names.
-  * A Personal Folders file doesn't open an item that isn't there, so the entry ID has to belong to another item.
+| Version | Asks the store to make a missing ID | Without the IDs, `PrepareRecips` |
+| --- | --- | --- |
+| Outlook 97 and 98 | No | Ends with an access violation |
+| Outlook 2000, 2002 and 2003 | Yes. If the store refuses, it asks again without that | Ends with an access violation |
+| Outlook 2007 | No | Ends with an access violation |
+| Outlook 2010–Microsoft 365 | No | Succeeds, and leaves the person as they were |
+
+A Personal Folders file makes the IDs when it is asked to, so Outlook 2000–2003 end only with a store that refuses. A Personal Folders file marked read-only doesn't open in any version.
+
+This was read from the code:
+
 * **Outlook 2010–2024 and Microsoft 365.** The provider tests only for `PT_ERROR`, and a name that the store has no ID for gives `PT_NULL`, as in Outlook 2007.
   * When both properties are `PT_NULL`, the function that measures the strings refuses the null pointer, and the provider says that the address has no search key.
   * It would read through a bad pointer when `PR_ADDRTYPE` isn't text and its value isn't empty, or when `PR_ADDRTYPE` is Unicode text and `PR_EMAIL_ADDRESS` is `PT_NULL`. A contact that is gone doesn't give either of these.
@@ -1497,7 +1503,7 @@ The rest was read from the code:
 **Checked.**
 
 * **Outlook 2000** was run. The contact was missing because Outlook had ended before the contact was written to the Personal Folders file. The cause was read from the code.
-* **Outlook 2002 and 2003.** A Personal Folders file made the IDs when these versions' providers were run, and a file marked read-only didn't open at all.
+* **Every version's** address book provider was run, with a store that made the missing IDs and with one that refused to.
 
 **Sample.** `OldBugs/Outlook2000_OldBugs_Run_Forward_NoContact.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md).
 
