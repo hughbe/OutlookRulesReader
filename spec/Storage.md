@@ -38,53 +38,52 @@ Unless a section says otherwise, a statement about an Outlook version was read f
 
 ## 1. The rules message
 
-Outlook 2002 and later keep the rules in a hidden message in each store ([Rules §1.2](Rules.md#12-where-rules-are-stored)). Each store has its own rules, and Outlook saves the rules of every store whose rules have changed.
+Outlook 2002 and later keep the rules in a hidden message in each store ([Rules §1.2](Rules.md#12-where-rules-are-stored)). Each store has its own rules, and saving them writes only that store's message.
 
 **Finding it.** Outlook opens the Inbox's associated contents table and looks for a message whose `PR_MESSAGE_CLASS` (`0x001A001E`) is `IPM.RuleOrganizer`. It reads the rules from that message's `PR_RW_RULES_STREAM` (`0x68020102`) in its own-copy mode ([Rules §9.2](Rules.md#92-a-rules-own-version)). When a store holds several rules messages:
 
 * Outlook 2002 asks for no order, so it uses whichever message the table gives first. In a Personal Folders file that was the one created first.
-* Outlook 2003 and 2007 sort the messages by `PR_LAST_MODIFICATION_TIME` (`0x30080040`), newest first, and use the first. So they use the most recently modified message.
+* Outlook 2003 and later use the message that was changed last. They sort the messages by `PR_LAST_MODIFICATION_TIME` (`0x30080040`).
 
-A rules message without `PR_RW_RULES_STREAM` counts as no rules message. Outlook 2002 writes the stream into it at the next save.
+A rules message without `PR_RW_RULES_STREAM` counts as no rules message. Outlook writes the stream into it at the next save.
 
-**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. Outlook 2002 creates it only when rules are first saved: loading the rules of a store that has none doesn't create it.
+**Creating it.** If there is no rules message and Outlook needs one, it creates an associated message with subject `Outlook Rules Organizer` and writes the stream to `PR_RW_RULES_STREAM`. It does so only when rules are first saved, so opening the Rules Wizard in a store without rules doesn't create it. Outlook 2007 and 2010 create it at once, because they add a rule of their own ([§2.2](#22-the-clear-categories-on-mail-rule)).
 
-**Saving** (Outlook 2002). An error at any of these steps ends the save ([Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept)):
+**Saving.** OK and Apply first update the Exchange server, and then write the rules message. What happens when one of them fails is the same in Outlook 2002 to Microsoft 365:
 
-1. Outlook updates the Exchange server. When this fails, the message isn't written.
-2. It drops the rules marked as deleted.
-3. It writes the stream. When the stream or the message can't be written, the server already has the new rules.
-
-When a save fails:
-
-* A rules message that was there keeps its old stream.
-* When there was none, Outlook may leave a new rules message without a stream, which does no harm.
-* The rules marked as deleted are already gone from the list in memory.
-* The same save works once the cause is gone.
+* **The server can't be reached, or refuses the rules.** Outlook still writes the message. [Server rules §2.3](ServerRules.md#23-recording-the-upload) and [§2.6](ServerRules.md#26-when-the-server-cant-be-reached) say what is in it.
+* **The message can't be written.** Outlook shows the error and leaves the window open.
+  * The server already has the new rules.
+  * A rules message that was there keeps its old rules. When there was none, a rules message without a stream can be left, which does no harm.
+  * The window keeps the changes, and a rule that was deleted stays out of the list.
+  * The next OK saves the rules, once the cause is gone.
 
 **Rules that can't be read.** Loading fails with `0x800300FD` for a stream that is empty or cut short, and with `0x8007000E` for random bytes. Some rules can be left in memory. Each version from Outlook 2002 to Microsoft 365 was given four damaged streams.
 
-Outlook then doesn't look for an older version's rules, because it does so only when there is no rules message. In Outlook 2002 to 2010 the rules message was compared afterwards, and nothing in it had changed.
+Outlook then doesn't look for an older version's rules, because it does so only when there is no rules message. The rules message stays as it is.
 
-| Versions | What is left in memory | What the Rules window does (read from the code) |
+The Rules Wizard's window doesn't open for such rules, and nothing on the screen says why. Outlook 2003 and later write a line to the Windows event log.
+
+| Versions | What is left in memory | The line in the event log |
 |---|---|---|
-| Outlook 2002 | The whole rules, and the part that was read of the damaged one | Closes at once, with no message |
-| Outlook 2003 and 2007 | As in Outlook 2002 | Says "The operation failed." and closes |
-| Outlook 2010–2016 | As in Outlook 2002 | Not checked |
-| Outlook 2019–2024 and Microsoft 365 | The whole rules only | Not checked |
+| Outlook 2002 | The whole rules, and the part that was read of the damaged one | None |
+| Outlook 2003–2016 | As in Outlook 2002 | "The operation failed." |
+| Outlook 2019–2024 and Microsoft 365 | The whole rules only | "An unexpected error has occurred." |
 
 For example, a stream of three rules that ends inside the second leaves two rules in Outlook 2016 and one in Outlook 2019.
 
-**Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and an "already migrated" setting is still clear, Outlook looks for older rules to import. Outlook 2002 keeps that setting once for the profile, and Outlook 2003 and 2007 keep it for each store.
+**Migrating older rules** (Outlook 2002, 2003 and 2007). When a store has no rules message, and the "already migrated" setting is still clear, Outlook looks for older rules to import. The setting is `0x0396000B` in Outlook's section of the profile (`{0a0d0200-0000-0000-c000-000000000046}`). There is one for the whole profile, so the rules go to the first store whose rules are loaded, and other stores don't get them.
 
 1. It reads the profile's name, `PR_PROFILE_NAME` (`0x3D12001E`), from the profile section and opens `%APPDATA%\Microsoft\Outlook\<profile name>.RWZ`, the file Outlook 2000 and earlier keep.
 2. If it can't get the profile name, it opens `PR_RW_RULES_STREAM` on the profile section itself instead.
 
 Outlook loads what it found in import mode, which clears every ServerRuleId, and raises the stream's stamp:
 
-* Outlook 2002 raises it to at least 1000000. WriterVersion keeps the file's stamp.
+* Outlook 2002 raises it to at least 1000000.
 * Outlook 2003 raises it to at least 1100000.
 * Outlook 2007 raises it to at least 1200000.
+
+WriterVersion keeps the file's stamp, so the Rules Wizard's window then asks whether to upgrade the rules.
 
 As part of the same load, Outlook then sets the "already migrated" setting and writes the rules into the store's rules message. The `.RWZ` file isn't changed. Outlook reads a damaged file up to the damage, and shows no message. The stamp isn't raised then, so rules from a damaged Outlook 98 file stay at 970812 in the store ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
 
@@ -95,7 +94,7 @@ In some cases the migration is tried again, or isn't done:
 * Once the store has a rules message, or the setting is `1`, the old file isn't read.
 * In Outlook 2002 the second step finds nothing, because its profile provider refuses to open a stream on the profile section.
 
-**Outlook 2010–2024 and Microsoft 365 no longer migrate older rules** (read from the code, and seen in Outlook 2010). When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream.
+**Outlook 2010–2024 and Microsoft 365 no longer migrate older rules.** When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream.
 
 * Outlook 2010 then compares the empty list with the server's rules as usual, and takes the server's rules without asking when there are any ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 * Outlook 2013–2024 and Microsoft 365 don't contain the `.RWZ` file name at all.
@@ -130,12 +129,16 @@ With the defaults, Outlook 2019 sends the same rules to the server as Outlook 20
 
 With both flags on:
 
-* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold. These are the rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. Unlike before, disabled rules go to the server too.
-* **Saving.** Outlook also writes all its rules to the `ClientRules` message, exactly as it writes them to the rules message ([Rules §9.2](Rules.md#92-a-rules-own-version)). When a disabled rule has gone to the server, it deletes the `IPM.RuleOrganizer` message instead of saving it.
-* **Loading.** Outlook loads the `ClientRules` message if the store has no `IPM.RuleOrganizer` message, and when the local rules win a conflict but there are none.
+* **Writing to the server.** As before, Outlook doesn't send the rules the server can't hold. These are the rules that don't apply to received messages and can't run on the server, in practice rules on sent messages. Unlike before, rules that are off go to the server too. Their `PR_RULE_STATE` is `0x10`, or `0` for a rule that only Outlook can run.
+* **Saving.** Outlook writes the same stream to both messages. When a rule that is off has gone to the server, it deletes the `IPM.RuleOrganizer` message instead of saving it.
+* **Loading.** This depends on which part of Outlook asks for the rules, when the store has no `IPM.RuleOrganizer` message:
+  * The Rules Wizard's window takes the server's rules without a question. It puts the rules of the `ClientRules` message that the server can't hold before them.
+  * The window stays empty when the server can't be reached ([Outlook bugs §82](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached)).
+  * Parts of Outlook that load the rules without comparing them with the server's use the `ClientRules` message, with every rule in its order.
 * **Taking the server's rules after a conflict** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds. It then adds the server's rules.
+* **Keeping Outlook's rules after a conflict, when it has none.** Outlook loads the `ClientRules` message (read from the code).
 
-**[Inferred]** So with these features on, the server's rules table becomes the main copy of every rule on received messages, and the `ClientRules` message keeps the rest.
+So once a rule is off, the server's rules table is the main copy of every rule on received messages, and the `ClientRules` message keeps the rest. A rule on sent messages moves to the top of the list then.
 
 ## 2. Rules Outlook creates itself
 
@@ -187,7 +190,7 @@ The rule it adds is named "Clear categories on mail (recommended)". It has "assi
 In these cases Outlook doesn't add the rule, but still sets the bit, so the rule isn't added later:
 
 * WriterVersion is below 1000000. This is so for rules that Outlook 2007 has just taken over from an older version's file ([§1](#1-the-rules-message)).
-* A rule with exactly those elements already exists.
+* A rule with exactly those elements already exists. Its name doesn't matter, but with one element more it isn't the same rule, and Outlook adds its own.
 * The store's 8-byte server version property (`0x66570014`) has a top word of `8` or more. The top word is Exchange's major version, and `8` is Exchange 2007.
 
 `AcceptCategories` is a DWORD under `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Preferences` (`14.0` in Outlook 2010).

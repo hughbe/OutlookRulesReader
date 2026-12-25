@@ -1111,7 +1111,7 @@ The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46
 
 **The `ClientRules` message.** From Outlook 2019, the answer can involve this message ([Storage §1.1](Storage.md#11-the-clientrules-message)). It is on by default in Outlook 2021, and always on in Outlook 2024 and Microsoft 365. When Outlook takes the server's rules, it first loads from that message the rules that the server can't hold. When it keeps its own rules but has none, it loads that message.
 
-These points were read from the code.
+The points in this section were read from the code, except that Outlook 2019 and later were run with the `ClientRules` message.
 
 ### 6.5 The time in Outlook's copy
 

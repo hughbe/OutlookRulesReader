@@ -1214,6 +1214,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1283,6 +1284,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1353,6 +1355,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 
 ## 14. Elements and parameters
 

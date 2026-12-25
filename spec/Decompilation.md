@@ -262,6 +262,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.43 The dialog for a reply template](#2243-the-dialog-for-a-reply-template)
   * [22.44 The junk filter's rules and lists in three versions](#2244-the-junk-filters-rules-and-lists-in-three-versions)
   * [22.45 The Download Options dialog](#2245-the-download-options-dialog)
+  * [22.46 The rules message in every version](#2246-the-rules-message-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -7026,7 +7027,7 @@ Outlook 2021's copy (16.0.14334.21048, fetched from the CDN, [§13](#13-outlook-
 
 **Loading.**
 
-* The routine that loads a store's rules (`0x1402B2BB0`) first looks for `IPM.RuleOrganizer`. If that fails with `MAPI_E_NOT_FOUND` and both features are on, it looks again for `ClientRules` (`0x1402B2E04`–`0x1402B2E81`).
+* The routine that loads a store's rules (`0x1402B2BB0`) first looks for `IPM.RuleOrganizer`. If that fails with `MAPI_E_NOT_FOUND`, both features are on and its caller passed flag `8`, it looks again for `ClientRules` (`0x1402B2E04`–`0x1402B2E81`). The Rules Wizard's window doesn't pass that flag ([§22.46](#2246-the-rules-message-in-every-version)).
 * The `ClientRules` loader (`0x141576B18`) opens the message with flags `0x21` and loads it in the mode its caller asks for.
 * When the server wins the timestamp comparison, Outlook deletes its rules, loads `ClientRules` in mode `8`, and then reads the server's rules ([§12.4](#124-exchange-server-rules)). Mode `8` keeps only the rules that fail the test above, and clears their ServerRuleIds.
 * When the local side wins and Outlook has no rules, it loads `ClientRules` in mode `0` (`0x1407D0587`).
@@ -10286,6 +10287,7 @@ More functions of Outlook 2002, 2003, 2007 and 2010 were called without starting
 ### 21.3 An older version's rules
 
 * **Outlook 2002, 2003 and 2007** did the same with an undamaged file. The load itself wrote the rules message and set the setting to `1`. The stream's stamp became 1000000, 1100000 or 1200000, and the `.RWZ` file was unchanged. The file was ignored when the setting was already `1` or a rules message existed.
+* **The setting** is `0x0396000B` in the profile section `0a0d020000000000c000000000000046`, in all three versions. With two stores, only the first one that was loaded got the rules.
 * **Outlook 2007** didn't add its "Clear categories" rule to these rules, because their WriterVersion is below 1000000.
 * **Outlook 2010** ignored the file.
 * **The profile section's stream** can't be used in Outlook 2002: `MSMAPI32.DLL`'s method for it (`0x35584E5F`) always returns `MAPI_E_NO_SUPPORT`.
@@ -10305,7 +10307,7 @@ Outlook 2002's save was run with one MAPI call failing at a time.
 
 | What fails | What is left |
 |---|---|
-| The upload to the server (`0x80040115`) | Nothing is written |
+| The upload to the server (`0x80040115`) | Nothing is written by this call. The Rules Wizard's window then saves the rules with another one |
 | `CreateMessage`, `SetProps` or the first `SaveChanges` of a new message | No rules message |
 | `OpenProperty`, the write or the second `SaveChanges` of a new message | A rules message with no stream |
 | `OpenProperty`, the write or `SaveChanges` of an existing message | The old rules |
@@ -11391,6 +11393,31 @@ Dialog 1129 is in the resources of Outlook 2000, 2002, 2003 and 2007. The first 
 * People were in the rule with and without `PR_RECIPIENT_TYPE`, which Outlook always writes. Without it the dialog showed nobody, and a change of the size removed the exception.
 
 **The list with empty places** was put in the condition `0x00CB` and the exception `0x01F7` of rules that ran on a message, with a matching and another person. Each rule did the same as with the short list.
+
+### 22.46 The rules message in every version
+
+The Rules Wizard's window was opened in Outlook 2002 to Microsoft 365, for a store with these contents:
+
+* no rules message;
+* a rules message without a stream;
+* two rules messages, with the first one changed again or not;
+* an Outlook 98 rules file for the profile, alone, beside a rules message, or with the "already migrated" setting on;
+* a second Personal Folders file with rules of its own.
+
+**Saves that fail.** As OK was clicked, one MAPI call on the rules message returned `0x80040115`: `OpenProperty`, or the first or second `SaveChanges`. OK was then clicked again. With an Exchange mailbox, the server's rules were looked at after the failure.
+
+**The `ClientRules` message.** Outlook 2019 and 2021 were run with the two features as they are by default, and with other answers from the function that says whether a feature is on. Outlook 2024 and Microsoft 365 were run as they are. The mailbox had a rule that the server runs, one that only Outlook runs, and one for sent messages.
+
+The function that loads a store's rules takes flags. The window passes `0`. With `8` it doesn't compare the rules with the server's, and looks for the `ClientRules` message when there is no other.
+
+| Version | The function |
+|---|---|
+| Outlook 2019 | `0x14008E660` |
+| Outlook 2021 | `0x1402D268C` |
+| Outlook 2024 | `0x14042E928` |
+| Microsoft 365 | `0x1402F47A8` |
+
+In Microsoft 365, two callers pass constants with that bit: `0x14069009B` (`0x3C`) and `0x140B993A7` (`0x1C`). What they are for wasn't traced. The function was run with both values.
 
 ## Appendix. Open questions
 
