@@ -266,6 +266,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.47 The rules file of Outlook 97, 98 and 2000](#2247-the-rules-file-of-outlook-97-98-and-2000)
   * [22.48 Uploading a rule that lacks a value](#2248-uploading-a-rule-that-lacks-a-value)
   * [22.49 Exports, Update Now and the computer's ID](#2249-exports-update-now-and-the-computers-id)
+  * [22.50 The dialogs and messages in the resources](#2250-the-dialogs-and-messages-in-the-resources)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11527,6 +11528,15 @@ In Outlook 97, with 41 rules, `WriteFile` fails in the middle of the export:
 **The computer's ID** ([`0x00EF`](Elements/0x00EF.md#this-computer)). `tests/test_rule_versions_in_the_window.py` puts a GUID in the profile, in the registry, in both or in neither, opens the window with a rule for "this computer", and reads both places afterwards. `HrGetRulesMachineID` in Outlook 2003 and 2007 gives the ID that the window uses, and `0x80070057` for a buffer of fewer than 33 characters.
 
 **Run modes** ([Running §1](Running.md#1-when-rules-run)). `tests/test_run_modes.py` runs a rule for received messages, one for sent messages and one for both in the modes `0` to `6` and `8`.
+
+### 22.50 The dialogs and messages in the resources
+
+Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version). `tests/test_wizard_resources.py` in WindowsHarness reads the 13 versions' resources:
+
+* the titles of 41 dialogs, and the texts of the controls that §3 describes;
+* 25 messages, each found by a part of its text. From Outlook 2002 on they come from Outlook's own function for the text of an ID, which was called for every ID.
+
+**Texts that nothing uses.** The code of Outlook 97 to 2002 never loads the number of the message about newer client rules (59286). It loads 4001, the number of the `*.rst` file type, once, for something else: a menu command in Outlook 97 (`0x1001F3A8`), and a bitmap in the later three. The number of the message about 5,000 messages isn't in the code of Outlook 2000 (`0x18009D`) or 2002 (`0x18008F`).
 
 ## Appendix. Open questions
 

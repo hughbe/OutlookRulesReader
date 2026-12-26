@@ -22,6 +22,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [1.5 What the lists show](#15-what-the-lists-show)
 * [2. Filling in parameters](#2-filling-in-parameters)
 * [3. Dialogs by version](#3-dialogs-by-version)
+  * [The dialogs and their numbers](#the-dialogs-and-their-numbers)
   * [Outlook 97](#outlook-97)
   * [Outlook 98](#outlook-98)
   * [Outlook 2000](#outlook-2000)
@@ -243,6 +244,69 @@ This section says how the user interface changed from version to version. Dialog
 | [Outlook 2019](#outlook-2019) | "start application" and "run a script" are offered only when unsafe actions are allowed |
 | [Outlook 2021–2024 and Microsoft 365](#outlook-20212024-and-microsoft-365) | No change, except two features that Microsoft 365 can turn on |
 
+### The dialogs and their numbers
+
+A dialog keeps its number for as long as it exists.
+
+**The main windows:**
+
+| Number | Title | Versions |
+|---|---|---|
+| 2300 | "Rules Wizard" | Outlook 97–2002 |
+| | "E-mail Rules" | Outlook 2003–2016 |
+| | "Email Rules" | Outlook 2019 and later |
+| 2301, 2303–2306 | "Rules Wizard", the wizard's five pages | All |
+| 2302 | "Manage Alerts" | Outlook 2003 and later |
+| 3002 | "Create Rule" | Outlook 2003 and later |
+| 2330 | "Run Rules Now" | Outlook 2000 and later |
+| 2322 | "Options" | All |
+| 2329 | "Options", the same controls again | Outlook 98 and 2000 |
+| 2326 | "Rules in Error" | All |
+| 2321 | "New Messages of Interest" | Outlook 97–2002 |
+| | "New Item Alerts" | Outlook 2003 and 2007 |
+| | "New Mail Alerts" | Outlook 2010 and later |
+
+**The dialogs for an element's value.** Each matches the fields in [Rules §8](Rules.md#8-parameters):
+
+| Number | Title | Takes | Versions |
+|---|---|---|---|
+| 2317 | "Parameter Text". Outlook 97 and 98 show it with the title "Search Text" | One text | All |
+| 2331 | "Search Text" | A list of words, one parameter for each | Outlook 2000 and later |
+| 2307 | "Flagged Message" | A flag | All |
+| 2316 | "Flag Message" | A flag and "by" days | All |
+| 2336 | "Select Flag Color" | A colour | Outlook 2003 and later |
+| 2337 | "Flag Message" | A flag and when to follow up | Outlook 2007 and later |
+| 2312 | "Importance" | An importance | All |
+| 2314 | "Sensitivity" | A sensitivity | All |
+| 2315 | "Message Size" | At least and at most, in KB | All |
+| 2318 | "Date Received" | After and before | All |
+| 2311 | "Document or Form Properties" | Field, condition and value | All |
+| 2308 | "Categories" | Categories. Later versions open Outlook's own list | Outlook 97–2000 |
+| 2310 | "Deferred Delivery" | Minutes | All |
+| 2313 | "Notification Message" | A message | Outlook 97–2002 |
+| | "Alert Message" | A message | Outlook 2003 and later |
+| 2309 | "Select Custom Action" | An action and an "Action value" | Outlook 97–2010 |
+| 2332 | "Relevance" | A number | Outlook 2000 and later |
+| 2333 | "Messages received through Account" | An account | Outlook 2000 |
+| | "Account" | An account | Outlook 2002 and later |
+| 23000, 23001 | "Edit Junk Senders", "Edit Exception List" | The junk-mail lists | Outlook 98–2003 |
+
+**Other dialogs:**
+
+| Number | Title | Versions |
+|---|---|---|
+| 2325 | "Importing Inbox Rules" | Outlook 97–2007 |
+| 2320 | "Add Personal Distribution List" | Outlook 97–2007 |
+| 2323 | "Rules Wizard", the question about Inbox Assistant rules | Outlook 97–2002 |
+| 2215 | "Offline rules turned on" | Outlook 2000–2007 |
+| 2334, 2335 | "New Alert", "Alert Properties" | Outlook 2003 and later |
+| 2319 | "About Rules Wizard" | Outlook 97 |
+| 2327, 2328 | "Run Rules Now", "Select Folder(s)", which nothing opens | Outlook 97 |
+
+A dialog in the resources isn't always used. Outlook 2000 and 2002 still have 2323, and never open it.
+
+The rules dialogs of Outlook 2021, 2024 and Microsoft 365 are byte for byte those of Outlook 2019.
+
 ### Outlook 97
 
 The Rules Wizard is an add-in ([§10](#10-how-outlook-97-loads-the-rules-wizard)).
@@ -274,37 +338,24 @@ The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, wi
 
 **The wizard's pages** are 2301 (template or blank rule), 2303 (conditions), 2304 (actions), 2305 (exceptions) and 2306 (finish). The last has the name, "Run this rule on messages already in the current folder", "Turn on this rule" and "Create this rule on all accounts".
 
-**One dialog for each kind of value.** Each matches the parameter's fields in [Rules §8](Rules.md#8-parameters):
-
-| Dialog | Number | Takes |
-|---|---|---|
-| "Search Text" | 2331 | A list of words, one parameter per entry |
-| "Flagged Message" | 2307 | A flag |
-| "Flag Message" | 2316 | A flag and "by" days |
-| "Importance" | 2312 | An importance |
-| "Sensitivity" | 2314 | A sensitivity |
-| "Message Size" | 2315 | At least and at most, in KB |
-| "Date Received" | 2318 | After and before |
-| "Document or Form Properties" | 2311 | Field, condition and value |
-| "Notification Message" | 2313 | A message |
-| "Deferred Delivery" | 2310 | Minutes |
-| "Select Custom Action" | 2309 | An action and an "Action value" |
-| "Relevance" | 2332 | A number |
-| "Account" | 2333 | An account |
-| "Edit Junk Senders", "Edit Exception List" | 23000, 23001 | The junk-mail lists |
-
-**Other dialogs:**
+**Dialogs.** [The table above](#the-dialogs-and-their-numbers) has the dialog for each kind of value. These are the others:
 
 * "Rules in Error" (2326) lists the client rules that failed while running ([Running §5](Running.md#5-errors)).
 * "Run Rules Now" (2330) runs chosen rules on a folder, optionally with subfolders.
 * Options (2322) has "Import and export" with Export Rules and Import Rules buttons, and "Rules upgrade" with Upgrade Now ([Rules §9.3](Rules.md#93-upgrading-rules)).
-* Download Options (1129) makes the rule with Flags `0x40`, as in Outlook 2000 ([Storage §2.4](Storage.md#24-the-download-options-rule)). Dialog 2215, "Offline rules turned on", offers "Turn off big item rule" and "Move big items back to Inbox".
-* Remote mail's "Filter Messages" (1910), "Download only header for items larger than…", doesn't create a rule. Only "Download Options" does.
+* Download Options (1129) makes the rule with Flags `0x40`, as in Outlook 2000 ([Storage §2.4](Storage.md#24-the-download-options-rule)). "Offline rules turned on" (2215) offers "Turn off big item rule" and "Move big items back to Inbox".
+* Remote mail's "Filter Messages" (1910), "Download only header for items larger than…", doesn't create a rule. Only "Download Options" does. Outlook 2002 is the only version with this dialog.
 * The conflict dialog is resource 234 ("Rules Wizard", buttons Client / Server).
 
 **Texts.** Each element's text comes from its definition: text, placeholder and prompt, as in Outlook 97 ([§1](#1-element-definitions)). Outlook 2002's English wording matches [Rules §7](Rules.md#7-elements), with "people or distribution list" for *people or public group*.
 
-**Unused resources.** The resources still contain Outlook 97's "Rules Wizard rule set (\*.rst)" file type and its "Your client rules have been modified more recently than your Exchange Server rules" message, but nothing uses them.
+**Texts that nothing uses.** These are in the resources, but no code shows them:
+
+| Text | Versions |
+|---|---|
+| The file type "Rules Wizard rule set (\*.rst)" | Outlook 97–2002 |
+| "Your client rules have been modified more recently than your Exchange Server rules. Do you wish to replace your client rules anyway?" | Outlook 97–2002 |
+| "Rules cannot be run on folders containing more than 5000 messages." | Outlook 2000 and 2002 |
 
 ### Outlook 2003
 
@@ -418,7 +469,7 @@ Compared with Outlook 2007:
 * **Run Rules Now (2330)** adds Select All and Unselect All.
 * **New Item Alerts (2321)** becomes "New Mail Alerts".
 * **Retention policies.** "Retention Policies" (3663) and "Add or Remove Retention Policies" (1361) are new dialogs, used outside the Rules Wizard. The rule's parameter text is "retention policy".
-* **HTTP e-mail accounts.** The two messages that rules can't filter them are gone, and the account dialog lists every mail account.
+* **HTTP e-mail accounts.** The messages that rules can't filter them, which came with Outlook 2000, are gone. The account dialog lists every mail account.
 * **Export file types** are still in `OUTLLIBR.DLL` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
 
 The evidence is in [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element).
@@ -466,8 +517,7 @@ The InfoPath template is there only when InfoPath is available.
 
 * **A public group as the sender.** When a name chosen for "from *people or public group*" is a public group of the Exchange address book, Outlook asks the question below. Yes leaves the groups out.
 * **A contact group.** The question is now "'*name*' is a contact group that may not be used with this feature. Would you like to use the individual members of '*name*' instead?", in a plain Yes and No message. The dialog "Add Personal Distribution List" (2320) is gone.
-* **An error reading the server's rules** gives "There was an error reading the rules from the server. The format of the server rules was not recognized. …".
-* **Create Rule** refuses a message sent only to a public group with "To create a rule from this message, you must add a subject or at least one individual recipient. The rule can’t be based on a message sent only to a public group."
+* **Create Rule** refuses a message sent only to a group with "To create a rule from this message, you must add a subject or at least one individual recipient. The rule can’t be based on a message sent only to a public group." Outlook 2003 and 2007 say "distribution list" there.
 
 The question about a public group:
 
@@ -514,7 +564,7 @@ Compared with Outlook 2016 ([Decompilation §12.7](Decompilation.md#127-rules-an
 * **New words.** The main window (2300) is titled "Email Rules" instead of "E-mail Rules", and Create Rule (3002) says "When I get email …".
 * **Automatic Replies** (3662) adds "Block my calendar for this period", "Automatically decline new invitations for events that occur during this period", a "Title:" field and a link to get the Outlook app for mobile devices.
 * **Refused elements.** The wizard no longer offers "start application" or "run a script" unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)).
-* **Screen readers.** Each rule in the list has a text with its name, its actions, and "Active Rule" or "Disabled Rule".
+* **Screen readers.** Each rule in the list has a text with its name, its actions, and "Active Rule" or "Disabled Rule". Outlook 2003–2016 have the texts "Active Rule: …, Rule Actions: …" and "Disabled Rule: …, Rule Actions: …" for this.
 * **Unchanged.** Dialogs 234, 2301–2307, 2310, 2321, 2322, 2326, 2330, 3663, 1361 and 13000 are the same. The last still names Outlook 2016. The element texts are all still there.
 * **Templates, questions and warnings** are the same as in Outlook 2016: eight templates, two blank rules, and the same questions and warnings in the same cases.
 
