@@ -32,7 +32,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | What to leave out | Bugs |
 |---|---|
 | An empty slot in an element list | [§4](#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) |
-| A rule with no event, or whose event is neither "received" nor "sent" | [§12](#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set), [§22](#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) |
+| A rule with no event, or whose event is neither "received" nor "sent" | [§12](#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set), [§22](#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) |
 | An address list with a value outside its block, or a property type that MAPI refuses | [§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) |
 | An element without its value | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) |
 | A first rule with an empty name or certain long names, in an Outlook 97 file | [§44](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
@@ -61,7 +61,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [8. Outlook 97, 98 and 2000 can't test some form fields](#8-outlook-97-98-and-2000-cant-test-some-form-fields)
 * [9. Outlook 97 to 2010 lose a custom action's export number](#9-outlook-97-to-2010-lose-a-custom-actions-export-number)
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
-* [12. Modify in Outlook 97 to 2003 reads an event choice it never set](#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set)
+* [12. Modify in Outlook 97 to 2002 reads an event choice it never set](#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set)
 * [13. Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)
 * [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
 * [16. Outlook 97, 98 and 2000 read an address value from outside its block](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)
@@ -70,7 +70,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [19. Outlook 97 to Microsoft 365 give a document property's copy another property's tag](#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag)
 * [20. Outlook 97, 98 and 2000 save a number they refuse](#20-outlook-97-98-and-2000-save-a-number-they-refuse)
 * [21. Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)
-* [22. Outlook 97, 98 and 2000 crash modifying a rule with no event](#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event)
+* [22. Outlook 97 to 2002 crash modifying a rule with no event](#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
 * [24. Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)
 * [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
@@ -369,35 +369,31 @@ In Outlook 98, a message to Bob Jones arrived in Personal Folders, with a second
 
 **Evidence.** [Decompilation §3.4](Decompilation.md#34-the-rule-evaluator) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
-## 12. Modify in Outlook 97 to 2003 reads an event choice it never set
+## 12. Modify in Outlook 97 to 2002 reads an event choice it never set
 
 **What goes wrong.** Modify opens a rule whose event is neither "received" nor "sent" with whatever choice was left in memory. The user can then save the rule with an event it never had, or be asked to accept the loss of its conditions, actions and exceptions.
 
-**Versions.** Outlook 97–2003. Outlook 2007–2024 and Microsoft 365 never show the page that reads the choice in Modify.
+**Versions.** Outlook 97–2002. From Outlook 2003 on, Modify never shows the page that has the choice.
 
 **What to do.** Write `0x0190` with `0x1` or `0x4` set. A rule with neither bit can't be relied on to open the same way twice.
 
-**How it happens.** Modify opens the wizard on a rule and ticks "received" or "sent" on its start page from the flags of `0x0190` ("apply this rule *after the message arrives*"). `0x1` ticks "received", and otherwise `0x4` ticks "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice.
+**How it happens.** Modify opens the wizard on its first page and sets the choice from the flags of `0x0190` ("apply this rule *after the message arrives*"). `0x1` chooses "received", and otherwise `0x4` chooses "sent" ([Rules Wizard §7](RulesWizard.md#7-modifying-a-rule-in-outlook-97)). With neither bit, such as flags `0` or `8`, Outlook doesn't set the choice, and Next and Finish use what was in memory:
 
-* If what is left in memory ticks a button, Next and Finish save that event.
-* If it ticks neither, the conditions page offers nothing. Next or Finish asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?".
+| Left in memory | What Next does |
+|---|---|
+| "received" or "sent" | The rule gets that event. |
+| Anything else | The rule gets an event without flags. The description shows the placeholder "after arrival", the pages list only the elements that the rule already has, and Finish refuses the rule because a value isn't set. |
 
-After Yes, the description shows the placeholder "after arrival", and Finish refuses the rule because a value isn't set.
+**The question.** Outlook first asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?" ("…Are you sure you want this to happen?" from Outlook 2000). After Yes, the rule keeps all its elements, although the question says they are removed. After No, the page stays.
 
 **By version.**
 
-* **Outlook 98.** The first page has a list of types in place of the two buttons ([Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule)). The choice isn't set either when the event has neither flag (read from the code).
-  * Finish asked the question above. After Yes, the rule kept all its elements, although the question says they are removed. It was saved as a rule for sent messages.
-* **Outlook 2000** (read from the code). As in Outlook 98, the first page sets the choice only for a received or a sent message. When it differs from the rule's event, Next and Finish ask "Changing the event type will remove all conditions, actions, and exceptions…".
-* **Outlook 2002 and 2003** (read from the code):
-  * Modify opens the wizard on its start page when an element of the rule has a parameter, and `0x0190` has one.
-  * The page sets the choice for a received or a sent message only. It shows a list of templates in place of the two buttons, so the user can't see the choice.
-  * Next and Finish use whatever was in memory. `0` makes the rule one for received messages and `1` one for sent messages, with no question while every element fits.
-  * Any other value asks "Changing the event type will remove all conditions, actions, and exceptions. Are you sure you want this to happen?", and Yes stores an event with neither flag.
-* **Outlook 2007–2024 and Microsoft 365** (read from the code). Modify opens the wizard on the conditions page, with only a Next button, so the start page can't be reached.
-  * The description box shows "Apply this rule" with nothing after it. The event is plain text there, so there is nothing to click.
-  * In Outlook 2010, the conditions page lists only the conditions the rule already has.
-  * In Outlook 2007 and 2010, Next and Finish say that a value in the rule description wasn't set, and stay on the page. Outlook 2007's words are "A value in the 'Rule description' box was not set. To set a value, click underlined words in the Rule description area."
+* **Outlook 97** shows the choice as two buttons. When it was run, neither was ticked.
+* **Outlook 98, 2000 and 2002** show a list of types of rule in place of the buttons, so the user can't see the choice ([Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule)).
+  * Outlook 98 made the rule one for sent messages when it was run.
+  * In Outlook 2000, the choice was neither.
+  * Outlook 2002 was run with each choice. It asks nothing when what was left means "received", or when every element of the rule fits the event it gets.
+* **Outlook 2003 and later** open the wizard on the conditions page, which has no Back button. The description shows "Apply this rule" with nothing after it, and there is nothing to click. The page lists only the conditions the rule already has. Next and Finish say that a value isn't set, and stay on the page.
 
 **What the description says.** The rule's first line depends on the flags:
 
@@ -409,14 +405,9 @@ After Yes, the description shows the placeholder "after arrival", and Finish ref
 | `0x8` | after the server receives the message | Nothing |
 | `0`, `0x2` or `0x10` | after arrival | Nothing |
 
-**Checked.**
+**Checked.** Every version was run on a rule with flags `0` and with flags `8`, with Next and with Finish. In Outlook 97 and 2002 the memory was also set to each choice just before Outlook read it. That these versions never set the choice was read from the code. What Windows leaves in that memory wasn't seen.
 
-* **Outlook 97** was run on a rule with flags `0`, and with flags `8`, with the choice set just before Outlook read it. `0` or `1` ticked "received" or "sent", and Finish saved `1` or `4`. `7` ticked neither.
-* That Outlook 97 never sets the choice was read from the code. The choice is kept on the stack, so it holds what earlier code left there, which wasn't seen on Windows.
-* **Outlook 98** was run with flags `0` and with flags `8`, through each page to Finish.
-* **The description.** Each version's own function was run for the rule's first line, with every flag.
-
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365). The runs are in [§22.51](Decompilation.md#2251-the-element-definitions).
 
 ## 13. Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules
 
@@ -762,31 +753,21 @@ Yes keeps the dialog open, but first sets its boxes up again for the field, as p
 
 **Evidence.** [Rules Wizard §5](RulesWizard.md#5-making-a-rule-in-outlook-97), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
-## 22. Outlook 97, 98 and 2000 crash modifying a rule with no event
+## 22. Outlook 97 to 2002 crash modifying a rule with no event
 
 **What goes wrong.** Modify ends Outlook with an access violation on a rule that has no `0x0190` ("apply this rule *after the message arrives*") and no element with a parameter, such as "sent directly to me" and "delete it" alone.
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 don't do this.
+**Versions.** Outlook 97–2002. Later versions open such a rule as usual, and Finish saves it.
 
 **What to do.** Write `0x0190` in every rule. Outlook always does.
 
-**How it happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule with `0x0190` opens on the start page. A rule with no `0x0190` and no element with a parameter opens on the last page instead.
+**How it happens.** Modify opens the wizard on a page chosen from the rule's elements. A rule with `0x0190` opens on the first page. A rule with no `0x0190` and no element with a parameter opens on the last page instead.
 
-As the last page is set up, Outlook uses the wizard's own Finish button, which it adds to the window only after the first page is shown. So it reads through a null pointer.
+As the last page is set up, Outlook uses the wizard's own Finish button, which it adds to the window only after the first page is shown. So it reads through a null pointer. From Outlook 2003 on, Modify always opens the conditions page.
 
-**By version.**
+**Checked.** Every version was run on "sent directly to me" and "delete it" alone. Which page is shown first, and why the button isn't there, were read from the code of Outlook 97.
 
-* **Outlook 98** does the same.
-* **Outlook 2000** (read from the code). As in Outlook 98, with no element that has a value, the wizard starts on its last page, which uses the Finish button before it has been made.
-* **Outlook 2002 and 2003** (read from the code). Modify still starts on the last page for such a rule, but Outlook first tests that the Finish button is there.
-* **Outlook 2007–2024 and Microsoft 365** (read from the code). Modify always opens the wizard on the conditions page, whatever elements the rule has. In Outlook 2010 the last page still uses the Finish button without testing for it, but it is never the first page shown.
-
-**Checked.**
-
-* **Outlook 97** was run on such a rule, made by hand and imported with Import Rules. Which page is shown first, and why the button isn't there, were read from the code.
-* **Outlook 98** was run on "sent directly to me" and "delete it" alone, imported from a file made by hand. The wizard started on its last page, and an access violation ended Outlook 98.
-
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365). The runs are in [§22.51](Decompilation.md#2251-the-element-definitions).
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 

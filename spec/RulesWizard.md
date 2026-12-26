@@ -85,9 +85,20 @@ Outlook keeps a *definition* for each element. Definitions aren't written to the
 * the layout of its parameters ([Rules §8](Rules.md#8-parameters)), which isn't written to the file;
 * an **item-type mask** and an **event mask** ([§1.2](#12-the-masks));
 * a **client-only** flag, which matches the client-only entry on each element's page ([Elements](Elements/README.md)) for every Outlook 97 element ([Server rules §1](ServerRules.md#1-which-rules-run-on-the-server));
-* the string ID of its UI text, for example "with %s in the subject". Two more strings have IDs that follow from this one:
-  * The string whose ID is 1000 higher is the placeholder, which is shown underlined until a value is chosen ("specific words"). For `0x0064` it is "message".
-  * The string whose ID is 2000 higher is the prompt in the edit dialog ("Specify a word or phrase to search for in the subject:"). For `0x0064` it is "Select a message type:".
+* the string ID of its UI text, for example "with %s in the subject".
+
+**The strings of an element.** Two more strings have IDs that follow from that one, in every version from Outlook 97 to Microsoft 365:
+
+* **The placeholder** has an ID that is 1000 higher. The description shows it underlined until a value is chosen, for example "specific words". For `0x0064` it is "message", up to Outlook 2002.
+* **The prompt** has an ID that is 2000 higher, for example "Specify a word or phrase to search for in the subject:". Not every dialog shows its prompt:
+
+| Dialog | Versions that show the prompt |
+|---|---|
+| Search Text | All of them. The dialog with a list of words, from Outlook 2000 on, shows the prompt of the condition for an exception too. |
+| The address book | Outlook 97–2003 |
+| Importance and Sensitivity | Outlook 97–2000 |
+
+The dialogs for a flag, a folder and a number of minutes never show theirs. Outlook 2010 measures the prompt in Search Text and ends it with "..." when it is wider than its label.
 
 ### 1.2 The masks
 
@@ -98,12 +109,30 @@ The wizard offers an element, and a rule is consistent, only if both of the elem
 
 For example, "notify me when it is read" (`0x013A`) and "Cc the message to" (`0x013C`) have events `4`, so they're only offered for rules on sent messages.
 
-When it was run, Outlook 97's wizard offered exactly the elements these masks allow ([§5](#5-making-a-rule-in-outlook-97)). So did Outlook 98's, with one exception. It doesn't offer "from senders on my *Exception List*" (`0x00E9`) for received messages, although its event mask has `0x1` ([§12.1](#121-making-a-rule)).
+In every version, each page of the wizard lists the elements whose masks fit, in the order of the version's definitions. The only ones missing are those in [§1.3](#13-hidden-and-refused-elements). In Outlook 97 none is missing.
 
-**Bits that no rule has.** Outlook 97 never sets bit `0x2` of either rule mask.
+**From the values to the rule's masks.** Not every bit of the two values is copied:
 
-* **In the item-type mask**, it would be an item type Outlook 97 never defines. Outlook 98–2002 reserve bits `0x2` and `0x4` that no item type uses ([ItemTypeParameter](Parameters/ItemTypeParameter.md)).
-* **In the event mask**, the rule's events are copied as `0x1` → `0x1` and `0x4` → `0x4`. The third event, "after the server receives the message" (`0x8`), is never mapped. **[Inferred]** Bit `0x2` was meant for it. Outlook 2010 clears the bit in every definition.
+| Mask | Outlook 97–2002 | Outlook 2003–Microsoft 365 |
+|---|---|---|
+| Item types | `0x1`, `0x2` and `0x4` | `0x1` |
+| Events | `0x1` and `0x4` | `0x1` and `0x4` |
+
+* **Item types.** Only `0x1`, "message", has a name in any version. The definitions of Outlook 97–2002 have `0x2` and `0x4` too, so that an element could fit two more kinds of item ([ItemTypeParameter](Parameters/ItemTypeParameter.md)). The words in the body (`0x00CE`, `0x00CF`) are the only elements with `0x4` and not `0x2`.
+* **Events.** The third event, "after the server receives the message" (`0x8`), sets no bit, so a rule with only that event fits no element. **[Inferred]** Bit `0x2` was meant for it. Some definitions of Outlook 97–2007 have that bit, and no rule does. Outlook 2010 clears it in every definition.
+
+**Definitions that fit no rule.** One of their masks is empty:
+
+| Versions | Elements |
+|---|---|
+| Outlook 97 | `0x0140` |
+| Outlook 98–2002 | `0x00E7`, `0x0140`, `0x0141`, `0x0143` |
+| Outlook 2003 | Those, and `0x00E9`, `0x00EB`, `0x00EC`, `0x014D`, `0x014E` |
+| Outlook 2007 | Those of Outlook 2003, and `0x0150` |
+| Outlook 2010 | Those of Outlook 2007 except `0x014D` and `0x014E`, which are gone |
+| Outlook 2013–Microsoft 365 | Those of Outlook 2010, and the relevance elements `0x00ED` and `0x0145` |
+
+**When the masks are worked out.** Outlook 97, 2019, 2021, 2024 and Microsoft 365 do it as they load a rule. In Outlook 98–2016 a loaded rule has the masks of one for received messages until the wizard, for example, works them out ([Decompilation §22.51](Decompilation.md#2251-the-element-definitions)).
 
 ### 1.3 Hidden and refused elements
 
@@ -270,7 +299,7 @@ A dialog keeps its number for as long as it exists.
 
 | Number | Title | Takes | Versions |
 |---|---|---|---|
-| 2317 | "Parameter Text". Outlook 97 and 98 show it with the title "Search Text" | One text | All |
+| 2317 | "Parameter Text". Outlook 97 to 2000 show it with the title "Search Text" | One text | All |
 | 2331 | "Search Text" | A list of words, one parameter for each | Outlook 2000 and later |
 | 2307 | "Flagged Message" | A flag | All |
 | 2316 | "Flag Message" | A flag and "by" days | All |
@@ -997,7 +1026,7 @@ Modify opens the wizard of [§5](#5-making-a-rule-in-outlook-97) on the rule, at
 |---|---|---|
 | With `0x1` | Received | `1` |
 | With `0x4` and not `0x1` | Sent | `4` |
-| With neither, such as `0` or `8` | Depends on whatever was left in memory, because Outlook 97 never sets the start page's choice ([Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set)) | See below |
+| With neither, such as `0` or `8` | Depends on whatever was left in memory, because Outlook 97 never sets the first page's choice ([Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set)) | See below |
 
 With neither bit:
 
@@ -1485,7 +1514,7 @@ The server form of such a rule has a condition that matches every message, becau
 * The conditions, actions and exceptions pages list the rule's own elements first, ticked, and then the rest in their usual order ([§1.5](#15-what-the-lists-show)). An element that doesn't fit the rule's event is listed with the others.
 * Next on the first page asks "Changing the event type will remove all conditions, actions and exceptions. Are you sure you wish this to happen?" when the rule has an element that doesn't fit its event, as an imported rule can. Yes removes nothing, as in Outlook 97 ([§7](#7-modifying-a-rule-in-outlook-97)).
 * Finish on the first page keeps the rule as it is. A modified rule stays at its place in the window's list, and a rule that is turned off stays off.
-* Picking a type on the first page empties the rule and its name without a question. Finish is then disabled on the last page until a name is typed.
+* Picking a type on the first page empties the rule and its name. It asks "Changing the template will discard previously specified information. Are you sure you want to continue?" first when a value of the rule has been set. Finish is then disabled on the last page until a name is typed.
 * Cancel after a change asks "Any changes made to this rule are not yet saved; do you really wish to discard these changes?". Yes discards them, and No goes back to the wizard. Cancel with nothing changed asks nothing.
 
 ### 12.10 Create Rule

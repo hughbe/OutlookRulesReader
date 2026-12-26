@@ -53,10 +53,12 @@ The wizard sets it from the first page's choice between received and sent messag
 |---|---|---|
 | Outlook 97 | Ran it | The first page chooses received or sent messages. Choosing the other kind later empties the rule, asking first once the rule has been changed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | "Check messages when they arrive" gives `1` and "Check messages after sending" gives `4` ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule), [§13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–2007 | Read the code | The same two choices, which give `0x1` and `0x4`. |
-| Outlook 2010–Microsoft 365 | Read the code | "Apply rule on messages I receive" gives `0x1` and "Apply rule on messages I send" gives `0x4` ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2002–2007 | Ran it | The same two choices, which give `0x1` and `0x4`. |
+| Outlook 2010–Microsoft 365 | Ran it | "Apply rule on messages I receive" gives `0x1` and "Apply rule on messages I send" gives `0x4` ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 
-**A rule with neither bit.** In Outlook 97, Modify can open such a rule with neither kind chosen, and Finish then refuses it. Otherwise Modify saves `1` or `4` ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). Outlook 2002 and 2003 leave the page's choice unset ([Outlook bugs §12](../OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set)).
+**What Modify does with the flags.** Outlook 97–2002 save one event: `1` when the flags have `0x1`, and otherwise `4`. Outlook 2003 and later keep the flags as they were, and the wizard has no way to change them.
+
+**A rule with neither bit.** Modify in Outlook 97–2002 leaves the first page's choice unset, and later versions can't finish such a rule ([Outlook bugs §12](../OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set)).
 
 ## Evidence
 

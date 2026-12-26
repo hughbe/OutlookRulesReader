@@ -43,13 +43,13 @@ The wizard set it to `1`, "message", in every rule made in Outlook 97, 98 and 20
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | Loading and saving keep any value, but Modify saves `1`, whatever was read ([Rules Wizard §7](../RulesWizard.md#7-modifying-a-rule-in-outlook-97)). Only Finish reads the value's text, "message", to check that every value is set. |
-| Outlook 98 | Ran it | Every rule the wizard made has `1`, and no rule description shows it ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). Read from the code: the elements' item-type masks are `7`, `5` or `1`. |
-| Outlook 2000 | Ran it | Every rule the wizard made has `1`. Read from the code: the elements' item-type masks are the same as Outlook 98's. |
-| Outlook 2002 | Read the code | The elements' item-type masks are the same as Outlook 98's. |
-| Outlook 2003–Microsoft 365 | Read the code | Every element's item-type mask is `1` or `0`, so "message" is the only item type left ([Decompilation §2.9](../Decompilation.md#29-parameters)). |
+| Outlook 98 | Ran it | Every rule the wizard made has `1`, and no rule description shows it ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). The elements' item-type masks are `7`, `5` or `1`. |
+| Outlook 2000 | Ran it | Every rule the wizard made has `1`. The elements' item-type masks are the same as Outlook 98's. |
+| Outlook 2002 | Ran it | The elements' item-type masks are the same as Outlook 98's. |
+| Outlook 2003–Microsoft 365 | Ran it | Every element's item-type mask is `1` or `0`, and only `0x1` of the value counts, so "message" is the only item type left ([Decompilation §2.9](../Decompilation.md#29-parameters)). |
 
-The masks `7` and `5` reserve bits `0x2` and `0x4`, which no item type uses.
+**The other bits.** Outlook 97–2002 also copy `0x2` and `0x4` of the value to the rule's mask, and the masks `7` and `5` have them, but no version has a name for those kinds of item ([Rules Wizard §1.2](../RulesWizard.md#12-the-masks)).
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.1](../Decompilation.md#31-element-definitions).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.1](../Decompilation.md#31-element-definitions), [§22.51](../Decompilation.md#2251-the-element-definitions).

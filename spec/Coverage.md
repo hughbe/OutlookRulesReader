@@ -261,10 +261,11 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§7 Outlook 97 forwards a message twice](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
+| [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
-| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§23 Outlook 97 exports rules loaded at 970101 that a new profile refuses](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) | Ran it |
 | [§25 Outlook 97 empties its rules file on a full disk](OutlookBugs.md#25-outlook-97-empties-its-rules-file-on-a-full-disk) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
@@ -422,7 +423,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Ran it |
+| [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
@@ -430,7 +431,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
-| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
+| [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
@@ -547,7 +548,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
+| [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
@@ -555,7 +556,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Read the code |
+| [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
@@ -647,12 +648,13 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
+| [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (it crashes instead) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
@@ -739,7 +741,6 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
 | [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
-| [§12 Modify in Outlook 97 to 2003 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set) | Read the code |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |

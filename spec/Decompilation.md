@@ -267,6 +267,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.48 Uploading a rule that lacks a value](#2248-uploading-a-rule-that-lacks-a-value)
   * [22.49 Exports, Update Now and the computer's ID](#2249-exports-update-now-and-the-computers-id)
   * [22.50 The dialogs and messages in the resources](#2250-the-dialogs-and-messages-in-the-resources)
+  * [22.51 The element definitions](#2251-the-element-definitions)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2110,7 +2111,7 @@ MFC gives the pages the font of COMCTL32's dialogs 1006 and 1020, so the harness
     * In another run the leftover value was `0`. "received" was ticked, 22 conditions were offered, and Finish saved `1`.
     * Finish's check for a value that isn't set is `0x100341EA` (rule vtable `+0x3C`, called from `0x1003D94D`). It returns `1` when an element with a parameter has an empty value text.
   * On `Outlook97_SubjectContains.rwz` with ItemTypes `0`, `2`, `3`, `4`, `0xFFFFFFFE` and `0xFFFFFFFF`, Modify saved `1`.
-* **Modify on a rule with no event** ([Outlook bugs §22](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event)). A rule of only `0x00C8` and `0x012D` was made by hand and imported, and Modify was clicked (`test_modify_on_a_rule_with_no_event_and_no_parameter_ends_outlook_97` in `tests/test_o97files.py`).
+* **Modify on a rule with no event** ([Outlook bugs §22](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event)). A rule of only `0x00C8` and `0x012D` was made by hand and imported, and Modify was clicked (`test_modify_on_a_rule_with_no_event_and_no_parameter_ends_outlook_97` in `tests/test_o97files.py`).
   * At `0x1003F5A3`–`0x1003F6D7` the wizard checks each element's parameter (`0x1004A52F`). When none sets the flag, it starts on the last page (MFC's `CPropertySheet::SetActivePage`, `0x100664C4`, called at `0x1003F6D7`, start page `4`). Among the rules Outlook writes, `0x0190`'s parameter sets it, so Modify starts on page `0`.
   * The sheet's `WM_INITDIALOG` handler (`0x1003FF3B`) calls `CPropertySheet::OnInitDialog` (`0x100665FE`), whose `Default()` lets COMCTL32 create the start page and send it `PSN_SETACTIVE`. Only then does it create its Finish button `0x4000` (`0x1003F768`, `0x1003FAC0`).
   * The last page's `PSN_SETACTIVE` handler (`0x1001B2C2`) checks the Back, Next and Finish buttons for `NULL`, but not `0x4000`. It reads `GetDlgItem(GetParent(page), 0x4000)`'s `NULL` window object and faults at `0x1001B3BA`, and the access violation reaches Outlook's unhandled exception filter.
@@ -10473,7 +10474,7 @@ Supports [Outlook bugs §19](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-
 
 ### 22.6 The text of the event
 
-Supports [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set). The function that gives the text of `0x0190`'s value was called with the flags `0`, `1`, `2`, `4`, `5`, `8`, `9` and `16`.
+Supports [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set). The function that gives the text of `0x0190`'s value was called with the flags `0`, `1`, `2`, `4`, `5`, `8`, `9` and `16`.
 
 | Version | Text of the value |
 |---|---|
@@ -11537,6 +11538,30 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version). `tests/test_wi
 * 25 messages, each found by a part of its text. From Outlook 2002 on they come from Outlook's own function for the text of an ID, which was called for every ID.
 
 **Texts that nothing uses.** The code of Outlook 97 to 2002 never loads the number of the message about newer client rules (59286). It loads 4001, the number of the `*.rst` file type, once, for something else: a menu command in Outlook 97 (`0x1001F3A8`), and a bitmap in the later three. The number of the message about 5,000 messages isn't in the code of Outlook 2000 (`0x18009D`) or 2002 (`0x18008F`).
+
+### 22.51 The element definitions
+
+Supports [Rules Wizard §1](RulesWizard.md#1-element-definitions). `tests/test_element_definitions.py` in WindowsHarness reads the definitions of all 13 versions. Outlook 98 and later have them as tables in the program file. Outlook 97's were read from the memory of a `RULESWIZ.DLL` that had loaded a rule. The tests cover the masks, the order, the text numbers and the rule-set masks, and compare them with the lists that each version's wizard shows.
+
+**A rule's masks.** A rule was loaded with each of 8 event values and 6 item-type values, and the function that works out the masks was called on it. The masks are two `u16` values, item types first:
+
+| Version | Function | Place in the rule |
+|---|---|---|
+| Outlook 97 | `0x10033FD4` | `+0x6C` |
+| Outlook 98 | `0x6E406697` | `+0x78` |
+| Outlook 2000 | `0x3A496DEC` | `+0x78` |
+| Outlook 2002 | `0x34AB8F19` | `+0x7C` |
+| Outlook 2003 | `0x30617D1B` | `+0xB0` |
+| Outlook 2007 | `0x309AC90C` | `+0x9C` |
+| Outlook 2010 | `0x3015D9C4` | `+0x80` |
+| Outlook 2013 | `0xEEFE4B` | `+0x80` |
+| Outlook 2016 | `0x14101A9F0` | `+0xC8` |
+| Outlook 2019 | `0x141576DB4` | `+0xC0` |
+| Outlook 2021, 2024 and Microsoft 365 | Called as a rule is loaded | `+0xC0` |
+
+**A rule whose event is neither.** `tests/test_wizard_pages.py` opens every version's wizard on rules with 10 event values, on a rule without `0x0190`, and on rules with other item types. Its results are in [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) and [§22](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event), and on the pages of [`0x0190`](Elements/0x0190.md) and [`0x0064`](Elements/0x0064.md). Without an event, Outlook 2002 ends with an access violation at `0x34AA8E72`.
+
+**The placeholder and the prompt.** `tests/test_element_texts.py` compares them with what the wizard's description and 26 value dialogs show in every version. One dialog didn't open: Outlook 2007's folder dialog needs a class that Outlook registers when it starts (`{0006F0A4-0000-0000-C000-000000000046}`).
 
 ## Appendix. Open questions
 
