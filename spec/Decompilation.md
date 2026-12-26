@@ -11561,6 +11561,8 @@ Supports [Rules Wizard §1](RulesWizard.md#1-element-definitions). `tests/test_e
 
 **A rule whose event is neither.** `tests/test_wizard_pages.py` opens every version's wizard on rules with 10 event values, on a rule without `0x0190`, and on rules with other item types. Its results are in [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) and [§22](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event), and on the pages of [`0x0190`](Elements/0x0190.md) and [`0x0064`](Elements/0x0064.md). Without an event, Outlook 2002 ends with an access violation at `0x34AA8E72`.
 
+**The event and the kind of item elsewhere.** `tests/test_event_and_item_type.py` runs rules with other item types, uploads rules with 6 event values and 5 item-type values, and reads them back, in every version.
+
 **The placeholder and the prompt.** `tests/test_element_texts.py` compares them with what the wizard's description and 26 value dialogs show in every version. One dialog didn't open: Outlook 2007's folder dialog needs a class that Outlook registers when it starts (`{0006F0A4-0000-0000-C000-000000000046}`).
 
 ## Appendix. Open questions
