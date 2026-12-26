@@ -310,6 +310,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.91 Runs that are aborted](#2291-runs-that-are-aborted)
   * [22.92 New mail in an Exchange mailbox](#2292-new-mail-in-an-exchange-mailbox)
   * [22.93 Moves and copies that the folder refuses](#2293-moves-and-copies-that-the-folder-refuses)
+  * [22.94 Run modes and Outlook's cleanup](#2294-run-modes-and-outlooks-cleanup)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -4088,7 +4089,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
 * The run copies the mode into the rule-evaluation object (`+0x13C`, at `0x305FD424` and in the deferred path `0x305FD2D1`).
 * The mode says which kind of message is being processed. The event test (`0x30610131`) matches a rule whose `0x0190` ("apply this rule *after the message arrives*") flags have "arrives" (`0x1`) only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`. So `0` is a received message, `2` a sent one, and `4` (a folder's messages) runs both kinds of rule.
 * In mode `2` the run first saves the message (`SaveChanges(KEEP_OPEN_READWRITE)`, `0x305FD677`).
-* The move/copy helper (`0x30613960`) checks the message's store (`PR_MDB_PROVIDER`, `0x30237D10`) and may read an undocumented `PSETID_Common` named property (`0x8578`, `0x30611642`), but only in modes `0` and `4`.
+* The move/copy helper (`0x30613960`) looks at the store's provider (`PR_MDB_PROVIDER`, `0x30237D10`) when it moves a message in mode `0` or `4`. When the store is Personal Folders, it may also read `PidLidHeaderItem` (`0x8578`, `0x30611642`), which marks a message of which only the header was downloaded (MS-OXPROPS). It does neither for a copy, or in mode `2` ([§22.94](#2294-run-modes-and-outlooks-cleanup)).
 
 **[O2003]** For each rule:
 
@@ -12415,3 +12416,23 @@ Two sets of tests in WindowsHarness support [Running §5.1](Running.md#51-what-c
 What later happens to such a copy, when Personal Folders tries to write it, wasn't checked.
 
 **Actions that the server hands to Outlook** (`test_a_move_or_copy_that_the_folder_refuses` in `test_assistants_deferred_actions.py`). The folder returns `MAPI_E_NOT_ENOUGH_DISK` for an `OP_MOVE` and an `OP_COPY` of Outlook's own rule. Outlook 2002–2013 gave the texts in the table there. Outlook 97, 98 and 2000 were started for this ([§22.92](#2292-new-mail-in-an-exchange-mailbox)). Outlook 2016 and later need an object that Outlook's start makes, so they weren't run.
+
+### 22.94 Run modes and Outlook's cleanup
+
+These tests in WindowsHarness support [Running §1](Running.md#1-when-rules-run), [Running §4.1](Running.md#41-rules-for-sent-messages) and [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions). They ran in every version unless a line says otherwise.
+
+**The mode of a deferred action message:**
+
+* `test_a_rule_for_sent_messages_doesn_t_run` in `test_handed_back_rules_early.py` (Outlook 97, 98 and 2000) and `test_which_kind_of_rule_runs` in `test_one_byte_of_data.py` (Outlook 2002 and later) have a rule for received messages, one for sent messages and one for both. The rule for sent messages didn't run, which is mode `0`.
+* From Outlook 2003, the second test also has a profile that downloads mail. The result was the same.
+
+**Outlook's cleanup** (Outlook 2007 and later, `test_one_byte_of_data.py`):
+
+* `test_which_kind_of_rule_runs` calls `HrCleanupDAM`. All three rules ran, which is mode `4`.
+* `test_what_the_cleanup_leaves` gives the message the stale flags `0`, `1` and `2`. Only `1` stopped the rules. It also has a message that can't be found, whose deferred action message was deleted only when the function was told that it is old.
+* In Outlook 2010, the caller at `0x303B2F4F` works that out from `PR_CREATION_TIME` and a limit 10,080 minutes earlier than a `PR_MESSAGE_DELIVERY_TIME` (`0x303B2EDE`). The callers at `0x309E9604` and `0x309E97B4` pass `0`. The other versions have the same 7 days next to one of their three callers.
+
+**The run itself** (`test_run_modes.py`):
+
+* `test_when_the_message_is_saved_first` changes a message without saving it, runs rules that don't match, and opens the message again. The change was saved in mode `2` only, also with the rule turned off and with no rules.
+* `test_how_a_message_is_moved_or_copied` records the calls to `CopyMessages`, `CreateMessage`, `CopyTo`, `SetReadFlag` and `DeleteMessages`, and how often `PR_MDB_PROVIDER` is read. A move read it once more than a copy did, in mode `0` from Outlook 98 and in mode `4` from Outlook 2000. In mode `2`, and in Outlook 97, there was no difference.

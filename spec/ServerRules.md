@@ -741,12 +741,14 @@ This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the serve
 
 **The server's own actions.** Outlook 2002 to 2013 also carry out an `OP_MOVE` or `OP_COPY` in a deferred action message. In Outlook 2016 and later, these two weren't seen to finish, because the runs didn't start Outlook. No version did anything for an `OP_FORWARD`. All of them deleted the message.
 
-**Cleaning up** (Outlook 2007–2024 and Microsoft 365, read from the code). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
+**Cleaning up** (Outlook 2007–2024 and Microsoft 365). In Cached Exchange Mode, Outlook's cleanup (`HrCleanupDAM` in its debug messages) opens the message that a deferred action message refers to (`PR_DAM_ORIGINAL_ENTRYID`).
 
-* If the message can't be found, Outlook deletes the deferred action message.
+* If the message can't be found, Outlook keeps the deferred action message until it is old, and then deletes it. In the code, it is old when it was created more than 7 days before a delivery time that Outlook reads first. Only one of the three places that start the cleanup looks at the age. The other two always keep the message.
 * Otherwise Outlook reads the message's stale flags (`0x0E2E0003`):
-  * When bit `0x1` of those flags is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)).
-  * When bit `0x1` is set, it skips the message, which its debug message calls a "stale hidden message".
+  * When bit `0x1` of those flags is clear, it runs the deferred actions with run mode `4` ([Running §1](Running.md#1-when-rules-run)), and deletes the deferred action message. In this mode, rules for sent messages run too.
+  * When bit `0x1` is set, it leaves the message and the deferred action message alone. Its debug message calls it a "stale hidden message".
+
+The cleanup's own function was run in each version ([Decompilation §22.94](Decompilation.md#2294-run-modes-and-outlooks-cleanup)). The 7 days, and the places that start it, were read from the code.
 
 ## 5. Reading server rules back
 

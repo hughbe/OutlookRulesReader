@@ -36,7 +36,7 @@ Each of these sets a **run mode**, which says what kind of message is being proc
 | Mode | Messages | Rules that match |
 |---|---|---|
 | `0` | A received message | Rules on received messages (event `0x1`). |
-| `2` | A sent message | Rules on sent messages (event `0x4`). Outlook first saves the message. |
+| `2` | A sent message | Rules on sent messages (event `0x4`). Outlook first saves the message, even when it has no rules to run. |
 | `4` | Messages already in a folder | Both kinds of rule. |
 
 The events are the flags of `0x0190` ("apply this rule *after the message arrives*"), described in [EventParameter](Parameters/EventParameter.md):
@@ -44,7 +44,6 @@ The events are the flags of `0x0190` ("apply this rule *after the message arrive
 * From Outlook 2000 on, the flag "arrives" (`0x1`) matches only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`.
 * Outlook 97 and 98 have no mode `4`, and run no rule when it is given to them.
 * No version runs a rule in any other mode.
-* In Outlook 2003, 2007 and 2010, the move and copy actions also check the message's store, but only in modes `0` and `4` ([Decompilation §7.4](Decompilation.md#74-running-client-rules)).
 
 The modes each version uses:
 
@@ -53,6 +52,8 @@ The modes each version uses:
 | Outlook 97 and 98 | `0` | `2` | `0` | Not in these versions |
 | Outlook 2000–2003 | `0` | `2` | `0` | `4` |
 | Outlook 2007–2024 and Microsoft 365 | `0` | `2` | `0`, or `4` when Outlook's cleanup has marked the message ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)) | `4` |
+
+Each version's modes for new mail, sent messages and deferred action messages were run ([Decompilation §22.94](Decompilation.md#2294-run-modes-and-outlooks-cleanup)).
 
 In Outlook 2003, the run that Cached Exchange Mode starts also uses mode `0` ([§1.1](#11-cached-exchange-mode)).
 
@@ -386,6 +387,19 @@ The Rules Wizard offers fewer conditions and actions for sent messages, but a ru
 |---|---|---|
 | "move it to the *specified* folder" (`0x012C`) | Moves the message. The rules below still run on it, except in Outlook 97. | Copies the message to the folder. The message is still sent, and no rule below runs. |
 | "delete it" (`0x012D`) | Moves the message to Deleted Items. No rule below runs. | Copies the message to Deleted Items, or in Outlook 97 moves it there. The message is still sent, and no rule below runs. |
+
+The mode also decides how the "move it" (`0x012C`) and "move a copy" (`0x0139`) actions work:
+
+| Versions | Action | Received message | Message being sent | Message already in a folder |
+|---|---|---|---|---|
+| Outlook 97 | "move it" | Makes a new message in the folder, then deletes the original | New message | Not in this version |
+| Outlook 97 | "move a copy" | New message | New message | Not in this version |
+| Outlook 98 | Both | One call to the folder | New message | Not in this version |
+| Outlook 2000–2003 | Both | One call to the folder | New message | One call to the folder |
+| Outlook 2007–Microsoft 365 | "move it" | One call to the folder | New message | One call to the folder |
+| Outlook 2007–Microsoft 365 | "move a copy" | New message | New message | One call to the folder |
+
+For a new message, Outlook creates one in the folder and copies the original into it. The one call is `IMAPIFolder::CopyMessages` ([Decompilation §22.94](Decompilation.md#2294-run-modes-and-outlooks-cleanup)).
 
 An action after "move it" in the same rule changes the message being sent. In every version but Outlook 2002 it changes the copy too, because the copy is made last ([Decompilation §22.14](Decompilation.md#2214-rules-for-sent-messages)).
 
