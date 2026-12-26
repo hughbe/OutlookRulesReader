@@ -163,13 +163,18 @@ Outlook 2016–2024 and Microsoft 365 no longer check for InfoPath, so they alwa
 
 Outlook 2000 has a test in its code for those two actions. Outlook 2002 added a field to its definitions that is set only for them. **[Inferred]** The field marks the actions that only the server can carry out.
 
-A store without server rules affects these two actions in other places too:
+A rule can still have one of these actions in such a store, for example after an import. In every version from Outlook 2000 on:
 
-| Version | Effect |
-|---|---|
-| Outlook 2002 | A rule run by Outlook fails with "This action is not available in the current mode." |
-| Outlook 2003 | Run Rules Now doesn't list a rule with one of them. A redirect run by Outlook fails with "The redirect action is not currently supported with Run Rules Now." A server reply runs like "reply using *a specific template*" (`0x012F`). |
-| Outlook 2007–2010 | As in Outlook 2003. Changing the value of one of them is refused with "This action is not available in the current mode.", and turning on a rule that has one is refused with "This rule is not available in the current mode." |
+* The rule can't be turned on. Outlook says "This rule is not available in the current mode."
+* Modify can't be used, but Copy, Rename and Delete can.
+* Run Rules Now doesn't list the rule.
+
+What happens when Outlook runs such a rule depends on the version:
+
+| Versions | "Redirect it to" | "Have server reply using" |
+|---|---|---|
+| Outlook 2000–2002 | Fails with "This action is not available in the current mode." | Fails with the same message |
+| Outlook 2003–Microsoft 365 | Fails with "The redirect action is not currently supported with Run Rules Now." | Runs like "reply using *a specific template*" (`0x012F`) |
 
 From Outlook 2003 on, the wizard's first page would also leave out a template with one of these actions, but no template has one.
 
@@ -656,6 +661,8 @@ The rest depends on the version:
 | Outlook 2003 | 1100000 | Left out |
 | Outlook 2007 | 1200000 | Left out |
 | Outlook 2010–2024 and Microsoft 365 | `0x140000` | Left out |
+
+A rule that is turned off and a rule that failed are both listed, and the hidden rule `#NET FOLDERS#` isn't.
 
 Both tables come from running each version ([Decompilation §22.7](Decompilation.md#227-rules-with-a-missing-value), [§22.2](Decompilation.md#222-run-rules-now)). Outlook 97 has the "Run Rules Now" dialog in its resources and never opens it. Outlook 98 doesn't have it.
 

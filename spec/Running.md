@@ -58,7 +58,7 @@ In Outlook 2003, the run that Cached Exchange Mode starts also uses mode `0` ([Â
 
 **Messages already in a folder.** The run goes through a folder and its subfolders, 500 messages at a time. This was read from the code of Outlook 2000, 2002 and 2007â€“2024. Outlook 2003's also takes 500 at a time.
 
-In Outlook 2010 the run starts from the Run Now button of Run Rules Now, and from "Run this rule on messages already in the current folder." on the wizard's last page. **[Inferred]** The same two start it in Outlook 2000 and 2002.
+From Outlook 2000 on, the run starts from the Run Now button of Run Rules Now, and from the box on the wizard's last page that offers to run the rule on messages that are already in the folder.
 
 **Outlook 97.**
 
