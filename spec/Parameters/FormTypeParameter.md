@@ -37,20 +37,35 @@ The samples from Outlook 97, 98 and 2007 are listed on [`0x00E4`](../Elements/0x
 
 ## In the Rules Wizard
 
-The wizard fills it in from a dialog that lists forms. It keeps the form's display name and message class.
+The user fills it in by choosing forms in a dialog. The wizard keeps each form's display name and message class.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The form chooser of MAPI's forms registry picks one form ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98 | Ran it | Outlook's own Choose Form dialog picks one form ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Ran it | MAPI's Choose Forms dialog can take several forms ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | MAPI's "Choose Forms" dialog can take several forms, and gives one parameter for each form. |
-| Outlook 2003 | Read the code | Like Outlook 2002, but choosing more than one form in a rule below version 980413 asks whether to make a rule that versions before Outlook 2000 can't use. |
-| Outlook 2007–2013 | Read the code | Like Outlook 2003 for `0x00E4` and its exception. `0x00F4` and its exception have their own dialog for an InfoPath form. |
-| Outlook 2016–Microsoft 365 | Read the code | Like Outlook 2007 for `0x00E4` and its exception. `0x00F4` and its exception no longer have a dialog. |
+| Outlook 97 | Ran it | The form chooser of MAPI's forms registry, titled "Rules Wizard", picks one form ([Rules Wizard §5.2](../RulesWizard.md#the-form-choosers)). |
+| Outlook 98 | Ran it | Outlook's own dialog, "Choose Form", picks one form ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
+| Outlook 2000–Microsoft 365 | Ran it | MAPI's dialog "Choose Forms" takes several forms. The rule gets one parameter for each. |
 
-In Outlook 2016 and later, clicking the underlined value of `0x00F4` or its exception does nothing. The value can't be set, so the wizard doesn't finish the rule.
+From Outlook 2007, `0x00F4` and its exception have a dialog of their own for an InfoPath form. In Outlook 2016 and later, clicking their underlined value does nothing. The value can't be set, so the wizard doesn't finish the rule. This was read from the code.
+
+### The Choose Forms dialog
+
+Outlook 2000 and later show these things:
+
+* **The libraries.** The list has "Personal Forms", where the dialog starts, and "Application Forms", which holds the forms that programs have installed. Outlook 2010 and later also have "Form Regions".
+* **The forms of the library.** "Add ->" puts the selected one in "Selected Forms:", which is in the order of the names. A form added twice is there once.
+* **The rule's own forms.** They are already in "Selected Forms:", with the names that the installed forms have now. "<- Remove" takes one out.
+* **Close.** It keeps what "Selected Forms:" shows. There is no Cancel button. Escape closes the dialog and leaves the rule as it was.
+
+A form of the rule that isn't installed on the computer isn't shown, and Close drops it from the rule ([Outlook bugs §85](../OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed)).
+
+**The order in the file.** It doesn't follow the order in which the user chose the forms. Outlook keeps the chosen forms in a table of 17 slots and saves them slot by slot. The number of the slot comes from the message class in capital letters: start with 0, and for each letter multiply by 33 and add the letter's code. The remainder of the 32-bit result divided by 17 is the slot. In one slot, the form chosen last comes first.
+
+**Rules that Outlook 98 can read.** A rule below version 980413 holds one form. When the user chooses more, Outlook asks "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. … Are you sure you want to create this rule?" Yes keeps the forms and makes the rule newer. No keeps the rule as it was. Outlook 2000 and 2002 name the help topic "Upgrading Rules" in this message, and later versions "Upgrade my rules from a previous version".
+
+### Outlook 97 and 98
+
+Their dialogs don't show the form that the rule has. They start on the first form of the library, and OK takes that one: Appointment in Outlook 97, and Accept Meeting Response in Outlook 98 (whose button is called Open). Cancel and Escape leave the rule as it was.
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§8.3](../Decompilation.md#83-definitions-and-parameters).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§8.3](../Decompilation.md#83-definitions-and-parameters), [§22.54](../Decompilation.md#2254-choosing-forms).

@@ -270,6 +270,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.51 The element definitions](#2251-the-element-definitions)
   * [22.52 Files, accounts and clicks in the window](#2252-files-accounts-and-clicks-in-the-window)
   * [22.53 The dialogs' titles and the address book](#2253-the-dialogs-titles-and-the-address-book)
+  * [22.54 Choosing forms](#2254-choosing-forms)
+  * [22.55 Choosing a custom action](#2255-choosing-a-custom-action)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11596,6 +11598,35 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) and [§5.2](Rul
 | `test_a_public_group`, `test_two_public_groups`, `test_an_entry_of_the_private_list_type` | Choose entries with the address type `EX` or `SMTP` and the display types of lists. The entries are made up, because there is no Exchange directory. |
 
 **What Outlook passes to the address book.** The flags are `0x1` in Outlook 97 to 2000 (`DIALOG_MODAL`), `0x80000001` in Outlook 2002 (with `MAPI_UNICODE`), and `0x80000041` from Outlook 2003 (with `AB_UNICODEUI` too). So the texts are ANSI up to Outlook 2002, and the list of names up to Outlook 2000.
+
+### 22.54 Choosing forms
+
+Supports [FormTypeParameter](Parameters/FormTypeParameter.md#in-the-rules-wizard) and [Outlook bugs §85](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed). These are tests in WindowsHarness, run in Outlook 97 to Microsoft 365. The test installs four forms the way a form's own setup does, with `IMAPIFormContainer::InstallForm`.
+
+| Test | What it does |
+|---|---|
+| `test_which_dialog_opens`, `test_the_libraries_and_their_forms` | Read the dialog's title, buttons, libraries and forms, and the description of the selected form. |
+| `test_one_form`, `test_several_forms`, `test_a_form_chosen_twice`, `test_a_form_that_the_user_removes` | Choose forms and read the value that Outlook saves. |
+| `test_the_dialog_starts_with_the_forms_of_the_rule`, `test_a_form_that_isn_t_installed`, `test_escape_keeps_the_forms` | Open the dialog for a rule that has a form already. |
+| `test_several_forms_in_a_rule_that_outlook_98_can_read` | Answers the question with Yes and with No. |
+
+**How the dialog gets the rule's forms.** Outlook 2002 to 2013 were watched as they called `MAPIOpenFormMgr`, `IMAPIFormMgr::ResolveMultipleMessageClasses` with the classes of the rule, and then `SelectMultipleForms`, which shows the dialog. `ResolveMultipleMessageClasses` leaves out a class that it doesn't know and returns no error. From Outlook 2010, MAPI looks for a module called `outlook.exe` before it reads the forms of a folder. In another program `ResolveMultipleMessageClasses` fails with `0x80004004`, and the dialog doesn't open.
+
+### 22.55 Choosing a custom action
+
+Supports [CustomActionParameter](Parameters/CustomActionParameter.md#in-the-rules-wizard), [Outlook bugs §9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§86](OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end) and [§87](OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action). These are tests in WindowsHarness, run in Outlook 97 to 2010 with a stand-in for an action's DLL. Outlook 2002 and 2003 read the list through Office's library, which the test starts first.
+
+| Test | What it does |
+|---|---|
+| `test_the_name_in_the_list` | Registers an action with a name of 1, 8 or 33 letters and reads the list. |
+| `test_choosing_an_action` | Registers two actions in either order, chooses the second name in the list, and reads the value that Outlook saves. |
+| `test_change` | Clicks Change, which asks the DLL for the options and the value. |
+| `test_change_when_the_registration_is_no_use` | Clicks Change for a registration with another version, no `;`, a DLL that isn't there or an export that isn't there. |
+| `test_nothing_chosen` | Clicks OK with no action chosen. |
+
+**The buffer in Outlook 2002.** The list is filled at `0x34AA30CC`. `RegQueryInfoKeyW` gives the length of the longest name in letters. Outlook adds 1 and passes that number to its allocation function (`0x345F7896`, called at `0x34AA31E6`), which takes a number of bytes. It then passes the same number to `RegEnumValueW` (`0x34AA3228`) as a number of letters.
+
+**The registrations in Outlook 97.** The combo box has the style `CBS_SORT`. Outlook 97 adds a name with `CB_ADDSTRING` (`0x1001516D`) and puts the registration at the end of its own list (`0x10015187`), whatever place the box gives the name. Outlook 98 and later put it at the place that the box returns.
 
 ## Appendix. Open questions
 

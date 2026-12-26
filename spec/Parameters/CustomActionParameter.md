@@ -45,18 +45,20 @@ The wizard fills it in from the "Select Custom Action" dialog (2309), in the ver
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The dialog lists the custom actions registered on the computer. Choosing one sets Name and Location and leaves the other two empty, and Finish accepts them empty. The Change button lets the action's DLL fill in Options and Value ([`0x013F`](../Elements/0x013F.md#the-custom-action-interface)). |
-| Outlook 98–2000 | Ran it | The dialog lists the installed actions. The rule's description shows the action's name, as in "perform AddSenderToContacts" for Microsoft's AdContac action ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule), [§13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | The dialog has the action and "Action value" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2007 | Read the code | The dialog lists the installed actions, and its Change button lets the action's own DLL set the action value. Choosing another action clears the value. Cancel puts back what the parameter had. |
-| Outlook 2010 | Read the code | The dialog is still there in RTM ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). Later updates don't offer the action unless unsafe actions are allowed ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
-| Outlook 2013–Microsoft 365 | Read the code | The dialog is gone, and the wizard no longer offers the action ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version), [§1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
+| Outlook 97 | Ran it | The dialog lists the custom actions registered on the computer. Setup registers one, AddSenderToContacts, whose DLL is `AdContac.DLL`. With several actions, OK can store the DLL of another one ([Outlook bugs §87](../OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action)). |
+| Outlook 98–2000 | Ran it | The dialog lists the custom actions, AddSenderToContacts among them. |
+| Outlook 2002 | Ran it | The dialog lists the actions with wrong names, and Outlook can end ([Outlook bugs §86](../OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end)). |
+| Outlook 2003–2010 | Ran it | The dialog lists the actions. From Outlook 2010's later updates the wizard doesn't offer the action unless unsafe actions are allowed ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
+| Outlook 2013–Microsoft 365 | Ran it | There is no dialog. A click on the value of a rule that has the action says "This action is not available in the current mode." |
 
-**OK with no action chosen** closes the dialog without a message:
+These parts of the dialog work alike in every version that has it:
 
-* Outlook 97, 98 and 2000 leave the value unset.
-* Outlook 2007 and 2010 store a value whose four texts are empty.
-* In Outlook 2002 and 2003 this wasn't checked.
+* **The list** is in the order of the names. Choosing an action empties "Action value:".
+* **Change...** asks the action's own DLL for Options and Value ([`0x013F`](../Elements/0x013F.md#the-custom-action-interface)). It does nothing, and says nothing, when the DLL can't be used. That is so when the DLL or its export isn't there, when the version in the registration isn't 4.0, or when the first `;` is missing.
+* **OK** stores the action's name and registration as Name and Location. Options and Value stay empty until the action's DLL fills them in.
+* **Cancel** leaves the parameter as it was.
+
+**OK with no action chosen** closes the dialog without a message. Outlook 97, 98 and 2000 leave the value unset. Outlook 2002 to 2010 store a value whose four texts are empty.
 
 ## Evidence
 

@@ -295,6 +295,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§76 Outlook 97 can't import its own rules file, and can end](OutlookBugs.md#76-outlook-97-cant-import-its-own-rules-file-and-can-end) | Ran it |
 | [§83 Outlook 97 ends when a long export doesn't fit on the disk](OutlookBugs.md#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk) | Ran it |
 | [§84 Update Now in Outlook 97 uploads a rule's state from before the space bar](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar) | Ran it |
+| [§87 Outlook 97 can store another action's DLL for a custom action](OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action) | Ran it |
 
 ## 2. Outlook 98
 
@@ -588,6 +589,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -687,6 +689,8 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
+| [§86 Outlook 2002 garbles the names of custom actions and can end](OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -773,6 +777,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -856,6 +861,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -931,6 +937,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -1004,6 +1011,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1077,6 +1085,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§77 Outlook 2002 to Microsoft 365 lose letters in an export for Outlook 98 or 2000](OutlookBugs.md#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000) | Ran it |
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1148,6 +1157,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§78 Outlook 2002 to Microsoft 365 don't upload a change made while the server couldn't be reached](OutlookBugs.md#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached) | Ran it |
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1219,6 +1229,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1289,6 +1300,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1360,6 +1372,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§79 Outlook 2019 to Microsoft 365 don't say that the server refused a change](OutlookBugs.md#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change) | Ran it |
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
+| [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 
 ## 14. Elements and parameters
 

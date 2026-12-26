@@ -1703,7 +1703,7 @@ These elements of Outlook 2000's weren't offered:
 **Values.** Every element offered was put in a rule. Most values are chosen as in Outlook 98. These are different:
 
 * **Words.** The dialog for words in the subject, the body, or either (`0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA`, `0x01FB`) has a list and takes several words. The dialogs for words in addresses (`0x00E5`, `0x00E6`) and in the message header (`0x00E8`) take one.
-* **Forms** (`0x00E4`, `0x0210`). The value is chosen in MAPI's Choose Forms dialog, which can take several forms.
+* **Forms** (`0x00E4`, `0x0210`). The value is chosen in MAPI's Choose Forms dialog, which can take several forms ([FormTypeParameter](Parameters/FormTypeParameter.md#the-choose-forms-dialog)).
 * **Reply templates** (`0x012F`). A dialog of Outlook's own, "Select a Reply Template", with "User Templates in File System" in its Look In list, leads to Office's file dialog. It doesn't start in the last template's folder ([TemplateParameter](Parameters/TemplateParameter.md#in-the-rules-wizard)).
 * **Applications** (`0x0149`, "start *application*"), which Outlook 98 doesn't have. The program is chosen in Office's file dialog, which gives its path.
 * **People** for "redirect it to" (`0x0144`) and "forward it to … as an attachment" (`0x0147`) come from the address book, as for "forward it to".

@@ -50,7 +50,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
 * **Running rules on a message:** [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
-* **The Rules Wizard's windows:** [§84](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar), [§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk), [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
+* **The Rules Wizard's windows:** [§87](#87-outlook-97-can-store-another-actions-dll-for-a-custom-action), [§86](#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end), [§85](#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed), [§84](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar), [§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk), [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
 ## Contents
 
@@ -133,6 +133,9 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [82. Outlook 2021 and later show no rules while the server can't be reached](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached)
 * [83. Outlook 97 ends when a long export doesn't fit on the disk](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk)
 * [84. Update Now in Outlook 97 uploads a rule's state from before the space bar](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)
+* [85. Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed)
+* [86. Outlook 2002 garbles the names of custom actions and can end](#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end)
+* [87. Outlook 97 can store another action's DLL for a custom action](#87-outlook-97-can-store-another-actions-dll-for-a-custom-action)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -308,7 +311,7 @@ The later versions were checked in these ways:
 
 **How it happens.** The action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([`0x013F`](Elements/0x013F.md#the-custom-action-interface)). This is what Outlook 97 does:
 
-1. To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, and each time the rule runs.
+1. To load the action, Outlook 97 writes a NUL over the second `;`, in Location itself rather than in a copy. This happens when the user clicks Change in the "Select Custom Action" dialog, also when the DLL or its export isn't there, and each time the rule runs.
 2. The next save writes Location with the NUL in it.
 3. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`.
 4. If the action's export has another number, it isn't found, and the action is skipped without a message.
@@ -2551,3 +2554,45 @@ When only the last part doesn't fit, there is no second try, and Outlook shows i
 **Checked.** A rule was turned off, and off and on again, with the space bar and with clicks, in Outlook 97, 98 and 2000. Update Now followed each time.
 
 **Evidence.** [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id).
+
+## 85. Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed
+
+**What goes wrong.** A rule has the condition "uses the *form name* form" (`0x00E4`) or its exception (`0x0210`), and one of its forms isn't installed on this computer. The user clicks the form's name to look at it, and then clicks Close. That form is gone from the rule. If it was the only one, the value isn't set any more.
+
+**Versions.** Outlook 2000 to 2024 and Microsoft 365. Outlook 97 and 98 have another dialog, which never shows the rule's form.
+
+**What to do.** Leave the dialog with Escape, which keeps the forms. A program that reads rules can find a rule with fewer forms than its user chose.
+
+**How it happens.** The dialog lists the forms that the forms registry knows. It says nothing about the others. Close then takes the list as the new value.
+
+**Checked.** A rule for a form that isn't installed, alone and beside one that is, was opened in the dialog in each of these versions. Close dropped the form each time, and Escape kept it.
+
+**Evidence.** [Decompilation §22.54](Decompilation.md#2254-choosing-forms).
+
+## 86. Outlook 2002 garbles the names of custom actions and can end
+
+**What goes wrong.** The "Select Custom Action" dialog shows the wrong name for each action whose name has two letters or more. The start of the name is followed by the action's registration, as in "Print it4.0;C:\RULEACT.DLL;3" for "Print it". OK can store that name in the rule, and a Location with wrong letters in it. In one test, Cancel left a wrong letter in the Location that the rule already had. With two actions registered, Outlook ended when the second one was chosen.
+
+**Versions.** Outlook 2002. The other versions with this dialog, Outlook 97 to 2000 and 2003 to 2010, show the names as they are.
+
+**What to do.** Don't rely on the Name and the Location in a "perform *a custom action*" rule (`0x013F`) that Outlook 2002 made.
+
+**How it happens.** Outlook 2002 reserves one byte for each letter of the longest name, and one more. Windows writes the name in UTF-16, which takes two bytes for each letter. So the name runs into the memory behind it. In the test, that memory was the place for the action's registration. Windows wrote the registration after the name and so replaced the name's end.
+
+**Checked.** Outlook 2002's own functions were run with names of one, eight and 33 letters, and with one and two actions. The name of one letter was right. When the test doubled the size that Outlook reserves, all names and stored values were right, also with two actions. The same tests were run in the other six versions.
+
+**Evidence.** [Decompilation §22.55](Decompilation.md#2255-choosing-a-custom-action).
+
+## 87. Outlook 97 can store another action's DLL for a custom action
+
+**What goes wrong.** The user chooses an action in the "Select Custom Action" dialog. The rule gets that action's name and the registration of another action. When the rule runs, it runs the other action. This needs two registered actions whose order in the registry isn't the order of their names.
+
+**Versions.** Outlook 97. Outlook 98 to 2010 store the action that the user chose.
+
+**What to do.** A program that reads a "perform *a custom action*" rule (`0x013F`) from Outlook 97 should trust the Location, which is what Outlook 97 runs, and not the Name.
+
+**How it happens.** The dialog's list sorts the names. Outlook 97 keeps the registrations in a separate list, in the order in which the registry gives them. When the user chooses the third name, it takes the third registration. Setup registers AddSenderToContacts first, so an action whose name comes before it in the alphabet is enough.
+
+**Checked.** Two actions, "Archive it" and "Print it", were registered in both orders, beside AddSenderToContacts, in each version from Outlook 97 to 2010. With "Print it" registered first, Outlook 97 stored it with Archive it's DLL.
+
+**Evidence.** [Decompilation §22.55](Decompilation.md#2255-choosing-a-custom-action).
