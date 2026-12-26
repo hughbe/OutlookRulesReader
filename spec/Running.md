@@ -361,15 +361,15 @@ The actions collect their changes to the message and save them together. Each ac
 **Outlook 2010** adds `0x0153` ("apply retention policy: *retention policy*"). Otherwise it is as Outlook 2007, with these differences:
 
 * The Net Folders action (`0x0141`) also does nothing, and no longer ends the run.
-* Forwarding, forwarding as attachment, printing, permanently deleting, the New Item Alert window, scripts and part of the category actions run on Outlook's main thread. If Outlook is closing, they aren't carried out, and that doesn't count as an error.
+* Outlook runs the rules on another thread, and hands some actions to its main thread. These are forwarding, forwarding as attachment, printing, permanently deleting, the New Item Alert window and scripts. If Outlook is closing, they aren't carried out. That doesn't count as an error, and the rules below still run ([Decompilation §22.95](Decompilation.md#2295-actions-on-the-main-thread)).
 * "Print it" (`0x0148`) skips a message whose rights don't allow printing, without an error.
-* The category actions (`0x0133`, `0x0152`) also change the categories of the calendar item that belongs to a meeting request.
+* The category actions (`0x0133`, `0x0152`) also change the categories of the calendar item that belongs to a meeting request. The main thread does this part too.
 
 **Outlook 2013** runs the actions as Outlook 2010 does, with these differences:
 
 * "Perform *a custom action*" ([`0x013F`](Elements/0x013F.md)) is no longer run, and fails with an error ([§5](#5-errors)).
 * "Add *number* to relevance" ([`0x0145`](Elements/0x0145.md)) does nothing.
-* The reply of "reply using *a specific template*" (`0x012F`) is made on Outlook's main thread. Outlook 2010 makes it on the thread that runs the rules.
+* The reply of "reply using *a specific template*" (`0x012F`) and "have server reply using" (`0x0146`) is made on Outlook's main thread. Outlook 2010 makes it on the thread that runs the rules. If Outlook is closing, the reply isn't made and the rule is turned off ([Outlook bugs §95](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run)).
 
 **Outlook 2016–2024 and Microsoft 365** run every action as Outlook 2013 does.
 
@@ -474,7 +474,7 @@ Running the actions in Outlook 97 ([`0x0140`](Elements/0x0140.md#running)) and i
 | "Run *a script*", with no VBA project | "The operation failed." in Outlook 2002–2016 |
 | An unsafe action that is refused ([§6](#6-unsafe-actions)) | "This action is not available in the current mode." in Outlook 2019–2024 and Microsoft 365 |
 
-Outlook 2010 and 2013 post the update to their main thread when needed.
+Outlook 2010 and 2013 have their main thread add the line to Rules in Error. Outlook 2016 and later add it from the thread that runs the rules.
 
 **A move or copy that times out** (`0x800CCC19`) doesn't turn the rule off from Outlook 2002 on, and nothing is shown. The message stays, and the rules below run. The code of Outlook 2019–2024 and Microsoft 365 puts the move or copy in a queue to try it again later. Outlook 97, 98 and 2000 treat a timeout like any other failure ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 

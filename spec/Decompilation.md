@@ -311,6 +311,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.92 New mail in an Exchange mailbox](#2292-new-mail-in-an-exchange-mailbox)
   * [22.93 Moves and copies that the folder refuses](#2293-moves-and-copies-that-the-folder-refuses)
   * [22.94 Run modes and Outlook's cleanup](#2294-run-modes-and-outlooks-cleanup)
+  * [22.95 Actions on the main thread](#2295-actions-on-the-main-thread)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12436,3 +12437,23 @@ These tests in WindowsHarness support [Running §1](Running.md#1-when-rules-run)
 
 * `test_when_the_message_is_saved_first` changes a message without saving it, runs rules that don't match, and opens the message again. The change was saved in mode `2` only, also with the rule turned off and with no rules.
 * `test_how_a_message_is_moved_or_copied` records the calls to `CopyMessages`, `CreateMessage`, `CopyTo`, `SetReadFlag` and `DeleteMessages`, and how often `PR_MDB_PROVIDER` is read. A move read it once more than a copy did, in mode `0` from Outlook 98 and in mode `4` from Outlook 2000. In mode `2`, and in Outlook 97, there was no difference.
+
+### 22.95 Actions on the main thread
+
+`tests/test_actions_on_the_main_thread.py` in WindowsHarness supports [Running §4](Running.md#4-actions), [Running §5](Running.md#5-errors) and [Outlook bugs §95](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run). It runs a rule with each action, and a second rule below it, in Outlook 2010 and later. `GetCurrentThreadId` returns another thread's ID, so Outlook takes the run for one on another thread. Outlook gives every job for its main thread a name, which the test records.
+
+| Action | Job |
+|---|---|
+| Forward (`0x012E`) | `::FForwardFg` |
+| Reply using a template (`0x012F`, `0x0146`), from Outlook 2013 | `::FReplyFg` |
+| New Item Alert window (`0x0130`) | `::FNotifyMeWithFg` |
+| Forward as attachment (`0x0147`) | `::FForwardAsAttachFg` |
+| Print (`0x0148`) | `::FPrintFg` |
+| Permanently delete (`0x014A`) | `::FDeletePermFg` |
+| Run a script (`0x014B`), where it is allowed | `::FRunMacroFg` |
+| Categories (`0x0133`, `0x0152`), for a meeting request that has a category | `::FUpdateCategoriesOnAssociatedItemFg` |
+| The line in Rules in Error, in Outlook 2010 and 2013 | `::FDisplayRuleErrorFg`, `::FDisplayRuleErrorFgDuplicate` |
+
+* **Closing.** After giving out a job, Outlook waits for two events. The first says that Outlook is closing (`0x30D0E538` in Outlook 2010), and the second that the job is done. The test ends the wait with the first. No action except the replies was listed as an error, and those rules stayed on. The reply rules were off afterwards. When the wait ended with the second event, the reply rule stayed on.
+* **On the main thread** the alert was shown at once, without a job.
+* The jobs themselves weren't run, so the test doesn't show what they do.
