@@ -1109,7 +1109,12 @@ The later versions were checked in these ways:
 * Each rule that the server would have run is saved turned off, with ServerRule `0`.
 * It saves ServerRulesOutOfDate as `0`, although the upload had already taken Outlook's old rules off the server and none were added.
 
-When the server is back, nothing uploads the rules again, because ServerRulesOutOfDate says the server is up to date. The server has none of the rules until the user turns them on again and clicks OK. The same happens when the server goes down as the upload looks up the named property of a "flagged for *action*" rule.
+When the server is back, nothing uploads the rules again, because ServerRulesOutOfDate says the server is up to date. The server has none of the rules until the user turns them on again and clicks OK.
+
+**When the rules had been uploaded before**, the server still has its old ones after the failed upload. Outlook 97, 98 and 2000 turn off the rule that the server can run, and ask which rules to keep the next time the window opens:
+
+* After **Client**, the server's old rules are removed, and only the rules that are still on are uploaded. Outlook 97 and 98 first say "There are no rules in your current selection. Do you wish to proceed?", although there are.
+* After **Server**, the window has the server's rules and Outlook's own, so each rule is there twice.
 
 **By version.** Outlook 98 does the same, with the same message. The later versions differ in what they turn off.
 
@@ -1117,7 +1122,6 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 
 * When each write fails, the rule the server can run is turned off and the client-only rule stays on, as in Outlook 98. This was the same for a network error and for a refusal, and the upload returned the error.
 * When the server's rules can't be read at all, no rule is turned off.
-* When a second upload fails after a first had worked, the rule the server can run is turned off although the server still has both.
 
 The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads the rules without asking. Outlook 97 and 98 do that too.
 
@@ -1152,12 +1156,26 @@ This is what each version does once the server is back:
 * When the server's rules can't be read after the write either, both rules stay on, with ServerRule `1`, although the server has neither. OK shows no message. The next time the window opens, Outlook asks which rules to keep, and Client uploads them.
 * When the rules had been uploaded before and the second write fails, both rules stay on, because the server still has the earlier rows. Once the server is back, Outlook asks nothing, and the next save writes the rules again.
 
-Outlook 2019 and 2021 also keep the older way of writing the rules, which does as Outlook 2016 does. Outlook 2024 and Microsoft 365 never use it (read from the code).
+**The named property of a flag.** The upload of a "flagged for *action*" rule asks the server for the number of the property that holds the flag's text ([`0x00D0`](Elements/0x00D0.md)).
+
+* When the server goes down at that moment, this rule and those after it can't be written. They are turned off as above. From Outlook 2002 the rules before it are turned off too.
+* When only that question fails and the server then takes the rules, most versions upload a rule that never matches, and say nothing:
+
+| Version | What it does with the "flagged for *action*" rule |
+|---|---|
+| Outlook 97 | Uploads it with a number from memory in place of the property's |
+| Outlook 98 and 2000 | Upload it with a test of property `0` |
+| Outlook 2002 | Uploads it with a test of property `0`. It turns off the first of the rules, for which it looks up other properties, and shows its message |
+| Outlook 2003 | Turns every rule off, because it looks up other properties for each of them, and shows its message |
+| Outlook 2007–2024 and Microsoft 365 | Upload it with a test of property `0` |
+
+**The older way of uploading.** Outlook 2019 and 2021 also keep the older way of writing the rules, which does as Outlook 2016 does. Outlook 2024 and Microsoft 365 never use it (read from the code).
 
 **Checked.** In each version the upload was of one rule the server could run and one client-only rule, both on.
 
 * **Outlook 97** was run with the CD's Exchange client, with the server stopped during the upload. The first rule was saved turned off and the second stayed on, both with ServerRule `0`, and the server had no `RuleOrganizer` rules. After the server came back, opening the window uploaded nothing.
-* **The named property.** With the server stopped at the lookup, Outlook 97 saved the "flagged for Follow up" rule turned off, after the same message.
+* **The named property.** With the server stopped at the lookup, Outlook 97 saved the "flagged for Follow up" rule turned off, after the same message. Every version's own functions were also run with only the lookup failing, and with the server failing from the lookup on.
+* **A second upload.** In every version's window, two uploaded rules changed places, and the upload failed. The window was opened again with the server back, and closed with OK after Client and after Server.
 * **Outlook 98** was run in the same way as Outlook 97, with the same results. ServerRulesOutOfDate was `0`.
 * **Outlook 2000.** Its upload was run by itself. It was also started, and the server was stopped before OK and as the first rule was written.
 * **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run, for the upload and for what happens once the server is back. The rules window was opened, and the server failed before OK, as the first rule was written, and as the rules were saved ([Decompilation §22.73](Decompilation.md#2273-the-server-goes-down-at-ok)).

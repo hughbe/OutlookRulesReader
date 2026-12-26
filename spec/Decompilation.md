@@ -297,6 +297,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.78 A server rule that names no person](#2278-a-server-rule-that-names-no-person)
   * [22.79 Choosing another folder](#2279-choosing-another-folder)
   * [22.80 Two computers and the same mailbox](#2280-two-computers-and-the-same-mailbox)
+  * [22.81 Uploads that fail](#2281-uploads-that-fail)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12178,3 +12179,23 @@ The access violation is in the matching function of each later version:
 | Outlook 2021 | `0x14158D7E8` |
 | Outlook 2024 | `0x1417468C4` |
 | Microsoft 365 | `0x140E1BF4C` |
+
+### 22.81 Uploads that fail
+
+Supports [Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload). These tests in WindowsHarness ran it in every version:
+
+| File in `tests/` | What it does |
+|---|---|
+| `test_uploads_that_fail.py` | Uploads rules with each version's own functions. Every write fails, or the first look at the server's rules, or `IMAPIProp::GetIDsFromNames`. |
+| `test_second_upload_that_fails.py` | Changes uploaded rules in the window. The server goes down at the first write, or refuses every write. Then the window is opened again with the server up. |
+
+The error was `0x80040115` (the connection is lost) or `0x80040301` (the server refuses). It made no difference to the rules. This is what the function that uploads them returns:
+
+| Version | Every write fails | The server's rules can't be read |
+|---|---|---|
+| Outlook 97 | Nothing. It shows the message itself | Nothing |
+| Outlook 98 | `E_UNEXPECTED` (`0x8000FFFF`) | `E_FAIL` (`0x80004005`) |
+| Outlook 2000 | The error | `E_FAIL` (`0x80004005`) |
+| Outlook 2002–2024 and Microsoft 365 | `S_OK`, after it has shown the message | `1` |
+
+The upload looks up the flag's text as `PidLidFlagRequest` (`0x8530`), in one call with `Keywords`, the property of the categories. Outlook 2002 and 2003 also look up `PidLidReminderSet` (`0x8503`) and `PidLidRecurring` (`0x8223`), once for all rules if it works, and otherwise for each rule.
