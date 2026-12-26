@@ -1637,11 +1637,16 @@ Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.
 | §5.1 | Rules on incoming mail don't work with an IMAP account. Rules on outgoing mail do. | Not run |
 | §7.1 | Outlook 97's Rules Wizard can't import Outlook 98's rules, and the two shouldn't be used on the same Exchange account. | The first part is the same: Outlook 97 refuses a file with Outlook 98's version stamp ([§4](#4-import-export-and-folders-in-outlook-97)). The second wasn't run. |
 | §7.2 | An Inbox Assistant rule is deleted once it has been converted. One that can't be converted is turned off and kept (below). | Partly the same ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)) |
-| §7.4 | With an Exchange account, "from" and "sent to" a person with an Internet address work only when the person was picked from an address book, because the rule looks at the display name. | Not run |
+| §7.4 | With an Exchange account, "from" and "sent to" a person with an Internet address work only when the person was picked from an address book, because the rule looks at the display name. | The same: a typed address didn't match the person's mail from Exchange, and the person picked from the address book did. The rule compares the address, not the name. |
 | §7.5 | "With *specific words* in the sender's address" and "in the recipient's address" work only on Internet mail, not for people in the Global Address List. | The same, with the word "example": it matched lee@example.com, and not Exchange users ([`0x00E6`](Elements/0x00E6.md#running), [`0x00E5`](Elements/0x00E5.md#running)) |
-| §7.6 | "Uses the *form name* form" doesn't work with the Report form. The Inbox Assistant is the way to make such a rule. | Not run |
-| §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | Not run |
-| §7.8 | Words in the body aren't found in mail signed with S/MIME. | Not run |
+| §7.6 | "Uses the *form name* form" doesn't work with the Report form. The Inbox Assistant is the way to make such a rule. | The same: a report's class, such as `REPORT.IPM.Note.NDR`, is longer than the form's, and Outlook 98 matches only the form's own class ([`0x00E4`](Elements/0x00E4.md#running)). |
+| §7.7 | "From" an Exchange distribution list doesn't work in a client-only rule. | The same: it didn't match a message from a member of the list. |
+| §7.8 | Words in the body aren't found in mail signed with S/MIME. | The same, for a message whose text is only in the signed attachment |
+
+The statements of §7.4 to §7.8 were tested in every version ([Decompilation §22.52](Decompilation.md#2252-files-accounts-and-clicks-in-the-window)). They also hold in the others, with these exceptions:
+
+* **§7.5.** Outlook 2000 also finds words in the address of an Exchange sender. Outlook 2002 and later also find them in the address of an Exchange recipient.
+* **§7.6.** The Report form works in Outlook 2000 and later.
 
 §7.2 says that these aren't converted: several words separated by semicolons in Subject or Message body, specific forms, and document properties.
 

@@ -11579,6 +11579,7 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version), [§12](RulesWi
 | `test_the_icon_of_the_message_about_a_value_that_isn_t_set` | Reads the flags given to the message box. In Outlook 97 and 2000 the Office Assistant shows the message without the icon. |
 | `test_a_click_on_an_element` | Clicks the box and the words of a condition in the wizard's list. |
 | `test_how_the_lines_are_joined` | Reads the description of a rule with two conditions, two actions, two exceptions and `0x0142`. |
+| `test_microsofts_statements_about_conditions.py` | Runs rules on messages from and to an Exchange user, a signed message and a report, and on ordinary messages for comparison. |
 | `test_a_custom_action_with_nothing_chosen` | Clicks OK in Select Custom Action. Outlook 2002 and 2003 fill the dialog's list with Office's library, which wasn't started. |
 
 ## Appendix. Open questions
