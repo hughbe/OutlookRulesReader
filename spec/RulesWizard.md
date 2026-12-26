@@ -432,7 +432,12 @@ Compared with Outlook 2002:
 | | Play a sound |
 | | "Send an alert to my mobile device when I get messages from someone" (new), which makes a rule with "forward it to" (`0x012E`) |
 
-The texts of a template for assigning categories are still there, but nothing uses them.
+**Templates that aren't listed.** The names of four older templates are still in the resources of Outlook 2003 and every later version, but the wizard doesn't list them:
+
+* Notify me when important messages arrive
+* Move messages I send to someone
+* Assign categories to sent messages
+* Assign categories based on content
 
 **Marks in the list of rules.** Besides "(client-only)", a rule's name can be followed by:
 
@@ -486,7 +491,7 @@ The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each
 | | Check messages after sending | event `0x4` |
 
 * The follow-up template replaces "Flag messages from someone with a colored flag", and the InfoPath and RSS templates are new. The InfoPath one is there only when InfoPath is available.
-* The resources still have templates for messages the user sends, for notifications and for assigning categories, but nothing uses them.
+* The four older templates that Outlook 2003 has but doesn't list ([Outlook 2003](#outlook-2003)) are still there.
 
 **The question about "stop processing more rules"** now covers every condition that the definitions mark as client-only. So it also covers `0x00E5` ("with *specific words* in the recipient's address"), `0x00EF` ("on this machine only"), `0x00F4` (the InfoPath form type) and their exceptions. Outlook 2003 has a fixed list without `0x00E5`.
 
@@ -614,12 +619,13 @@ Compared with Outlook 2016 ([Decompilation §12.7](Decompilation.md#127-rules-an
 * **Unchanged.** Dialogs 234, 2301–2307, 2310, 2321, 2322, 2326, 2330, 3663, 1361 and 13000 are the same. The last still names Outlook 2016. The element texts are all still there.
 * **Templates, questions and warnings** are the same as in Outlook 2016: eight templates, two blank rules, and the same questions and warnings in the same cases.
 
-**Folders with work content.** When Windows Information Protection is on:
+**Folders with work content.** Windows Information Protection lets an organization keep its messages out of stores that don't belong to it. When it is on and the organization's policy refuses a folder:
 
-* The dialog that chooses a folder can refuse a folder in a store that belongs to another work identity. No folder is then chosen.
-* The Rules and Alerts window also checks each client-only rule that moves or copies messages. A rule that the policy refuses is marked like one with a missing value, and the window says "One or more rules contain errors. Delete or modify these rules."
+* **Choosing the folder** does nothing. The rule keeps the folder that it had, and Outlook doesn't say why.
+* **A rule that already has the folder** is marked "Error" as the window opens, and the window says "One or more rules contain errors. Delete or modify these rules." The rule stays on when OK saves the rules. Only a rule that needs Outlook to run is checked, for example one with "assigned to *category* category".
+* **When a rule runs**, the move or copy fails ([Running §5.1](Running.md#51-what-counts-as-a-failure)).
 
-The evidence is in [Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element).
+This was run in each version. The tests turned the protection on and answered in place of Windows ([Decompilation §22.60](Decompilation.md#2260-lost-folders-work-data-and-refused-forwarding)).
 
 ### Outlook 2021–2024 and Microsoft 365
 
@@ -636,9 +642,11 @@ The rules dialogs, templates, questions and warnings are the same as in Outlook 
 
 The message begins "For additional security, you need to go to Outlook on the web for forwarding and redirect rules." Where Outlook refuses to forward:
 
-* It stops Next and Finish in the wizard, changing the action's people in the description box, and turning such a rule on in the Rules and Alerts window.
-* Import Rules still imports such a rule, but turns it off.
-* Rules that are already on still run.
+* The message stops Next and Finish in the wizard. It also stops the user from changing the action's people in the description box, and from turning such a rule on in the Rules and Alerts window.
+* Import Rules shows the message too. It imports the rule and turns it off.
+* A rule that is already on stays on when OK saves the rules, and still runs.
+
+The three actions, the wizard, the window and Import Rules were run with the feature turned on ([Decompilation §22.60](Decompilation.md#2260-lost-folders-work-data-and-refused-forwarding)). The notice was only read from the code.
 
 ### 3.1 Missing values and Run Rules Now
 
@@ -807,7 +815,7 @@ This was seen in Outlook 97 with these folders:
 * a folder deleted through MAPI while Outlook 97 was running;
 * with the CD's Exchange client, a public folder whose owner the user had stopped being. Which rights leave `MAPI_ACCESS_MODIFY` out was **[Inferred]** in the model of the server that Outlook was run against.
 
-**While the Exchange server can't be reached**, a mailbox folder is treated the same way. With the server down when the window opened, a "move it to" rule whose folder was in the mailbox was listed turned off, with its folder emptied and RunError set. OK then showed Finish's message and the window stayed open. Outlook 97's own copy still had the rule on, with its folder ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
+**While the Exchange server can't be reached**, a mailbox folder is treated the same way. With the server down when the window opened, a "move it to" rule whose folder was in the mailbox was listed turned off, with its folder emptied and RunError set. OK then showed Finish's message and the window stayed open. Outlook 97's own copy still had the rule on, with its folder ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)). Later versions empty the folder too ([FolderParameter](Parameters/FolderParameter.md#when-the-folder-is-renamed-or-lost)).
 
 **Export Rules' file dialog.** Export Rules uses the Save As dialog, titled for Rules Wizard rules (\*.rwz), starting with "Untitled.rwz".
 

@@ -455,7 +455,7 @@ Outlook 2010 and 2013 post the update to their main thread when needed.
 
 **A move or copy that times out** (`0x800CCC19`) doesn't turn the rule off from Outlook 2002 on, and nothing is shown. The message stays, and the rules below run. The code of Outlook 2019–2024 and Microsoft 365 puts the move or copy in a queue to try it again later. Outlook 97, 98 and 2000 treat a timeout like any other failure ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
-**Protected messages.** With Windows Information Protection on, a rule fails when it moves or copies a protected message to a store that belongs to another identity. The Rules in Error window gets a message for this case. This was read from the code of Outlook 2019–2024 and Microsoft 365 ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element), [§13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+**Protected messages.** In Outlook 2019–2024 and Microsoft 365, Windows Information Protection can refuse to let a message leave the organization's stores ([Rules Wizard §3](RulesWizard.md#outlook-2019)). A rule that moves or copies such a message then fails. The message stays where it is, the rule is turned off, and Rules in Error has "Cannot move to the "*folder*" folder. This is work content only.", or "Cannot copy to …" ([Decompilation §22.60](Decompilation.md#2260-lost-folders-work-data-and-refused-forwarding)).
 
 ### 5.2 Failures in Outlook 97
 

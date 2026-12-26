@@ -276,6 +276,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.57 "On this computer only", and the files of a sound and a program](#2257-on-this-computer-only-and-the-files-of-a-sound-and-a-program)
   * [22.58 Choosing a folder](#2258-choosing-a-folder)
   * [22.59 Choosing categories](#2259-choosing-categories)
+  * [22.60 Lost folders, work data and refused forwarding](#2260-lost-folders-work-data-and-refused-forwarding)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11697,6 +11698,30 @@ Supports [CategoryParameter](Parameters/CategoryParameter.md#in-the-rules-wizard
 * **The master category list** is kept in the store's Calendar. The tests make a Calendar and set `PR_IPM_APPOINTMENT_ENTRYID` (`0x36D00102`) on the Inbox and the root folder, as Outlook does. Without that folder the dialog doesn't open from Outlook 2013.
 * **Outlook's session object.** From Outlook 2010 the dialog takes the session from a global that Outlook sets as it starts, such as `0x30D34D78` in Outlook 2010 and `0x141D6E068` in Outlook 2016. The tests put Outlook's own session object there.
 * **The ticks** are state images of the list view: 1 is off, 2 is on and 5 is grey.
+
+### 22.60 Lost folders, work data and refused forwarding
+
+**Lost folders** ([FolderParameter](Parameters/FolderParameter.md#when-the-folder-is-renamed-or-lost)). `tests/test_folders_in_the_window.py` opens the rules window of every version on a rule whose folder was renamed, deleted, made read-only or replaced by the store's root folder. For a server that can't be reached, `OpenEntry` returned `0x80040115` (`MAPI_E_NETWORK_ERROR`) for the folder. Outlook 2010 opens the folder with `IMAPISession::OpenEntry`, and the other versions use the store's.
+
+**Work data** ([Rules Wizard §3](RulesWizard.md#outlook-2019), [Running §5.1](Running.md#51-what-counts-as-a-failure)). `tests/test_work_data.py` sets the flag that Outlook sets when Windows Information Protection is on, and returns "allowed" or "refused" from the function that asks Windows. The functions are:
+
+| Version | A folder that the user chooses | A rule in the window | A message that a rule moves or copies |
+|---|---|---|---|
+| Outlook 2019 | `0x1414B0960` | `0x1414B07A8` | `0x1414B05D8` |
+| Outlook 2021 | `0x14145C84C` | `0x14145C58C` | `0x14145C28C` |
+| Outlook 2024 | `0x141641CA8` | `0x141641B40` | `0x141641994` |
+| Microsoft 365 | `0x1411EB40C` | `0x141AED7B8` | `0x1411AD668` |
+
+So how Outlook finds the identity of a store was not run.
+
+**Refused forwarding** ([Rules Wizard §3](RulesWizard.md#outlook-20212024-and-microsoft-365)). `tests/test_refusing_to_forward.py` answers "on" for feature `0x35C` in Microsoft 365, and "yes" for the test of a personal account (`0x141B548B0`), because the tests have no account to sign in to.
+
+* The message came as a task dialog of Windows, from `0x14148D960`.
+* It came for "forward it to", "redirect it to" and "forward it as an attachment to", and not for "Cc the message to" or "delete it".
+* With another kind of account, there was no message.
+* A rule that forwards was also run. The code never asked for the feature.
+
+**Templates that aren't listed.** `tests/test_wizard_resources.py` compares the names of the templates in each version's resources with the list on the wizard's first page.
 
 ## Appendix. Open questions
 

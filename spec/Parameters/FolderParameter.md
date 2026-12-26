@@ -57,11 +57,11 @@ The wizard fills it in from Outlook's folder chooser, and the rule's description
 | Outlook 97 | Ran it | Takes both entry IDs and the folder's display name from the chooser, or the store's name for the top of the store's folders. It refuses a folder the user can't change ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2003 | Ran it | Takes the same values. It refuses a folder where the user can't create items. |
 | Outlook 2007–2016 | Ran it | Like Outlook 2003, but read-only and special folders are refused too. |
-| Outlook 2019–Microsoft 365 | Ran it | Like Outlook 2016. Read from the code: with Windows Information Protection on, it can also refuse a folder whose store has another work identity than the rules' store. |
+| Outlook 2019–Microsoft 365 | Ran it | Like Outlook 2016. With Windows Information Protection on, it can also refuse a folder whose store has another work identity than the rules' store. |
 
 ### Folders that are refused
 
-When Outlook refuses a folder, the chooser closes, a message says why, and the rule keeps the folder that it had.
+When Outlook refuses a folder, the chooser closes and the rule keeps the folder that it had. In most cases a message says why.
 
 | Folder | Versions | Message |
 |---|---|---|
@@ -69,6 +69,7 @@ When Outlook refuses a folder, the chooser closes, a message says why, and the r
 | The user can't create items in it | Outlook 98 and later | "You don't have appropriate permissions for this folder." |
 | Read-only | Outlook 2007 and later | "Cannot copy or move messages to a read-only folder." |
 | Special | Outlook 2007 and later | ""*name*" is a special folder. You cannot move or copy items into this folder." |
+| In a store with another work identity, when the organization's policy refuses it | Outlook 2019 and later | None |
 
 How Outlook tells:
 
@@ -88,10 +89,28 @@ Outlook 2002 and later ask this when all of these are true:
 
 OK takes the folder, and Cancel keeps the rule's old one. The question has a box to turn it off.
 
-### Checking the folder again in Outlook 97
+### When the folder is renamed or lost
 
-When the dialog shows a rule, Outlook 97 checks its folder again and sets FolderName to the folder's current name. If it can't find the folder in the profile's stores, or the user can't change it, both entry IDs and FolderName become empty. The rule then gets Enabled `0` and RunError `1` ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)).
+Every version looks for the folder of each rule as the Rules Wizard's window opens.
+
+| The folder | Outlook 97–2002 | Outlook 2003–Microsoft 365 |
+|---|---|---|
+| Found | The description shows the folder's name as it is now. | The same |
+| Found, and it is the top of the store's folders | The description shows the store's name. | The same |
+| Lost | The folder is emptied, and the rule gets Enabled `0` and RunError `1`. The window doesn't say so. | The folder is emptied. The rule stays on and is marked "Error", and the window says "One or more rules contain errors. Delete or modify these rules." |
+
+A folder is lost when any of these is true:
+
+* It isn't in the profile's stores, or its server can't be reached.
+* The user doesn't have the right that the chooser asks for ([Folders that are refused](#folders-that-are-refused)).
+* It is the store's root folder, above the top of the folders that the user sees. This folder keeps its entry IDs, and only its name becomes empty.
+
+**An emptied folder** has two empty entry IDs and an empty FolderName. SecondaryStore is `0`, or `1` from Outlook 2019. The description shows "specified" in its place.
+
+**What OK does.** Up to Outlook 2002 it refuses until the user chooses a folder ([Rules Wizard §4](../RulesWizard.md#4-import-export-and-folders-in-outlook-97)). From Outlook 2003 it saves the rules as they were if the user changed nothing. After a change it asks, and then turns the rule off and saves it without its folder. From Outlook 2010 the rule also gets RunError `1`.
+
+**An imported rule** is checked at once up to Outlook 2002. Later versions show the folder's name from the file, and look for the folder only when OK saves the rules.
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.2](../Decompilation.md#32-parameter-classes), [§3.6](../Decompilation.md#36-checked-by-running-it), [§9.2](../Decompilation.md#92-definitions-and-parameters), [§10.2](../Decompilation.md#102-definitions-and-parameters), [§22.58](../Decompilation.md#2258-choosing-a-folder).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.2](../Decompilation.md#32-parameter-classes), [§3.6](../Decompilation.md#36-checked-by-running-it), [§9.2](../Decompilation.md#92-definitions-and-parameters), [§10.2](../Decompilation.md#102-definitions-and-parameters), [§22.58](../Decompilation.md#2258-choosing-a-folder), [§22.60](../Decompilation.md#2260-lost-folders-work-data-and-refused-forwarding).
