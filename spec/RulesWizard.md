@@ -302,8 +302,8 @@ A dialog keeps its number for as long as it exists.
 | 2302 | "Manage Alerts" | Outlook 2003 and later |
 | 3002 | "Create Rule" ([§14.2](#142-the-dialog-create-rule)) | Outlook 2003 and later |
 | 2330 | "Run Rules Now" | Outlook 2000 and later |
-| 2322 | "Options" | All |
-| 2329 | "Options", the same controls again | Outlook 98 and 2000 |
+| 2322 | "Options". In Outlook 98 and 2000 it is the short dialog, for a profile without a mailbox ([§12.3](#123-export-import-and-options)) | All |
+| 2329 | "Options", the full dialog, for a profile with a mailbox | Outlook 98 and 2000 |
 | 2326 | "Rules in Error" | All |
 | 2321 | "New Messages of Interest" | Outlook 97–2002 |
 | | "New Item Alerts" | Outlook 2003 and 2007 |
@@ -376,9 +376,7 @@ The Rules Wizard is an add-in ([§10](#10-how-outlook-97-loads-the-rules-wizard)
 
 ### Outlook 98
 
-The Options dialog (2322) has the same settings as Outlook 97's, with "Update server" renamed "Update Exchange server".
-
-* The resources also hold a dialog 2329 with the same title and the same controls. This is the one the Options button opened when Outlook 98 was run ([§12.3](#123-export-import-and-options)).
+* With an Exchange mailbox, the Options dialog (2329) has the same settings as Outlook 97's, with "Update server" renamed "Update Exchange server". Without one, a short dialog (2322) has only Export Rules and Import Rules ([§12.3](#123-export-import-and-options)).
 * The Inbox Assistant conversion is dialog 2323 ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 * The client/server conflict dialog is 234 ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
@@ -386,7 +384,7 @@ The Options dialog (2322) has the same settings as Outlook 97's, with "Update se
 
 The UI strings and dialogs move into a separate resource DLL, `OUTLLIBR.DLL`, with the same IDs. [§13](#13-the-rules-wizard-in-outlook-2000) describes the wizard.
 
-* The Options dialog (2322) no longer has the Inbox Assistant option.
+* The Options dialogs (2322 and 2329) no longer have the Inbox Assistant option.
 * The prompt (2323) is still in the resources, unchanged, but Outlook 2000 doesn't show it. It converts the Inbox Assistant's rules without asking ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
 * The Download Options dialog (1129) makes the rule with Flags `0x40` ([Storage §2.4](Storage.md#24-the-download-options-rule)).
 
@@ -1512,13 +1510,18 @@ Which rules run on the server is in [Server rules §1](ServerRules.md#1-which-ru
 
 ### 12.3 Export, Import and Options
 
-**Options.** The Options button opened dialog 2329, both with an Exchange mailbox as the default store and with Personal Folders. It has the same controls as dialog 2322 ([§3](#3-dialogs-by-version)): "Update Exchange server" (Manually, Automatically, Update Now), "Import and Export" with Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules".
+**Options.** Outlook 98 and 2000 have two dialogs with this title, a full one and a short one:
+
+| Dialog | When it opens | What it has |
+|---|---|---|
+| 2329 | The profile has an Exchange mailbox that Outlook can open | "Update Exchange server" (Manually, Automatically, Update Now) and "Import and Export" (Export Rules, Import Rules). Outlook 98 also has "Prompt to convert Inbox Assistant rules". |
+| 2322 | There is no such mailbox, or Outlook works offline | "Import and Export" only |
+
+The default store doesn't matter. A profile that has a mailbox and delivers mail to Personal Folders gets the full dialog too.
+
+To see whether the mailbox is offline, Outlook reads the mailbox store's property `PR_STORE_OFFLINE` (`0x6632000B`). TRUE gives the short dialog ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)). In the other versions, Options is the same with the server or without it.
 
 What "Update Exchange server" does is in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date).
-
-**Which Options dialog opens** depends on an undocumented boolean (`0x6632000B`), which Outlook 98 reads from an object it opens by entry ID (read from the code). When the boolean is FALSE or missing, Outlook opens 2329, and when it is TRUE, 2322. It was never TRUE when Outlook 98 was run.
-
-Which object that is, what sets the property, and why there are two dialogs with the same controls weren't found ([Decompilation §4.5](Decompilation.md#45-checked-by-running-it)).
 
 **Export Rules and Import Rules** use Office's own file dialog, titled "Save Exported Rules as" and "Import Rules from", for Rules Wizard rules (\*.rwz). What they say when a file can't be written or read is in [§12.12](#1212-what-export-rules-and-import-rules-say).
 

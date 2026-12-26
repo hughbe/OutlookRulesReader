@@ -458,7 +458,7 @@ Supports [Rules §4](Rules.md#4-rulesheader).
 
 * **PromptToConvertInboxAssistantRules.** **[O97]** The "Prompt to convert Inbox Assistant rules" option: `1` = ask whether to convert the old Exchange Inbox Assistant rules found on the server. "Do not prompt me again" clears it. It is always `1` in the samples. In the corpora, the own copies Outlook 97 and 98 wrote after that answer have `0` (`Options_Convert_InboxAssistant_DontPrompt`, `Conversion_DontPrompt`).
   * **[O98]** Outlook 98 has the same option and prompt ([§4.2](#42-exchange-server-rules)).
-  * **[O2000]** Outlook 2000's Options dialog (2322) no longer has the option, but the prompt (dialog 2323) is unchanged, so "Do not prompt me again" still clears it.
+  * **[O2000]** Outlook 2000's Options dialogs (2322 and 2329) no longer have the option, but the prompt (dialog 2323) is unchanged, so "Do not prompt me again" still clears it.
   * **[O2002–2016]** Outlook 2002–2016 only keep it: they load, save and copy it unchanged (Outlook 2016: `+0x38` and `+0x3C`, copied at `0x14101775E`–`0x141017767`). No such option was found in Outlook 2003's, 2007's, 2010's, 2013's or 2016's resources.
   * **[O2019]** Outlook 2019 keeps this field and ConvertInboxAssistantRules as bytes (`+0x38` and `+0x39`): it loads any non-zero value as `1` (`0x14157401A`, `0x141574047`) and writes back `0` or `1` (`0x1415751B3`, `0x1415751EB`). New profiles still get `1` for both (`0x140343A6B`). So a stream that holds a value above `1` comes back from Outlook 2019 with `1` ([§12.1](#121-format)).
   * **[O2021]** Outlook 2021 does the same (its loader and saver have the same code, [§13.1](#131-format)).
@@ -2783,7 +2783,7 @@ The builder (`0x6E776D15`) first counts the rule's parts (`0x6E776C01`): restric
 
 ### 4.2 Exchange server rules
 
-* **Options dialog** (2322, and 2329 with the same controls: [§4.5](#45-checked-by-running-it)). It has Outlook 97's "Update server" section, here called "Update Exchange server", Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
+* **Options dialog** (2329, and 2322, which hides all but the import and export part: [§4.5](#45-checked-by-running-it)). It has Outlook 97's "Update server" section, here called "Update Exchange server", Export Rules and Import Rules, and "Prompt to convert Inbox Assistant rules" ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)).
 * **Inbox Assistant conversion** (dialog 2323). [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) has the question and what each rule becomes. Converted rules are deleted from the server, and rules that can't be converted are reported one by one with a reason (strings 59530–59534).
   * The reason codes (`0x6E7782B5`) are `2` too complex, `3` type not supported, `4` form conditions, `5` reply template (set when a server reply's template can't be imported, `0x6E78242A`) and anything else a limitation of the import.
     * The condition converter (`0x6E781DD0`, recursive over the restriction) produces the others:
@@ -2861,11 +2861,13 @@ The second loop also skips kinds `0x19`–`0x1B` when a flag in its frame (`[ebp
 
 **Options and files** ([Rules Wizard §12.3](RulesWizard.md#123-export-import-and-options)).
 
-* **The Options button** opened dialog 2329.
-  * Dialogs 2322 and 2329 are both in `OUTLLIB.DLL`, titled "Options", with the same ten controls: 3200 "Update Exchange server", 3201–3203 Manually, Automatically and Update Now, 3204 "Import and Export", 3205 "Export Rules...", 3206 "Import Rules...", 3207 "Prompt to convert Inbox Assistant rules", OK and Cancel.
+* **The Options button** opened dialog 2329 in the profiles of these cases, which all have a mailbox.
+  * Dialogs 2322 and 2329 are both in `OUTLLIB.DLL`, titled "Options", with the same ten controls. Their templates differ in size (63 units high for 2322, and 138 for 2329), in some positions, and in the controls that 2322 hides: 3200 to 3203 and 3207. The controls are 3200 "Update Exchange server", 3201–3203 Manually, Automatically and Update Now, 3204 "Import and Export", 3205 "Export Rules...", 3206 "Import Rules...", 3207 "Prompt to convert Inbox Assistant rules", OK and Cancel.
   * The dialog's constructor (`0x6E78523E`) passes `0x912` (2322) plus 7, which is 2329, when `0x6E454FE5` returns non-zero, and 2322 when it returns `0`.
-  * That function opens an object from a 38-byte entry ID whose provider UID is `{10BBA138-E505-1A10-A1BB-08002B2A56C2}`, and reads from it an undocumented boolean, `0x6632000B` (read at `0x6E45ACD6`). FALSE, or no such property, makes `0x6E454FE5` return non-zero, and Outlook shows 2329. In the runs the property read gave `0`, and every Options button opened 2329.
-  * Which object the entry ID names, what sets the property, and what difference between the two dialogs it stands for weren't found.
+  * That function looks for the user's mailbox. It gets a 38-byte entry ID with the provider UID `{10BBA138-E505-1A10-A1BB-08002B2A56C2}`, opens it, and gets the mailbox store. Then `0x6E45ACD6` reads the store's `PR_STORE_OFFLINE` (`0x6632000B`). Microsoft's `EdkMdb.h` says that TRUE means the store is connected to the offline store provider.
+  * Outlook 2000 has the same reader at `0x3A462FD8`.
+  * `test_which_options_dialog_opens` in `tests/test_rules_window_with_exchange.py` ran both versions in three states. With the mailbox reached, the property was FALSE and 2329 opened. With the server down when Outlook started, no mailbox could be opened and 2322 opened. With the property answered TRUE by the test, 2322 opened.
+  * `test_options_is_the_same_offline` found no difference in Outlook 97 and in Outlook 2002 to Microsoft 365.
 * Export Rules, Import Rules, the reply template and the sound use Office's file dialog (`MSO97.DLL`). `OUTLLIB.DLL` holds its titles "Save Exported Rules as", "Import Rules from", "Select a Reply Template" and "Select a Sound to Play", and the filter "Rules Wizard rules (\*.rwz)". Choose Form is Outlook 98's own dialog.
 * `Options_Export_Import`: two rules exported, both deleted, and the file imported; the second export was byte for byte the first.
 * `Options_Import_Outlook97`: Outlook 97's corpus file `Options/Outlook97_Options_Import_Everything.rwz`, a G0 file of five rules with every element, imported with no message, then exported. The export is 970812, and its rules, elements and values are those of Outlook 97's manifest, including ten DocumentProperty records with their MatchIfMissing. The rule names lost their template names.
@@ -2998,7 +3000,7 @@ The table in these runs dropped a removed row at once, as MS-OXCTABL describes, 
   * A rule for sent messages runs before the message is submitted, and the server sets these properties at submission (MS-OXOMSG 3.3.5.1.3.1), so in `SentRules_0x013F_Sent` the contact's name was whatever was in memory.
   * In the two cases for received messages it was "Bob Jones".
 
-**Dialogs.** Outlook 98's Options button opened dialog 2329 in both kinds of profile, for the reason in §4.5. The conflict dialog was 234.
+**Dialogs.** Outlook 98's Options button opened dialog 2329 in both kinds of profile, because both have a mailbox (§4.5). The conflict dialog was 234.
 
 **Coverage.** Measured as in §4.5.
 
