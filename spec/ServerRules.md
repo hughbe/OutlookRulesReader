@@ -292,7 +292,7 @@ After Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-
 * `2` = Automatically;
 * `0` = not set, as written by Outlook 2002 and later.
 
-In Outlook 97, Update Now uploads at once. Switching from Manually to Automatically doesn't. OK in the Options dialog then sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change.
+Update Now uploads at once in all three versions. In Outlook 97 it can upload the wrong state of a rule ([Outlook bugs §84](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)). In Outlook 97, switching from Manually to Automatically doesn't. OK in the Options dialog then sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change.
 
 **What Outlook 98 and 2000 write.** Both were run with the mailbox as the default store ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). The two numbers are ServerRulesOutOfDate and ServerUpdateMode:
 
@@ -1242,7 +1242,7 @@ Each row of this table was run, including every condition the Inbox Assistant wr
 
 **The person's address** has the display name, entry ID and display type from the comment, and the search key from the test. The display name is also written as the address's `PR_ADDRTYPE` (`0x3002001E`).
 
-**A person condition with no people.** When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). Deleting the converted rule in the window first avoids it.
+**A person condition with no people.** When OK uploads the rules, Outlook 97 ends with an access violation ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)). Deleting the converted rule in the window first avoids it.
 
 **An element Outlook 97 doesn't define**, `0x00DD`, `0x0209` or `0x013D`. When Outlook 97 adds the element to the rule, it reads the missing definition through a null pointer. Nothing catches the error, and Outlook 97 closes before saving anything.
 
@@ -1334,7 +1334,7 @@ The rules before it have been converted and deleted from the server. It and the 
 * A rule that becomes an element Outlook 98 doesn't define ends Outlook 98 with an access violation during the conversion. Rules converted before that one have been deleted from the server and were never saved.
   * A test of `MSGFLAG_READ` in `PR_MESSAGE_FLAGS` does this. The Inbox Assistant's "Only unread items" stands for that test, but the box is greyed out in the version on the Outlook 97 CD ([Exchange assistants §5](ExchangeAssistants.md#5-advanced-conditions)).
   * The actions `OP_MARK_AS_READ`, `OP_OOF_REPLY` and `OP_BOUNCE` become `0x013D`, an action no definition table has ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). `OP_BOUNCE` was run with each code MS-OXORULE gives it (`0x0D`, `0x1F` and `0x26`).
-* A test of `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` or recipient subrestriction around it is converted to "from" or "sent to" with no people. OK then ends Outlook 98 ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
+* A test of `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` or recipient subrestriction around it is converted to "from" or "sent to" with no people. OK then ends Outlook 98 ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
 
 ### 7.5 How Outlook 98 converts conditions and actions
 

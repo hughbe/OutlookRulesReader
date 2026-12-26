@@ -42,26 +42,23 @@ In Outlook 97 the action's parameter has kind `0x0C` and the condition's `0x11`,
 
 ## In the Rules Wizard
 
-The wizard fills it in from the Flag Message dialog (2316) for the action, and the Flagged Message dialog (2307) for the condition.
+The wizard fills it in from the Flag Message dialog (2316) for the action, and from the Flagged Message dialog (2307) for the condition.
+
+Both dialogs offer the same ten texts: "Call", "Do not Forward", "Follow up", "For Your Information", "Forward", "No Response Necessary", "Read", "Reply", "Reply to All" and "Review". The user can also type another one, and a space at its start is kept.
+
+* **Flag Message** starts at "Follow up" and 1 day. "By" takes a whole number of days from 0 to 365.
+* **Flagged Message** has "Any" above the ten texts. When the user empties the text, the condition counts as not set.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The Flag Message dialog takes a flag, and "By" a number of days. The Flagged Message dialog takes a flag from a list that starts with "Any" ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98–2000 | Ran it | The dialogs take the same values. The description shows the action's as in "Follow up within 3 days" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002 | Read the code | The Flag Message dialog takes the flag and the "by" days, and the Flagged Message dialog takes the flag ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | The action's dialog takes a flag text, chosen from ten or typed, and a number of days from 0 to 365. The condition's takes the text alone, and starts at "Any". |
-| Outlook 2007–2010 | Read the code | Like Outlook 2003. The list of texts starts at "Follow up". |
-| Outlook 2013–Microsoft 365 | Read the code | Both dialogs are still there, unchanged. The Flag Message dialog is the same as Outlook 2010's, byte for byte ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version), [Decompilation §22.13](../Decompilation.md#2213-points-in-one-version)). |
+| Outlook 97–98 | Ran it | An empty "By" is saved as 0 days. More than 365 days gives "Please enter a whole number between 0 and 365." |
+| Outlook 2000 | Ran it | An empty "By" is refused with the same message. |
+| Outlook 2002–2003 | Ran it | Like Outlook 97. |
+| Outlook 2007–Microsoft 365 | Ran it | Like Outlook 97, but the message is "Enter a whole number between 0 and 365." |
 
-**The ten texts** in Outlook 2003 are "Call", "Do not Forward", "Follow up", "For Your Information", "Forward", "No Response Necessary", "Read", "Reply", "Reply to All" and "Review".
+An empty text in Flag Message is refused in every version: "The message flag must have a description. Please click a description or type your own text in the Flag box." From Outlook 2007 on, the second sentence starts with "Click".
 
-**Refused values** in the action's dialog:
-
-| Value | Version | Message |
-|---|---|---|
-| An empty text | Outlook 2003 | "The message flag must have a description. Please click a description or type your own text in the Flag box." |
-| An empty text | Outlook 2007–2010 | "The message flag must have a description. Click a description or type your own text in the Flag box." |
-| A wrong number of days | Outlook 2007–2010 | "Enter a whole number between 0 and 365." |
+A rule's description shows the action's value as in "Follow up within 3 days" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)).
 
 ## Evidence
 

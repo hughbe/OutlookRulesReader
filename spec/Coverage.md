@@ -292,6 +292,8 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§73 Outlook 97 to Microsoft 365 crash running a rule that lacks a value](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value) | Ran it |
 | [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 | [§76 Outlook 97 can't import its own rules file, and can end](OutlookBugs.md#76-outlook-97-cant-import-its-own-rules-file-and-can-end) | Ran it |
+| [§83 Outlook 97 ends when a long export doesn't fit on the disk](OutlookBugs.md#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk) | Ran it |
+| [§84 Update Now in Outlook 97 uploads a rule's state from before the space bar](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar) | Ran it |
 
 ## 2. Outlook 98
 
@@ -429,7 +431,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Ran it |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
@@ -554,7 +556,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
 | [§22 Outlook 97, 98 and 2000 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
@@ -651,7 +653,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
@@ -742,7 +744,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (its window turns the rule off first) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) (its window turns the rule off first) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
@@ -825,7 +827,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) (in part) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
@@ -905,7 +907,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -978,7 +980,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -1051,7 +1053,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -1123,7 +1125,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -1194,7 +1196,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -1265,7 +1267,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |
@@ -1336,7 +1338,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
 | [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
-| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) | Ran it |
+| [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§32 Outlook 97 and 2002 to Microsoft 365 lose a category when the server goes down as a rule runs](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs) | Ran it |

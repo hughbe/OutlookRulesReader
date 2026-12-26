@@ -34,7 +34,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 | An empty slot in an element list | [§4](#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) |
 | A rule with no event, or whose event is neither "received" nor "sent" | [§12](#12-modify-in-outlook-97-to-2003-reads-an-event-choice-it-never-set), [§22](#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event) |
 | An address list with a value outside its block, or a property type that MAPI refuses | [§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) |
-| A condition on a person with no people | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) |
+| An element without its value | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) |
 | A first rule with an empty name or certain long names, in an Outlook 97 file | [§44](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
 | A first rule whose name starts with a character outside ASCII, in an Outlook 97 file | [§57](#57-outlook-2000-cant-import-some-outlook-97-files) |
 | A huge number of message classes, or for Outlook 97 a huge entry ID or address list | [§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later) |
@@ -50,7 +50,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
 * **Running rules on a message:** [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
-* **The Rules Wizard's windows:** [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
+* **The Rules Wizard's windows:** [§84](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar), [§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk), [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
 
 ## Contents
 
@@ -72,7 +72,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [21. Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)
 * [22. Outlook 97, 98 and 2000 crash modifying a rule with no event](#22-outlook-97-98-and-2000-crash-modifying-a-rule-with-no-event)
 * [23. Outlook 97 exports rules loaded at 970101 that a new profile refuses](#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses)
-* [24. Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)
+* [24. Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)
 * [25. Outlook 97 empties its rules file on a full disk](#25-outlook-97-empties-its-rules-file-on-a-full-disk)
 * [26. Outlook 97 to 2007 start with no rules when another program has their rules file open](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)
 * [27. Export Rules and Import Rules misreport file errors](#27-export-rules-and-import-rules-misreport-file-errors)
@@ -131,6 +131,8 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [80. Outlook 2000 to Microsoft 365 take a reply template that isn't there](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there)
 * [81. Outlook 2000 and 2002 undo changes to the Large Message Rule](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule)
 * [82. Outlook 2021 and later show no rules while the server can't be reached](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached)
+* [83. Outlook 97 ends when a long export doesn't fit on the disk](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk)
+* [84. Update Now in Outlook 97 uploads a rule's state from before the space bar](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -822,64 +824,85 @@ As the last page is set up, Outlook uses the wizard's own Finish button, which i
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
-## 24. Outlook 97 to 2024 and Microsoft 365 crash uploading a person condition with no people
+## 24. Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value
 
-**What goes wrong.** A `0x00CB` or `0x00CC` with no address list ends Outlook with an access violation when it uploads the rule. Outlook can make such a rule itself, from a rule on the server that tests a sender or a recipient without naming the person.
+**What goes wrong.** A rule has one of the elements below without its value. Outlook ends with an access violation when it uploads the rule to the Exchange server.
 
-**Versions.**
+Another program can write such a rule. Outlook can also make one itself, from a rule on the server that tests a sender or a recipient without naming the person.
 
-* Outlook 97–2024 and Microsoft 365.
-* Outlook 2003's Rules and Alerts window turns such a rule off before it can be uploaded.
-* From Outlook 2010 on, only a rule that another program wrote under Outlook's provider name can cause it.
+**Versions.** Outlook 97–2024 and Microsoft 365. What the user does when it happens depends on the version:
 
-**What to do.** Don't write a `0x00CB` or `0x00CC` with no address list. A server rule that tests `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` needs the person's `RES_COMMENT` around the test, or the `RES_SUBRESTRICTION` on the recipients, as the Inbox Assistant's rules have.
+| Version | When Outlook ends |
+|---|---|
+| Outlook 97 and 98 | At OK after a change. With a move or copy that has no folder, as the window opens |
+| Outlook 2000 | At OK after a change, or at Update Now |
+| Outlook 2002 | At OK after a change |
+| Outlook 2003, 2013, 2016 and 2019 | It doesn't end in the window. OK turns the rule off, and the upload leaves out rules that are off |
+| Outlook 2007 and 2010 | As the window opens, if they add their own "Clear categories on mail" rule, because they then upload the whole list. After that, OK turns the rule off |
+| Outlook 2021, 2024 and Microsoft 365 | At OK after a change. OK turns the rule off, but the upload includes rules that are off |
 
-**How it happens.** Converting an Inbox Assistant rule, Outlook 97 makes "from *people or public group*" (`0x00CB`) from a test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+**What to do.**
 
-1. A `RES_PROPERTY` test with neither around it still gives the element, but with no address list.
-2. The Rules Wizard window shows the rule, and OK uploads it.
-3. To make the element's server form, Outlook counts the entries of the missing address list. It reads through a null pointer, and the access violation ends Outlook 97 before anything is saved.
+* Write every element that has a parameter with its value ([Rules §5.3](Rules.md#53-element)).
+* A server rule that tests `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` needs the person's `RES_COMMENT` around the test, or the `RES_SUBRESTRICTION` on the recipients, as the Inbox Assistant's rules have.
 
-The Inbox Assistant's own dialogs always put the comment or the subrestriction around these tests ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)), so only another program's rules do this.
+**How it happens.** Outlook reads the value to make the element's server form ([Server rules §3](ServerRules.md#3-server-forms-of-elements)), and doesn't check that it is there.
 
-**What the Rules Wizard window does about it.** From Outlook 2000 on, the window has a check for values that aren't set, and a person condition with no people fails it:
+**Elements that end Outlook,** with their exceptions:
+
+| Element | Versions |
+|---|---|
+| `0x00CB`, `0x00CC` (people), `0x00CF` (words in the subject or body), `0x00D0` (flag), `0x00D2` (importance), `0x00D3` (sensitivity), `0x00E0` (size), `0x00E1` (dates) | Every version |
+| `0x012C` (move), `0x0139` (copy), `0x012E` (forward) | Every version |
+| `0x00CD`, `0x00CE` (words in the subject, or in the body), `0x00E4` (form) | Outlook 97 and 98 |
+| `0x00E6` (words in the sender's address) | Outlook 97 to 2000 |
+| `0x00E8` (words in the header) | Outlook 98 and 2000 |
+| `0x0144` (redirect), `0x0146` (server reply), `0x0147` (forward as attachment) | Outlook 2000 and later |
+| `0x00EF` (this computer) | Outlook 2002 and later |
+| `0x0153` (retention policy) | Outlook 2010 and later |
+
+**The other elements** don't end Outlook. Most are parts that only Outlook handles, and the rule is handed back to it as usual ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). The rest are uploaded like this:
+
+| Element without its value | What Outlook uploads |
+|---|---|
+| Words (`0x00CD`, `0x00CE`, `0x00E6`, `0x00E8`) in Outlook 2003 and later | An empty `RES_COMMENT` |
+| The same in Outlook 2002 | A restriction with the type `0xFFFFFFFF`, which MAPI doesn't define |
+| The exceptions for words in Outlook 2002 and later | A test that no message meets, so the server never runs the rule |
+| A form (`0x00E4`) in Outlook 2002 and later | An empty `RES_OR`, which no message meets. Its exception lets every message through |
+| `0x00CD`, `0x00CE` or `0x00E4` in Outlook 2000 | Nothing. The upload stops with the error `0x80004005` |
+| `0x00F3` (Alert E-mail) in Outlook 2003 and later | Nothing. The rule is left out without an error |
+| `0x00F5` (RSS feeds) in Outlook 2007 and later | A test for an empty message class |
+
+### Rules that Outlook makes itself
+
+Outlook makes "from *people or public group*" (`0x00CB`) from a server rule's test of `PR_SENDER_SEARCH_KEY`, and "sent to *people or public group*" (`0x00CC`) from a test of `PR_SEARCH_KEY`. It takes the people from the person's `RES_COMMENT` around the test, or from the `RES_SUBRESTRICTION` on the recipients ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+
+A test with neither around it still gives the element, but with no people. The Inbox Assistant's own dialogs always put one of them there ([Exchange assistants §4](ExchangeAssistants.md#4-conditions)), so only another program's rules lead to this.
+
+* **Outlook 97 and 98** make such a rule when they convert an Inbox Assistant rule. OK then uploads it, and Outlook ends before anything is saved.
+* **Outlook 2000** also makes one when it reads the server's rules back. Unlike Outlook 98, it deletes the Inbox Assistant's rules from the server before it uploads, so those rules are lost when Outlook ends (read from the code).
+* **Outlook 2002 and 2003** convert the rules as the window opens, as Outlook 2000 does.
+* **Outlook 2007** converts Inbox Assistant rules too. Such a rule can reach the upload in two more ways, because neither goes through OK (read from the code):
+  * Outlook reads back rules whose provider is its own, `RuleOrganizer`, and saves them again at once.
+  * The user chooses another folder in the window and answers Yes to "The changes for the current folder have not been saved. Would you like to save now?".
+* **Outlook 2010–2024 and Microsoft 365** don't convert Inbox Assistant rules. They make these conditions when they read back a rule whose provider starts with `RuleOrganizer`, whose provider data starts with `1` and whose test has no `RES_COMMENT` around it. Outlook always writes the comment, so another program has to have made the rule.
+
+### What the window does with such a rule
 
 | Version | When the window opens | OK |
 |---|---|---|
-| Outlook 2000 and 2002 | Shows nothing. The rule stays on | If the user hasn't edited a value, OK saves the rule on, with no message, and the upload crashes. If the user has edited one, OK says "A value in the 'Rule description' box has not been set…" and saves nothing |
-| Outlook 2003 and 2007 | Says that a rule has a missing value | Turns the rule off and asks about it. Yes saves it off, and No goes back to the window |
-| Outlook 2010–2024 and Microsoft 365 | Says that a rule has a missing value (read from the code) | Turns the rule off and asks about it |
-
-So OK is safe from Outlook 2003 on.
-
-**By version.**
-
-* **Outlook 98** does as Outlook 97 does.
-* **Outlook 2000** also makes such a rule when it reads the server's rules back. Unlike Outlook 98, it deletes the Inbox Assistant's rules from the server before it uploads, so those rules are lost when Outlook ends (read from the code).
-* **Outlook 2002 and 2003** convert the rules as the window opens, as Outlook 2000 does (read from the code).
-* **Outlook 2007** (read from the code) converts Inbox Assistant rules. A rule with no people can still reach the upload in two ways, because neither goes through OK:
-  * Outlook reads back rules whose provider is its own, `RuleOrganizer`, and saves them again at once.
-  * The Rules and Alerts window has converted an Inbox Assistant rule, and the user chooses another folder and answers Yes to "The changes for the current folder have not been saved. Would you like to save now?".
-* **Outlook 2010–2024 and Microsoft 365** (read from the code) don't convert Inbox Assistant rules.
-  * They make these conditions with no address list when they read back a rule whose provider starts with `RuleOrganizer`, whose provider data starts with `1` and whose test has no `RES_COMMENT` around it. Outlook always writes the comment, so another program has to have made the rule.
-  * Choosing another folder in the window and answering Yes saves the rules without the check, as in Outlook 2007.
-
-In Outlook 2007, the message that OK shows starts "Some of your rules do not have all their options set.". The upload skips rules that are off.
+| Outlook 97–2002 | Says nothing. The rule stays on | Saves and uploads the rule. If the user has edited a value in the window, it says "A value in the 'Rule description' box has not been set…" and saves nothing |
+| Outlook 2003–2024 and Microsoft 365 | Says "One or more rules contain errors. Delete or modify these rules." | Asks "Some of your rules do not have all their options set. …". Yes saves the rule turned off, and No goes back to the window |
 
 **Checked.**
 
+* **Every element.** Each condition, exception and action with a parameter was uploaded without it, with each version's own functions.
+* **The window.** It was opened in a mailbox in every version, with a rule that lacks its people, words, importance, folder or recipients. Then another rule was turned off, and OK clicked.
 * **Outlook 97** was run on two Inbox Assistant rows put on the server by hand, which tested `PR_SENDER_SEARCH_KEY` and `PR_SEARCH_KEY` with `RELOP_EQ`. Each ended Outlook on its own. With both rules deleted in the window before OK, Outlook went on. Both rows were turned off either way.
-* **Outlook 98** was run on the same two rows, each on its own. OK ended it with an access violation as it uploaded the rule. With both rules deleted before OK, Outlook went on.
-* **Outlook 2000.** Its functions were run by themselves on the same two kinds of row. Both the conversion and the read-back gave a rule that is on and has no people, and uploading it ended with an access violation that nothing caught.
-  * By then, a row that had been read back was gone from the server. A converted one was still there.
-* **The window.** The check and OK were run in each version, on a rule with no people and on one with nothing missing.
+* **Outlook 98** was run on the same two rows, each on its own. OK ended it as it uploaded the rule. With both rules deleted before OK, Outlook went on.
+* **Outlook 2000 and later.** Their functions were run by themselves on the same kinds of row. Each version read the row back as a rule that is on, with `0x00CB` or `0x00CC` and no people, and ended when it uploaded the rules. By then the old row was gone from the server too. In Outlook 2000, a row that had been converted, not read back, was still there.
 
-The upload was also run in Outlook 2002–2024 and Microsoft 365, with each version's own functions. A row on the server had the provider `RuleOrganizer` and a condition that tests `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no `RES_COMMENT` around it.
-
-* Each version read the row back as a rule that is on, with `0x00CB` or `0x00CC` and no address list.
-* Uploading the rules then ended with an access violation in all ten versions, and nothing caught it. By then the upload had removed the old row, so the rule was gone from the server too.
-
-**Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) (the upload, in Outlook 2002–2024 and Microsoft 365), [§22.7](Decompilation.md#227-rules-with-a-missing-value) (the check and OK, in Outlook 2000–2024 and Microsoft 365).
+**Evidence.** [Decompilation §22.48](Decompilation.md#2248-uploading-a-rule-that-lacks-a-value) (every element), [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) (the upload, in Outlook 2002–2024 and Microsoft 365), [§22.7](Decompilation.md#227-rules-with-a-missing-value) (the check and OK, in Outlook 2000–2024 and Microsoft 365).
 
 ## 25. Outlook 97 empties its rules file on a full disk
 
@@ -983,47 +1006,43 @@ The later versions were checked in these ways:
 
 ## 27. Export Rules and Import Rules misreport file errors
 
-**What goes wrong.** Two of the Rules Wizard's file messages name the wrong error:
+**What goes wrong.** Three of the Rules Wizard's messages about files name the wrong error, or name it badly:
 
-* Export Rules on a full disk says that the file couldn't be opened, when it was the write that failed. It leaves an empty or cut file.
-* Import Rules says that a file has an improper format when it is only locked by another program.
+* Export Rules on a full disk gives a message about something else, or a general one. Only Outlook 97 says that the disk is full, and it also says that the file couldn't be opened, when it was the write that failed.
+* Export Rules to a file that another program has open leaves out the file's name in Outlook 98 and 2000. Outlook 2003 and 2007 show only the first letter of its path.
+* Import Rules says that a file has an improper format when another program has only locked a part of it.
 
-**Versions.** Outlook 97, and in part Outlook 98–2024 and Microsoft 365. Import Rules blames the file's format in every version. Export Rules doesn't name a full disk in Outlook 2002 and 2003, and names the right error in the other versions after Outlook 97.
+**Versions.** Outlook 97–2024 and Microsoft 365, as in the table.
 
-**What to do.** A file that ends after a multiple of 4096 bytes, part of the way through a rule, can be an export cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
-
-**How it happens.** The messages are described in [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97).
-
-* **Export Rules.** When a write fails, Outlook 97 shows "Export:file open failed due to: " followed by the system's description, such as "Disk full while accessing C:\FULL.RWZ.".
-  * Export Rules writes straight into the chosen file, which it has already emptied. So a failed export leaves only the export's first blocks of 4096 bytes, or none.
-  * **[Inferred]** An existing file chosen for the export is lost in the same way.
-* **Import Rules.** When it can't read a file because another program has locked part of it, Outlook 97 says "The file you are trying to import has an improper format. No rules were added.", as for a file that isn't a rules file.
+**What to do.** An export that ends part of the way through a rule can have been cut short by a full disk. Readers SHOULD refuse it as a file that ends early.
 
 **By version.**
 
-| Version | Export Rules, when a write fails | Export Rules, when the file can't be opened |
+| Version | Export Rules on a full disk | Export Rules when the file can't be opened |
 |---|---|---|
-| Outlook 98 | "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." | "Unable to write to ; it is read-only or someone else has it open.", with no file name |
-| Outlook 2000 (read from the code) | A full disk has an error text of its own | The message has no file name |
-| Outlook 2002 and 2003 (read from the code) | "The operation failed." | "Unable to write to *name*; it is read-only or someone else has it open.", with the name |
-| Outlook 2007–2024 and Microsoft 365 (read from the code) | Names the right error | Names the right error |
+| Outlook 97 | "Export:file open failed due to: Disk full while accessing C:\OUT.RWZ." | "Unable to write to C:\OUT.RWZ; it is read-only or opened by someone else." |
+| Outlook 98 and 2000 | "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." | "Unable to write to ; it is read-only or someone else has it open." |
+| Outlook 2002 | "The operation failed." | "Unable to write to C:\OUT.RWZ; it is read-only or someone else has it open." |
+| Outlook 2003 | "The operation failed." | "Unable to write to C; it is read-only or someone else has it open." |
+| Outlook 2007 | "The operation failed." | "Cannot write to C; it is read-only or someone else has it open." |
+| Outlook 2010–2016 | "The operation failed." | "Cannot write to C:\OUT.RWZ; it is read-only or someone else has it open." |
+| Outlook 2019–2024 and Microsoft 365 | "An unexpected error has occurred." | The same as Outlook 2010 |
 
-* **The file.** A failed export has already emptied the file in Outlook 98–2003 too. Outlook 98, 2002 and 2003 leave what was written to it.
-* **Import Rules in Outlook 98** gives the improper-format message for a file that another program has locked, has open for writing, or doesn't share.
-* **Import Rules in Outlook 2000** gives it for a locked file (read from the code).
-* **Import Rules in Outlook 2002–2024 and Microsoft 365** gives it for any error in opening or reading the file but a few, such as running out of memory (read from the code).
+**Import Rules** says "The file you are trying to import has an improper format. No rules were added." for a file with a locked part in every version, as for a file that isn't a rules file.
 
-**Checked.** Outlook 97 was run:
+**What is left of the export.** Export Rules writes straight into the chosen file, which it has already emptied. An old file with that name is lost.
 
-* Export Rules of 108 bytes to a disk with no free space showed the full-disk message and left a file of 0 bytes.
-* Export Rules of 4450 bytes to a disk with one free cluster showed the same message and left the export's first 4096 bytes, which end inside a rule's name.
-* Import Rules of a file with a locked range showed the improper-format message and added no rules.
-* On Windows 95, Export Rules showed the same message, "Export:file open failed due to: Disk full while accessing C:\FULL.RWZ.". With no free space it left a file of 0 bytes, and with room for one cluster it left the export's first 4096 bytes.
-  * There the write itself reports success, and the Rules Wizard finds the short count and reports the full disk.
+* Outlook 97 leaves the export's first blocks of 4,096 bytes, or none.
+* Later versions leave as much as fits. With room for 4,096 bytes, Outlook 2010 left 3,774 and Outlook 2002 left 4,095.
+* A longer export ends Outlook 97 ([§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk)).
 
-Outlook 98 was run too. With room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes.
+**How it happens.** In Outlook 2003 and 2007, the message has a place for an ANSI string and gets the path in UTF-16. The second byte of the first letter is `0`, which ends the string.
 
-**Evidence.** [Decompilation §3.6.4](Decompilation.md#364-the-rules-wizard-window-import-rules-and-export-rules) (Outlook 97, "The Rules Wizard dialog, Import Rules and Export Rules"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Checked.** Every version was run, with no space on the disk and with room for 4,096 bytes, with a file open in another program, and with a file of which another program had locked 16 bytes. The window stayed open each time, and the rules in it were unchanged.
+
+Outlook 97 was also run on Windows 95. There the write itself reports success, and the Rules Wizard finds the short count and shows the same message.
+
+**Evidence.** [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id) (every version), [§3.6.4](Decompilation.md#364-the-rules-wizard-window-import-rules-and-export-rules) (Outlook 97, "The Rules Wizard dialog, Import Rules and Export Rules"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 28. Outlook 97 to 2016 turn rules off when the server goes down during an upload
 
@@ -2319,7 +2338,7 @@ In Outlook 97, a copy that ends exactly between two numbers can also end Outlook
 
 **What to do.** Every element that has a parameter SHOULD be written with it ([Rules §5.3](Rules.md#53-element)). A rule that lacks one SHOULD be turned off.
 
-**How it happens.** Outlook reads the value without checking that it is there. Outlook 97 to 2002 save such a rule turned on, with no message, when it comes from an imported file. Later versions turn it off at OK ([Rules Wizard §3.1](RulesWizard.md#31-missing-values-and-run-rules-now)).
+**How it happens.** Outlook reads the value without checking that it is there. Outlook 97 to 2002 save such a rule turned on, with no message, when it comes from an imported file. Later versions turn it off at OK ([Rules Wizard §3.1](RulesWizard.md#31-missing-values-and-run-rules-now)). Uploading such a rule ends Outlook too ([§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
 
 **Conditions, and their exceptions:**
 
@@ -2517,3 +2536,37 @@ If a rule was made there, the next opening asks which set of rules to keep. Answ
 **Checked.** The window was opened with only the `ClientRules` message in the store, with the server's rules out of reach, and with Outlook working offline. OK changed nothing.
 
 **Evidence.** [Decompilation §22.46](Decompilation.md#2246-the-rules-message-in-every-version).
+
+## 83. Outlook 97 ends when a long export doesn't fit on the disk
+
+**What goes wrong.** The user exports rules that take more than 4,096 bytes, and the disk fills up before the last part is written. Outlook ends with "Runtime Error! … abnormal program termination". Changes made in the Rules Wizard window since it opened are lost.
+
+**Versions.** Outlook 97. Later versions show a message and keep the window open ([§27](#27-export-rules-and-import-rules-misreport-file-errors)).
+
+**What to do.** Export to a disk with enough space.
+
+**How it happens.** Export Rules writes 4,096 bytes at a time.
+
+1. A write in the middle of the export fails, and Outlook raises an exception.
+2. While Outlook handles it, the object that writes the file tries to write the same part again. That raises a second exception.
+3. The C++ run-time ends a program that raises an exception at that point.
+
+When only the last part doesn't fit, there is no second try, and Outlook shows its message.
+
+**Checked.** Outlook 97 exported 41 rules with long names to a disk with no space, and to one with room for 4,096 bytes. It ended both times. With 17 rules, whose export needs two parts, it showed the message. The other versions were run with the same rules.
+
+**Evidence.** [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id).
+
+## 84. Update Now in Outlook 97 uploads a rule's state from before the space bar
+
+**What goes wrong.** The user turns a rule on or off with the space bar, and then clicks Options and Update Now. Outlook 97 uploads the rules as if the key hadn't been pressed. A rule that was just turned off goes to the server and runs there. One that was turned off and on again is missing there.
+
+**Versions.** Outlook 97. Outlook 98 and 2000 upload the new state. Later versions have no Update Now.
+
+**What to do.** Turn the rule on or off with a click on its box, or click the window's OK before using Update Now.
+
+**How it happens.** The space bar changes the tick in the list. The window copies the tick to the rule only when the list reports that a rule was selected, and a click does that. OK and Export Rules read every tick again, so they aren't affected.
+
+**Checked.** A rule was turned off, and off and on again, with the space bar and with clicks, in Outlook 97, 98 and 2000. Update Now followed each time.
+
+**Evidence.** [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id).

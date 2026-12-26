@@ -555,12 +555,12 @@ The window can hold a rule that lacks a value. OK treats two cases differently:
 |---|---|---|
 | Outlook 97–2002 | OK shows "A value in the Rule Description box has not been set." and the window stays open. | OK saves the rule turned on, with no message. Once the user has edited a value in the window's description, OK refuses as in the first case. |
 | Outlook 2003 | OK asks "Some of your rules do not have all their options set. …" and turns the rule off. | The same. |
-| Outlook 2007–2024 and Microsoft 365 | Not checked | OK asks the same question and turns the rule off. |
+| Outlook 2007–2024 and Microsoft 365 | The same as Outlook 2003. | The same. |
 
 * From Outlook 98, "Rule description" is in single quotes in the first message.
 * With many conditions and actions, a rule that OK lets through ends Outlook when the next message arrives ([Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)).
-* In Outlook 97–2002, a rule with no people that OK lets through crashes Outlook when it is uploaded ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)).
-* Outlook 2010–2016 also have a message for when the window opens, "One or more rules contain errors. Delete or modify these rules." (read from the code).
+* In an Exchange mailbox, uploading such a rule ends Outlook, in some versions already as the window opens ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
+* From Outlook 2003 on, the window also says "One or more rules contain errors. Delete or modify these rules." as it opens.
 
 **"Run Rules Now"**, which came with Outlook 2000, doesn't list every rule. All versions leave out:
 
@@ -685,6 +685,8 @@ Importing a file of every condition, action and exception, after deleting every 
 * When the window opens, Outlook 97 compares its rules with the server's and asks which to keep when they differ; if the user cancels, the window doesn't open ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 * When the window opens and the server has Inbox Assistant rules that are turned on, Outlook 97 offers to convert them, unless "Prompt to convert Inbox Assistant rules" is off ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 * When the window saves and updates are automatic, and when the user clicks Update Now, it uploads its rules to the server ([Server rules §2](ServerRules.md#2-uploading-rules)).
+* Update Now shows "A value in the Rule Description box has not been set." and uploads nothing if the user has emptied a value in the window. A rule whose value was already missing when the window opened is uploaded.
+* After the space bar has turned a rule on or off, Update Now uploads the state from before ([Outlook bugs §84](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)).
 
 ## 5. Making a rule in Outlook 97
 
@@ -850,8 +852,8 @@ Each dialog checks its boxes at OK and stays open after its message:
 What they accept:
 
 * **Categories** accepts ";;", which it tidies to an empty value. Finish then counts it as not set.
-* **Flag Message** keeps a leading space in a flag (" Call back"). A blank "By" is saved as 1 day.
-* **Deferred Delivery** takes "+5" as 5, and a number with spaces around it as the number.
+* **Flag Message** keeps a leading space in a flag (" Call back"). An empty "By" is saved as 0 days ([FlagParameter](Parameters/FlagParameter.md#in-the-rules-wizard)).
+* **Deferred Delivery** takes "+5" as 5, and a number with spaces around it as the number. [DeferParameter](Parameters/DeferParameter.md#in-the-rules-wizard) compares the versions.
 * **Message Size** boxes take at most six digits.
 
 **Date Received** takes a date with a weekday ("Sat 3/15/97") or with text after it ("3/15/97 xyz") as the date. "1/1/10000" is taken without a message, and the box keeps its previous date. Dates before 1900 can be After:
@@ -1488,7 +1490,7 @@ What the window says when it can't read or write Outlook's rules file is in [Sto
 | The folder doesn't exist | "The folder 'C:\NOWHERE\A.RWZ' isn't accessible. The folder may be located on an unavailable volume or protected with a password." |
 | The disk is full | "Access is denied. Make sure the disk is not full or write-protected and that the file is not being used." The file is left empty or cut short. |
 
-On a full disk with room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes, ending after the last field that fits.
+On a full disk with room for one cluster of 4,096 bytes, an export of 4,426 bytes was left at 4,094 bytes, ending after the last field that fits. What the other versions say about files is in [Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors).
 
 **Import Rules** adds the file's rules to the window's list:
 
@@ -1616,6 +1618,7 @@ The new actions read "redirect it to Alice Example (E-mail)", "forward it to Ali
 
 * Export Rules offers two file types, one of them for Outlook 98 ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). It leaves out the `#NET FOLDERS#` rule. With no rules in the window, it says "There are no rules defined for export."
 * Two rules were exported and deleted, and the file was imported. A second export was byte for byte the same as the first.
+* A copy of its own rules file can be imported, as in Outlook 98.
 * Outlook 97's export of every element and five of Outlook 98's exports imported with no message, and the exports written afterwards held the same rules at version 970812.
 * A file with "through the *specified* account" (`0x00EE` or `0x0214`) imported after the question about Outlook 2000's rules, without its value ([AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard)).
 * The question before importing a file with a newer stamp, and what OK then does, are in [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp).

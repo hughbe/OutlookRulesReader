@@ -42,7 +42,8 @@ Each of these sets a **run mode**, which says what kind of message is being proc
 The events are the flags of `0x0190` ("apply this rule *after the message arrives*"), described in [EventParameter](Parameters/EventParameter.md):
 
 * From Outlook 2000 on, the flag "arrives" (`0x1`) matches only in modes `0` and `4`, and "sent" (`0x4`) only in modes `2` and `4`.
-* Outlook 97 and 98 have no mode `4`.
+* Outlook 97 and 98 have no mode `4`, and run no rule when it is given to them.
+* No version runs a rule in any other mode.
 * In Outlook 2003, 2007 and 2010, the move and copy actions also check the message's store, but only in modes `0` and `4` ([Decompilation §7.4](Decompilation.md#74-running-client-rules)).
 
 The modes each version uses:
@@ -93,7 +94,7 @@ Outlook 98 was run with rules for received messages on mail that the Exchange cl
   * The store provider calls the function only when such messages are waiting: when the Deferred Action Folder's contents table has rows as synchronization starts, or when the table reports a new row or has to be read again.
   * The store provider restricts that table to the messages of three rule providers: Outlook's own rules (`RuleOrganizer`), the Out of Office Assistant's (`MSFT:TDX OOF Rules`) and the Inbox Assistant's (`MSFT:TDX Rules`).
   * For each provider it matches the name (`RuleOrganizer2` for Outlook's rules) followed by exactly this computer's ID, or any shorter name that starts with the plain name. A name with another computer's ID is as long, so it isn't matched. Upper and lower case count as different.
-  * The store provider gets this computer's ID from Outlook's `HrGetRulesMachineID`. The ID is 32 hexadecimal digits and a null. Outlook makes it on first use and keeps it in the profile.
+  * The store provider gets this computer's ID from Outlook's `HrGetRulesMachineID`. The ID is 32 hexadecimal digits and a null. [`0x00EF`](Elements/0x00EF.md#this-computer) says where Outlook keeps it.
   * The rules themselves are stored and read exactly as in online mode.
 * **Outlook 2007** no longer exports `HrTriggerCachedExchangeRules`, but still exports `HrGetRulesMachineID`. It already handles cached mode as Outlook 2010 does.
 * **Outlook 2010–2024 and Microsoft 365** export neither function, and nothing starts a run for Cached Exchange Mode alone. What they do in cached mode is part of how they handle deferred action messages ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).

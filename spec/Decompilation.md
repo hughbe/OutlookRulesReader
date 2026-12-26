@@ -264,6 +264,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.45 The Download Options dialog](#2245-the-download-options-dialog)
   * [22.46 The rules message in every version](#2246-the-rules-message-in-every-version)
   * [22.47 The rules file of Outlook 97, 98 and 2000](#2247-the-rules-file-of-outlook-97-98-and-2000)
+  * [22.48 Uploading a rule that lacks a value](#2248-uploading-a-rule-that-lacks-a-value)
+  * [22.49 Exports, Update Now and the computer's ID](#2249-exports-update-now-and-the-computers-id)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3489,7 +3491,7 @@ The functions of the English build (`OUTLLIB.DLL` 9.0.0.2711) that run rules on 
 
 **Conditions the conversion leaves out** ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)). The conversion (`0x3A87EE1B`) was run on `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST`: each alone, inside a `RES_NOT`, and beside a subject test in a `RES_AND`, with a second rule after it. Both rules were converted each time, with no message. Uploaded, the first had `RES_EXIST` on `PR_MESSAGE_CLASS`, the form of a rule with no condition, or the subject test alone.
 
-**The bugs** ([Outlook bugs](OutlookBugs.md)). These were run by themselves too: [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people) (the access violation is at `0x3A87F489`), [§28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) and [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy). §13, §24 and §28 gave the same results when new memory was filled with `0xCD` instead of zeros.
+**The bugs** ([Outlook bugs](OutlookBugs.md)). These were run by themselves too: [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), [§13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) (the access violation is at `0x3A87F489`), [§28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) and [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy). §13, §24 and §28 gave the same results when new memory was filled with `0xCD` instead of zeros.
 
 ## 6. Outlook 2002
 
@@ -9878,7 +9880,7 @@ Outlook 97's conversion was run inside Outlook 97 on Windows Messaging's own MAP
   * A `RES_AND` of two `RES_PROPERTY` tests of `PR_FLAG_STATUS` gave one `0x00D0` `Any`. The converter reuses the rule's flag element when a second flag test comes (`0x10027EAC`).
   * A `RES_OR` of two people's `RES_COMMENT`s, each around `RES_PROPERTY` on `PR_SENDER_NAME`, gave "Inbox Assistant rule #4 failed to import due to a limitation of the import process."
   * A `RES_OR` of `RES_CONTENT` on `PR_SENDER_NAME` for two people gave one `0x00CB` with both; a `RES_OR` of two `RES_SUBRESTRICTION`s on the recipients around `RES_CONTENT` on `PR_DISPLAY_NAME` gave one `0x00CC` with the first only.
-  * **No people** ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)). `RES_PROPERTY` `RELOP_EQ` on `PR_SENDER_SEARCH_KEY` outside a person's comment asks for `0x00CB` (`0x10028580`), and on `PR_SEARCH_KEY` outside a recipients' subrestriction for `0x00CC` (`0x100288A1`), with no address list.
+  * **No people** ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)). `RES_PROPERTY` `RELOP_EQ` on `PR_SENDER_SEARCH_KEY` outside a person's comment asks for `0x00CB` (`0x10028580`), and on `PR_SEARCH_KEY` outside a recipients' subrestriction for `0x00CC` (`0x100288A1`), with no address list.
     * OK's upload builds their server forms: "from" at `0x10042123` (tests of `PR_SENDER_NAME`, `0x0C1A001E`, through `0x10044DDD`) and "sent to" at `0x1004219F` (a `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS`). Both reach `0x10044F6F`, which counts the list's entries with a non-null `rgPropVals` and reads `cEntries` without checking the pointer. The access violation is at `0x10044F75`, address `0`.
     * Run one row at a time, each faulted there, the `0x00CB` from `0x10042128` and the `0x00CC` from `0x100421A4`. With both rules deleted in the window first, OK went on, and both rows had been turned off.
 * **The corpus's cases** (`Convert_Assistant_People`, `Convert_Assistant_ToCc`, `Convert_Assistant_Advanced` and `Convert_Assistant_NotMatch`), with rows as the Inbox Assistant writes them, comments and all:
@@ -10243,7 +10245,7 @@ More of each version's own functions were called without starting Outlook, on th
 
 This table gives the places where a run ended with an access violation:
 
-| Version | [§4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list), own save | §4, export | [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people), upload |
+| Version | [§4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list), own save | §4, export | [§24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value), upload |
 |---|---|---|---|
 | Outlook 2002 | `0x34AB8E88` | `0x34AB8E88` | `0x34AC7B04` |
 | Outlook 2003 | `0x306183AA` | `0x3061870C` | `0x30628FF1` |
@@ -10492,7 +10494,7 @@ Supports [Outlook bugs §12](OutlookBugs.md#12-modify-in-outlook-97-to-2003-read
 
 ### 22.7 Rules with a missing value
 
-Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people). The rule had `0x00CB` with no people. The control had a word condition with a word.
+Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value). The rule had `0x00CB` with no people. The control had a word condition with a word.
 
 | Version | Has a missing value? | OK | String when the window opens | String on OK |
 |---|---|---|---|---|
@@ -10888,7 +10890,7 @@ The tests are:
 | `PR_SENDER_NAME` or a recipient's `PR_DISPLAY_NAME` with `RES_PROPERTY` | No element, and the rule on |
 | `PR_CONVERSATION_TOPIC` in Outlook 2000 | No element, and the rule on. The function sets its third argument to `1`, and the caller (`0x3A8843A6`) then shows message `0x17018B` |
 | `RES_BITMASK` on `PR_IMPORTANCE` or `PR_MESSAGE_SIZE` | An access violation at the same address as for `MSGFLAG_READ`: `0x3A49709F` in Outlook 2000, `0x34AC0216` in Outlook 2002 and `0x30617FE4` in Outlook 2003 |
-| `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` | Read back as `0x00CB` or `0x00CC` with no people. Outlook 97 and 2000 ended when they uploaded the rule again (`0x3A87F489` in Outlook 2000, [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-person-condition-with-no-people)) |
+| `PR_SENDER_SEARCH_KEY` or `PR_SEARCH_KEY` with no person's `RES_COMMENT` | Read back as `0x00CB` or `0x00CC` with no people. Outlook 97 and 2000 ended when they uploaded the rule again (`0x3A87F489` in Outlook 2000, [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)) |
 | 31 forms of `RES_AND`, `RES_OR` and `RES_NOT` that Outlook doesn't write | The tables in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version) |
 | `RES_OR` of `PR_SENDER_NAME` and then `PR_IMPORTANCE` or `PR_MESSAGE_TO_ME` | Outlook 97 and 98 end with an access violation ([Outlook bugs §64](OutlookBugs.md#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test)) |
 | Server rules named `#NET FOLDERS#`, `#net folders#` and `#NET FOLDERS# 2` | Only the first is left out, and by every version but Outlook 97. Outlook 2010 and later remove its row |
@@ -11438,6 +11440,93 @@ Outlook 97, 98 and 2000 were started with the same rules files, and the Rules Wi
 **Other programs.** The file was held or locked before Outlook started. A program that locked it either shared reading and writing, or deleting too.
 
 **Names.** Profiles with 8 names were made and used. MAPI's own `CreateProfile` was given names with each byte from 1 to 255, on code page 1252, and seven Japanese names on 932. Each version ran with its own MAPI, and all three refused the same names.
+
+### 22.48 Uploading a rule that lacks a value
+
+Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value). `tests/test_uploading_missing_values.py` in WindowsHarness uploads one rule for each condition, exception and action that has a parameter, with NumberOfParameters `0`. A second set of tests opens the window in a mailbox with such a rule.
+
+Where the access violation is, for each element. A condition was followed by "delete it":
+
+| Element | Outlook 97 | Outlook 98 | Outlook 2000 | Outlook 2002 | Outlook 2003 |
+|---|---|---|---|---|---|
+| `0x00CB` | `0x100420FC` | `0x6E776177` | `0x3A87D783` | `0x34AC609F` | `0x3062B3F1` |
+| `0x00CC` | `0x10042189` | `0x6E77619E` | `0x3A87D7B2` | `0x34AC60C8` | `0x3062B425` |
+| `0x00CF` | `0x10060168` | `0x6E7760E4` | `0x3A87D6D7` | `0x34AC5FBC` | `0x3062A105` |
+| `0x00D0` | `0x100601FE` | `0x6E3FA435` | `0x78002F52` | `0x34AC629E` | `0x30604C57` |
+| `0x00D2` | `0x100433D9` | `0x6E777349` | `0x3A87E592` | `0x34AC701D` | `0x3062B5BC` |
+| `0x00D3` | `0x100433FC` | `0x6E77735B` | `0x3A87E5A9` | `0x34AC7031` | `0x3062B5D0` |
+| `0x00E0` | `0x100410A0` | `0x6E779454` | `0x3A881375` | `0x34AC546C` | `0x30626FF6` |
+| `0x00E1` | `0x10048340` | `0x6E77D54B` | `0x3A887517` | `0x34AC9CB7` | `0x30630966` |
+| `0x012C` | `0x100426E3` | `0x6E776B09` | `0x3A87E183` | `0x34AA9E65` | `0x30606D19` |
+| `0x0139` | `0x1004279B` | `0x6E776BB3` | `0x3A87E1FD` | `0x34AA9E65` | `0x30606D19` |
+| `0x012E` | `0x100436E1` | `0x6E7771EA` | `0x3A87E3C6` | `0x34AC6E39` | `0x3062BB7D` |
+| `0x0144` | – | – | `0x3A87E44E` | `0x34AC6EBE` | `0x3062BB5B` |
+| `0x0146` | – | – | `0x3A87DE9F` | `0x34AC668C` | `0x30629655` |
+| `0x0147` | – | – | `0x3A87E469` | `0x34AC6EDB` | `0x3062BB92` |
+| `0x00EF` | – | – | – | `0x34AC6A25` | `0x306299CD` |
+
+| Element | Outlook 2007 | Outlook 2010 | Outlook 2013 | Outlook 2016 |
+|---|---|---|---|---|
+| `0x00CB` | `0x30665FA0` | `0x30A2053F` | `0xEF84E8` | `0x141022BED` |
+| `0x00CC` | `0x30665EB1` | `0x30A20588` | `0xEF852B` | `0x1410239AB` |
+| `0x00CF` | `0x304EF9AB` | `0x30A21407` | `0xEF83D4` | `0x1410240FD` |
+| `0x00D0` | `0x304F02FF` | `0x309F3735` | `0xEE5415` | `0x1410226AD` |
+| `0x00D2` | `0x30288E96` | `0x30A21B5C` | `0xEF95C8` | `0x14102099B` |
+| `0x00D3` | `0x30288EC7` | `0x30A21B8D` | `0xEF95F8` | `0x14102094F` |
+| `0x00E0` | `0x3028857C` | `0x30A1EB1C` | `0xEFE92C` | `0x14102D368` |
+| `0x00E1` | `0x3065A2EF` | `0x30A2B448` | `0xEFEEFC` | `0x14102DCE4` |
+| `0x012C` | `0x30329761` | `0x309ED990` | `0xEFD26E` | `0x14102A4A8` |
+| `0x0139` | `0x30329761` | `0x309ED990` | `0xEFD26E` | `0x14102A4A8` |
+| `0x012E` | `0x3028904C` | `0x30A2225C` | `0xEF67AF` | `0x14101FDE7` |
+| `0x0144` | `0x302890BB` | `0x30A22427` | `0xEF697D` | `0x14101FFE2` |
+| `0x0146` | `0x306652BD` | `0x30A1F63E` | `0xEF8D3F` | `0x141023A9F` |
+| `0x0147` | `0x3028908D` | `0x30A223CE` | `0xEF6926` | `0x14101FF76` |
+| `0x00EF` | `0x30288C3E` | `0x30A20B93` | `0xEF92B0` | `0x14101F90B` |
+| `0x0153` | – | `0x30A01437` | `0xEFE277` | `0x14102C58C` |
+
+| Element | Outlook 2019 | Outlook 2021 | Outlook 2024 | Microsoft 365 |
+|---|---|---|---|---|
+| `0x00CB` | `0x14158206D` | `0x1415B7C65` | `0x14176B438` | `0x14142EECC` |
+| `0x00CC` | `0x1415829A4` | `0x1415BAC4C` | `0x14176DB5C` | `0x14142FE9A` |
+| `0x00CF` | `0x1415831DB` | `0x1415BB535` | `0x14176E34D` | `0x14142F3B0` |
+| `0x00D0` | `0x1415668E4` | `0x141578848` | `0x141737898` | `0x141373074` |
+| `0x00D2` | `0x14157F9E4` | `0x1415B7CDE` | `0x14176B4B1` | `0x14142EF43` |
+| `0x00D3` | `0x14157F9A5` | `0x1415B7CAB` | `0x14176B47E` | `0x14142EF10` |
+| `0x00E0` | `0x141582E61` | `0x1415BB1BF` | `0x14176DFE3` | `0x14142EA1D` |
+| `0x00E1` | `0x141582675` | `0x1415BA90C` | `0x14176D830` | `0x14142FA99` |
+| `0x012C` | `0x14158AB8C` | `0x14156D054` | `0x140BEAE4C` | `0x140B92504` |
+| `0x0139` | `0x14158AB8C` | `0x14156D054` | `0x140BEAE4C` | `0x140B92504` |
+| `0x012E` | `0x14158002C` | `0x1415B82CC` | `0x14176BB14` | `0x14142DDD5` |
+| `0x0144` | `0x141580215` | `0x1415B84A2` | `0x14176BD23` | `0x14142DFE0` |
+| `0x0146` | `0x141582A63` | `0x1415BACFF` | `0x14176DC0F` | `0x14142CADC` |
+| `0x0147` | `0x14158019E` | `0x1415B8436` | `0x14176BCB7` | `0x14142DF78` |
+| `0x00EF` | `0x14157F52B` | `0x1415B77D9` | `0x14176B021` | `0x141B70DDB` |
+| `0x0153` | `0x141580115` | `0x1415B83DA` | `0x14176BC22` | `0x14142DEDC` |
+
+Outlook 2000's `0x78002F52` is in `MSVCRT.DLL`, which copies the missing text. Outlook 97 and 98 also end for `0x00CD` (`0x10060168`, `0x6E7772F2`), `0x00E4` (`0x1006042D`, `0x6E78F745`) and `0x00E6` (`0x10060168`, `0x6E7765AA`), Outlook 2000 for `0x00E6` (`0x3A87DB9F`), and Outlook 98 and 2000 for `0x00E8` (`0x6E777409`, `0x3A87E633`).
+
+**The empty restrictions.** The rule's condition was read at the call to `ModifyTable`, with new memory filled with zeros and with `0x5A`. The results were the same:
+
+* Outlook 2002's restriction for words has the type `0xFFFFFFFF`, and nothing else in it is set.
+* From Outlook 2003 on it is a `RES_COMMENT` with no properties and a null restriction.
+
+**In the window,** Outlook 97 ends at `0x100347FC` and Outlook 98 at `0x6E76D1DA` as they show a move or copy without its folder. In Outlook 2010, Office's own handler catches the access violation (`0x30A2225C` for a forward) and ends the process with `TerminateProcess`.
+
+### 22.49 Exports, Update Now and the computer's ID
+
+**An export to a full disk** ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors), [§83](OutlookBugs.md#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk)). `tests/test_export_and_import.py` exports 1, 17 and 41 rules to a disk with no free cluster and with one of 4,096 bytes.
+
+In Outlook 97, with 41 rules, `WriteFile` fails in the middle of the export:
+
+1. `CFile::Write` raises an MFC exception (`0x10061147`), called from the archive's flush (`0x10063AAD`) while the export writes a rule (`0x1003350B`).
+2. The unwinding calls the archive's destructor (`0x10039F79`), which flushes again (`0x10063953`). The write fails again, and a second exception is raised.
+3. The run-time's `terminate` shows "abnormal program termination" and calls `ExitProcess(3)`.
+
+**Update Now** ([Outlook bugs §84](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)). The message map of Outlook 97's window (around `0x10072D9C`) has an entry for the list's `LBN_SELCHANGE`, `0x10039679`, which copies the tick to the rule (`0x1003851E`, setter `0x100343F1`). It has none for the notification with code 40 that the check box list sends at `0x10067679` after the space bar.
+
+**The computer's ID** ([`0x00EF`](Elements/0x00EF.md#this-computer)). `tests/test_rule_versions_in_the_window.py` puts a GUID in the profile, in the registry, in both or in neither, opens the window with a rule for "this computer", and reads both places afterwards. `HrGetRulesMachineID` in Outlook 2003 and 2007 gives the ID that the window uses, and `0x80070057` for a buffer of fewer than 33 characters.
+
+**Run modes** ([Running §1](Running.md#1-when-rules-run)). `tests/test_run_modes.py` runs a rule for received messages, one for sent messages and one for both in the modes `0` to `6` and `8`.
 
 ## Appendix. Open questions
 
