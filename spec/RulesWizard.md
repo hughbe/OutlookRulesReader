@@ -1305,7 +1305,7 @@ Outlook makes one extension object for each context. The object installs itself 
 | Send note (`6`), post notes (`8`, `9`), report (`10`), resend (`11`) | Installs, with no menu command. |
 | Other contexts, such as the address book, search and property sheets | Declines. |
 
-The first object to install creates the alert window ([`0x0130`](Elements/0x0130.md)) and the Rules in Error window ([Running §5](Running.md#5-errors)), both hidden.
+The first time that Outlook asks an object to install itself, the object makes the alert window ([`0x0130`](Elements/0x0130.md)) and the Rules in Error window ([Running §5](Running.md#5-errors)), both hidden. It makes them in any context, even in one where it then declines. It doesn't make them when Outlook reports another major build version.
 
 ### 10.1 The extension object
 
@@ -1372,9 +1372,9 @@ The file's strings also hold "Run Rules &Now...", which no command uses.
 
 In Outlook 97 itself:
 
-* The Tools menus showed the file's texts, and not the ones the extension adds to the window's menu ("&Rules Wizard...", "Create &Rule...").
-* "Inbox Assistant..." was gone from the Tools menu. Outlook 98 and 2000 don't have it there either.
-* In the read note, Outlook asked the extension for its commands only when Tools was first opened, and choosing the file's command ran the extension's own.
+* **Texts.** The Tools menus show the file's texts, and not the ones the extension adds to the window's menu ("&Rules Wizard...", "Create &Rule..."). This works only while both texts have the same words and spaces. "&", capitals and the dots at the end don't matter. With any other text in the file, Tools has the extension's own command, at the end of the menu.
+* **"Inbox Assistant..."** is gone from the Tools menu. Outlook 98 and 2000 don't have it there either.
+* **When Outlook asks.** Outlook asks the extension for its commands when Tools is first opened in a window, and not again for that window. This holds for the main window and for a message's window. Choosing the file's command runs the extension's own.
 
 `RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`.
 
