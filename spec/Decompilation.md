@@ -281,6 +281,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.62 Marks in the list and mail accounts](#2262-marks-in-the-list-and-mail-accounts)
   * [22.63 Profiles with no default store](#2263-profiles-with-no-default-store)
   * [22.64 InfoPath in the wizard](#2264-infopath-in-the-wizard)
+  * [22.65 What the list of rules tells a screen reader](#2265-what-the-list-of-rules-tells-a-screen-reader)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -7567,7 +7568,7 @@ The elements are below. A record is an element's entry in the definition tables.
 * **InfoPath form value.** The parameter class of `0x00F4` has no editor: the function that opens one returns `E_NOTIMPL` (class table `0x141D53BD8`, slot `+0x28`, `0x14037BB80`).
 * **Folders with work content.** The dialog that chooses a folder compares the identities of the two stores (`0x1415D3983`–`0x1415D39CB` → `0x1414B0960`) and asks Windows (`0x1419F1310` → `0x1419F1630`). The test runs only when the flag `0x1424B45C7` is set, from the change gate `Microsoft.Office.Outlook.EDP.CopyMove` or the registry value `EnableWIP` (`0x140740737`, `0x1401ABA2C`).
 * **Rules with work content.** The Rules and Alerts window checks each client-only rule with `0x012C` or `0x0139` (`0x141576880`), and marks one that the policy refuses as a rule with a missing value.
-* **Screen readers.** Strings `0x2E006B`–`0x2E006D`.
+* **Screen readers.** Strings `0x2E006B`–`0x2E006D` ([§22.65](#2265-what-the-list-of-rules-tells-a-screen-reader)).
 
 **Flags bits `0x01` and `0x02`** ([Rules §5.2](Rules.md#52-rule-flags)). Outlook 2019 doesn't set them. It reads them from the file (`0x141575B24`) and from the server's copy (`0x141581128`), copies them between rules (`0x14157353E`–`0x141573544`), and clears all Flags when a rule with either bit is edited (`0x1415AAA00`–`0x1415AAA0F`) or a rule is copied (`0x1415AA77C`).
 
@@ -11872,3 +11873,18 @@ The tests are in `tests/test_profiles_of_other_shapes.py`.
 * The template and the lists were run in Outlook 2007 and 2013. Outlook 2016 to Microsoft 365 were run with the same file and feature, and have no template.
 * Outlook 2010 wasn't run with InfoPath, because the tests don't answer the licence question.
 * In Outlook 2007 the value's edit function (`0x30668268`) calls `0x302636DE`, which gets the form's name and message class from a method of InfoPath's object (slot `+0x1C`). Without InfoPath's program it returns `E_FAIL` (`0x80004005`), and the click shows nothing.
+
+### 22.65 What the list of rules tells a screen reader
+
+`tests/test_screen_readers.py` asks the list in the way that a screen reader does.
+
+| Versions | The control | How the test asks it |
+|---|---|---|
+| Outlook 97–2000 | An owner-drawn list box without `LBS_HASSTRINGS` | `LB_GETTEXT`, which gives the row's four bytes of data |
+| Outlook 2002 | `REListBox20W` with `LBS_HASSTRINGS` | `LB_GETTEXT`, which gives a decimal number |
+| Outlook 2003–2016 | `SUPERGRID` in Outlook 2003–2010, and `OUTLOOKGRID` in Outlook 2013–2016 | `WM_GETOBJECT` with `OBJID_CLIENT`, then `IAccessible::get_accName` for each child |
+| Outlook 2019–Microsoft 365 | `OUTLOOKGRID` | `WM_GETOBJECT` with `UiaRootObjectId`, then UI Automation's `Name` property of each element |
+
+* The harness has models of `OLEACC.DLL` and `UIAutomationCore.dll`, which hand the program's own object to the test. The texts come from Outlook's code.
+* `test_what_each_action_is_called` gives one rule each action that the version has. It leaves out the relevance (`0x0145`) from Outlook 2013, because its test value can't be read there.
+* `test_a_rule_with_several_actions` gives one rule all the named actions and "stop processing more rules". The order is the same in Outlook 2003 to Microsoft 365.

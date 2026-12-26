@@ -39,6 +39,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [3.2 How Outlook 2002 and later describe a rule](#32-how-outlook-2002-and-later-describe-a-rule)
   * [3.3 Export Rules and Import Rules by version](#33-export-rules-and-import-rules-by-version)
   * [3.4 Mail accounts](#34-mail-accounts)
+  * [3.5 Screen readers](#35-screen-readers)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -630,7 +631,7 @@ Compared with Outlook 2016 ([Decompilation §12.7](Decompilation.md#127-rules-an
 * **New words.** The main window (2300) is titled "Email Rules" instead of "E-mail Rules", and Create Rule (3002) says "When I get email …".
 * **Automatic Replies** (3662) adds "Block my calendar for this period", "Automatically decline new invitations for events that occur during this period", a "Title:" field and a link to get the Outlook app for mobile devices.
 * **Refused elements.** The wizard no longer offers "start application" or "run a script" unless unsafe actions are allowed ([Running §6](Running.md#6-unsafe-actions)).
-* **Screen readers.** Each rule in the list has a text with its name, its actions, and "Active Rule" or "Disabled Rule". Outlook 2003–2016 have the texts "Active Rule: …, Rule Actions: …" and "Disabled Rule: …, Rule Actions: …" for this.
+* **Screen readers.** The text of a rule in the list has commas where Outlook 2003–2016 have a colon and a comma, and each column can be read too ([§3.5](#35-screen-readers)).
 * **Unchanged.** Dialogs 234, 2301–2307, 2310, 2321, 2322, 2326, 2330, 3663, 1361 and 13000 are the same. The last still names Outlook 2016. The element texts are all still there.
 * **Templates, questions and warnings** are the same as in Outlook 2016: eight templates, two blank rules, and the same questions and warnings in the same cases.
 
@@ -818,6 +819,35 @@ The dialog starts at the rule's account. If that account is gone, it starts at t
 | Outlook 2010–Microsoft 365 | Opens on the page for rules, without any rules and with its commands turned off |
 
 The tests are in [Decompilation §22.62](Decompilation.md#2262-marks-in-the-list-and-mail-accounts).
+
+### 3.5 Screen readers
+
+Outlook draws the list of rules itself. A screen reader can't read the drawing, so it asks the list for a text for each rule.
+
+| Versions | Checked | What the list gives for a rule |
+|---|---|---|
+| Outlook 97–2000 | Ran it | Nothing. The rows of the list have no text. |
+| Outlook 2002 | Ran it | A number that Outlook uses itself, for example "545790184". |
+| Outlook 2003–2016 | Ran it | "Active Rule: One, Rule Actions: Delete Message". A rule that is off starts with "Disabled Rule". |
+| Outlook 2019–Microsoft 365 | Ran it | "Active Rule, One, Rule Actions: Delete Message". The state, the name and the actions are also there as three columns. |
+
+A mark such as "(Error)" follows the rule's name. The list itself is called "List Control" in Outlook 2003 and "Rule List" in later versions.
+
+**The actions** have short names, which come in the order of this table:
+
+| Name | Action |
+|---|---|
+| "Display in the New Item Alert Window" | [`0x0130`](Elements/0x0130.md) |
+| "Play a Sound" | [`0x0136`](Elements/0x0136.md) |
+| "Move to Folder" | [`0x012C`](Elements/0x012C.md) |
+| "Copy to Folder" | [`0x0139`](Elements/0x0139.md) |
+| "Mark as Importance High", "Normal" or "Low" | [`0x0137`](Elements/0x0137.md) |
+| "Flag Message" | [`0x0150`](Elements/0x0150.md) |
+| "Mark Message as a Task" | [`0x0151`](Elements/0x0151.md), from Outlook 2007 |
+| "Delete Message" | [`0x012D`](Elements/0x012D.md) |
+| "Other Actions" | All other actions, once for all of them |
+
+The two actions that only Outlook 2003 and 2007 have, [`0x014D`](Elements/0x014D.md) and [`0x014E`](Elements/0x014E.md), have no name in the list ([Decompilation §22.65](Decompilation.md#2265-what-the-list-of-rules-tells-a-screen-reader)).
 
 ## 4. Import, export and folders in Outlook 97
 
