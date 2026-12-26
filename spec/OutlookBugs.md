@@ -832,10 +832,10 @@ As the last page is set up, Outlook uses the wizard's own Finish button, which i
 * **Outlook 98 and 2000** load Outlook 97's own rules file at 970101, write the rules at 970812 with the field, and can read them back.
 * **Outlook 2002–2024 and Microsoft 365** were given the same file as an import:
 
-| Version | Loads the file | Its exports at 970812 and 980413 |
+| Version | Loads the file | Its exports |
 |---|---|---|
-| Outlook 2002 | Yes | Don't have the field, and nothing from Outlook 2002 on can read them ([§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)). Its export at 1000000 has the field |
-| Outlook 2003 | Yes | Have the field, and every later version reads them |
+| Outlook 2002 | Yes | Don't have the field. No version can read those at 970812 and 980413 ([§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)). Outlook 2002 and later can read the one at 1000000, because each rule in it is stamped 970101 |
+| Outlook 2003 | Yes | Have the field. Each version reads the formats that it knows |
 | Outlook 2007–2016 | No: `0x800300FD`, or `0x8007000E` if the rule names a form | |
 | Outlook 2019–2024 and Microsoft 365 | No: `0x800300FD`. Outlook ends if the rule names a form ([§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)) | |
 

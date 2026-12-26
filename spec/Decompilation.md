@@ -12121,6 +12121,7 @@ Supports [Outlook bugs §23](OutlookBugs.md#23-outlook-97-exports-rules-loaded-a
 | `test_which_versions_load_it` | Loads the file. Outlook 97 to 2003 have both rules. |
 | `test_the_layout_of_the_exports` | Looks for the field in every export that the version writes. |
 | `test_reading_the_exports_again` | Imports each export into a new session of the same version. |
+| `test_the_exports_of_outlook_2002_and_2003_in_every_version` | Imports each export of Outlook 2002 and 2003 into every version. |
 | `test_an_export_without_the_field` | Imports an export without the field through the rules window of every version, with a form and without one. |
 | `test_as_the_own_copy_of_outlook_2002_and_later` | Gives Outlook 2002 and later an own copy at 970101, 970812 and 980413. They refuse each with `0x82004005`. |
 
