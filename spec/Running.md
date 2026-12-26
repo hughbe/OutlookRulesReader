@@ -65,7 +65,7 @@ From Outlook 2000 on, the run starts from the Run Now button of Run Rules Now, a
 
 * It skips new mail when no enabled rule is for received messages, and a sent message when no enabled rule is for sent ones. With only rules for sent messages, it didn't open new mail at all.
 * A sent message's rules run once Outlook has finished writing the message. Outlook then saves the message and submits it.
-* New mail is what the default store reports as new ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). This includes mail collected by POP3, which arrives with the class `IPM.Note.RFC822`. So a rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match that mail.
+* New mail is what the default store reports as new ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). This includes mail that Internet Mail collects by POP3. [§3.3](#33-what-each-version-does) says which properties that mail has.
 * When a server rule had moved mail out of the Inbox, the mail was reported in its new folder, and the rules ran on it there.
 * A deferred action message makes Outlook run all its rules on the original message, except uploaded rules that the server runs by itself. Outlook does this only for the messages waiting when its main window opens. It deletes one that arrives later without running the rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 * No other bit of the event flags matches, and no rule runs in any mode but `0` and `2`.
@@ -76,6 +76,7 @@ This was seen by running Outlook 97 ([Decompilation §22.96](Decompilation.md#22
 
 * It skips mail that no enabled rule is for, and runs a sent message's rules at the same point as Outlook 97 ([Decompilation §22.96](Decompilation.md#2296-which-mail-starts-a-run)).
 * It asks its default store for new-mail notifications when an idle task first runs, about 6 seconds after its window opens. Check for New Mail makes it ask at once. No rule runs in Personal Folders on mail that arrives before Outlook has asked.
+* Its rules also run on mail that Internet Mail collects by POP3 ([Decompilation §22.97](Decompilation.md#2297-mail-collected-by-internet-mail)).
 * It handles deferred action messages that arrive while it is running as well as those waiting when it starts.
 
 Outlook 98 was run with rules for received messages on mail that the Exchange client downloaded to Personal Folders as the default store, and on deferred action messages. Its rules for sent messages were run on mail sent from its own message form through the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
@@ -83,7 +84,8 @@ Outlook 98 was run with rules for received messages on mail that the Exchange cl
 **Outlook 2000.**
 
 * It skips mail that no enabled rule is for, and runs a sent message's rules at the same point as Outlook 97 ([Decompilation §22.96](Decompilation.md#2296-which-mail-starts-a-run)).
-* It also starts late with new mail in Personal Folders. No rule ran on mail that was there within 5 seconds of its window opening. One ran on mail that arrived after 8 seconds.
+* It asks its default store for new-mail notifications 5 seconds after its window opens. No rule runs in Personal Folders on mail that arrives before that.
+* Its rules also run on mail that Internet Mail collects by POP3 ([Decompilation §22.97](Decompilation.md#2297-mail-collected-by-internet-mail)).
 * Its rules ran on mail downloaded to Personal Folders, on deferred action messages, including one that was waiting when it started, and on mail sent through its object model ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Mail sent from its own message form wasn't run.
 * Its functions were also run by themselves on a message already in a folder, where rules for received messages ran, and on a sent message, where they didn't ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
 * The functions that run rules on deferred action messages match Outlook 98's ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
@@ -255,7 +257,20 @@ No other condition uses the address book while rules run. Neither does any actio
   * When `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is "EX", an Exchange mailbox received the mail, and only properties count. "Where my name is in the To or Cc box" (`0x00E3`) then also needs `PR_MESSAGE_RECIP_ME` (`0x0059000B`) to be true.
   * For other mail, a recipient with no address type ends Outlook 97 ([Outlook bugs §10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type)).
   * Outlook 98 and 2000 do the same ([Decompilation §22.19](Decompilation.md#2219-the-conditions-on-the-user)).
-* Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+**Mail collected by Internet Mail.** Internet Mail is the POP3 and SMTP service in Outlook 97, 98 and 2000. Each version has its own, and they don't store the same properties ([Decompilation §22.97](Decompilation.md#2297-mail-collected-by-internet-mail)):
+
+| Property | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| `PR_MESSAGE_CLASS` (`0x001A001E`) | `IPM.Note.RFC822` | `IPM.Note` |
+| `PR_IMPORTANCE` (`0x00170003`) | Always `1` (Normal) | From the `Importance` or `X-Priority` header |
+| `PR_SENSITIVITY` (`0x00360003`) | Always `0` (Normal) | From the `Sensitivity` header |
+| Categories | None | From the `Keywords` header |
+| `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME`, `PR_MESSAGE_RECIP_ME` | Not set | Not set |
+
+* **The user.** The three properties about the user are missing, so the recipient rows decide the conditions on the user in all three versions.
+* **Outlook 97.** The conditions on importance, sensitivity and categories don't see what the sender chose. A rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match this mail.
+* **Outlook 98 and 2000.** All of these conditions work on this mail.
 
 **Outlook 98** has the same design.
 

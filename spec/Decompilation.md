@@ -313,6 +313,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.94 Run modes and Outlook's cleanup](#2294-run-modes-and-outlooks-cleanup)
   * [22.95 Actions on the main thread](#2295-actions-on-the-main-thread)
   * [22.96 Which mail starts a run](#2296-which-mail-starts-a-run)
+  * [22.97 Mail collected by Internet Mail](#2297-mail-collected-by-internet-mail)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11787,44 +11788,6 @@ So how Outlook finds the identity of a store was not run.
 
 **Templates that aren't listed.** `tests/test_wizard_resources.py` compares the names of the templates in each version's resources with the list on the wizard's first page.
 
-## Appendix. Open questions
-
-[Rules Appendix A](Rules.md#appendix-a-open-questions) summarises these questions. This is the full record of each, with what was searched. None of them can be answered from the versions studied.
-
-1. **RulesHeader Unknown1–3 and the footer's Unknown.**
-   * Outlook 97–2016 only preserve them, and Outlook 2002 and later discard Unknown1 ([Rules §4.2](Rules.md#42-unknown13)).
-   * Outlook 2007's loader (`0x3078B710`) keeps Unknown2 and Unknown3 at `+0x2C` and `+0x30` of the rules object, and Outlook 2010's loader (`0x302E66CD`) at the same offsets. A search of the other code of both versions found only the constructor and the copy routine besides the loader and saver.
-   * Outlook 2013 was searched in the same way. It keeps them at the same offsets, and loads, saves and copies them as Outlook 2010 does.
-   * Outlook 2016 keeps them at `+0x40`, `+0x44` and `+0x4C`, and a search of its rules code found only the loader, saver and copy routine using them ([§2.4](#24-rulesheader)).
-   * Outlook 2019 doesn't set them either. It still discards Unknown1 and keeps Unknown2 and Unknown3 (`+0x3C`, `+0x40`), and it writes the footer's Unknown as `1` only when it read a non-zero value there ([§12.1](#121-format)).
-   * Outlook 2021 ([§13.1](#131-format)), Outlook 2024 ([§14.8](#148-unchanged-from-outlook-2021)) and Microsoft 365 ([§15.1](#151-format)) do the same, and their code uses the fields nowhere else.
-   * No version studied writes a `1` it didn't read, so what wrote the `1`s reported in the mailbox copy is outside them. **[Inferred]** It was most likely a version after the Microsoft 365 build studied.
-2. **DocumentProperty Unknown1.**
-   * It is always `1`, and never read by Outlook 97–2003.
-   * Outlook 2007's three constructors still set it to `1`, as does its record-creating routine. Outlook 2010's four constructors do too. In both, only the serializer and copy routine use it ([FormParameter](Parameters/FormParameter.md)).
-   * Outlook 2013's four constructors still set it to `1`, and only its serializer and copy routine use it.
-   * Outlook 2016's constructors still set it to `1` (`+0x40`, [§2.9](#29-parameters)), as does a routine that creates a record; only the serializer and copy routine use it.
-   * Outlook 2019's constructors also set it to `1` ([§12.3](#123-definitions-and-parameters)), and Outlook 2021's item serializer is the same ([§13.3](#133-definitions-and-parameters)).
-   * In Outlook 2016–2024 no code that indexes the records touches it.
-   * Microsoft 365's document-property list, item and dialog code is the same as Outlook 2024's ([§15.3](#153-definitions-and-parameters)).
-   * Nothing in any version reads it, so its meaning can't be found in Outlook's code.
-3. **Rule Flags bits `0x1` and `0x2`.**
-   * Outlook 97–2024 and Microsoft 365 never set them. In Outlook 2013–2024 and Microsoft 365 the whole `OUTLOOK.EXE` was searched.
-   * Outlook 2010–2024 and Microsoft 365 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data ([Rules §5.2](Rules.md#52-rule-flags)).
-   * Outlook 2003–2024 and Microsoft 365 forgive errors in single rules that have them, and every version from Outlook 98 to Microsoft 365 clears all the flags when the user edits such a rule ([Rules §5.1](Rules.md#51-ruleheader), [Rules §5.2](Rules.md#52-rule-flags)).
-   * That supports the guess that they mark errors. But nothing studied writes them, so whatever sets them is outside the versions studied. **[Inferred]** A later Outlook or an Exchange client sets them.
-4. **The meaning of the definition flag at `+0x24`** ([§3.1](#31-element-definitions)).
-   * Outlook 97–2003 never read it, and from Outlook 2003 no definition object holds it.
-   * In Outlook 2010 the record's `+0x24` flag changes for 41 elements, but the definition objects still don't copy it ([§9.2](#92-definitions-and-parameters)).
-   * Outlook 2013's records have the same values, and its definition constructor (`0x570BE4`) doesn't copy it either.
-   * Microsoft 365's definition records are byte-identical to Outlook 2024's ([§15.3](#153-definitions-and-parameters)).
-   * The other flag, `+0x20`, means "the wizard may offer this element" ([§2.11](#211-how-outlook-uses-rules)).
-5. **The meaning of bit `0x1` of the rule-set mask Outlook 2003 added** ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
-   * Outlook 2003 and 2007 never use it, and the Out of Office rules don't explain it ([§7.9](#79-out-of-office-rules)).
-   * Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them.
-   * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, so it can't answer the question either. Neither can Outlook 2013, 2016, 2019, 2021, 2024 or Microsoft 365, whose records are the same.
-   * So the only versions that have the bit never use it.
-
 ### 22.61 The Office Assistant and Create Rule
 
 **The Office Assistant** (`tests/test_office_assistant.py`). Outlook 97, 98 and 2000 were started with the Assistant that their setup installs. For Outlook 98 that is `TOFFLOGO.ACT`, with the settings of rows 423 and 427 to 432 of `CORE.STF`.
@@ -12480,3 +12443,71 @@ With "move a copy to the specified folder", the copy was in the folder when the 
 * **Outlook 97** ran the rule on mail downloaded with Check for New Mail (F5) as soon as the window was open.
 * **Outlook 98** made the object that takes the new-mail notifications (`0x6E45B142`) after its idle task (`0x6E45AE5C`) had run. With F5 it made the object before the idle task, and the rule ran.
 * **Outlook 2000** downloaded the mail within 5 seconds of its window opening, and didn't run the rule on it. When the mail came after 8 seconds, the rule ran.
+
+### 22.97 Mail collected by Internet Mail
+
+`tests/test_mail_collected_by_internet_mail.py` in WindowsHarness supports [Running §1](Running.md#1-when-rules-run) and [Running §3.3](Running.md#33-what-each-version-does). It starts Outlook 97, 98 and 2000 in a profile that has Personal Folders and Internet Mail. The user is Pat Doe. A POP3 server had the mail.
+
+**The rules.** Each rule had one condition or one exception, and gave the message a category with the rule's name. One more rule had no condition. The conditions were `0x00C8`, `0x00C9`, `0x00CA`, `0x00CC`, `0x00D2` (High), `0x00D3` (Confidential), `0x00D7` (Business), `0x00E2`, `0x00E3`, `0x00E4` (Message), `0x00E5` and `0x00E6`.
+
+**The mail.** These conditions matched in every version, and `0x00E6` ("bob@") matched all the mail:
+
+| Mail | Conditions |
+|---|---|
+| To the user | `0x00C8`, `0x00C9`, `0x00E3` |
+| To the user and Lee | `0x00C8`, `0x00CC`, `0x00E3`, `0x00E5` |
+| To Lee, with the user in Cc | `0x00CA`, `0x00CC`, `0x00E2`, `0x00E3`, `0x00E5` |
+| To Lee, with the user in Bcc | `0x00CA`, `0x00CC`, `0x00E5` |
+
+**The headers.** This mail was to the user only. The table shows the properties the stored message had, and which other conditions matched:
+
+| Header | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| None | Class `IPM.Note.RFC822` | Class `IPM.Note`; `0x00E4` |
+| `Importance: High` or `X-Priority: 1` | `PR_IMPORTANCE` `1` | `PR_IMPORTANCE` `2`; `0x00D2` |
+| `Sensitivity: Personal` | `PR_SENSITIVITY` `0` | `PR_SENSITIVITY` `1` |
+| `Sensitivity: Private` | `PR_SENSITIVITY` `0` | `PR_SENSITIVITY` `2` |
+| `Sensitivity: Company-Confidential` | `PR_SENSITIVITY` `0` | `PR_SENSITIVITY` `3`; `0x00D3` |
+| `Keywords: Business` | No category | The category; `0x00D7` |
+
+Every exception applied exactly when its condition matched.
+
+**When the mail came.** In Outlook 97 and 98 the user pressed Check for New Mail (F5). In Outlook 2000, Internet Mail's first check collected the mail just after Outlook had asked for new-mail notifications (`0x3A4952B0`), 5 seconds after its window opened.
+
+## Appendix. Open questions
+
+[Rules Appendix A](Rules.md#appendix-a-open-questions) summarises these questions. This is the full record of each, with what was searched. None of them can be answered from the versions studied.
+
+1. **RulesHeader Unknown1–3 and the footer's Unknown.**
+   * Outlook 97–2016 only preserve them, and Outlook 2002 and later discard Unknown1 ([Rules §4.2](Rules.md#42-unknown13)).
+   * Outlook 2007's loader (`0x3078B710`) keeps Unknown2 and Unknown3 at `+0x2C` and `+0x30` of the rules object, and Outlook 2010's loader (`0x302E66CD`) at the same offsets. A search of the other code of both versions found only the constructor and the copy routine besides the loader and saver.
+   * Outlook 2013 was searched in the same way. It keeps them at the same offsets, and loads, saves and copies them as Outlook 2010 does.
+   * Outlook 2016 keeps them at `+0x40`, `+0x44` and `+0x4C`, and a search of its rules code found only the loader, saver and copy routine using them ([§2.4](#24-rulesheader)).
+   * Outlook 2019 doesn't set them either. It still discards Unknown1 and keeps Unknown2 and Unknown3 (`+0x3C`, `+0x40`), and it writes the footer's Unknown as `1` only when it read a non-zero value there ([§12.1](#121-format)).
+   * Outlook 2021 ([§13.1](#131-format)), Outlook 2024 ([§14.8](#148-unchanged-from-outlook-2021)) and Microsoft 365 ([§15.1](#151-format)) do the same, and their code uses the fields nowhere else.
+   * No version studied writes a `1` it didn't read, so what wrote the `1`s reported in the mailbox copy is outside them. **[Inferred]** It was most likely a version after the Microsoft 365 build studied.
+2. **DocumentProperty Unknown1.**
+   * It is always `1`, and never read by Outlook 97–2003.
+   * Outlook 2007's three constructors still set it to `1`, as does its record-creating routine. Outlook 2010's four constructors do too. In both, only the serializer and copy routine use it ([FormParameter](Parameters/FormParameter.md)).
+   * Outlook 2013's four constructors still set it to `1`, and only its serializer and copy routine use it.
+   * Outlook 2016's constructors still set it to `1` (`+0x40`, [§2.9](#29-parameters)), as does a routine that creates a record; only the serializer and copy routine use it.
+   * Outlook 2019's constructors also set it to `1` ([§12.3](#123-definitions-and-parameters)), and Outlook 2021's item serializer is the same ([§13.3](#133-definitions-and-parameters)).
+   * In Outlook 2016–2024 no code that indexes the records touches it.
+   * Microsoft 365's document-property list, item and dialog code is the same as Outlook 2024's ([§15.3](#153-definitions-and-parameters)).
+   * Nothing in any version reads it, so its meaning can't be found in Outlook's code.
+3. **Rule Flags bits `0x1` and `0x2`.**
+   * Outlook 97–2024 and Microsoft 365 never set them. In Outlook 2013–2024 and Microsoft 365 the whole `OUTLOOK.EXE` was searched.
+   * Outlook 2010–2024 and Microsoft 365 can still take them from offset `0x18` of an Outlook 98 or 2000 server rule's provider data ([Rules §5.2](Rules.md#52-rule-flags)).
+   * Outlook 2003–2024 and Microsoft 365 forgive errors in single rules that have them, and every version from Outlook 98 to Microsoft 365 clears all the flags when the user edits such a rule ([Rules §5.1](Rules.md#51-ruleheader), [Rules §5.2](Rules.md#52-rule-flags)).
+   * That supports the guess that they mark errors. But nothing studied writes them, so whatever sets them is outside the versions studied. **[Inferred]** A later Outlook or an Exchange client sets them.
+4. **The meaning of the definition flag at `+0x24`** ([§3.1](#31-element-definitions)).
+   * Outlook 97–2003 never read it, and from Outlook 2003 no definition object holds it.
+   * In Outlook 2010 the record's `+0x24` flag changes for 41 elements, but the definition objects still don't copy it ([§9.2](#92-definitions-and-parameters)).
+   * Outlook 2013's records have the same values, and its definition constructor (`0x570BE4`) doesn't copy it either.
+   * Microsoft 365's definition records are byte-identical to Outlook 2024's ([§15.3](#153-definitions-and-parameters)).
+   * The other flag, `+0x20`, means "the wizard may offer this element" ([§2.11](#211-how-outlook-uses-rules)).
+5. **The meaning of bit `0x1` of the rule-set mask Outlook 2003 added** ([Rules Wizard §1](RulesWizard.md#1-element-definitions)).
+   * Outlook 2003 and 2007 never use it, and the Out of Office rules don't explain it ([§7.9](#79-out-of-office-rules)).
+   * Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them.
+   * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, so it can't answer the question either. Neither can Outlook 2013, 2016, 2019, 2021, 2024 or Microsoft 365, whose records are the same.
+   * So the only versions that have the bit never use it.
