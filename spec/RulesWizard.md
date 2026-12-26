@@ -507,7 +507,7 @@ The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each
 | Start from a blank rule | Check messages when they arrive | event `0x1` |
 | | Check messages after sending | event `0x4` |
 
-* The follow-up template replaces "Flag messages from someone with a colored flag", and the InfoPath and RSS templates are new. The InfoPath one is there only when InfoPath is available.
+* The follow-up template replaces "Flag messages from someone with a colored flag", and the InfoPath and RSS templates are new. The InfoPath one is there only when InfoPath is available ([`0x00F4`](Elements/0x00F4.md#in-the-rules-wizard)).
 * The four older templates that Outlook 2003 has but doesn't list ([Outlook 2003](#outlook-2003)) are still there.
 
 **The question about "stop processing more rules"** now covers every condition that the definitions mark as client-only. So it also covers `0x00E5` ("with *specific words* in the recipient's address"), `0x00EF` ("on this machine only"), `0x00F4` (the InfoPath form type) and their exceptions. Outlook 2003 has a fixed list without `0x00E5`.
@@ -571,7 +571,7 @@ The evidence is in [Decompilation §9.9](Decompilation.md#99-evidence-for-each-e
 | | Play a sound when I get messages from someone | `0x00CB`, `0x0136` |
 | | Send an alert to my mobile device when I get messages from someone | `0x00CB`, `0x012E` |
 
-The InfoPath template is there only when InfoPath is available.
+The InfoPath template is there only when InfoPath is available ([`0x00F4`](Elements/0x00F4.md#in-the-rules-wizard)).
 
 **"On this computer only"** (`0x00EF`) is added to a rule by the same elements as in Outlook 2007 ([ProfileStampParameter](Parameters/ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)). A folder adds it only when it is in another store than the Exchange mailbox that has the rules.
 

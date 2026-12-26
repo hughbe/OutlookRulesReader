@@ -280,6 +280,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.61 The Office Assistant and Create Rule](#2261-the-office-assistant-and-create-rule)
   * [22.62 Marks in the list and mail accounts](#2262-marks-in-the-list-and-mail-accounts)
   * [22.63 Profiles with no default store](#2263-profiles-with-no-default-store)
+  * [22.64 InfoPath in the wizard](#2264-infopath-in-the-wizard)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11855,3 +11856,17 @@ The tests are in `tests/test_profiles_of_other_shapes.py`.
 | `test_document_properties_after_the_store_was_removed` | Every version | A click on the value in the rules window, and the same click with the store still there |
 
 **The error.** From Outlook 2002 the function that shows the dialog returns an error whose low half is `0x010F`, as in `MAPI_E_NOT_FOUND` (`0x8004010F`).
+
+### 22.64 InfoPath in the wizard
+
+`test_the_template_for_infopath_forms` and `test_the_form_type_with_infopath` in `tests/test_wizard_pages.py` put a file named `INFOPATH.EXE` beside `OUTLOOK.EXE`, and add `XDOCSEditorFiles` to the features that Windows Installer has. InfoPath's own program wasn't there.
+
+| Version | The test for InfoPath | What it asks |
+|---|---|---|
+| Outlook 2007 | `0x3007F218` | `GetFileAttributes` for the file |
+| Outlook 2010 | `0x30109C6F` | The file, and then `MSO.DLL`'s function at RVA `0x50F80`, which asks Office's licence |
+| Outlook 2013 | `0x4F6B4F` | The file, and then `MSO.DLL`, which calls `MsiQueryFeatureState` for `XDOCSEditorFiles` |
+
+* The template and the lists were run in Outlook 2007 and 2013. Outlook 2016 to Microsoft 365 were run with the same file and feature, and have no template.
+* Outlook 2010 wasn't run with InfoPath, because the tests don't answer the licence question.
+* In Outlook 2007 the value's edit function (`0x30668268`) calls `0x302636DE`, which gets the form's name and message class from a method of InfoPath's object (slot `+0x1C`). Without InfoPath's program it returns `E_FAIL` (`0x80004005`), and the click shows nothing.

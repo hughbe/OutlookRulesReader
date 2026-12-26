@@ -45,7 +45,10 @@ The user fills it in by choosing forms in a dialog. The wizard keeps each form's
 | Outlook 98 | Ran it | Outlook's own dialog, "Choose Form", picks one form ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000–Microsoft 365 | Ran it | MAPI's dialog "Choose Forms" takes several forms. The rule gets one parameter for each. |
 
-From Outlook 2007, `0x00F4` and its exception have a dialog of their own for an InfoPath form. In Outlook 2016 and later, clicking their underlined value does nothing. The value can't be set, so the wizard doesn't finish the rule. This was read from the code.
+**InfoPath forms.** `0x00F4` and its exception are filled in differently:
+
+* **Outlook 2007–2013** ask InfoPath to show its own dialog, and keep the form's name and message class that it gives back. This was read from the code. InfoPath itself wasn't run.
+* **Outlook 2016 and later** do nothing when the user clicks the underlined value. The value can't be set, so the wizard doesn't finish the rule.
 
 ### The Choose Forms dialog
 
