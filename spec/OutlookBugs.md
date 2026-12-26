@@ -635,7 +635,7 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 
 **By version.**
 
-* **Outlook 97** treats a cut file in the same way when Import Rules reads it.
+* **Outlook 97** treats a cut file in the same way when Import Rules reads it. It refuses a file whose count of rules is one too many, as an import and as its own copy.
 * **Outlook 98.** Import Rules accepts a file whose count of rules is one too many. It reads the footer's bytes as another rule, with no name and turned off, and shows no message. As its own rules file, Outlook 98 refuses the same file ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 * **Outlook 2000** does the same with that file as an import, and has one rule more than the file holds. As its own rules file, it refuses it.
 * **Outlook 2002–2024 and Microsoft 365** refuse such a file. A read that gives fewer bytes than it asked for ends the load with an error.
@@ -662,7 +662,7 @@ Two more files show how far this goes:
 
 The later versions were given these files:
 
-* **Outlook 98** refused files that ended in the header, after the count of rules, inside a rule and inside a rule's name, both as its own rules file and with Import Rules.
+* **Outlook 98** refused files that ended in the header, after the count of rules, inside a rule and inside a rule's name, both as its own rules file and with Import Rules. By its own functions, it refused `Outlook97_BodyContains.rwz` cut at every length, and the three samples below, with `0x800300FD`.
 * **Outlook 2000**, by its own functions, refused `Outlook97_BodyContains.rwz` cut at every length, as an import, with `0x800300FD`. Two rules files of its own, of 262 and 585 bytes, cut at every length, gave no rules, and each file was deleted ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). It refused the three samples below.
 * **Outlook 2002–2024 and Microsoft 365**, by their own functions, refused every cut length of that file with `0x800300FD`, as an import and as their own copy. They also refused the file with the wrong count and the three samples below.
 
@@ -1077,7 +1077,7 @@ When the server is back, nothing uploads the rules again, because ServerRulesOut
 * When the server's rules can't be read at all, no rule is turned off.
 * When a second upload fails after a first had worked, the rule the server can run is turned off although the server still has both.
 
-The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads. These points were read from the code.
+The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules failed, so nothing uploads them again. When the server's rules can't be opened at all, OK sets it, and the next opening of the window uploads the rules without asking. Outlook 97 and 98 do that too.
 
 **Outlook 2002–2016.** Outlook turns a rule off after any error while uploading it, without telling a lost connection from a refusal.
 
@@ -1085,12 +1085,17 @@ The message is Outlook 97's. OK clears ServerRulesOutOfDate whether or not rules
 * When the server's rules can't be read at all, the upload ends before that and no rule is turned off.
 * When the server fails during a second upload, both rules are turned off, although the server still has both rows.
 
-What the user sees was read from the code:
+The user sees one of these messages:
 
-* **Outlook 2002 and 2003** show a message for a rule that is turned off. They keep their rules in a message in the same mailbox, and can't save it while the server is down. So only the rules in memory are off.
-* **Outlook 2007 and 2010** say "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules."
+* **Outlook 2002 and 2003:** "One or more rules could not be uploaded to Exchange server and have been deactivated. This could be because some of the parameters are not supported or there is insufficient space to store all of your rules."
+* **Outlook 2007–2016:** "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. This could be because some of the parameters are not supported, or there is insufficient space to store all of your rules."
 
-In Outlook 2007 and 2010 the rules aren't uploaded again unless the user turns them on (also read from the code). When Outlook next loads the rules, it compares the date it stored with the date in the server's rows. If they differ, it asks which rules to keep. Client uploads only the rules that are on. Server replaces the rules on the computer with those the server still has.
+These versions keep their rules in a message in the same mailbox, so saving the rules can fail as well. A second message then says that the server can't be reached. The window stays open, and the stored rules are as they were before.
+
+* **Outlook 2003–2016** show every rule turned off in the window. If the server is back, the next OK saves them like that.
+* **Outlook 2002** has said that the rules were deactivated, but shows them turned on. The next OK saves them turned on.
+
+When Outlook next loads the rules, it compares the date it stored with the date in the server's rows. If they differ, it asks which rules to keep. Client uploads only the rules that are on. Server replaces the rules on the computer with those the server still has.
 
 This is what each version does once the server is back:
 
@@ -1102,7 +1107,7 @@ This is what each version does once the server is back:
 **Outlook 2019–2024 and Microsoft 365.** Outlook writes all the rules in one call, doesn't look at its result, and reads the server's rules back after it. A rule that has a ServerRuleId and isn't on the server is turned off.
 
 * When only the write fails, both rules are turned off.
-* When the server's rules can't be read after the write either, both rules stay on, with ServerRule `1`, although the server has neither.
+* When the server's rules can't be read after the write either, both rules stay on, with ServerRule `1`, although the server has neither. OK shows no message. The next time the window opens, Outlook asks which rules to keep, and Client uploads them.
 * When the rules had been uploaded before and the second write fails, both rules stay on, because the server still has the earlier rows. Once the server is back, Outlook asks nothing, and the next save writes the rules again.
 
 Outlook 2019 and 2021 also keep the older way of writing the rules, which does as Outlook 2016 does. Outlook 2024 and Microsoft 365 never use it (read from the code).
@@ -1112,8 +1117,8 @@ Outlook 2019 and 2021 also keep the older way of writing the rules, which does a
 * **Outlook 97** was run with the CD's Exchange client, with the server stopped during the upload. The first rule was saved turned off and the second stayed on, both with ServerRule `0`, and the server had no `RuleOrganizer` rules. After the server came back, opening the window uploaded nothing.
 * **The named property.** With the server stopped at the lookup, Outlook 97 saved the "flagged for Follow up" rule turned off, after the same message.
 * **Outlook 98** was run in the same way as Outlook 97, with the same results. ServerRulesOutOfDate was `0`.
-* **Outlook 2000.** Its upload was run by itself.
-* **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run, for the upload and for what happens once the server is back.
+* **Outlook 2000.** Its upload was run by itself. It was also started, and the server was stopped before OK and as the first rule was written.
+* **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run, for the upload and for what happens once the server is back. The rules window was opened, and the server failed before OK, as the first rule was written, and as the rules were saved ([Decompilation §22.73](Decompilation.md#2273-the-server-goes-down-at-ok)).
 
 **Evidence.** [Decompilation §3.6.15](Decompilation.md#3615-when-the-server-cant-be-reached) (Outlook 97, "When the server can't be reached"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) and [§22.8](Decompilation.md#228-after-a-failed-upload) (Outlook 2002–2024 and Microsoft 365).
 

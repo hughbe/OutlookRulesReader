@@ -289,6 +289,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.70 Folder runs, marked rules and the offline state](#2270-folder-runs-marked-rules-and-the-offline-state)
   * [22.71 Recipients with no address type, and older rules in exports](#2271-recipients-with-no-address-type-and-older-rules-in-exports)
   * [22.72 Damaged address lists](#2272-damaged-address-lists)
+  * [22.73 The server goes down at OK](#2273-the-server-goes-down-at-ok)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12015,3 +12016,26 @@ A rule with "sent to *people or public group*" (`0x00CC`) for one person was giv
 * A string without its ending zero was tried at the end of blocks of every even size from `0xDA` to `0x128`. In Outlook 2016 and later, zeros always followed.
 
 **A property type that MAPI refuses** ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)). `PR_RECIPIENT_TYPE` (`0x0C150003`) had the type `0x0000`, `0x0001`, `0x0009` or `0x1000`. The rules window was opened with such a rule, described it, saved the rules and imported a file with it between two other rules. For Outlook 97, 98 and 2000 this was also done in a profile with an Exchange mailbox.
+
+### 22.73 The server goes down at OK
+
+The rules window of every version was opened with two rules that had never been uploaded (`tests/test_server_down_at_ok.py`). The server could run "One" ("sent directly to me", delete), and only Outlook could run "Two" (an alert). OK was clicked with the server failing in one of three ways ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
+
+In Outlook 97, 98 and 2000 the server was stopped. In later versions its rules table returned `MAPI_E_NETWORK_ERROR` (`0x80040115`).
+
+**The server was down before OK.** No version showed a message.
+
+| Versions | What OK saved | The next opening, with the server up |
+|---|---|---|
+| Outlook 97, 98 and 2000 | Both rules on, ServerRule `0`, ServerRulesOutOfDate `1` | Uploaded both rules without asking |
+| Outlook 2002–Microsoft 365 | Both rules on, ServerRule `0`, ServerRulesOutOfDate `0` | Asked which rules to keep. Client uploaded both |
+
+**The server went down as the first rule was written.** Every version saved ServerRulesOutOfDate as `0`.
+
+| Versions | What OK saved | The next opening, with the server up |
+|---|---|---|
+| Outlook 97, 98 and 2000 | "One" off and "Two" on, ServerRule `0` | Asked nothing and uploaded nothing |
+| Outlook 2002–2016 | Both rules off, ServerRule `0` | Asked nothing and uploaded nothing |
+| Outlook 2019–Microsoft 365 | Both rules on, ServerRule `1` | Asked which rules to keep. Client uploaded both |
+
+**The rules couldn't be saved either.** `SaveChanges` of the message that holds the rules returned the same error, once, in Outlook 2002 to Microsoft 365. The window stayed open and the message kept the old rules. The window then showed both rules off in Outlook 2003–2016, and on in Outlook 2002, 2019–2024 and Microsoft 365. A second OK saved them as the window showed them.
