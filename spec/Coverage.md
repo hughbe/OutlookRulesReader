@@ -699,6 +699,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§86 Outlook 2002 garbles the names of custom actions and can end](OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§93 Outlook 2002 loses a rule that was turned on or off with the space bar](OutlookBugs.md#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar) | Ran it |
 
 ## 5. Outlook 2003
 

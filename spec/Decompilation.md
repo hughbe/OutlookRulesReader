@@ -294,6 +294,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.75 Inbox Assistant rules without provider data in the window](#2275-inbox-assistant-rules-without-provider-data-in-the-window)
   * [22.76 The tags of a saved pair](#2276-the-tags-of-a-saved-pair)
   * [22.77 A file stamped 970101](#2277-a-file-stamped-970101)
+  * [22.78 A server rule that names no person](#2278-a-server-rule-that-names-no-person)
+  * [22.79 Choosing another folder](#2279-choosing-another-folder)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12123,3 +12125,25 @@ Supports [Outlook bugs §23](OutlookBugs.md#23-outlook-97-exports-rules-loaded-a
 | `test_as_the_own_copy_of_outlook_2002_and_later` | Gives Outlook 2002 and later an own copy at 970101, 970812 and 980413. They refuse each with `0x82004005`. |
 
 **The crash in Outlook 97.** The loop at `0x100261C8` reads the number of forms, and asks for 4 bytes for each and 4 more. For a class that starts with "IPM" the number is `0x4D504908`, and the multiplication wraps to 893 MB. The function that allocates returns `0x8007000E` and a null pointer. Outlook writes the number to it without a check (`0x100261E3`). A block of that size would also be too small for the forms.
+
+### 22.78 A server rule that names no person
+
+Supports [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value). The rule tests `PR_SENDER_SEARCH_KEY` (`0x0C1D0102`) or `PR_SEARCH_KEY` (`0x300B0102`) with `RELOP_EQ`, and has no `RES_COMMENT`. These tests in WindowsHarness ran it in every version:
+
+| File in `tests/` | What it does |
+|---|---|
+| `test_people_missing_after_reading_back.py` | Reads the rule back and uploads it again, with each version's own functions. |
+| `test_converting_people_that_are_missing.py` | Converts an Inbox Assistant rule in the window and clicks OK. It notes the server's rows and the saved rules at the access violation. |
+| `test_keeping_server_rules_without_people.py` | Answers Server in the conflict question, and closes the window with Cancel or OK. |
+
+In the last test a whole rule was the control. When the user turned it off, Outlook 2021, 2024 and Microsoft 365 sent `PR_RULE_STATE` (`0x66770003`) to the server. When Outlook turned off the rule with the missing value, they sent only `PR_RULE_ID` (`0x66740014`), `PR_RULE_SEQUENCE` (`0x66760003`) and `PR_RULE_PROVIDER_DATA` (`0x66840102`).
+
+### 22.79 Choosing another folder
+
+Supports [Rules Wizard §3.7](RulesWizard.md#37-choosing-another-folder), [Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) and [§93](OutlookBugs.md#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar). `tests/test_choosing_another_folder.py` in WindowsHarness opens the window in a profile with a POP3 account and an IMAP account, whose store is a second Personal Folders file.
+
+**How Outlook 2010 fills the list** (`0x30A0871A`). It goes through the stores of the profile and leaves out the public folders and other users' mailboxes, which it knows by `PR_MDB_PROVIDER` (`0x34140102`). The user's own Exchange mailbox goes through a check of its own (`0x30A082B3`), which these tests didn't reach. For each other store it goes through the accounts (`0x30A08380`). An IMAP account belongs to the store whose `PR_SERVICE_UID` (`0x3D0C0102`) is the account's "Service UID" value in the registry. An account without a store of its own belongs to the default store.
+
+**How it reacts to a choice** (`0x30A0A00B`). If the flag for changes is set, it shows message `0x39002C`. For Yes it calls the function that saves (`0x30A076DA`), without the check that OK makes first. Then it loads the rules of the store that was chosen.
+
+**What wasn't settled.** From Outlook 2013 an IMAP account's store is an offline store, which the harness can't make. With a Personal Folders file in its place those versions showed the first folder's rules for both entries. Which rules they show for a real account wasn't checked.

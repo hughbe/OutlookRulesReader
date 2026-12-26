@@ -41,6 +41,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [3.4 Mail accounts](#34-mail-accounts)
   * [3.5 Screen readers](#35-screen-readers)
   * [3.6 Questions and warnings about an element](#36-questions-and-warnings-about-an-element)
+  * [3.7 Choosing another folder](#37-choosing-another-folder)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -914,6 +915,19 @@ These rules get it:
 | Conditions | `0x00D7`, `0x00DF`, `0x00E5`, `0x00E9`–`0x00F0` and `0x00F4` |
 | Actions | `0x012F`–`0x0133`, `0x0136`, `0x0137`, `0x013F`, `0x0141`, `0x0143`, `0x0145`, `0x0148`–`0x014C` and `0x014F`–`0x0151` |
 | Exceptions | `0x0203`, `0x020B`, `0x0211`, `0x0214`, `0x0215` and `0x0218` |
+
+### 3.7 Choosing another folder
+
+The window shows the rules of one folder at a time. From Outlook 2002 on there is a list of folders above the rules, "Apply changes to this folder". Outlook 2003 and later hide it when it has only one folder.
+
+**Which folders are listed.** The list has the Inbox of each store that an account delivers mail to, with the names of those accounts after it, such as "Inbox [mail.example.com]". An IMAP account has a store of its own, so it adds a folder. Several POP3 accounts that deliver to the same store share one entry, such as "Inbox [mail.example.com, Fourth]".
+
+**Unsaved changes.** If the user has changed something and then chooses another folder, Outlook asks "The changes for the current folder have not been saved. Would you like to save now?":
+
+* **Yes** saves the changes, and shows the other folder's rules. It doesn't look for values that aren't set ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
+* **No** drops the changes, and shows the other folder's rules.
+
+Outlook 2002 doesn't notice every change ([Outlook bugs §93](OutlookBugs.md#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar)).
 
 ## 4. Import, export and folders in Outlook 97
 
