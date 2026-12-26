@@ -1277,17 +1277,18 @@ The later versions were checked in these ways:
 
 **How it happens.** The dialog opens the profile's default store. Without one, the open fails with `MAPI_E_INVALID_ENTRYID` (`0x80040107`), and Outlook 97 uses the store it didn't get. The dialog of "uses the *form name* form" ([`0x00E4`](Elements/0x00E4.md)) doesn't open the default store and works.
 
-**By version.**
+**By version.** What clicking the condition's underlined value does:
 
-* **Outlook 98** shows "The operation failed." when the user clicks the condition's underlined value, and the wizard stays open.
-* **Outlook 2000–2024 and Microsoft 365** check whether they got a store (read from the code). Without one, Outlook 2000–2010 don't show the dialog, and go on. In Outlook 2002–2010, clicking the underlined value does nothing, and in Outlook 2007 and 2010 no message is shown.
+| Version | No default store when Outlook starts | The only store is removed while Outlook runs |
+|---|---|---|
+| Outlook 97 | Outlook ends | Outlook ends |
+| Outlook 98–2000 | "The operation failed.", and the wizard stays open | "The operation failed.", and the wizard stays open |
+| Outlook 2002–2007 | The dialog isn't shown, and there is no message | The dialog opens, because Outlook still has the store |
+| Outlook 2010–Microsoft 365 | The dialog isn't shown, and there is no message | The dialog isn't shown, and there is no message |
 
-**Checked.** Outlook 97 and 98 were run with two profiles:
+**Checked.** Every version was run with both profiles, and a form could be chosen for `0x00E4` in the first one. Outlook 2002 and later keep the rules in the default store, so their rules window can't be used without one. For the first profile, the dialog was opened there without the window.
 
-* In the first, the Exchange service had been removed, and the Personal Folders left weren't the default store.
-* In the second, the only Personal Folders service was removed while Outlook ran, which left the stores table empty.
-
-**Evidence.** [Decompilation §3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "Profiles"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §22.63](Decompilation.md#2263-profiles-with-no-default-store) (every version), [§3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "Profiles"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 34. Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section
 

@@ -279,6 +279,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.60 Lost folders, work data and refused forwarding](#2260-lost-folders-work-data-and-refused-forwarding)
   * [22.61 The Office Assistant and Create Rule](#2261-the-office-assistant-and-create-rule)
   * [22.62 Marks in the list and mail accounts](#2262-marks-in-the-list-and-mail-accounts)
+  * [22.63 Profiles with no default store](#2263-profiles-with-no-default-store)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11836,3 +11837,21 @@ In Outlook 2003, `0x3061FE7E` makes a row's text and tests the bits at `0x3061FF
 | Outlook 2007 | `0x390028` | `0x1A01BD` |
 
 Outlook 2000 reads the value `HTTP mail` at `0x3A4A0803` and counts the HTTP accounts at `0x3A87BADD`–`0x3A87BB27`.
+
+### 22.63 Profiles with no default store
+
+The tests are in `tests/test_profiles_of_other_shapes.py`.
+
+**How the profiles were made.** A second Personal Folders service was added and made the default store, and then removed again, which leaves no default store. In the other profile, the only Personal Folders service was removed while the rules window was open.
+
+| Test | Versions | What ran |
+|---|---|---|
+| `test_a_profile_without_a_message_store` | Outlook 97–2000 | Outlook started with no store, and both answers to its question |
+| `test_a_profile_whose_exchange_service_was_removed` | Outlook 97–2000 | The rules window, a rule turned on and OK, with ServerRulesOutOfDate `0` and `1` in the file |
+| `test_a_profile_whose_default_store_was_removed` | Outlook 97–2000 | An upload of "delete it" |
+| `test_the_store_of_a_document_property` | Every version | A criterion for Author, with two stores that have different IDs for that name |
+| `test_document_properties_without_a_default_store` | Every version | The dialog of `0x00DF` |
+| `test_choosing_a_form_without_a_default_store` | Every version | The dialog of `0x00E4` |
+| `test_document_properties_after_the_store_was_removed` | Every version | A click on the value in the rules window, and the same click with the store still there |
+
+**The error.** From Outlook 2002 the function that shows the dialog returns an error whose low half is `0x010F`, as in `MAPI_E_NOT_FOUND` (`0x8004010F`).

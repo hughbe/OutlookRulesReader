@@ -221,9 +221,9 @@ This was seen by running each version with rules one step and more newer than it
 
 **When the server refuses a rule**, Outlook 97, 98 and 2000 leave its ServerRule at `0`. They turn the rule off if the server would have run it by itself, and leave a rule that only Outlook can run on. Then they show "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
 
-* **No default store.** The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). In the run, the mailbox and Personal Folders were both in the profile and neither was the default store.
+* **No default store.** The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). Outlook 97, 98 and 2000 were run with a profile that had a mailbox and Personal Folders, where neither was the default store.
   * Outlook opened on Public Folders, the first store, and OK with "sent directly to me, delete it" failed to upload.
-  * Both rules in the rules file were saved turned off, with ServerRulesOutOfDate `0`.
+  * The rules were saved turned off, with ServerRulesOutOfDate `0`.
 * **A rule with only the hidden action `0x0140`,** loaded from a file, can't be uploaded, so this happens to it in Outlook 98 too ([`0x0140`](Elements/0x0140.md)).
 
 **Later versions** also turn off the rules that only Outlook can run. What they do depends on whether the server had the rules before:

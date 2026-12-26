@@ -1300,24 +1300,28 @@ The first object to install creates the alert window ([`0x0130`](Elements/0x0130
 
 ### 10.2 Profiles of other shapes
 
-Outlook 97 was also run with these profiles:
+Outlook 97, 98 and 2000 were also run with these profiles:
 
 | Profile | The window that opens |
 |---|---|
-| No message store | None at first. Outlook 97 says it couldn't start (below). |
+| No message store | None at first. Outlook says it couldn't start (below). |
 | The Exchange service removed after its rules had been uploaded, with Personal Folders left but not the default store | "Personal Folders - Microsoft Outlook", with no message |
 | The mailbox and Personal Folders, neither the default store | "Public Folders - Microsoft Outlook", the first store in the stores table |
 | Two Personal Folders files, the second the default store | The second file's Inbox |
 
-**No message store.** Outlook 97 shows the message below, and then asks "Would you like to open your default File System folder instead?" Yes opens "My Computer - Microsoft Outlook". The extension installs only in the session context there, so the Tools menu has no Rules Wizard.
+**No message store.** Outlook 97 shows this message:
 
 > Unable to open your default mail folders.  Outlook could not start because a location to send and receive mail could not be found. To add a location, such as a personal folder file, double-click the Mail icon in Windows Control Panel.
 
-**Exchange service removed.** The Rules Wizard finds no mailbox, and its OK saves the rules file with nothing to update. The file keeps ServerRulesOutOfDate `1`. In this profile the chooser of "with selected properties of documents or forms" ends Outlook 97 ([Outlook bugs §33](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)).
+* **Outlook 97 and 2000** then ask "Would you like to open your default File System folder instead?" Yes opens "My Computer - Microsoft Outlook", where the Tools menu has no Rules Wizard. In Outlook 97 the extension installs only in the session context there. No ends Outlook.
+* **Outlook 98** doesn't ask, and ends.
+* Outlook 98 and 2000 write "e-mail folders" in the message.
 
-**No default store.** A rule with "delete it" can't be uploaded ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
+**Exchange service removed.** The Rules Wizard finds no mailbox, and its OK saves the rules file with nothing to update. The file keeps ServerRulesOutOfDate `1`. In this profile, opening the dialog of "with selected properties of documents or forms" ends Outlook 97 ([Outlook bugs §33](OutlookBugs.md#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store)).
 
-**Two Personal Folders files.** The Document or Form Properties dialog of "with selected properties of documents or forms" opens the second store.
+**No default store.** A rule with "delete it" can't be uploaded, and is saved turned off ([Server rules §2.3](ServerRules.md#23-recording-the-upload)).
+
+**Two Personal Folders files.** The Document or Form Properties dialog of "with selected properties of documents or forms" takes a property's ID from the default store. That was run in every version. It doesn't matter which file comes first in the profile, or whose rules the window shows.
 
 ### 10.3 Configuration files
 
@@ -1341,7 +1345,7 @@ The file's strings also hold "Run Rules &Now...", which no command uses.
 In Outlook 97 itself:
 
 * The Tools menus showed the file's texts, and not the ones the extension adds to the window's menu ("&Rules Wizard...", "Create &Rule...").
-* "Inbox Assistant..." was gone from the Tools menu.
+* "Inbox Assistant..." was gone from the Tools menu. Outlook 98 and 2000 don't have it there either.
 * In the read note, Outlook asked the extension for its commands only when Tools was first opened, and choosing the file's command ran the extension's own.
 
 `RULESWIZ.ECF` also sets the misc flags `OutlookChooseFolder`, `MoreContexts` and `DelayIdleInstall`.
