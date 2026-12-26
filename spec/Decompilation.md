@@ -296,6 +296,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.77 A file stamped 970101](#2277-a-file-stamped-970101)
   * [22.78 A server rule that names no person](#2278-a-server-rule-that-names-no-person)
   * [22.79 Choosing another folder](#2279-choosing-another-folder)
+  * [22.80 Two computers and the same mailbox](#2280-two-computers-and-the-same-mailbox)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12148,3 +12149,32 @@ Supports [Rules Wizard §3.7](RulesWizard.md#37-choosing-another-folder), [Outlo
 **How it reacts to a choice** (`0x30A0A00B`). If the flag for changes is set, it shows message `0x39002C`. For Yes it calls the function that saves (`0x30A076DA`), without the check that OK makes first. Then it loads the rules of the store that was chosen.
 
 **What wasn't settled.** From Outlook 2013 an IMAP account's store is an offline store, which the harness can't make. With a Personal Folders file in its place those versions showed the first folder's rules for both entries. Which rules they show for a real account wasn't checked.
+
+### 22.80 Two computers and the same mailbox
+
+Supports [Server rules §6.2](ServerRules.md#62-when-outlook-asks) and [Outlook bugs §94](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules). `tests/test_two_computers.py` in WindowsHarness opens the rules window with three uploaded rules. While it is open, the test replaces the server's rules with one, two or three others. They have new IDs and an upload time one day later. Then it turns one rule off, and clicks OK or Apply.
+
+**The crash after Server.** These are the functions on the stack in Outlook 2003:
+
+| Address | What it does |
+|---|---|
+| `0x3061E406` | Checks and saves the rules for OK and Apply (`0x3061E149`), then calls the next one. |
+| `0x3061D2F6` | Shows the description of the list's current rule, and calls the next one. Here the list has no current row any more. |
+| `0x3061C4C3` | Sets the buttons. It goes through the numbers of the selected rows (`0x07F8` in the window's object), and takes each row's rule from the array at `0x0E20`. |
+| `0x30618046` | Looks for an element in that rule. Here the rule's address is 0, and it reads from `0x24`. |
+
+By then the array of rules has only as many as the server had. The numbers of the selected rows are still those from before.
+
+The access violation is in the matching function of each later version:
+
+| Version | Address |
+|---|---|
+| Outlook 2003 | `0x3061804A` |
+| Outlook 2007 | `0x309CD488` |
+| Outlook 2010 | `0x3015E06C` |
+| Outlook 2013 | `0x00EF04E5` |
+| Outlook 2016 | `0x141016A77` |
+| Outlook 2019 | `0x141572B70` |
+| Outlook 2021 | `0x14158D7E8` |
+| Outlook 2024 | `0x1417468C4` |
+| Microsoft 365 | `0x140E1BF4C` |

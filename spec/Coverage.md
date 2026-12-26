@@ -791,6 +791,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -879,6 +880,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -959,6 +961,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -1037,6 +1040,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1115,6 +1119,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1191,6 +1196,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1267,6 +1273,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1342,6 +1349,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1418,6 +1426,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
+| [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 
 ## 14. Elements and parameters
 

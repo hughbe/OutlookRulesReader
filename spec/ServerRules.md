@@ -940,6 +940,7 @@ Outlook 2002 to Microsoft 365 were run on the same server rules ([Decompilation 
 | "from any RSS Feed" (`0x00F7`), "from RSS Feeds with *specified text* in the title" (`0x00F5`) | `0x00E4` in Outlook 2007 to 2021 ([Outlook bugs §50](OutlookBugs.md#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition)), and `0x00F7` in Outlook 2024 and Microsoft 365 |
 | Net Folders (`0x00E7`), Outlook 2002 to 2007 | "with *specific words* in the subject" (`0x00CD`) |
 | "Cc the message to" (`0x013C`), `0x0140` | no action |
+| A rule for both received and sent messages ([`0x0190`](Elements/0x0190.md)) | a rule for received messages only |
 
 **The relation of a test is ignored** in every version from Outlook 97. "Not equal to" gives the same condition as "equal to" ([Outlook bugs §60](OutlookBugs.md#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is)). Only a size and a date use it, to tell the lower limit from the upper one.
 
@@ -1078,8 +1079,10 @@ Outlook 2000 and each later version were run on all of these cases, and Outlook 
 **Cases to know about:**
 
 * **A copied rules file.** After the file is copied to another profile, the server doesn't have its rules. Outlook 97 then asks whenever a rule in it has been uploaded.
-* **Two computers.** When two computers have the Rules Wizard open on the same mailbox, Outlook 97 asks neither. Each OK removes every `RuleOrganizer` rule on the server and uploads its own ([§2](#2-uploading-rules)), so the last OK wins.
-  * In the run, the other computer's OK uploaded "Beta". This computer's OK then removed it and uploaded "First", which was the only rule left.
+* **Two computers.** Two computers have the rules window open on the same mailbox, and the other one saves first:
+  * **Nothing changed here.** OK writes nothing, in every version.
+  * **Outlook 97, 98 and 2000** ask neither user. Each OK removes the `RuleOrganizer` rules from the server and uploads its own ([§2](#2-uploading-rules)), so the last OK wins.
+  * **Outlook 2002 and later** ask at OK and at Apply if the user changed something here. From Outlook 2003, Server can then end Outlook ([Outlook bugs §94](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules)).
   * MS-OXORULE defines no lock on a folder's rules (MS-OXORULE 3.2.5.2).
 * **A profile that can't be written.** When the user can't write the Rules Wizard's profile section, Outlook 97 and 98 ask every time the window opens, even if the server's rules are Outlook's own ([Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section)).
 
@@ -1093,6 +1096,8 @@ Outlook 2000 and each later version were run on all of these cases, and Outlook 
 | Outlook 98 | The rules are uploaded at once and again at OK, with the new session's time in their provider data. After OK, opening the window again asks nothing. |
 | Outlook 2000 | OK uploads the rules. Their provider data and the footer of Outlook's copy then have the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)), or the session's time after a change. The next opening asks only if an old rule was left on the server ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)). |
 | Outlook 2002–2024 and Microsoft 365 | Nothing is uploaded yet. The next save replaces the server's rules, with the time of that upload, and Outlook then doesn't ask again. |
+
+When Outlook asks as it saves, Outlook 2003 and later go on to upload the rules after Client. Outlook 2002 only saves its own copy, and leaves the server's rules as they were.
 
 **Server** takes the server's rules. Which of Outlook's own rules stay depends on the version:
 
@@ -1120,7 +1125,7 @@ After Server, OK uploads the rules again, except in Outlook 2021–2024 and Micr
 
 If the server has no rules, its timestamp is invalid. In Outlook 97, OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
 
-**Cancel** keeps the rules window from opening, in every version except Outlook 2000, where it wasn't checked. Everything stays as it was, and the question comes again at the next check.
+**Cancel** keeps the rules window from opening. Everything stays as it was, and the question comes again at the next check.
 
 **When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". No shows the first question again. Outlook 2000 and later don't ask.
 
