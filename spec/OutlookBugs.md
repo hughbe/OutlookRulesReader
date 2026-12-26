@@ -47,7 +47,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 
 **The other bugs** are in what Outlook does with the rules:
 
-* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-asks-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
+* **Rules on an Exchange server:** [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
 * **Running rules on a message:** [§91](#91-outlook-98-doesnt-forward-a-message-that-has-no-text), [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§90](#90-create-rule-can-make-a-rule-that-never-runs), [§89](#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule), [§88](#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more), [§87](#87-outlook-97-can-store-another-actions-dll-for-a-custom-action), [§86](#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end), [§85](#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed), [§84](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar), [§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk), [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
@@ -63,7 +63,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [10. Outlook 97 crashes on a recipient with no address type](#10-outlook-97-crashes-on-a-recipient-with-no-address-type)
 * [12. Modify in Outlook 97 to 2002 reads an event choice it never set](#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set)
 * [13. Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)
-* [15. Outlook 97 asks about the conflict again after Client](#15-outlook-97-asks-about-the-conflict-again-after-client)
+* [15. Outlook 97 and 2000 can ask about the conflict again after Client](#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)
 * [16. Outlook 97, 98 and 2000 read an address value from outside its block](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)
 * [17. Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)
 * [18. Outlook 97 reads past the end of a rules file](#18-outlook-97-reads-past-the-end-of-a-rules-file)
@@ -311,8 +311,8 @@ The later versions were checked in these ways:
 
 **What to do.** Allow for both forms of a damaged Location:
 
-* A Location from Outlook 97, or from Outlook 2000–2010, can contain a NUL. The part after it is the export number that was lost.
-* A Location from Outlook 98–2010 can have no export number.
+* A NUL can stand before the number. The part after it is the export number that was lost.
+* Location can end at the DLL's path, with no number.
 
 **How it happens.** The action's Location is `4.0;`*path*`;`*number*, where *number* picks the DLL's export ([`0x013F`](Elements/0x013F.md#the-custom-action-interface)). This is what Outlook 97 does:
 
@@ -321,16 +321,15 @@ The later versions were checked in these ways:
 3. When the rules are read again, Location ends at the NUL, so Outlook 97 looks for export `1`.
 4. If the action's export has another number, it isn't found, and the action is skipped without a message.
 
-**By version.** The later versions lose the number in one of two ways:
+**By version.** Outlook 98 and later load the action in the same way. What they save depends on which copy of the rules is saved:
 
-| Version | The Location it saves |
-|---|---|
-| Outlook 97 | Has a NUL, then the number |
-| Outlook 98 | Ends at the DLL's path, with no NUL and no number after it |
-| Outlook 2000 | Ends at the path when the action was chosen in the Rules Wizard. After a run it has a NUL and the number, whether or not the rules had been saved before the run |
-| Outlook 2002–2010 | After the first run, usually ends at the path. When the rules had also been saved before that run, it has a NUL and the number, because by then Outlook had counted the string's length |
+| Version | The rules that have just run | OK or Export Rules in the rules window, after Change or a run |
+|---|---|---|
+| Outlook 97 | A NUL, then the number | A NUL, then the number |
+| Outlook 98 and 2000 | A NUL, then the number | Ends at the DLL's path |
+| Outlook 2002–2010 | Ends at the path. If the rules had also been saved before the run, a NUL and then the number | Ends at the path |
 
-In Outlook 2002–2010, an export and Outlook's own copy had the same Location.
+From Outlook 98 on, the rules window works on a copy of the rules, and the copy ends at the NUL. An action that is chosen in Select Custom Action without a click on Change keeps its number in every version.
 
 **Checked.** Outlook 97 and 98 were run with Microsoft's AdContac sample, whose action is export `1` ([`0x013F`](Elements/0x013F.md#microsofts-adcontac-sample)). It has no export `2`.
 
@@ -342,6 +341,7 @@ In Outlook 2002–2010, an export and Outlook's own copy had the same Location.
 
 * **Outlook 2000.** An action chosen in the Rules Wizard was saved as `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL`. Its own functions were also run with a rule whose Location is `4.0;C:\actions.dll;2`. The run asked the DLL for export `2`. Loaded again, the rule asked for export `1`.
 * **Outlook 2002–2010.** Each version's own functions were run with a rule whose Location is `4.0;C:\actions.dll;2`. The first run asked the DLL for export `2`. The rules were then saved, loaded again and run again, and that run asked for export `1`.
+* **Outlook 97–2010.** An action was also chosen and changed in every version's rules window, and rules with each form of Location were saved with OK and Export Rules ([Decompilation §22.55](Decompilation.md#2255-choosing-a-custom-action)).
 
 **Sample.** In `Actions/PerformCustomActionAction/Outlook97_PerformCustomAction.rwz`, Location ends `autoread.dll`, NUL, `1`. That action is export `1`, so it still loads.
 
@@ -446,8 +446,8 @@ After an error the rule is still on, so Outlook asks again the next time the Rul
 
 **By version.**
 
-* **Outlook 98** does the same. What Exchange 5.5 gave for the missing property isn't known. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) describes Outlook 98 converting the Inbox Assistant's rules, which it can't do on a server that gives an error.
-* **Outlook 2000** converts the rules before the one with the error, and stops there with no message. It converts the rules each time the window opens, and doesn't ask first (read from the code). OK then deletes all the Inbox Assistant's rules from the server, so the ones it didn't convert are lost ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
+* **Outlook 98** does the same. OK then turns off the rules that it didn't convert, so they stop running ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). What Exchange 5.5 gave for the missing property isn't known. Microsoft's [Outlook 98 readme](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/183/129.HTM) describes Outlook 98 converting the Inbox Assistant's rules, which it can't do on a server that gives an error.
+* **Outlook 2000** converts the rules before the one with the error, and stops there with no message. It converts the rules each time the window opens, and doesn't ask first. OK then deletes all the Inbox Assistant's rules from the server, so the ones it didn't convert are lost ([§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)).
 * **Outlook 2002** also uses the provider data without testing for an error. It takes the error code as the length of a copy into a 4-byte variable, and ends with an access violation. If the server gives a value, the conversion goes on.
 * **Outlook 2003 and 2007** convert a rule whose provider data comes back as an error, and go on with the others.
 * **Outlook 2010–2024 and Microsoft 365** don't convert Inbox Assistant rules.
@@ -469,30 +469,41 @@ Outlook 98 and 2000 were tried with the same two answers:
 
 The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, with an error for the second one's provider data. Outlook 2002 crashed, and Outlook 2003 and 2007 converted all three ([Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)).
 
+The rules window of every version was also opened with three such rules on the server, with both answers for the second one ([Decompilation §22.75](Decompilation.md#2275-inbox-assistant-rules-without-provider-data-in-the-window)).
+
 **Evidence.** [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) and [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002 and 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
-## 15. Outlook 97 asks about the conflict again after Client
+## 15. Outlook 97 and 2000 can ask about the conflict again after Client
 
-**What goes wrong.** After the user picks Client in the conflict dialog and changes nothing else, Outlook 97 asks the same question again each time the Rules Wizard window opens. Each Client answer uploads the rules again.
+**What goes wrong.** After the user picks Client in the conflict dialog and clicks OK with nothing else changed, Outlook can ask the same question again the next time the Rules Wizard window opens. Each Client answer uploads the rules again.
 
-**Versions.** Outlook 97. Outlook 98–2024 and Microsoft 365 don't do this.
+**Versions.** Outlook 97, when its rules had never been uploaded. Outlook 97 and 2000, when an old rule is left on the server. Outlook 98, 2002–2024 and Microsoft 365 don't do this.
 
-**What to do.** Nothing. The rules are uploaded, and the rules file stays as it was.
+**What to do.** Nothing is lost, because each Client answer uploads the user's rules. To stop the question, change a rule and click OK.
 
-**How it happens.** At Client ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads its own rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. Otherwise the next opening makes the same comparison.
+**How it happens.** At Client ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)), Outlook 97 uploads its own rules at once. It writes the rules file only if the user then changes something in the Rules Wizard window and clicks OK. If the rules in the file had never been uploaded, the file still says so, and the next opening asks again. If they had been uploaded before, the server now has them with the file's time, and nothing is asked.
+
+**A rule left on the server.** Outlook 97, 98 and 2000 remove their old rules by position. When the server's table drops a removed row at once, some of the old rules stay ([Server rules §2](ServerRules.md#2-uploading-rules)). If such a rule was uploaded later than the rules in the file, the question comes back:
+
+* in Outlook 97 after Client, when nothing was changed;
+* in Outlook 2000 after OK, when nothing was changed. It gives the file and the uploaded rules the time of rules that were never saved, so any rule left over is newer.
 
 **By version.**
 
-* **Outlook 98** uploads the rules at Client. After OK with nothing changed, the window opens again without asking.
-* **Outlook 2000** uploads only at OK. OK uploads the rules and saves the file even when nothing changed, and gives both the same time. Cancel after Client leaves the server and the file as they were, and the question comes again.
-* **Outlook 2002–2024 and Microsoft 365** upload nothing at Client, and mark the rules as changed. The next save replaces the server's rules and gives both copies the same time, and Outlook doesn't ask again. After Cancel, it asks at the next comparison.
+| Version | When it uploads the rules after Client | When OK saves its own copy | After Cancel in the rules window |
+|---|---|---|---|
+| Outlook 97 | At once | Only after a change | As after OK |
+| Outlook 98 | At once, and again at OK | Always | Asks again |
+| Outlook 2000–2024 and Microsoft 365 | At OK | Always | Asks again |
 
-**Checked.**
+A change to the rules and OK stop the question in every version, except in Outlook 97 when an old rule that was never saved is left on the server. Cancel in the question itself changes nothing, and the next opening asks again.
 
-* **Outlook 97** was run with the CD's Exchange client. The server had two uploaded rules and the file had the same rules, never uploaded. After Client and OK, the file was unchanged and the window asked again. With a change made before OK, it didn't ask again.
-* **Outlook 98** was run with the rules file of a profile whose rules had been uploaded, and a server that had none of them.
-* **Outlook 2000** didn't ask again at the next start. The rest, including that it doesn't ask again in the same session, was read from the code.
-* **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run.
+**Checked.** Every version's rules window was opened with four pairs of rules, and Outlook 97, 98 and 2000 with both kinds of table ([Decompilation §22.74](Decompilation.md#2274-client-in-the-conflict-question)):
+
+* the same rules on both sides, with the server's uploaded two days later;
+* only one of these rules on the server;
+* rules in the file that had never been uploaded;
+* no rules on the server.
 
 **Evidence.** [Decompilation §3.6.12](Decompilation.md#3612-the-servers-rules-and-the-windows) (Outlook 97, "The server's rules when the window opens"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) and [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§22.4](Decompilation.md#224-the-conflict-question) (Outlook 2002–2024 and Microsoft 365).
 
@@ -680,6 +691,8 @@ The later versions were given these files:
 
 **Versions.** Every version, Outlook 97–2024 and Microsoft 365, when the user opens a saved pair in the dialog and clicks OK. Only Outlook 97 also does it for a property the user has just picked.
 
+In Outlook 97 the rule keeps the wrong tag. In later versions it lasts until the rules are saved and read again, because loading a rule finds each tag again from the record's name ([FormParameter](Parameters/FormParameter.md#proptag)).
+
 **What to do.** Accept a pair whose second record names another property, with that property's type. Keep it as it is.
 
 **How it happens.** Outlook 97 saves the pair. The first record has the property's internal name. The second is a copy with MatchIfMissing `0` ([FormParameter](Parameters/FormParameter.md#matchifmissing)). The copy's tag goes wrong in two cases.
@@ -693,7 +706,7 @@ The later versions were given these files:
 | Third | Category, and so on through the 26 internal names |
 | 27th and later | The 26 display names, in the same order |
 
-So a rule with one pair, Words, comes back with a copy that tests Author. If the dialog isn't opened, the pair keeps its tags.
+So a rule with one pair, Words, comes back with a copy that tests Author. The rule then also applies to a message that has an author and no word count. If the dialog isn't opened, Outlook 97 saves the pair with the tags that it had, and later versions with the tags of the records' names.
 
 **When a property is picked, in Outlook 97.** Outlook 97 makes a pair for each property picked from the menu.
 
@@ -706,12 +719,15 @@ Take a rule with Author "is (exactly)" Smith, then Words "is at least" 7. The co
 * A message by Smith with no word count, and one by Smith with 7 words, matched the rule.
 * A message with 7 words and no Author, and one by Smith with 3 words, didn't.
 
+Outlook 2000 and later read the same pairs from a file and matched only the messages by Smith with 7 words or more. Outlook 98 matched none of them, because it looked for a property called Words ([FormParameter](Parameters/FormParameter.md#proptag)).
+
 **By version.** In Outlook 98–2024 and Microsoft 365, a property the user picks is saved as one record with MatchIfMissing `0`, so it has no copy to go wrong.
 
 **Checked.**
 
 * **Picking a property** was seen in Outlook 97 on Windows Messaging's own MAPI, with Personal Folders' IDs, and on the CD's Exchange client, with mail delivered while Outlook ran. In Outlook 98, Bytes, Author, Words and Creation Time in one list each kept their own tag.
 * **Opening a saved pair** was seen in every version. Outlook 97 and 98 were started, and opened imported rules with one pair and with 33. In the later versions, the dialog's own functions were called.
+* **The messages that a pair matches** were tried in every version, with pairs from a file, with properties picked in the dialog, and in Outlook 2000 and later with a pair that was opened in the dialog ([Decompilation §22.76](Decompilation.md#2276-the-tags-of-a-saved-pair)).
 
 On Exchange the named property IDs came from a server model that gives each name one ID, as MS-OXCPRPT 3.2.5.10 requires. The result doesn't depend on the IDs' values.
 

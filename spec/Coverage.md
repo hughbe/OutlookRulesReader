@@ -557,6 +557,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
+| [§15 Outlook 97 and 2000 can ask about the conflict again after Client](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) (in part) | Ran it |

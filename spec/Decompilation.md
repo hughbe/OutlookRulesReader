@@ -290,6 +290,9 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.71 Recipients with no address type, and older rules in exports](#2271-recipients-with-no-address-type-and-older-rules-in-exports)
   * [22.72 Damaged address lists](#2272-damaged-address-lists)
   * [22.73 The server goes down at OK](#2273-the-server-goes-down-at-ok)
+  * [22.74 Client in the conflict question](#2274-client-in-the-conflict-question)
+  * [22.75 Inbox Assistant rules without provider data in the window](#2275-inbox-assistant-rules-without-provider-data-in-the-window)
+  * [22.76 The tags of a saved pair](#2276-the-tags-of-a-saved-pair)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3347,7 +3350,7 @@ The messages are also the same.
   * In the mailbox, Outlook ended with "Runtime Error! … abnormal program termination" and exit code 3, after the contact Bob Jones had been made.
   * On sent mail the sample ended with an access violation at `ADCONTAC.DLL+0x1C29`, where it compares a string through a pointer it never set, because the message has no sender yet.
   * In Personal Folders its call to `Save` (`+0x2780`) didn't return in 30 seconds, and no contact was seen. The cause wasn't found, and it may be the emulator.
-* **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
+* **Outlook 97's bugs.** [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) wasn't seen, with ServerRule `1` on the rule. [§10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type) didn't happen. [§15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client) wasn't seen at the next start. For [§9](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number), the files have `4.0;C:\WINDOWS\SYSTEM32\AdContac.DLL` with no export number.
 
 ### 5.4 The remaining elements
 
@@ -10442,7 +10445,7 @@ Supports [Rules §5.4](Rules.md#54-element-order). The rules had their condition
 
 ### 22.4 The conflict question
 
-Supports [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) and [Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client). The functions are those of [§19.2](#192-addresses). Two rules were uploaded, and then the local time or the server's rows were changed.
+Supports [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) and [Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client). The functions are those of [§19.2](#192-addresses). Two rules were uploaded, and then the local time or the server's rows were changed.
 
 | What was changed | Outlook 97, 98 and 2000 | Outlook 2002–2010 | Outlook 2013–2024 and Microsoft 365 |
 |---|---|---|---|
@@ -11659,6 +11662,17 @@ Supports [CustomActionParameter](Parameters/CustomActionParameter.md#in-the-rule
 | `test_change_when_the_registration_is_no_use` | Clicks Change for a registration with another version, no `;`, a DLL that isn't there or an export that isn't there. |
 | `test_nothing_chosen` | Clicks OK with no action chosen. |
 
+The number of the DLL's export has tests of its own, in `tests/test_custom_action_number.py`:
+
+| Test | What it does |
+|---|---|
+| `test_the_number_is_lost_after_a_run` | Runs an action with export `2`, saves the rules, loads them and runs the action again. |
+| `test_the_location_after_a_run` | Reads the Location that is saved after a run, with and without a save before the run. |
+| `test_a_location_with_a_nul`, `test_the_sample_s_action_is_loaded` | Runs an action whose Location has a NUL before the number. |
+| `test_an_export_that_the_dll_doesn_t_have` | Runs an action with export `3`, which the DLL doesn't have. The action is skipped, nothing is shown, and the rule stays on. |
+| `test_the_location_in_the_rules_window` | Saves each form of Location with OK and with Export Rules. |
+| `test_choosing_in_the_rules_window` | Chooses an action, clicks Change or not, and saves with OK. |
+
 **The buffer in Outlook 2002.** The list is filled at `0x34AA30CC`. `RegQueryInfoKeyW` gives the length of the longest name in letters. Outlook adds 1 and passes that number to its allocation function (`0x345F7896`, called at `0x34AA31E6`), which takes a number of bytes. It then passes the same number to `RegEnumValueW` (`0x34AA3228`) as a number of letters.
 
 **The registrations in Outlook 97.** The combo box has the style `CBS_SORT`. Outlook 97 adds a name with `CB_ADDSTRING` (`0x1001516D`) and puts the registration at the end of its own list (`0x10015187`), whatever place the box gives the name. Outlook 98 and later put it at the place that the box returns.
@@ -12039,3 +12053,58 @@ In Outlook 97, 98 and 2000 the server was stopped. In later versions its rules t
 | Outlook 2019–Microsoft 365 | Both rules on, ServerRule `1` | Asked which rules to keep. Client uploaded both |
 
 **The rules couldn't be saved either.** `SaveChanges` of the message that holds the rules returned the same error, once, in Outlook 2002 to Microsoft 365. The window stayed open and the message kept the old rules. The window then showed both rules off in Outlook 2003–2016, and on in Outlook 2002, 2019–2024 and Microsoft 365. A second OK saved them as the window showed them.
+
+### 22.74 Client in the conflict question
+
+`tests/test_after_client.py` opened the rules window of every version, answered Client, then clicked OK, turned one rule off and clicked OK, or clicked Cancel. It then opened the window again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)). The computer's clock was two days ahead of the first upload, and the other computer's upload one day.
+
+Outlook 97, 98 and 2000 were started, with a server whose rules table drops a removed row at once and with one that keeps its rows. This is when the next opening asked again:
+
+| The file's rules and the server's | Outlook 97 | Outlook 98 | Outlook 2000 |
+|---|---|---|---|
+| The same rules, uploaded later by another computer | After OK and Cancel, if the table drops rows | After Cancel | After OK if the table drops rows, and after Cancel |
+| One of the rules, uploaded later | Never | After Cancel | After Cancel |
+| Rules in the file that were never uploaded | After OK and Cancel | After Cancel | After OK if the table drops rows, and after Cancel |
+| No rules on the server | Never | After Cancel | After Cancel |
+
+After a rule was turned off and OK clicked, only Outlook 97 asked, for rules that had never been uploaded and a table that drops rows. The old rule that was left over has the time of rules that were never saved. In Outlook 2002–2024 and Microsoft 365, Client wrote nothing to the server. OK wrote all the rules and saved Outlook's copy, and the next opening asked nothing. After Cancel it asked again.
+
+`tests/test_times_on_the_server.py` changed the times in the server's rules after a first upload, and opened the window of every version again ([Server rules §6.2](ServerRules.md#62-when-outlook-asks)):
+
+| The time of the server's rules | Outlook asked |
+|---|---|
+| Unchanged | No |
+| One rule a day older | No |
+| One rule a day newer, the first or the last | Yes |
+| One rule with the time of rules that were never saved | Outlook 97 only |
+| Every rule older, newer, or with the time of rules that were never saved | Yes |
+
+### 22.75 Inbox Assistant rules without provider data in the window
+
+The server had three rules of the Inbox Assistant, and gave an error or an empty value for the second one's `PR_RULE_PROVIDER_DATA` (`0x66840102`). The rules window was opened, and closed with OK or Cancel (`tests/test_inbox_assistant_rules_without_data.py`, [Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
+
+With the empty value, Outlook 97–2007 converted all three. This is what happened with the error:
+
+| Versions | Rules converted | The server's rules before OK | After OK |
+|---|---|---|---|
+| Outlook 97 | The first | The first is off, the others are on | The same |
+| Outlook 98 | The first | The first is deleted, the others are on | The others are off |
+| Outlook 2000 | The first | All on | All deleted |
+| Outlook 2002 | Outlook ends with an access violation | All on | |
+| Outlook 2003 and 2007 | All three | All on | All deleted |
+| Outlook 2010–Microsoft 365 | None | All on | All on |
+
+Outlook 97 and 98 asked about the conversion again at the next opening after Cancel.
+
+### 22.76 The tags of a saved pair
+
+Supports [Outlook bugs §19](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) and [FormParameter](Parameters/FormParameter.md#proptag). The rule has Author "is (exactly)" Smith and Words "is at least" 7, as two pairs. The second record of Words has the tag of Author. The messages have the author Smith or none, and no number of words or 3, 7 or 9. The tests are in `tests/test_saved_pairs.py`:
+
+| Test | Versions | Result |
+|---|---|---|
+| `test_a_pair_from_a_file` | Every version | Outlook 97 matched Smith's messages with 7, 9 or no number of words. Outlook 98 matched none. Later versions matched those with 7 and 9 words. |
+| `test_the_user_picks_both_properties` and its test for later versions | Every version | Outlook 97 matched Smith's messages with 7, 9 or no number of words, and the others those with 7 and 9. |
+| `test_a_pair_that_was_opened_in_the_dialog` and its test for Outlook 2000 | Outlook 2000 and later | The rule has only the pair for Words. Straight after OK it also matched the message by Smith with no number of words. Once the rules had been saved and read again, it didn't. |
+| `test_a_pair_that_is_not_opened` | Every version | OK in the rules window saved the file's tags in Outlook 97. Later versions saved both records of Words with one tag of their own. |
+
+`tests/test_document_property_ids.py` reads the tags after loading, for names written as in the menu, in other case, and as Office's internal names (`test_the_property_id_of_a_field`). It also runs rules on four properties before and after the rules are read again. In Outlook 98 the rules on Last Author and Document Subject, whose internal names are `LastAuthor` and `Subject`, no longer applied afterwards.

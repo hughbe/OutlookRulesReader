@@ -389,7 +389,7 @@ Opening the window asks about the conflict ([§6](#6-client-and-server-rules-con
 
 In the run, the rules file held two rules, and ServerRulesOutOfDate was `1`. "Two exceptions" had been uploaded before the server went down and had ServerRule `1`. "First" was made while the server was down and had ServerRule `0`.
 
-* **Client** uploads both rules, and the server then holds both. That upload clears ServerRulesOutOfDate in memory, so the window doesn't upload again for it. OK with nothing changed writes no file ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)), so the rules file keeps ServerRulesOutOfDate `1`.
+* **Client** uploads both rules, and the server then holds both. That upload clears ServerRulesOutOfDate in memory, so the window doesn't upload again for it. OK with nothing changed writes no file ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)), so the rules file keeps ServerRulesOutOfDate `1`.
 * **Server** deletes "Two exceptions" and reads the server's copy back, with no reply template. "First" stays.
   * The answer itself uploads nothing, so ServerRulesOutOfDate is still `1`. The window, set to update the server automatically, then uploads the rules it has just read back.
   * OK, after that change, uploads them again and saves ServerRulesOutOfDate `0`.
@@ -1068,6 +1068,9 @@ This is what each version does with the rules on the two sides:
 | None | Some | Asks | Takes the server's rules | Asks |
 
 * Only the server's rules from the Rules Wizard count (provider `RuleOrganizer`).
+* **Which times count.** Each server rule has the time of its upload in its provider data. Outlook asks if any of them is newer than its own rules, or if none has the time of its own rules. An older rule beside one with the right time doesn't bring the question up.
+  * Outlook 97 also asks if any server rule has the time of rules that were never saved ([Rules §6](Rules.md#6-rulesfooter)).
+  * Outlook 98 and 2000 don't look at the time of their hidden rule `#NET FOLDERS#`.
 * **A lost rule.** When the server has lost one of two rules and the times are equal, Outlook 97–2010 don't notice. Outlook 2013 and later compare the number of rules that are on, and ask.
 
 Outlook 2000 and each later version were run on all of these cases, and Outlook 97 and 98 on some of them ([Decompilation §22.4](Decompilation.md#224-the-conflict-question)).
@@ -1086,9 +1089,9 @@ Outlook 2000 and each later version were run on all of these cases, and Outlook 
 
 | Version | What happens |
 |---|---|
-| Outlook 97 | The rules are uploaded at once in place of the server's, and keep their Timestamp. The rules file is written only if the user then changes something in the window. Otherwise the next opening asks again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-asks-about-the-conflict-again-after-client)). |
-| Outlook 98 | The rules are uploaded, with the new session's time in their provider data. After OK, opening the window again asks nothing. |
-| Outlook 2000 | The rules are uploaded. Their provider data and the footer of Outlook's copy then have the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)). The next start asks nothing. |
+| Outlook 97 | The rules are uploaded at once in place of the server's, and keep their Timestamp. The rules file is written only if the user then changes something in the window. Otherwise the next opening can ask again ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)). |
+| Outlook 98 | The rules are uploaded at once and again at OK, with the new session's time in their provider data. After OK, opening the window again asks nothing. |
+| Outlook 2000 | OK uploads the rules. Their provider data and the footer of Outlook's copy then have the Timestamp for "never saved" ([Rules §6](Rules.md#6-rulesfooter)), or the session's time after a change. The next opening asks only if an old rule was left on the server ([Outlook bugs §15](OutlookBugs.md#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client)). |
 | Outlook 2002–2024 and Microsoft 365 | Nothing is uploaded yet. The next save replaces the server's rules, with the time of that upload, and Outlook then doesn't ask again. |
 
 **Server** takes the server's rules. Which of Outlook's own rules stay depends on the version:

@@ -69,14 +69,19 @@ The IDs in the samples are those of named properties, `0x8000` or more. Each sto
 
 **Writing.** When writing a format older than 1000000, Outlook 2002–2024 and Microsoft 365 change a `PT_UNICODE` type in PropTag to `PT_STRING8`.
 
-**Loading.** Outlook 2002 and later find the ID again from Field:
+**Loading.** Every version except Outlook 97 finds the ID again from Field, and keeps PropTag's type:
 
-* **Outlook 2002** maps Field to a property ID in the current store by name, so the stored ID only matters if the name isn't found.
-* **Outlook 2003 and later** look Field up, ignoring case, in a table of the 26 Office document properties' menu texts ([Office document properties](#office-document-properties)). On a match they use the property's internal name, and otherwise Field itself.
+| Version | The name it looks up in `PS_PUBLIC_STRINGS` |
+|---|---|
+| Outlook 97 | None. It keeps the file's ID |
+| Outlook 98 | Field, exactly as it is written |
+| Outlook 2000–2024 and Microsoft 365 | The internal name, if Field is the menu text of one of the 26 [Office document properties](#office-document-properties) in any case. Otherwise Field |
 
-Outlook 2003 and later then call `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox, for that name in `PS_PUBLIC_STRINGS`. They replace PropTag's ID with the result and keep its type. With `MAPI_CREATE` the name always gets an ID, so the stored ID is always replaced when the lookup succeeds.
+From Outlook 2003 on, the lookup is `GetIDsFromNames` with `MAPI_CREATE` on the default store's Inbox. The name always gets an ID that way, so the stored ID is replaced whenever the lookup succeeds.
 
-This was read from the code of Outlook 2003–2013, and the code of Outlook 2016–2024 does the same ([Decompilation §2.9](../Decompilation.md#29-parameters)). When Outlook 2003 and later loaded the samples, the IDs changed ([Decompilation §7.10](../Decompilation.md#710-running-its-load-and-save-functions), [§11.9](../Decompilation.md#119-running-its-load-and-save-functions)).
+In Outlook 98, a property whose menu text isn't its internal name is lost this way. The rule tests a property that no message has ([Decompilation §22.76](../Decompilation.md#2276-the-tags-of-a-saved-pair)).
+
+**Evidence.** [Decompilation §2.9](../Decompilation.md#29-parameters), [§7.10](../Decompilation.md#710-running-its-load-and-save-functions) and [§11.9](../Decompilation.md#119-running-its-load-and-save-functions).
 
 ## MatchIfMissing
 
