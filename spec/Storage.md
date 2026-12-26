@@ -251,7 +251,7 @@ Turning the feature on adds these rules to Outlook's own, turned on, with the Fl
 
 **The folder.** "move" with "Junk E-Mail" uses the folder "Junk E-mail" if there is one. Otherwise Outlook 98 and 2000 open Create New Folder:
 
-* They then ask "Would you like a shortcut to this folder added to your Outlook Bar?". Outlook 98 asks in a message box, and Outlook 2000 in the Office Assistant's balloon.
+* They then ask "Would you like a shortcut to this folder added to your Outlook Bar?" in the Office Assistant's balloon.
 * Cancelling Create New Folder leaves the feature off, and Exception List in the list, turned off.
 * When the user gives the new folder another name ("Spam"), Outlook's file still calls it "Junk E-mail", with the right entry ID. An export that Outlook 98 made later had the name "Spam".
 

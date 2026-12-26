@@ -277,6 +277,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.58 Choosing a folder](#2258-choosing-a-folder)
   * [22.59 Choosing categories](#2259-choosing-categories)
   * [22.60 Lost folders, work data and refused forwarding](#2260-lost-folders-work-data-and-refused-forwarding)
+  * [22.61 The Office Assistant and Create Rule](#2261-the-office-assistant-and-create-rule)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3419,7 +3420,7 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 * **Create Rule.** The rules extension asks for a built-in command by the name "createrule" (`0x3A87B76F`), which is `0x899` in the name table (`0x3A437538`), so the string "Create &Rule..." (`0xE739`) isn't used by this code. The addresses, with Outlook 98's in brackets, are:
   * the command: `0x3A87B789` (Outlook 98 `0x6E7737FB`);
   * the message's own conditions and actions: `0x3A86CBD4` (`0x6E7691A3`), and their values: `0x3A87532D` (`0x6E76DE0A`);
-  * the Inbox is left out by name at `0x3A8757C6`–`0x3A87580E`;
+  * the folder's name is compared with the text of string `0x1A0189`, "Inbox", at `0x3A8757C6`–`0x3A87580E` (Outlook 98: string `0x170165`, `0x6E76E2D6`–`0x6E76E326`). The text is asked for with `LoadStringA`, which uses only the low 16 bits of the number and finds nothing, so the Inbox isn't left out;
   * the conflict check at Finish: `0x3A872178`, called at `0x3A87B9CF`;
   * the message while Outlook works offline: string `0x1700C5`, shown at `0x3A87B7E3`–`0x3A87B7FD`.
 * **Back.** The function for names is `0x3A888F9F` (`0x6E77F19B`). The name is copied from its box at `0x3A894A73`–`0x3A894A82`, and "Turn on this rule" by Finish only (`0x3A894B69`–`0x3A894B8A`). A new type empties the name (`0x3A8962BB`).
@@ -11062,7 +11063,7 @@ Outlook 97 and 98 were started with Personal Folders as their only store. Once t
 * "Forward it to" put a whole copy in the Outbox. Outlook 98 added "-----Original Message-----" and the sender above the text, and Outlook 97 left the text as it was.
 * "Cc the message to" gave a `MAPI_CC` recipient for a rule with the type `0`, `1`, `2` or `3`, and no Cc recipient for one without a type. An IsCc of `1` or `2` changed nothing. Both were run in every version.
 
-**Reminders** (`tests/test_reminders_of_flagged_messages.py`). The search folder "Reminders" of both versions finds the items whose `PidLidReminderSet` is true. The store found a message whose value was a time there, as Outlook 98 writes it, and its window opened when it was due.
+**Reminders** (`tests/test_reminders_of_flagged_messages.py`). The search folder "Reminders" of both versions finds the items whose `PidLidReminderSet` is true. The store found a message whose value was a time there, as Outlook 98 writes it, and the reminder was shown when it was due. Both versions show it in the Office Assistant's balloon, with the heading "Here's your reminder." in Outlook 97 and "Reminder:" in Outlook 98.
 
 **Sent through Exchange** (`tests/test_sent_through_exchange.py`). A message was sent from each version, with a rule for sent messages above or below one that sets the importance. It always reached the recipient.
 
@@ -11760,3 +11761,23 @@ So how Outlook finds the identity of a store was not run.
    * Only `0x014D` ("have server reply using *a specific message*") and `0x014E` ("notify me using a .NET notification") have it, and nothing creates them.
    * Outlook 2010 removes the mask, `0x014D` and `0x014E` altogether, so it can't answer the question either. Neither can Outlook 2013, 2016, 2019, 2021, 2024 or Microsoft 365, whose records are the same.
    * So the only versions that have the bit never use it.
+
+### 22.61 The Office Assistant and Create Rule
+
+**The Office Assistant** (`tests/test_office_assistant.py`). Outlook 97, 98 and 2000 were started with the Assistant that their setup installs. For Outlook 98 that is `TOFFLOGO.ACT`, with the settings of rows 423 and 427 to 432 of `CORE.STF`.
+
+| Test | What it does |
+|---|---|
+| `test_a_question`, `test_a_message_of_two_lines` | Compares a message in the balloon with the same one in a message box, with "Display alerts" turned off |
+| `test_a_message_after_the_button_has_hidden_the_assistant` | Presses the wizard's button and causes a message |
+| `test_rules_that_can_t_be_read` | Starts Outlook with a damaged rules file |
+| `test_the_offer_of_help`, `test_a_tip_for_each_page`, `test_no_help`, `test_help_the_next_time` | Starts New and Modify, answers the offer, goes through the pages, and opens the wizard again |
+| `test_the_wizard_s_button`, `test_the_button_s_choice_lasts` | Turns the help off and on with the button, and reads the registry |
+
+**Create Rule** (`tests/test_create_rule.py`). In Outlook 97 and 98, a message was delivered to a mailbox and opened, and the command was chosen from the menu.
+
+In Outlook 2000 the command itself was called (`0x3A87B789`) while Outlook was running. A substitute for the message's window gave it the session, the store, the message, its recipients and its folder. Outlook 2000 with this installation ends before a message can be opened.
+
+* Eight messages were used: a plain one, a reply to three people, and messages with a flag, importance and sensitivity, categories, no subject and no recipients.
+* Finish was tried with room on the server and without, and with a later time in the provider data of the server's rules, as another computer's upload leaves it.
+* For the message about working offline, the test sets Outlook 2000's own flag for it (`0x3A8D782C`, bit 0).

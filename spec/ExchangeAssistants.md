@@ -735,7 +735,7 @@ The texts match the server's error codes (`PR_RULE_ERROR`), plus one of the assi
 | `13` `RULE_ERR_TOO_MANY_RECIPS` | Number of recipients exceeds maximum specified by administrator |
 | `14` | Failed to perform client side action ([§8](#8-running-actions-on-the-client)) |
 
-A code of `15` shows "Changed", the next string, though the assistants never record it. Any other code shows an empty Error box.
+A code of `15` shows "Changed", the next string, though the assistants never record it. Any other code shows an empty Error box. Windows looks at the low 16 bits of a code only, so `0x80000001` shows the text of `1`.
 
 The buttons:
 

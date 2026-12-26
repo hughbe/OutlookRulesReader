@@ -2138,7 +2138,7 @@ When the other test has a text, Outlook doesn't crash but changes the rule. "Fro
 
 ## 65. Outlook 98 still reminds of a message whose flag a rule cleared
 
-**What goes wrong.** A flagged message arrives with a reminder, and a rule with "clear the Message Flag" ([`0x0132`](Elements/0x0132.md)) runs on it. The flag goes, but Outlook still opens the reminder's window when it is due.
+**What goes wrong.** A flagged message arrives with a reminder, and a rule with "clear the Message Flag" ([`0x0132`](Elements/0x0132.md)) runs on it. The flag goes, but Outlook still shows the reminder when it is due.
 
 **Versions.** Outlook 98 only. The rules of every other version turn the reminder off.
 
@@ -2159,12 +2159,12 @@ When the other test has a text, Outlook doesn't crash but changes the rule. "Fro
 
 | Message | Outlook 97 | Outlook 98 |
 |---|---|---|
-| A rule flags it | In the Reminders folder | In the Reminders folder, and its window opens |
-| A rule flags it, and the next one clears the flag | Not in the folder | Not in the folder, and no window opens |
-| It arrives with a reminder | In the Reminders folder | In the Reminders folder, and its window opens |
-| It arrives with a reminder, and a rule clears the flag | Not in the folder | In the Reminders folder, and its window opens |
+| A rule flags it | Shows the reminder | Shows the reminder |
+| A rule flags it, and the next one clears the flag | No reminder | No reminder |
+| It arrives with a reminder | Shows the reminder | Shows the reminder |
+| It arrives with a reminder, and a rule clears the flag | No reminder | Shows the reminder |
 
-No reminder window opened in Outlook 97 in these runs, not even for the message that no rule touched. In Outlook 2000 and later, the rules' own functions were called, and `PidLidReminderSet` became false.
+In each case the message was in the search folder "Reminders" when a reminder followed, and not in it otherwise. The Office Assistant showed the reminder in its balloon. In Outlook 2000 and later, the rules' own functions were called, and `PidLidReminderSet` became false.
 
 **Evidence.** [Decompilation §22.29](Decompilation.md#2229-conditions-and-actions-in-outlook-97-and-98).
 

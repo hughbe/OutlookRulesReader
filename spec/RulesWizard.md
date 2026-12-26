@@ -348,12 +348,12 @@ A dialog in the resources isn't always used. Outlook 2000 and 2002 still have 23
 
 | Versions | Title of a message box |
 |---|---|
-| Outlook 98 | "Rules Wizard" |
-| Outlook 2002 | "Microsoft Outlook" |
+| Outlook 97 and 98 | "Rules Wizard" |
+| Outlook 2000 and 2002 | "Microsoft Outlook" |
 | Outlook 2003 and 2007 | "Microsoft Office Outlook" |
 | Outlook 2010 and later | "Microsoft Outlook" |
 
-Outlook 97 and 2000 show most of their messages in the Office Assistant's balloon instead.
+Outlook 97, 98 and 2000 show most of their messages in the Office Assistant's balloon instead, with the same title as its heading ([§8.1](#81-with-the-office-assistant)).
 
 The rules dialogs of Outlook 2021, 2024 and Microsoft 365 are byte for byte those of Outlook 2019.
 
@@ -1135,23 +1135,33 @@ What follows was seen by running Outlook 97's Rules Wizard window ([Decompilatio
 
 ### 8.1 With the Office Assistant
 
-**Messages.** With Outlook's Office Assistant shown, the Rules Wizard shows its messages in the Assistant's balloon instead of a message box. This applies to the window, the wizard and Create Rule.
+Outlook 97, 98 and 2000 come with the Office Assistant, and show it unless the user hides it. This section is about all three ([Decompilation §22.61](Decompilation.md#2261-the-office-assistant-and-create-rule)).
 
-* The balloon's heading is "Rules Wizard". A line break in the message is shown as a space.
-* A question, such as 'Delete rule "*name*"?', has Yes and No buttons. Every other message has an OK button. The Rules Wizard has no other kinds of message.
-* The button clicked counts as the same answer as in the message box. For example, No in "Any changes made to this rule are not yet saved; do you really wish to discard these changes?" kept the wizard open.
-* With "Display alerts" turned off in the Assistant's Options, every message is a message box, which keeps its line breaks.
+**Messages.** While the Assistant is shown, its balloon shows the messages of the Rules Wizard instead of a message box. This applies to the window, the wizard and Create Rule.
 
-Two messages were still message boxes with the Assistant shown:
+* A question, such as 'Delete rule "*name*"?', has Yes and No buttons. Every other message has an OK button.
+* The button clicked counts as the same answer as in the message box. For example, No in "Any changes made to this rule are not yet saved; do you really wish to discard these changes?" keeps the wizard open.
+* With "Display alerts" turned off in the Assistant's Options, or with the Assistant hidden, every message is a message box, which keeps its line breaks.
 
-* "There was an error reading your rules", shown while Outlook started and loaded the rules file.
-* `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …", after converting Inbox Assistant rules. That message box is titled "Rules Wizard" and keeps its line break. The same message after Create Rule went to the balloon.
+| | Outlook 97 | Outlook 98 | Outlook 2000 |
+|---|---|---|---|
+| The balloon's heading | "Rules Wizard" | "Rules Wizard" | "Microsoft Outlook" |
+| A line break in a message | A space | A space, and two spaces become one | A space |
+| The message about a rules file that can't be read, as Outlook starts | A message box | In the balloon | In the balloon |
 
-**Help.** When a new rule is started with the Assistant shown, the Assistant asks "Would you like help with this feature?", with "Yes, please provide help" and "No, don't provide help now".
+In Outlook 97, message `0xE748` ("There is not enough space on the Microsoft Exchange Server to store your rules. …") is also a message box after Inbox Assistant rules were converted. After Create Rule it is in the balloon.
 
-* After Yes, each page of the wizard has a tip in the Assistant's balloon: "Welcome to the Rules Wizard." on the first page, then "Conditions" and so on. Moving to another page closes the old tip and shows the new one.
-* When the help is on, the wizard's Office Assistant button turns it off and hides the Assistant. When it is off, the button shows the Assistant with "What kind of help would you like?", and "Help with this feature" turns the tips on.
-* Outlook 97 keeps whether the Assistant helps in the Rules Wizard in `AssistantLocalState` under `HKLM\Software\Microsoft\Office\8.0\Outlook\Rules Wizard` ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+**Help.** When the user makes or modifies a rule, the Assistant asks "Would you like help with this feature?". The answers are "Yes, please provide help" and "No, don't provide help now".
+
+* **After Yes**, each page of the wizard has a tip in the balloon: "Welcome to the Rules Wizard.", "Conditions", "Actions", "Exceptions" and "Finish". Next and Back replace the tip with the other page's. The next time the wizard opens, the Assistant asks again.
+* **After No**, there are no tips, and the Assistant doesn't ask the next time the wizard opens.
+
+**The wizard's Office Assistant button** turns the help off when it is on. When it is off, the button shows the Assistant with "What kind of help would you like?", and "Help with this feature" brings the tips back. The choice also counts for the next wizard.
+
+| | Outlook 97 and 98 | Outlook 2000 |
+|---|---|---|
+| Turning the help off | Hides the Assistant, so the messages after it are message boxes | Leaves the Assistant on the screen |
+| Where the choice is kept | `AssistantLocalState` (`0` or `1`) under `HKLM\Software\Microsoft\Office\8.0\Outlook\Rules Wizard` | Not in the registry |
 
 ## 9. Create Rule in Outlook 97
 
@@ -1169,9 +1179,15 @@ In a window that shows a received message, Outlook 97 has "&Create Rule..." on t
 | "marked as *importance*" (`0x00D2`) and "marked as *sensitivity*" (`0x00D3`) | The message's importance and sensitivity |
 | "flagged for *action*" (`0x00D0`) | The message's flag |
 | "assigned to *category*" (`0x00D7`) | The message's categories, joined with "; " ([CategoryParameter](Parameters/CategoryParameter.md)) |
-| "move it to the *specified* folder" (`0x012C`) | The folder the message is in, unless that folder is named "Inbox" |
+| "move it to the *specified* folder" (`0x012C`) and "move a copy to the *specified* folder" (`0x0139`) | The folder the message is in, unless that folder is named "Inbox" |
 
-Other values, such as the words in the body or the size, are left to fill in.
+Other values, such as the words in the body or the size, are left to fill in. What happens when the message has no such value:
+
+* **No subject.** The two subject conditions aren't listed with a value.
+* **No recipients.** "sent to" isn't listed with a value.
+* **No sender**, as in a message that a program saved into the folder. The list has "from" with nothing after it. Its value counts as not set, so Next refuses it until the user chooses someone.
+
+**Back** opens the page with the types of rule, where "Move new messages from someone" is chosen. The elements of a type picked there don't have the message's values. The conditions page then lists the type's own condition as well as the message's.
 
 **The rule.** It is saved with an empty template name ([Rules §5.1](Rules.md#51-ruleheader)), and the name comes from the first element as in [§5.4](#54-next-and-finish), for example the sender's name. Outlook 97 then updates the Exchange server, if updates are automatic, and saves the rules ([Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date)).
 
@@ -1189,7 +1205,7 @@ Three rules were made in this way:
 | The flag and categories, and "delete it" | Named after the flag. It has the message's flag text and its categories joined with "; ". Outlook 97 warned that the rule was client-only. |
 | The categories alone, on a message with Business and Personal | Named "Business and  Personal", with two spaces. The name is the value's text in the description ([§11](#11-how-outlook-97-describes-a-rule)), and the space after the `;` is kept. |
 
-**When the server refuses the rule.** With updates automatic and the server's rules table full, Outlook 97 showed message `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …". It saved the rule on, with ServerRule `0`, and set ServerRulesOutOfDate to `1` ([Rules §4](Rules.md#4-rulesheader)).
+**When the server refuses the rule.** With updates automatic and the server's rules table full, Outlook 97 showed message `0xE748`, "There is not enough space on the Microsoft Exchange Server to store your rules. …". It saved the rule on, with ServerRule `0`, and set ServerRulesOutOfDate to `1` ([Rules §4](Rules.md#4-rulesheader)). Outlook 98 and 2000 do the same.
 
 ## 10. How Outlook 97 loads the Rules Wizard
 
@@ -1602,22 +1618,23 @@ The server form of such a rule has a condition that matches every message, becau
 
 ### 12.10 Create Rule
 
-Create Rule is on the Actions menu of the window of a received message. It opens the wizard on the conditions page with nothing ticked.
+Create Rule is on the Actions menu of the window of a received message. It opens the wizard on the conditions page with nothing ticked. Outlook 2000's works in the same way, except where [§13.5](#135-the-rest-of-the-window) says so.
 
-**What the pages list first.** The conditions page lists first the conditions that hold the message's own values, and then the others:
+**What the pages list first.** The conditions page lists first the conditions that hold the message's own values, and then the others. Unlike Outlook 97, it doesn't list them a second time without a value.
 
-* its sender, its recipients, its subject in the subject, and its subject in the subject or body;
-* its flag, importance, sensitivity and categories, when it has them.
+* The first ones are its sender, its recipients, its subject in the subject, and its subject in the subject or body.
+* Its flag, importance, sensitivity and categories follow, when it has them.
+* A message without a subject or without recipients has the plain conditions instead. One without a sender has "from" with nothing after it, which counts as a value that isn't set.
 
-The actions page lists first "move it to the *folder* folder" (`0x012C`) and `0x0139` with the folder the message is in, unless that folder is named "Inbox" (read from the code).
+The actions page lists first "move it to the *folder* folder" (`0x012C`) and "move a copy to the *folder* folder" (`0x0139`) with the folder that the message is in. That includes the Inbox, which Outlook 97 leaves out. Outlook 98 and 2000 mean to leave it out too, but compare the folder's name with an empty text.
 
 **The values:**
 
 * "sent to" holds the To and Cc recipients of the message, for example "Kim Ellis or Bob Jones or Zoë Ångström" for a message to Kim and Bob with Zoë on Cc.
-* The subject is used as it is, with its "RE:": "with RE: Budget review in the subject". A message with no subject can be used.
+* The subject is used as it is, with its "RE:": "with RE: Budget review in the subject".
 * The rule's default name is the first value ticked, such as "RE: Budget review", "high importance", "private", "Call" for a message flagged Call, or "Business; Personal" for two categories.
 
-**Back** reaches the page of types. Picking a type there gives the rule that type's elements, without the message's values.
+**Back** reaches the page of types. Picking a type there gives the rule that type's elements, without the message's values. The conditions page still lists the message's own subject and people, so it can show no tick for the type's condition, which is in the description.
 
 **Finish** gives the same questions and warnings as for any other rule ([§12.2](#122-finishing-a-rule)). It writes Outlook's rules file and uploads the rules at once. The new rule is the first in the file, but on the server it comes after the rules that were already there. The next upload puts the server's rules in the file's order.
 
@@ -1802,7 +1819,7 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 * **Copy** gives the copy the same name and turns it off.
 * **OK** asks the same question about "stop processing more rules" (`0x0142`).
 * **OK with a full server** says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
-* **Create Rule** ([§12.10](#1210-create-rule)), read from the code. It is on the Actions menu of a received message's window, and opens the wizard on the conditions page, which lists the same conditions with the message's own values.
+* **Create Rule** ([§12.10](#1210-create-rule)). It lists the same conditions and actions with the message's own values, and names the rule in the same way. That it is on the Actions menu was read from the code.
 
 **The differences:**
 
@@ -1810,8 +1827,8 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 |---|---|---|
 | The icon of the message about a value that isn't set | A stop sign | An exclamation mark |
 | Delete's question about a rule with a long name | Shortens the name to 22 characters | Shows the whole name |
-| Create Rule's Finish (read from the code) | Adds the rule | First checks whether the server's rules conflict with Outlook's. If that check fails or the user cancels it, the rule isn't added. |
-| Create Rule while Outlook works offline (read from the code) | Works | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
+| Create Rule's Finish, when another computer has uploaded rules since | Adds the rule, and asks nothing | Asks which rules to keep, Client or Server ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The rule is added after either. After Cancel it isn't added. |
+| Create Rule while Outlook works offline | Doesn't look for this (read from the code) | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
 | Opening the window (read from the code) | — | Has its own messages for server rules it can't read, and a warning about HTTP accounts |
 
 **Export Rules and Import Rules:**

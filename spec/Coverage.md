@@ -240,7 +240,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | Export Rules on a full disk and over a file another program has open, and Import Rules of a locked file or one another program has open | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Checking the folders of "move" and "copy" rules | Ran it | [Rules Wizard §4](RulesWizard.md#4-import-export-and-folders-in-outlook-97) |
 | Rules in Error | Ran it | [Running §5](Running.md#5-errors) |
-| Messages in the Office Assistant's balloon | Ran it | [Rules Wizard §8](RulesWizard.md#8-the-rest-of-the-window-in-outlook-97) |
+| The Office Assistant: messages in its balloon, its tips and the wizard's button | Ran it | [Rules Wizard §8.1](RulesWizard.md#81-with-the-office-assistant) |
 | Run Rules Now (no code opens its dialog) | Not in this version | [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) |
 
 ### 1.8 How the Rules Wizard plugs into Outlook
@@ -356,6 +356,7 @@ What these runs didn't reach was read from Outlook 98's code ([Decompilation §4
 | The question about "stop processing more rules" | Ran it | [Rules Wizard §12.8](RulesWizard.md#128-the-question-about-stop-processing-more-rules) |
 | Renaming and modifying | Ran it | [Rules Wizard §12.9](RulesWizard.md#129-renaming-and-modifying-a-rule) |
 | Create Rule, from a message | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule) |
+| The Office Assistant: messages in its balloon, its tips and the wizard's button | Ran it | [Rules Wizard §8.1](RulesWizard.md#81-with-the-office-assistant) |
 | Document properties: form fields of each type, numbers, and an unfinished criterion | Ran it | [Outlook bugs §8](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields), [§20](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse), [§21](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) |
 
 ### 2.4 The Rules Wizard window
@@ -506,7 +507,9 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |
 | Unset values, a rule with no action, names, Cancel, renaming and modifying | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 | What Back keeps | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
-| Create Rule | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| Create Rule, by calling the command | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule), [§13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| Which menu has Create Rule | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| The Office Assistant: messages in its balloon, its tips and the wizard's button | Ran it | [Rules Wizard §8.1](RulesWizard.md#81-with-the-office-assistant) |
 
 ### 3.4 The Rules Wizard window
 

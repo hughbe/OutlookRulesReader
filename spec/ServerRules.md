@@ -686,6 +686,8 @@ This applies to messages that are waiting when Outlook starts and to those that 
 | `14` | The folder is over its quota | No text | The destination folder has exceeded its storage quota.  The rule will not work until you delete some items from the destination folder. |
 | `0`, or above `14` | Not defined | No text | No text in Outlook 2007, "Unknown error" from Outlook 2010 |
 
+In Outlook 97 to 2007, Windows looks at the low 16 bits of the error only. So `0x80000001` shows the text of `1`.
+
 **Outlook 2003** has the texts of Outlook 2007 for most errors. These differ:
 
 | Error | Outlook 2003 |
