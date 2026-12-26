@@ -134,29 +134,60 @@ Strings are ANSI before version 1000000 and UTF-16 from it ([Rules §2.2](../Rul
 
 ## In the Rules Wizard
 
-The wizard fills the list in from the address book, and shows the names in the rule's description.
+The wizard fills the list in from the address book, and shows the names in the rule's description. Clicking the names opens MAPI's address book, titled "Rule Address", with the rule's people in its one box. The box is "From" for "from *people or public group*" (`0x00CB`) and its exception (`0x01F7`), and "To" for the other elements.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | Keeps the recipients exactly as the address book gives them, with every property of each, in the address book's order. A recipient with only a display name keeps only that. |
-| Outlook 98 | Ran it | Keeps the recipient as the address book gives it. A rule that has run saves it as the action left it ([below](#after-a-rule-has-run)). |
-| Outlook 2000 | Ran it | Takes names from the address book. A rule that has run saves them as the action left them ([below](#after-a-rule-has-run)). Read from the code: the rule's description shows at most 10 names, each from a `PT_STRING8` `PR_DISPLAY_NAME` (`0x3001001E`). |
-| Outlook 2002 | Ran it | The rule's description shows at most 10 names, from `PR_DISPLAY_NAME` (`0x3001001F`). Read from the code: the address book opens with one box, "From" for a condition or exception on the sender and "To" for the others. |
-| Outlook 2003–2007 | Ran it | Like Outlook 2002. When there are more than 10 names, the description shows "[...]" after the tenth. |
-| Outlook 2010–2024 | Ran it | The description is like Outlook 2003's. Read from the code: it asks other questions about groups ([below](#questions-about-groups)). |
-| Microsoft 365 | Ran it | The description is like Outlook 2003's. Read from the code: it is otherwise like Outlook 2024, but it has a feature that can refuse to add or change the people of the actions `0x012E`, `0x0144` and `0x0147`. [`0x012E`](../Elements/0x012E.md#in-the-rules-wizard) says when. |
+| Outlook 97–98 | Ran it | Keeps every property that the address book gives for each person, in the address book's order. The text above the box says what to choose, such as "Specify the address of the sender:". |
+| Outlook 2000 | Ran it | Like Outlook 98. The rule's description shows at most 10 names. |
+| Outlook 2002 | Ran it | Like Outlook 2000. It also looks up a name that has no address ([below](#names-without-an-address)). |
+| Outlook 2003 | Ran it | Like Outlook 2002, and adds `PR_SMTP_ADDRESS` as missing when the address book doesn't give it. Conditions have no text above the box. When there are more than 10 names, the description shows "[...]" after the tenth. |
+| Outlook 2007 | Ran it | Like Outlook 2003, but no element has a text above the box. |
+| Outlook 2010–2024 | Ran it | Like Outlook 2007, with other questions about groups ([below](#questions-about-groups)). |
+| Microsoft 365 | Ran it | Like Outlook 2024. Read from the code: it has a feature that can refuse to add or change the people of the actions `0x012E`, `0x0144` and `0x0147`. [`0x012E`](../Elements/0x012E.md#in-the-rules-wizard) says when. |
+
+"Missing" means that the value has the property with the type `PT_ERROR` and the value `MAPI_E_NOT_FOUND` (`0x8004010F`).
+
+**MatchAny and IsCc.** Every version writes MatchAny as `1` for conditions and exceptions, and as `0` for actions. IsCc is `1` for "Cc the message to" (`0x013C`), and `0` for the rest.
+
+**Cancel** in the address book keeps the value. But Outlook asks for the properties it always writes before the address book opens. So a person in a file that lacks one has it afterwards, even after Cancel:
+
+* `PR_SEARCH_KEY` is worked out from the entry ID;
+* `PR_RECIPIENT_TYPE` is added as missing, and from Outlook 2003 `PR_SMTP_ADDRESS` too.
 
 ### Questions about groups
 
-Outlook 2002 and later look at the kind of each name chosen, and can ask a question before they keep it. Each question comes once for each use of the dialog. This was read from the code.
+Every version asks before it keeps a group of the user's own. The question names the group, and "Friends" stands for its name here:
 
-| Versions | Name chosen | Question | Answers |
+| Versions | The user chooses | Question | Answers |
 |---|---|---|---|
-| Outlook 2002–2007 | A personal distribution list | Whether to use its members instead | OK puts the members in its place, and Cancel clears the list. |
-| Outlook 2010–2024 and Microsoft 365 | A contact group | "Would you like to use the individual members of '*name*' instead?" | Yes puts the members in its place, and any other answer clears the list. |
-| Outlook 2010–2024 and Microsoft 365 | A public group of the Exchange address book, for the sender | "Do you want to remove public groups from this condition?" | Yes leaves the groups out. |
+| Outlook 97–2007 | A personal distribution list | "'Friends' is a personal distribution list that may not be used with this feature. Would you like to use the individual members of 'Friends' instead?" It is in a dialog titled "Add Personal Distribution List". | OK, Cancel |
+| Outlook 2010–2024 and Microsoft 365 | A contact group | "'Friends' is a contact group that may not be used with this feature. Would you like to use the individual members of 'Friends' instead?" | Yes, No |
 
-With the last question, Outlook also says that a 'from' condition applies to messages from any member, and recommends a 'sent to' condition.
+* **OK or Yes** puts the members in the group's place. Outlook 2002 puts them in reverse order.
+* **Cancel or No** leaves the value unset. It also drops the other people chosen with the group.
+* **Several groups** give one question, which names the first. The answer is for all of them.
+
+Outlook 97 and 98 know such a group by its `PR_DISPLAY_TYPE`, `DT_PRIVATE_DISTLIST` (5). Outlook 2000 and later go by the address type, `MAPIPDL`.
+
+**Public groups.** These are the distribution lists of the Exchange address book. Every version keeps one like a person, but Outlook 2010 and later first ask about it when it is chosen for the sender (`0x00CB` or `0x01F7`):
+
+> To filter messages you receive as a member of a public group, we recommend using a 'sent to' condition.
+> A 'from' condition will apply the rule to all messages received from any member of the public group.
+>
+> Do you want to remove public groups from this condition?
+
+Yes leaves out every public group and keeps the other people. No keeps them all.
+
+### Names without an address
+
+The address book normally gives an address with every name. If it gives only a name:
+
+| Versions | What Outlook does |
+|---|---|
+| Outlook 97–2000 | Keeps the name and its `PR_RECIPIENT_TYPE`, and nothing else |
+| Outlook 2002–2010 | Has MAPI look the name up, which opens MAPI's "Check Names" dialog. After Cancel, it keeps the same as Outlook 2000 |
+| Outlook 2013–2024 and Microsoft 365 | Like Outlook 2010, but adds `PR_ENTRYID`, `PR_ADDRTYPE`, `PR_SEARCH_KEY` and `PR_SMTP_ADDRESS` as missing |
 
 ### What the address book gives
 

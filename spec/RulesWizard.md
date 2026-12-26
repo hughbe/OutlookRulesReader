@@ -339,6 +339,21 @@ A dialog keeps its number for as long as it exists.
 
 A dialog in the resources isn't always used. Outlook 2000 and 2002 still have 2323, and never open it.
 
+**Cancel** in a value's dialog keeps the value as it was. It asks nothing, even after a change.
+
+**Dialogs that aren't in this list.** People open MAPI's address book, titled "Rule Address" ([AddressParameter](Parameters/AddressParameter.md#in-the-rules-wizard)). A folder opens Outlook's folder chooser, titled "Rules Wizard" up to Outlook 2002 and "Rules and Alerts" from Outlook 2003.
+
+**Message boxes** have the program's name as their title:
+
+| Versions | Title of a message box |
+|---|---|
+| Outlook 98 | "Rules Wizard" |
+| Outlook 2002 | "Microsoft Outlook" |
+| Outlook 2003 and 2007 | "Microsoft Office Outlook" |
+| Outlook 2010 and later | "Microsoft Outlook" |
+
+Outlook 97 and 2000 show most of their messages in the Office Assistant's balloon instead.
+
 The rules dialogs of Outlook 2021, 2024 and Microsoft 365 are byte for byte those of Outlook 2019.
 
 ### Outlook 97
@@ -763,6 +778,7 @@ This was seen in Outlook 97 with these folders:
 **Export Rules' file dialog.** Export Rules uses the Save As dialog, titled for Rules Wizard rules (\*.rwz), starting with "Untitled.rwz".
 
 * Cancel, or Esc, writes nothing.
+* A name without an extension gets `.RWZ`. One with another extension is kept as it is, unlike in Outlook 98 ([§12.12](#1212-what-export-rules-and-import-rules-say)).
 * An existing file asks "*NAME*.RWZ already exists. Do you want to replace it?". No returns to the dialog.
 * A path longer than 255 characters is refused, and the dialog stays open: "The filename you entered is too long. Please enter a shorter one."
 * A network path such as `\\SERVER\SHARE\Rules.rwz` is written like any other.
@@ -877,16 +893,17 @@ The address book and both form choosers are described below as Windows Messaging
 
 #### The address book
 
-The address book is titled "Rule Address" and has one box of names. Outlook 97 keeps the recipients exactly as the address book gives them ([AddressParameter](Parameters/AddressParameter.md)), and shows them again when the value is clicked again.
+The address book is titled "Rule Address" and has one box of names. Outlook 97 keeps the recipients exactly as the address book gives them, and shows them again when the value is clicked again. [AddressParameter](Parameters/AddressParameter.md#in-the-rules-wizard) compares the versions.
 
-| Value | Box | Label beside the box |
+| Value | Box | Text above the box |
 |---|---|---|
 | "from" and "except if from" (`0x01F7`) | From | "Specify the address of the sender:" |
 | "sent to" | To | "Specify the address sent to:" |
+| "except if sent to" (`0x01F8`) | To | "Specify the recipient's address:" |
 | "forward it to" | To | "Specify whom to forward messages to:" |
 | "Cc the message to" | To | "Specify the addresses to be Cc'ed:" |
 
-The labels are those of MAPI's own address book. For "from", that dialog had:
+Outlook 98, 2000 and 2002 have the same texts, and "Specify to whom to forward messages:" for Outlook 2002's "redirect it to". Outlook 2003 has them only for exceptions and actions, and later versions not at all. For "from", MAPI's own address book had:
 
 * "Show Names from the:" with the profile's address lists;
 * "Type Name or Select from List:" and the list of names;
@@ -986,7 +1003,7 @@ What they accept:
 
 **An unfinished criterion.** Closing Document or Form Properties with a criterion typed but not added asks "You have a partially-specified criterion which has not been added to the list. Would you like to finish specifying it now?" No keeps only the criteria added. Yes sets the boxes up again for the field, emptying the value, so what was typed is lost ([Outlook bugs §21](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish)).
 
-**A personal distribution list.** Choosing one in the address book asks, in a dialog of the Rules Wizard's own (2320, "Add Personal Distribution List"): "'*name*' is a personal distribution list that may not be used with this feature. Would you like to use the individual members of '*name*' instead?" Yes puts in the list's members, and No puts in nothing.
+**A personal distribution list.** Choosing one in the address book opens a dialog of the Rules Wizard's own, "Add Personal Distribution List" (2320). It asks whether to use the list's members instead. OK puts them in, and Cancel puts in nothing ([AddressParameter](Parameters/AddressParameter.md#questions-about-groups)).
 
 ### 5.4 Next and Finish
 

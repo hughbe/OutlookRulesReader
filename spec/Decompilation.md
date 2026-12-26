@@ -269,6 +269,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.50 The dialogs and messages in the resources](#2250-the-dialogs-and-messages-in-the-resources)
   * [22.51 The element definitions](#2251-the-element-definitions)
   * [22.52 Files, accounts and clicks in the window](#2252-files-accounts-and-clicks-in-the-window)
+  * [22.53 The dialogs' titles and the address book](#2253-the-dialogs-titles-and-the-address-book)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11581,6 +11582,20 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version), [§12](RulesWi
 | `test_how_the_lines_are_joined` | Reads the description of a rule with two conditions, two actions, two exceptions and `0x0142`. |
 | `test_microsofts_statements_about_conditions.py` | Runs rules on messages from and to an Exchange user, a signed message and a report, and on ordinary messages for comparison. |
 | `test_a_custom_action_with_nothing_chosen` | Clicks OK in Select Custom Action. Outlook 2002 and 2003 fill the dialog's list with Office's library, which wasn't started. |
+
+### 22.53 The dialogs' titles and the address book
+
+Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) and [§5.2](RulesWizard.md#52-the-dialogs-for-values), and [AddressParameter](Parameters/AddressParameter.md#in-the-rules-wizard). These are tests in WindowsHarness, run in Outlook 97 to Microsoft 365.
+
+| Test | What it does |
+|---|---|
+| `test_the_title_of_an_element_s_dialog` | Clicks the value of 34 conditions and actions and reads the title of the dialog that opens. Not opened here are Outlook 2007's folder chooser, Color Categories from Outlook 2007, and Outlook 2003's Select Flag Color. Outlook 2000 refuses `0x00EE` and `0x0144` in this profile, with "This condition is not available in the current mode." and "This action is not available in the current mode." |
+| `test_what_the_address_book_is_asked_for` | Reads the title, the box, the text above it and the names that Outlook gives to `IAddrBook::Address`. |
+| `test_what_is_kept_of_a_person`, `test_cancel_in_the_address_book`, `test_a_name_that_no_address_book_has` | Answer that call with people of the test's own, or with Cancel, and read the value that Outlook saves. |
+| `test_a_group_of_the_users_own`, `test_two_groups_of_the_users_own` | Choose groups that the address book really has. In Outlook 97 and 98 they are in the Personal Address Book, and in later versions in a Contacts folder. |
+| `test_a_public_group`, `test_two_public_groups`, `test_an_entry_of_the_private_list_type` | Choose entries with the address type `EX` or `SMTP` and the display types of lists. The entries are made up, because there is no Exchange directory. |
+
+**What Outlook passes to the address book.** The flags are `0x1` in Outlook 97 to 2000 (`DIALOG_MODAL`), `0x80000001` in Outlook 2002 (with `MAPI_UNICODE`), and `0x80000041` from Outlook 2003 (with `AB_UNICODEUI` too). So the texts are ANSI up to Outlook 2002, and the list of names up to Outlook 2000.
 
 ## Appendix. Open questions
 
