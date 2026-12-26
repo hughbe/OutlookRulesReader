@@ -249,7 +249,8 @@ No other condition uses the address book while rules run. Neither does any actio
 
 * "Is a meeting" means `IPM.Appointment` or `IPM.Schedule.Meeting.Request`, and "is a task" means `IPM.Task` or `IPM.TaskRequest`.
 * The conditions on the user (`0x00C8`, `0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`) use `PR_MESSAGE_TO_ME` and `PR_MESSAGE_CC_ME`, and also look for the user among the recipients.
-  * When `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is "EX", an Exchange mailbox received the mail, and only the two properties count.
+  * When `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is "EX", an Exchange mailbox received the mail, and only properties count. "Where my name is in the To or Cc box" (`0x00E3`) then also needs `PR_MESSAGE_RECIP_ME` (`0x0059000B`) to be true.
+  * For other mail, a recipient with no address type ends Outlook 97 ([Outlook bugs §10](OutlookBugs.md#10-outlook-97-crashes-on-a-recipient-with-no-address-type)).
   * Outlook 98 and 2000 do the same ([Decompilation §22.19](Decompilation.md#2219-the-conditions-on-the-user)).
 * Internet Mail, Windows Messaging's transport, sets none of `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME`, so on mail it collects the recipient rows decide. It keeps no importance, sensitivity or categories from the message's headers, so the conditions on those never match such mail ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 

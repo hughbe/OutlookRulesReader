@@ -348,13 +348,20 @@ In Outlook 2002–2010, an export and Outlook's own copy had the same Location.
 
 ## 10. Outlook 97 crashes on a recipient with no address type
 
-**What goes wrong.** Outlook 97 ends with an access violation when it tests "sent to *people or public group*" (`0x00CC`) on a message that has a recipient with no address type. This happens even when an earlier recipient has already matched.
+**What goes wrong.** Outlook 97 ends with an access violation when it tests a condition on recipients against a message that has a recipient with no address type. This happens even when an earlier recipient has already matched. These conditions and their exceptions are affected:
+
+| Condition | Mail that an Exchange mailbox received | Other mail |
+|---|---|---|
+| "sent to *people or public group*" (`0x00CC`) | Ends Outlook | Ends Outlook |
+| "sent directly to me" (`0x00C8`), "sent only to me" (`0x00C9`), "where my name is not in the To box" (`0x00CA`), "where my name is in the Cc box" (`0x00E2`) and "where my name is in the To or Cc box" (`0x00E3`) | Works, because Outlook doesn't look at the recipients | Ends Outlook |
+
+"With *specific words* in the recipient's address" (`0x00E5`) isn't affected.
 
 **Versions.** Outlook 97. Outlook 98–2024 and Microsoft 365 don't do this.
 
 **What to do.** Nothing in the rules file causes this.
 
-**How it happens.** The condition compares each recipient's `PR_ADDRTYPE` with `CCMAIL` ([`0x00CC`](Elements/0x00CC.md#running)). When neither the recipient table nor the address book gives an address type, MAPI returns an error value in its place. Outlook 97 doesn't check for that, and reads the error value as the address of a string.
+**How it happens.** All these conditions compare each recipient with a person in the same way, and first compare the recipient's `PR_ADDRTYPE` (`0x3002001E`) with `CCMAIL` ([`0x00CC`](Elements/0x00CC.md#running)). When neither the recipient table nor the address book gives an address type, MAPI returns an error value in its place. Outlook 97 doesn't check for that, and reads the error value as the address of a string.
 
 Such a recipient is allowed. A recipient row's address type can be "no type" (MS-OXCDATA 2.8.3.1), and a MIME reader sets no address type for an Internet address with no address part (MS-OXCMAIL 2.2.3.1.1).
 
@@ -362,15 +369,18 @@ The access violation needs the error value not to be a readable address, as on W
 
 **By version.**
 
-* **Outlook 98 and 2000** went on when they were run.
-* **Outlook 2002–2024 and Microsoft 365** test that the address type is there before they compare it (read from the code).
+* **Outlook 98 and later** went on when they were run. The recipient counts as nobody, and the other recipients decide as usual.
+* **Outlook 2002–2024 and Microsoft 365** test that the address type is there before they compare it.
 
 **Checked.** Outlook 97's own code was run on a message whose recipient had a search key and a recipient type but no address type. It was also seen in Outlook 97 on the CD's Exchange client, with a message delivered while Outlook ran:
 
 * A recipient that had only a display name and `PR_RECIPIENT_TYPE` `MAPI_TO`, with or without a search key, ended Outlook 97.
 * So did one that came after a recipient the condition matched.
 * So did one with the one-off entry ID a MIME reader gives such an address (MS-OXCMAIL 2.2.3.1.1), with an empty address type and address.
+* The four conditions on the user's name that were tried there ended Outlook 97 too (`0x00C9`, `0x00CA`, `0x00E2` and `0x00E3`).
 * The message stayed in the Inbox.
+
+Every version's own code was also run with each condition and exception, on messages that had such a recipient alone, before or after another one, and beside the user ([Decompilation §22.71](Decompilation.md#2271-recipients-with-no-address-type-and-older-rules-in-exports)).
 
 In Outlook 98, a message to Bob Jones arrived in Personal Folders, with a second recipient that had only a display name and a recipient type. "Sent to Bob Jones, assign it to the Business category" gave it the category.
 
@@ -1565,7 +1575,7 @@ A Personal Folders file makes the IDs when it is asked to, so Outlook 2000–200
 
 ## 42. Outlook 2002 writes Outlook 97's rules so that nothing can read them
 
-**What goes wrong.** When Outlook 2002 exports a rule that came from an Outlook 97 file as "Outlook 98 Compatible" or "Outlook 2000 Compatible", no version of Outlook can read the file.
+**What goes wrong.** When Outlook 2002 exports a rule that came from an Outlook 97 file as "Outlook 98 Compatible" or "Outlook 2000 Compatible", no version of Outlook can read the rules in the file. Most files are refused. A file with one rule can load as a rule that has nothing in it, with no message.
 
 **Versions.** Outlook 2002. Outlook 2003–2024 and Microsoft 365 don't do this.
 
@@ -1576,6 +1586,11 @@ A Personal Folders file makes the IDs when it is asked to, so Outlook 2000–200
 1. The export's stamp is 970812 or 980413, but the rule is still laid out for 970102. Its header has no Flags field, which every reader expects from 970812 ([Rules §3.4](Rules.md#34-version-dependent-fields)).
 2. Nothing in the file says so, because these formats have no stamp for each rule.
 3. A reader takes the first 4 bytes of the element list for the Flags, and misreads everything after them.
+
+| Reader | A file with one rule | A file with several rules |
+|---|---|---|
+| Outlook 98 and 2000 | Imported as a rule with the right name, turned on, with no conditions or actions | Refused |
+| Outlook 2002 and later | The same if the rule has a list of people. Otherwise refused | Refused |
 
 There are two ways round it:
 
@@ -1588,7 +1603,8 @@ There are two ways round it:
 
 * Outlook 2002's load function read none of the files back as they were. Most returned an error, and some stopped early and reported success.
 * This library refuses all of them.
-* That Import Rules keeps the version was read from the code.
+
+Outlook 97 rules with each element were then imported into every version from 2002 and exported again. All of them keep the version 970102 in Outlook's own copy. Only Outlook 2002's files for Outlook 98 and 2000 were broken, and Upgrade Now before the export avoided it. Outlook 98 and 2000 were given some of the files ([Decompilation §22.71](Decompilation.md#2271-recipients-with-no-address-type-and-older-rules-in-exports)).
 
 **Samples.** `Bugs/Bug_Outlook2002_Outlook97Rules_98.rwz` and `Bugs/Bug_Outlook2002_Outlook97Rules_2000.rwz` are two of those files.
 
@@ -1611,11 +1627,14 @@ These rules are exported as usual:
 * a rule with only elements that Outlook 98 has, because they fit any version;
 * a rule whose own version is 980413, because it isn't checked.
 
+Outlook shows no message about the rules it leaves out.
+
 **Checked.** Outlook 2002's own functions were run on Outlook 2007's samples in Outlook 2002's format.
 
 * The rules with `0x00ED`, `0x0145`, `0x0147`, `0x0148` and `0x014A` were left out at 980413. Outlook 2007's own exports of the same rules for Outlook 2000 have them.
 * Made files with `0x0144`, `0x0146`, `0x0147` and `0x0149` were run in every version from 2002. Outlook 2002 left the rules out, and the later versions wrote them ([Decompilation §22.21](Decompilation.md#2221-files-made-for-one-question)).
-* The cause was read from the code. So was that the code that writes the file shows nothing about the missing rules.
+* Export Rules was run in the window of each version from 2002 with a rule that has "permanently delete it". Outlook 2002 left it out and showed no message ([Decompilation §22.71](Decompilation.md#2271-recipients-with-no-address-type-and-older-rules-in-exports)).
+* The cause was read from the code.
 
 **Evidence.** [Decompilation §6.1](Decompilation.md#61-format) and [§6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003 and 2007), [§9.8](Decompilation.md#98-running-its-load-and-save-functions) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 

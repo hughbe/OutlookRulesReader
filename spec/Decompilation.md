@@ -287,6 +287,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.68 Actions run again, and hidden actions](#2268-actions-run-again-and-hidden-actions)
   * [22.69 Forwarded text in Outlook 97 and 98](#2269-forwarded-text-in-outlook-97-and-98)
   * [22.70 Folder runs, marked rules and the offline state](#2270-folder-runs-marked-rules-and-the-offline-state)
+  * [22.71 Recipients with no address type, and older rules in exports](#2271-recipients-with-no-address-type-and-older-rules-in-exports)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -10789,12 +10790,14 @@ Rules with "where my name is in the To box" (`0x00C8`), "sent only to me" (`0x00
 
 | Versions | How it was run | What decides |
 |---|---|---|
-| Outlook 97 | Its test was called with a message | The properties or the recipients. With "EX", the properties alone |
+| Outlook 97 | Its test was called with a message | The properties or the recipients. With "EX", the properties alone, and `PR_MESSAGE_RECIP_ME` too for `0x00E3` |
 | Outlook 98 | Started, with mail arriving on the Exchange server and going to Personal Folders. Each message had the two properties | The same |
 | Outlook 2000 | Its functions were called | The same |
 | Outlook 2002–Microsoft 365 | Their functions were called | The recipients alone |
 
 "Sent only to me" also needs `PR_DISPLAY_TO` (`0x0E04001E`) to hold one name and `PR_DISPLAY_CC` (`0x0E03001E`) to be empty in Outlook 97, 98 and 2000, so the message with somebody in To and the user in Cc never matched.
+
+Every combination of the three properties `PR_MESSAGE_TO_ME`, `PR_MESSAGE_CC_ME` and `PR_MESSAGE_RECIP_ME` was then tried in every version, on a message to somebody else (`tests/test_marks_of_mail_to_me.py`). With "EX", `0x00E3` matched only when `PR_MESSAGE_RECIP_ME` and one of the other two were true, in Outlook 97, 98 and 2000. Without "EX", either of the other two was enough. `PR_MESSAGE_RECIP_ME` alone never matched.
 
 The code that compares the address type with "EX" is at `0x3A877272`–`0x3A87730E` in Outlook 2000.
 
@@ -11982,3 +11985,18 @@ Supports the page [`0x012E`](Elements/0x012E.md) and [Outlook bugs §91](Outlook
 | `Outllib_ExecuteUnsafeRuleAction` | None | `0x141561A68` | `0x141729408` | `0x141B47894` |
 
 For the edit event, the test adds an importance to a rule from the menu of Rules and Alerts. Outlook logs the event if the rule also has an unsafe action. Clicking the refused value itself logs nothing.
+
+### 22.71 Recipients with no address type, and older rules in exports
+
+**Recipients** (`tests/test_recipients_without_an_address.py`, every version). A message has a recipient with only a name and a recipient type, or one that also has a search key or a one-off entry ID with an empty address.
+
+* In Outlook 97, `0x00C8`, `0x00C9`, `0x00CA`, `0x00CC`, `0x00E2`, `0x00E3` and their exceptions all reach `0x10052E69` through `0x1002C94C`, which reads `MAPI_E_NOT_FOUND` as an address.
+* A one-off entry ID didn't end Outlook 97 in this test, because MAPI's address book gives an empty address type for it. On the CD's Exchange client it did (`tests/test_o97_real_values.py`).
+* For a message with `PR_RECEIVED_BY_ADDRTYPE` "EX", only `0x00CC` ended Outlook 97 (`tests/test_marks_of_mail_to_me.py`).
+
+**Exports of older rules** (`tests/test_older_rules_in_exports.py`, Outlook 2002 to Microsoft 365). Rules with each element that Outlook 97 has are imported from an Outlook 97 file, exported at 970812, 980413 and 1000000, and read again, before and after Upgrade Now.
+
+* Outlook 2002 refuses its own files at 970812 and 980413 (`0x800300FD`). With a list of people it reports success and has one rule with no elements.
+* Outlook 98 and 2000 import such a file with one rule as a rule with no elements, and refuse one with two rules.
+* The files of Outlook 2003 and later are read by Outlook 98 and 2000, and by the version itself.
+* At 980413, Outlook 2002 writes a rule with an element of Outlook 2000's only if the rule's own version is 980413. Later versions always write it.

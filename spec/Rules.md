@@ -1270,7 +1270,8 @@ Outlook 2002 writes the raised 980413 with index 0, and later versions with inde
 * **Outlook's own copy** reads and writes every rule's VersionStamp and ServerRuleId, whatever the version. The rest of each rule follows its own stamp.
 * **Export Rules** writes those two fields only from version 1000000, and writes the target version as each rule's VersionStamp. It leaves out the rules the target version can't hold ([§9.4](#94-exporting-to-older-formats)).
 * **Import Rules** reads those two fields only from 1000000, and clears ServerRuleId. It also puts the importing computer's ID in every "on this computer only" (`0x00EF`).
-* **An imported rule keeps its stamp** in Outlook 2002. A rule from an Outlook 97 file keeps 970102, and is written without the Flags field even in an export with a later stamp ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
+* **An imported rule keeps its stamp.** A rule from an Outlook 97 file keeps 970102 in Outlook's own copy, in Outlook 2002 and every later version.
+* **Outlook 2002 also lays out an exported rule for its own stamp.** An Outlook 97 rule has no Flags field even in an export with a later stamp ([Outlook bugs §42](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
 * **The `ClientRules` message of Outlook 2019–2024 and Microsoft 365** ([Storage §1.1](Storage.md#11-the-clientrules-message)) uses a fourth mode. It writes like Outlook's own copy. When loading, it clears ServerRuleId, as Import Rules does, and keeps only the rules the Exchange server can't hold, in practice rules on sent messages.
 
 So at the same G2 version, the mailbox copy and an export differ only in the rules' VersionStamps. The mailbox copy keeps each rule's own stamp (for example 1000000 for a new rule until it is upgraded), and an export writes the target stamp.
