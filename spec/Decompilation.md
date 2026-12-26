@@ -300,6 +300,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.81 Uploads that fail](#2281-uploads-that-fail)
   * [22.82 Deferred action messages that fail](#2282-deferred-action-messages-that-fail)
   * [22.83 Server rules that Outlook can't read whole](#2283-server-rules-that-outlook-cant-read-whole)
+  * [22.84 Messages that can't be saved](#2284-messages-that-cant-be-saved)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2586,7 +2587,7 @@ What Outlook 97 does is in [Server rules §2.6](ServerRules.md#26-when-the-serve
 * **The recipient read.** With the server stopped at `0x1002C76A`, `GetRecipientTable`, `SetColumns` and `QueryRows` all returned `0`, answered from EMSMDB32's copy. Recipients are read from that copy, so `0x1002C891` isn't taken.
 * **A category lost.** In `R7F_Run_Category_DownAtRecipients`, with the server stopped at the same place, a "sent to Bob, assign it to Business" rule left the mail without the category and added no Rules in Error row.
   * The rule matched and its category action (`0x10030399`) ran. The run's one save of the message (`0x1002BFB7`) got `0` from `SetProps` and `MAPI_E_NETWORK_ERROR` (`0x80040115`) from `SaveChanges`.
-  * The save returned that error (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
+  * The save returned that error (`0x10012218`) to `0x10011DFD`, which discards `eax` ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)).
   * `R7F_Run_Category_DownAtSave` stops the server at `0x1002BFB7` with a subject rule, with the same result.
 * **"From" by name** (`R6B_Run_FromName_NoMatch`, `R6B_Run_FromName_NoSenderName`). For an address with a display name and no search key, `0x1002C847` tests `PR_SENDER_NAME` for the display name with `FL_SUBSTRING | FL_IGNORECASE | FL_LOOSE`. Mail from another sender took `0x1002C86D`, and mail with no `PR_SENDER_NAME` took `0x1002C859`. Neither matched.
 * Some branch sides weren't taken:
@@ -4976,7 +4977,7 @@ The elements and parameters:
 * What sets the states behind "(OOF)" and "(External)" ([§22.62](#2262-marks-in-the-list-and-mail-accounts)), and rule method `+0x2C`, which makes Run Rules Now leave a rule out.
 * What the server does with an action of type 0 (`0x0140`).
 * Which program registers the COM object that `IMPMAIL.DLL` creates.
-* What saving a message returns in Cached Exchange Mode when the server is down ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
+* What saving a message returns in Cached Exchange Mode when the server is down ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)).
 
 ## 9. Outlook 2010
 
@@ -10242,7 +10243,7 @@ More of each version's own functions were called without starting Outlook, on th
 * The model answers `PR_CLIENT_ACTIONS` (`0x66450102`) with an object for the actions. Outlook 2002 and earlier ask for `IExchangeRuleAction` (`{74BBA840-C93A-11CE-9581-00AA005742F7}`). Outlook 2003 and later ask for `{8DB99579-0287-4662-8D02-DD521694246A}`, which `EDKMDB.H` doesn't have. Its first two methods are the same. The third (`0x18041A4DC` in Outlook 2016's `EMSMDB32.DLL`) gives a copy of `PR_DAM_ORIGINAL_ENTRYID` (`0x66460102`) that the caller frees with `MAPIFreeBuffer`.
 * **Outlook 2003** handles the row on a thread of its own and gives the run to the main thread as an idle routine (`0x30600C77`). The routine was called directly in its place.
 * **Outlook 2007's** function for a row (`0x303AADDD`) first asks for a session that a started Outlook keeps for each thread (`0x30035916`). The functions it calls were called one at a time: a new message object (`0x3065357A`), reading the row (`0x303AB2CC`) and running it (`0x302C64AB`). The test of the provider (`0x303AA6F7`) wasn't reached this way.
-* **Failures.** For [Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload), the model's `ModifyTable` or `GetTable` returned an error. For [§32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs), the message's `SaveChanges` returned one without saving. Messages that Outlook shows about a failed upload weren't looked for.
+* **Failures.** For [Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload), the model's `ModifyTable` or `GetTable` returned an error. For [§32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved), the message's `SaveChanges` returned one without saving. Messages that Outlook shows about a failed upload weren't looked for.
 * **Time zones.** The computer's time zone was changed before the first rule ran.
 * **Custom actions.** The DLL was a model with exports `1` and `2`. Its action's run method returned, or raised the exception `0xE06D7363`.
 
@@ -12228,3 +12229,15 @@ Supports [Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-conve
 * From Outlook 2002 the last rule was always read, except when Outlook ended with an access violation.
 * Reading never changed the server's rules.
 * After OK, B's condition on the server was `RES_EXIST` on `PR_MESSAGE_CLASS` (`0x001A001E`) in Outlook 2002 to 2016, and still the empty `RES_OR` from Outlook 2019.
+
+### 22.84 Messages that can't be saved
+
+Supports [Outlook bugs §32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved). `test_a_message_that_cant_be_saved.py` in WindowsHarness runs a rule that changes a message, and makes `IMAPIProp::SaveChanges` fail during the run. It ran in every version.
+
+| Error | How often Outlook saves | What the message has afterwards |
+|---|---|---|
+| `0x80040115` or `0x80070005` | Once, also with two rules | None of the changes |
+| `0x80040109`, once | Outlook 97, 98 and 2000: once. Later versions: twice | None of the changes in Outlook 97, 98 and 2000. The change in later versions |
+| `0x80040109`, twice | Outlook 97, 98 and 2000: once. Later versions: twice | None of the changes |
+
+In every case Outlook showed no message, Rules in Error had no row, and the rule had Enabled `1` and RunError `0`. What happens to the deferred action message is in [§22.82](#2282-deferred-action-messages-that-fail).

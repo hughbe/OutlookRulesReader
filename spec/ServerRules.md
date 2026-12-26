@@ -428,7 +428,7 @@ The same happens when the server goes down as the upload looks up the named prop
   * It showed the message about the server's space.
   * It saved the rule the server could run turned off, and left the client-only rule on. Both had ServerRule `0`, and ServerRulesOutOfDate was `0`.
   * Once the server was back, opening the window uploaded nothing.
-* **Down as a client-only rule runs.** Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)). Both hold in two cases:
+* **Down as a client-only rule runs.** Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)). Both hold in two cases:
   * the server went down as Outlook started on the rule's actions;
   * it went down after the mail was delivered and before Outlook was told of it.
 

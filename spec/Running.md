@@ -497,7 +497,7 @@ Outlook 98–2007 make the window at the first failure instead. Its rows, its or
 
 **A failed save of the message.** The changes a run makes to the message itself, such as a category, are saved once when the run ends ([§2](#2-processing-the-rules)). That save can fail, as when the message is in the Exchange mailbox and the server can't be reached.
 
-Outlook ignores the failure in every version. The message keeps none of the changes, no row is added to Rules in Error, no message is shown, and the rule stays on ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
+Outlook ignores the failure in every version. The message keeps none of the changes, no row is added to Rules in Error, no message is shown, and the rule stays on ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)).
 
 **Open in the New Item Alert window** can also fail ([`0x0130`](Elements/0x0130.md#running)):
 
