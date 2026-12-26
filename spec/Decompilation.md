@@ -286,6 +286,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.67 Several actions, and messages handed back](#2267-several-actions-and-messages-handed-back)
   * [22.68 Actions run again, and hidden actions](#2268-actions-run-again-and-hidden-actions)
   * [22.69 Forwarded text in Outlook 97 and 98](#2269-forwarded-text-in-outlook-97-and-98)
+  * [22.70 Folder runs, marked rules and the offline state](#2270-folder-runs-marked-rules-and-the-offline-state)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -4069,7 +4070,7 @@ The property each restriction tests, and the element it becomes, are in [Server 
 **[O2003]** For each rule:
 
 1. The run stops if it was aborted or a rule stopped processing.
-2. Rules Outlook can't run are skipped: rules newer than 1100000, which are kept unparsed, and rules with internal state bit `0x20` or `0x40` set (rule method `+0x8`, `0x30617F09`; these bits are in memory, not in the file's Flags).
+2. Rules newer than 1100000, which are kept unparsed, are skipped. Rule method `+0x8` (`0x30617F09`) says that such a rule can't be read. It says the same of a rule with state bit `0x20` or `0x40`, but the loop asks it only in step 3, so a marked rule runs on new mail ([§22.70](#2270-folder-runs-marked-rules-and-the-offline-state)).
 3. A rule that can run entirely on the server is left to it in two cases. The loop (`0x305FD3EA`) tests them one after the other, at `0x305FD465` (an Exchange mailbox, and a run that isn't for new mail) and at `0x305FD490` (a deferred action message of one byte).
    * Rule method `+0x18` (`0x3061849F`) says whether it can: the rule has an action, doesn't run on sent mail (event bit `0x4`), and every element can run on the server, as in Outlook 97 ([§3.3](#33-server-rules)).
    * In the second case, a rule with ServerRule `0` is skipped (`0x305FD49E`), and one the server can run is skipped when a global state bit (`0x2`, read by `0x3009596E`) is set. The bit is `MAPIOFFLINE_STATE_ONLINE`: `0x3005F45E` gets an offline object from `HrCreateOfflineObj` (pointer `0x306FF578`), asking for the same interface as Outlook 2010 (`{FBEFFD93-B11F-4094-842B-96DCD31E63D1}`, `0x3005F510`), calls its method `+0x14` and keeps the low two bits.
@@ -11956,3 +11957,28 @@ Supports the page [`0x012E`](Elements/0x012E.md) and [Outlook bugs §91](Outlook
 * `test_mail_left_out.py: test_a_message_with_no_text_is_not_forwarded_by_outlook_98` starts both versions and lets two messages arrive from the Exchange server, the first without `PR_BODY`. Outlook 97 forwarded both, and Outlook 98 only the second. "Reply using" answered both in Outlook 98.
 
 **Why Outlook 98 stops.** After it has copied the message, it opens the original's `PR_BODY` with `OpenProperty` to read it. For a message without the property, MAPI returns `MAPI_E_NOT_FOUND` (`0x8004010F`). Outlook then leaves out the last steps, which save and submit the forward, and the action counts as done.
+
+### 22.70 Folder runs, marked rules and the offline state
+
+**500 messages at a time** (`tests/test_rules_window.py`, Outlook 2000 to Microsoft 365). The test opens Run Rules Now on an Inbox with three messages and makes the folder's table answer each request with one row. Outlook asks for 500 rows, gets one, and asks again until none is left. All three messages are deleted.
+
+**Marked rules** (`tests/test_rules_left_to_the_server.py`, Outlook 2002 to Microsoft 365). The test sets state bit `0x20` or `0x40` in memory ([§22.62](#2262-marks-in-the-list-and-mail-accounts)) and runs the rule on new mail, in an Exchange mailbox that has the rule, and for a deferred action message of one byte. In Outlook 2002 the bits change nothing.
+
+**The offline state** (`tests/test_offline_state.py`). The test gives Outlook an `IMAPIOffline` object that reports each state from 0 to 3.
+
+* Bit `0x1` means offline and bit `0x2` online, in Outlook 2002 to Microsoft 365.
+* Outlook 2002 asks its session for the object (`0x346060C9`), and takes "offline" from the store's `PR_STORE_OFFLINE` (`0x6632000B`) instead.
+* Outlook 2003 and later get the object from `HrCreateOfflineObj`, once Outlook knows its profile's name.
+* Outlook 2019 has one function for both questions, and its callers test the bits. The other versions have a function for each.
+
+**Unsafe actions** (`tests/test_unsafe_actions.py`, Outlook 2019 to Microsoft 365). The test answers "on" where Outlook asks for Office's setting `Microsoft.Office.Outlook.Ripcord.VSTS.372564`, and records the calls of the functions that log the events.
+
+| Event | Outlook 2019 | Outlook 2021 | Outlook 2024 | Microsoft 365 |
+|---|---|---|---|---|
+| The setting is asked for | `0x1415865F5` | `0x1415C8875` | `0x140AB273A` | `0x140CE887A` |
+| `Outllib_LoadUnsafeRuleAction` | `0x1415726FC` | `0x14158D354` | `0x1417465B8` | `0x141B5C624` |
+| `Outllib_SaveUnsafeRuleAction` | `0x141572760` | `0x14158D3D4` | `0x141746638` | `0x141B5C6A4` |
+| `Outllib_EditUnsafeRuleAction` | `0x1415789C0` | `0x1415997BC` | `0x14174F820` | `0x141B61034` |
+| `Outllib_ExecuteUnsafeRuleAction` | None | `0x141561A68` | `0x141729408` | `0x141B47894` |
+
+For the edit event, the test adds an importance to a rule from the menu of Rules and Alerts. Outlook logs the event if the rule also has an unsafe action. Clicking the refused value itself logs nothing.

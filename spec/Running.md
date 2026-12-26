@@ -56,7 +56,7 @@ The modes each version uses:
 
 In Outlook 2003, the run that Cached Exchange Mode starts also uses mode `0` ([§1.1](#11-cached-exchange-mode)).
 
-**Messages already in a folder.** The run goes through a folder and its subfolders, 500 messages at a time. This was read from the code of Outlook 2000, 2002 and 2007–2024. Outlook 2003's also takes 500 at a time.
+**Messages already in a folder.** The run goes through a folder, and through its subfolders if you ask for them. It reads the folder's list of messages 500 at a time until there are no more. Outlook 2000 and every later version do this ([Decompilation §22.70](Decompilation.md#2270-folder-runs-marked-rules-and-the-offline-state)).
 
 From Outlook 2000 on, the run starts from the Run Now button of Run Rules Now, and from the box on the wizard's last page that offers to run the rule on messages that are already in the folder.
 
@@ -104,7 +104,7 @@ Outlook 98 was run with rules for received messages on mail that the Exchange cl
 Outlook goes through the rules in list order. For each rule, Outlook 2002–2024 and Microsoft 365 take these steps:
 
 1. The run stops if it was aborted, or if an earlier rule stopped it.
-2. Outlook skips a rule it can't run. That is a rule newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), or one it has marked in memory. The mark isn't in the file's Flags.
+2. Outlook skips a rule newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 3. Outlook skips a rule that it leaves to the server ([§2.1](#21-rules-left-to-the-server)).
 4. Outlook skips a rule that is turned off.
 5. Outlook tests the conditions and then the exceptions, and stops at the first that fails, so they are combined with AND ([§3.1](#31-the-order-of-the-tests)).
@@ -138,6 +138,14 @@ The rules file marks a rule that is on the server with ServerRule `1` ([Rules §
 So a rule that the server has already carried out on new mail runs again in Outlook, if Outlook runs its rules on that mail at all ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
 
 [Server rules §1](ServerRules.md#1-which-rules-run-on-the-server) says which rules the server can do by itself. Outlook is online when the MAPI offline state has the bit `MAPIOFFLINE_STATE_ONLINE` ([`IMAPIOffline::GetCurrentState`](https://learn.microsoft.com/en-us/office/client-developer/outlook/mapi/imapioffline-getcurrentstate)). In the first three rows, being online made no difference.
+
+Outlook 2003 and later also have two marks for a rule in memory, "(OOF)" and "(External)". No rules file was found that sets them ([Rules Wizard §3](RulesWizard.md#the-marks-oof-and-external)). A marked rule isn't left to the server:
+
+| What started the run | A marked rule |
+|---|---|
+| New mail | Runs |
+| Sent mail or Run Rules Now | Runs, also when the server has the rule and can do all of it |
+| A deferred action message that holds one byte | Left out |
 
 The table was seen by running each version's own functions with "move it", "delete it" and a category, and in the last row "move a copy" too ([Decompilation §22.11](Decompilation.md#2211-rules-on-new-mail-that-are-on-the-server)). That the second and third rows are for sent mail and Run Rules Now was matched by reading Outlook 2007's code.
 
@@ -568,11 +576,12 @@ The fields written are unchanged. Which versions have the value:
 * **Outlook 2010**'s updates read the value once. They also refuse the relevance elements (`0x00ED`, `0x0145`), which Outlook 2010 RTM already refuses.
 * **Outlook 2016**'s update doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. It can also tell whether a rule contains one of the three actions, but nothing in it was found to ask ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
 * **Outlook 2019–2024 and Microsoft 365** treat the value as Outlook 2016's update does.
-  * One of Office's own feature settings, off by default, also allows "start application" and "run a script".
-  * They log a diagnostic event when they load, save or edit a rule with an unsafe element ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters), [§15.3](Decompilation.md#153-definitions-and-parameters)).
-  * Outlook 2024 and Microsoft 365 also log an event when they run such a rule, whether the action was refused or allowed ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+  * One of Office's own feature settings, off by default, also allows "start application" and "run a script". "Perform a custom action" stays refused.
+  * They log a diagnostic event when they load or save a rule with an unsafe element, and when another action of such a rule is added or changed ([Decompilation §12.3](Decompilation.md#123-definitions-and-parameters), [§13.3](Decompilation.md#133-definitions-and-parameters), [§14.3](Decompilation.md#143-definitions-and-parameters), [§15.3](Decompilation.md#153-definitions-and-parameters)).
+  * Outlook 2021 and later also log an event when they run such a rule ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+  * Each event says whether the action was refused.
 
-This was read from the code. The RunError values were also seen by running the functions of Outlook 2019–2024 and Microsoft 365 that load and save rules ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)):
+What Outlook 2010 and 2016 do was read from the code. The setting and the events of Outlook 2019 and later were run ([Decompilation §22.70](Decompilation.md#2270-folder-runs-marked-rules-and-the-offline-state)). The RunError values were also seen by running the functions of Outlook 2019–2024 and Microsoft 365 that load and save rules ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)):
 
 * Without the value, rules with any of the three actions were saved with RunError `1`.
 * With it set to `1`, the rules with "start application" and "run a script" were saved with `0`, and the rule with "perform a custom action" still with `1`.
