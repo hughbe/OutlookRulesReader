@@ -305,6 +305,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.86 A custom action that raises an exception](#2286-a-custom-action-that-raises-an-exception)
   * [22.87 A failed save, the junk list's name and an Exchange sender](#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender)
   * [22.88 Damaged files, names and server rules in the rules window](#2288-damaged-files-names-and-server-rules-in-the-rules-window)
+  * [22.89 Dates in other time zones, and deferred action messages of one byte](#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12314,3 +12315,20 @@ These tests are in WindowsHarness. Each opens the rules window of every version 
 | `test_a_cut_copy_on_the_server.py` | Cuts a server rule's copy of itself to 60 bytes, and takes the server's rules | [§72](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) |
 
 In Outlook 2002–2007, the text file gives one rule with an empty name, and the window lists it.
+
+### 22.89 Dates in other time zones, and deferred action messages of one byte
+
+These tests are in WindowsHarness. They support [Outlook bugs §4](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list), [§5](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) and [§7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice), and [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions).
+
+| Test | What it does |
+|---|---|
+| `test_empty_element_slot.py`: `test_an_empty_slot_ends_outlook_as_it_exports` | Empties an element's slot in Outlook 97, 98 and 2000 while the Rules Wizard is open, and exports the rules |
+| `test_dates_in_other_time_zones.py` | Runs "after 1 January 2007" and "before 1 January 2007" in every version, in UTC, UTC-5 and UTC+5, on messages received a minute before and after each time that could be the limit |
+| `test_new_mail_in_outlook_2000_s_mailbox.py` | Starts Outlook 2000 with a mailbox and delivers a message, with its category rule on the server and without. The category was set only with the rule on the server |
+| `test_one_byte_of_data.py` | Uploads rules with the functions of Outlook 2002–2024 and Microsoft 365, stores them, and hands back a message for one of them |
+
+`test_one_byte_of_data.py` stores the rules as Outlook saved them after the upload. Outlook compares its stored rules with the server's as it loads them, and with other rules it ran none.
+
+* **Which rules ran.** One byte ran the rules of versions 980413 and 1000000 in Outlook 2002, and only the rule of 980413 in Outlook 2003 and later. A rule with ServerRule `0` didn't run. Two actions of one byte in the same message ran the rules once.
+* **Outlook 2007 and 2010** upload all rules again when they load a file in which their "Clear categories" rule hasn't been made yet. That sets ServerRule to `1`, so the rule that had `0` ran too.
+* **A forward rule** beside the category rule wasn't run, with ServerRule `0` or `1`, at version 980413 or 1000000. On new mail the same rule ran as far as Office's start-up code.

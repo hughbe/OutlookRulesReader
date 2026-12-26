@@ -165,7 +165,7 @@ Outlook 97 reads the null tag as an empty slot. The next time it goes through th
 
 **Checked.** This was seen by running each version's own functions, in all thirteen versions.
 
-* **Saving.** A condition or the last element was emptied in a loaded rule. Outlook's own save ended with an access violation, and so did an export in Outlook 2002 and later.
+* **Saving.** A condition or the last element was emptied in a loaded rule. Outlook's own save ended with an access violation, and so did an export.
 * **Loading.** The file had a null tag between its two elements.
 * **The second list.** That Outlook asks each element for its place was read in Outlook 2002's code. With elements out of order, Outlook 2002 got the places and still wrote the elements in the file's order.
 
@@ -189,12 +189,11 @@ Outlook 97 doesn't have it: it compares in local time.
 
 **Checked.** This was seen by running each version's own functions, with the computer in UTC, five hours behind it and five hours ahead of it.
 
-* Outlook 2002–2016 matched the same messages in all three time zones. Outlook 2016 was run without the update.
-* Outlook 98 and 2000 were run five hours behind UTC, and matched the same messages as Outlook 2002. Outlook 97 matched by local time there.
-* Outlook 2019–2024 and Microsoft 365 matched by local time in each.
+* Outlook 98–2016 matched the same messages in all three time zones. Outlook 2016 was run without the update.
+* Outlook 97, Outlook 2019–2024 and Microsoft 365 matched by local time in each. "After 1 January" begins at the end of that day in Outlook 97, and at its first midnight in the later versions.
 * The uploaded condition had the right time in UTC in every version.
 
-**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) (every version).
+**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) and [§22.89](Decompilation.md#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte) (every version).
 
 ## 6. Outlook 97's size exception misses the bounds
 
@@ -235,7 +234,7 @@ On the client, an exception is its condition's test inverted ([Running §3](Runn
 **Versions.**
 
 * Outlook 97.
-* Outlook 98 and 2000 didn't do this when they were run. By their code they could in one case, with Personal Folders as the default store.
+* Outlook 98 and 2000 didn't do this in an Exchange mailbox. They could do it with Personal Folders as the default store.
 * In Outlook 2002–2024 and Microsoft 365, a deferred action message doesn't cause a second forward, but new mail might.
 
 **What to do.** When the server has a forward rule, its ServerRule should be `1` in the rules file ([Rules §5.1](Rules.md#51-ruleheader)). With `0`, Outlook 97 forwards the message again.
@@ -250,13 +249,12 @@ On the client, an exception is its condition's test inverted ([Running §3](Runn
 **By version.**
 
 * **Outlook 98.** The server forwarded the message once and Outlook 98 didn't forward it again, with ServerRule `0` on the forward rule too.
-* **Outlook 2000.** With ServerRule `1` on the forward rule, the message was forwarded once. The rest was read from the code:
-  * Outlook 2000 doesn't run its rules on new mail in the profile's own mailbox. It runs them there only for deferred action messages.
-  * It then leaves out a rule whose ServerRule is `0`, and a rule that has nothing for the client to do. So the server's forward isn't repeated.
-  * With Personal Folders as the default store, rules do run on new mail, and a rule on the server with ServerRule `0` in the file could run twice. Outlook 98 does the same, by its code. Neither was run that way.
+* **Outlook 2000.** With ServerRule `1` on the forward rule, the message was forwarded once.
+* **Outlook 98 and 2000, in the profile's own mailbox.** They don't run their rules on new mail there, only for deferred action messages. They then leave out a rule whose ServerRule is `0`, and a rule that has nothing for the client to do. So the server's forward isn't repeated.
+* **Outlook 98 and 2000, with Personal Folders as the default store.** Rules do run on new mail, whatever their ServerRule. A forward rule that is still on the server could then run twice.
 * **Outlook 2002–2024 and Microsoft 365, for a deferred action message.** What runs depends on the version of the rule that the message came from:
   * A message from a rule of version 1000000 or later holds the whole rule, and Outlook runs that rule alone ([Server rules §4](ServerRules.md#running-deferred-actions)).
-  * A message from an older rule holds one byte, and Outlook then runs its stored rules once. Outlook 2010 and later run only those below version 1000000 (read from the code).
+  * A message from an older rule holds one byte, and Outlook then runs its stored rules once. Outlook 2003 and later run only those below version 1000000.
   * For a message that holds one byte, Outlook leaves out the rules with ServerRule `0`. It also leaves out those that the server can do by itself, unless Outlook is offline and the rule moves or copies the message ([Running §2.1](Running.md#21-rules-left-to-the-server)).
 * **Outlook 2002–2024 and Microsoft 365, on new mail.** Outlook doesn't look at ServerRule when it runs its rules on new mail, so a rule the server has already carried out runs again.
 * **Outlook 2007–2024 and Microsoft 365** run rules on new mail only when the mail store marks the message with the message flag `0x10000` (read from the code).
@@ -273,9 +271,9 @@ So from Outlook 2007 on, a second forward depends on whether the Exchange store 
 The later versions were checked in these ways:
 
 * **Outlook 98** was run with "forward it to Bob Jones" and a client-only rule for the same mail, both uploaded.
-* **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run. A "delete it" rule with ServerRule `1` ran on new mail in an Exchange mailbox and in Personal Folders.
+* **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run. A "delete it" rule with ServerRule `1` ran on new mail in an Exchange mailbox and in Personal Folders. A stored forward rule didn't run for another rule's deferred action message, with ServerRule `0` or `1`.
 
-**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) and [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§20.2](Decompilation.md#202-handed-back-rules) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) and [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§20.2](Decompilation.md#202-handed-back-rules) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§22.89](Decompilation.md#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte) (new mail and one byte).
 
 ## 8. Outlook 97, 98 and 2000 can't test some form fields
 

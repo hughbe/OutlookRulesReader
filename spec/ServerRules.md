@@ -582,10 +582,10 @@ A rule with client-only parts still goes to the server, which hands each message
 **Outlook 2002** also replaces the rule's whole action list with a single deferred action. Only its own Download Options rule (Flags `0x40`, [Rules §5.2](Rules.md#52-rule-flags)) keeps its other actions.
 
 * When the rule fires, Exchange delivers a deferred action message (class `IPC.Microsoft Exchange 4.0.Deferred Action`). Outlook matches it to the rule by `PR_RULE_PROVIDER` (`0x6681001E`) and runs the client-only parts from the copy of the rule.
-* A deferred action whose data is a whole rule runs that rule alone ([Running deferred actions](#running-deferred-actions)). One whose data is one byte runs all the rules once.
+* A deferred action whose data is a whole rule runs that rule alone ([Running deferred actions](#running-deferred-actions)). One whose data is one byte runs all the stored rules once, except those with ServerRule `0`.
 * A rule with "on this computer only" is handled only on the computer whose ID is in its provider name ([ProfileStampParameter](Parameters/ProfileStampParameter.md)).
 
-**Outlook 2003** matches deferred action messages to rules as Outlook 2002 does.
+**Outlook 2003 and 2007** match deferred action messages to rules as Outlook 2002 does. For data of one byte, they run only the stored rules below version 1000000.
 
 **Outlook 2010–2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once ([Running deferred actions](#running-deferred-actions)).
 
