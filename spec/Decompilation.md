@@ -306,6 +306,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.87 A failed save, the junk list's name and an Exchange sender](#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender)
   * [22.88 Damaged files, names and server rules in the rules window](#2288-damaged-files-names-and-server-rules-in-the-rules-window)
   * [22.89 Dates in other time zones, and deferred action messages of one byte](#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte)
+  * [22.90 Running out of memory, and reply templates](#2290-running-out-of-memory-and-reply-templates)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12332,3 +12333,17 @@ These tests are in WindowsHarness. They support [Outlook bugs §4](OutlookBugs.m
 * **Which rules ran.** One byte ran the rules of versions 980413 and 1000000 in Outlook 2002, and only the rule of 980413 in Outlook 2003 and later. A rule with ServerRule `0` didn't run. Two actions of one byte in the same message ran the rules once.
 * **Outlook 2007 and 2010** upload all rules again when they load a file in which their "Clear categories" rule hasn't been made yet. That sets ServerRule to `1`, so the rule that had `0` ran too.
 * **A forward rule** beside the category rule wasn't run, with ServerRule `0` or `1`, at version 980413 or 1000000. On new mail the same rule ran as far as Office's start-up code.
+
+### 22.90 Running out of memory, and reply templates
+
+These tests are in WindowsHarness. They support [Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses), [§27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors), [§30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) and [§31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid).
+
+| Test | What it does |
+|---|---|
+| `test_damaged_address_lists.py`: `test_a_failed_save_with_little_memory` | Clicks OK in Outlook 97 when Windows refuses blocks of 128 MB and more |
+| `test_export_and_import.py`: `test_an_import_that_runs_out_of_memory` | Imports a rule with a word of 60,000 characters in every version, with Windows refusing blocks of 40,000 bytes and more, and without that |
+| `test_rules_that_stop_the_reading.py`: `test_memory_that_runs_out_ends_the_reading_only_in_the_early_versions` | Reads three server rules back in every version. The second has a word of 60,000 characters, and Windows refuses one of the large blocks it needs |
+| `test_converting_rules.py`: `test_memory_that_runs_out_at_one_rule` | Converts three Inbox Assistant rules in Outlook 2002, 2003 and 2007 in the same way |
+| `test_assistants_in_every_version.py`: `test_a_reply_rule_keeps_its_template_guid` | Opens a "Reply with" rule whose template GUID is `01` to `10`, clicks OK, and reads the rule from the server. Outlook 2010 and later have no Inbox Assistant, so only the other two assistants were opened there |
+
+In the read-back test, each of the large blocks was refused in turn. No version from Outlook 2002 on dropped a rule, whichever block it was.

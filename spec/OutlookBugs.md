@@ -423,7 +423,7 @@ In Outlook 98, a message to Bob Jones arrived in Personal Folders, with a second
 | `0x8` | after the server receives the message | Nothing |
 | `0`, `0x2` or `0x10` | after arrival | Nothing |
 
-**Checked.** Every version was run on a rule with flags `0` and with flags `8`, with Next and with Finish. In Outlook 97 and 2002 the memory was also set to each choice just before Outlook read it. That these versions never set the choice was read from the code. What Windows leaves in that memory wasn't seen.
+**Checked.** Every version was run on a rule with flags `0` and with flags `8`, with Next and with Finish. In Outlook 97 and 2002 the memory was also set to each choice just before Outlook read it. The result followed what was there, so these versions don't set the choice. What Windows leaves in that memory wasn't seen.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365). The runs are in [§22.51](Decompilation.md#2251-the-element-definitions).
 
@@ -612,7 +612,7 @@ A change to the rules and OK stop the question in every version, except in Outlo
 **Outlook 97, its own code,** with MAPI's property helpers from Windows Messaging's `MAPI32.DLL`:
 
 * In every save, the size left on the stack was `0x10004800` bytes (256 MB), and the pointer was an address in the stack. The buffer for the file grew to that size, and the copy ran off the end of the stack. Nothing caught the access violation.
-* Where the buffer can't grow that far, MFC throws `CMemoryException` instead. In a save on its own, nothing caught it. In a save by the Rules Wizard window's OK, OK caught it and showed "Out of memory.", and Outlook went on.
+* Where the buffer can't grow that far, MFC throws `CMemoryException` instead. In a save on its own, nothing caught it. In a save by the Rules Wizard window's OK, OK caught it and showed "Out of memory." The window stayed open, and the rules file wasn't changed.
 * **[Inferred]** On a real system the stack holds other values, so the save may instead write a block of the wrong size.
 
 **Outlook 97 on real MAPI.** Such a rule was imported with Import Rules after a plain rule:
@@ -1053,11 +1053,11 @@ The later versions were checked in these ways:
 
 ## 27. Export Rules and Import Rules misreport file errors
 
-**What goes wrong.** Three of the Rules Wizard's messages about files name the wrong error, or name it badly:
+**What goes wrong.** Some of the Rules Wizard's messages about files name the wrong error, or name it badly:
 
 * Export Rules on a full disk gives a message about something else, or a general one. Only Outlook 97 says that the disk is full, and it also says that the file couldn't be opened, when it was the write that failed.
 * Export Rules to a file that another program has open leaves out the file's name in Outlook 98 and 2000. Outlook 2003 and 2007 show only the first letter of its path.
-* Import Rules says that a file has an improper format when another program has only locked a part of it.
+* Import Rules says that a file has an improper format when another program has only locked a part of it. Outlook 97 also says so when it runs out of memory.
 
 **Versions.** Outlook 97–2024 and Microsoft 365, as in the table.
 
@@ -1076,6 +1076,8 @@ The later versions were checked in these ways:
 | Outlook 2019–2024 and Microsoft 365 | "An unexpected error has occurred." | The same as Outlook 2010 |
 
 **Import Rules** says "The file you are trying to import has an improper format. No rules were added." for a file with a locked part in every version, as for a file that isn't a rules file.
+
+**Import Rules, when memory runs out.** Outlook 97 gives the improper-format message here too, although nothing is wrong with the file. Outlook 98 and later say "Out of memory or system resources. Close some windows or programs and try again." No version adds a rule.
 
 **What is left of the export.** Export Rules writes straight into the chosen file, which it has already emptied. An old file with that name is lost.
 
@@ -1257,14 +1259,21 @@ Which of the two a real Exchange server does isn't known.
 * **Outlook 98, reading back.** It keeps the rules before the one that stopped it.
 * **Outlook 2000** stops in the same way in both.
 * **Outlook 2000, at OK.** When at least one rule was converted, OK deletes every rule of the Inbox Assistant from the server. The ones it didn't convert are lost.
-* **Outlook 2002–2024 and Microsoft 365** go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
+* **Outlook 2002–2024 and Microsoft 365** go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 * **Outlook 2002–2007, converting,** end with an access violation at two of these forms, a `RES_COMMENT` with no restriction and an `OP_DEFER_ACTION` with no data. They convert a rule with any of the others ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
 * **Outlook 2002–2024 and Microsoft 365, reading back,** end with an access violation at the same two forms. The other forms are in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version).
 
-In Outlook 2002 to 2007, a rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name. Two things still end the reading, and the rules after it aren't read:
+In Outlook 2002 to 2007, a rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name.
 
-* an ordinary error, such as running out of memory;
-* a rule of Outlook's own whose embedded copy can't be read ([§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules)).
+One thing still ends the reading in Outlook 2002 and later. After a rule of Outlook's own whose embedded copy can't be read, the other rules aren't read ([§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules)).
+
+**When memory runs out at one rule:**
+
+* **Outlook 97, 98 and 2000** stop reading there with no message, as at a rule they can't copy.
+* **Outlook 2002–2024 and Microsoft 365, reading back,** go on with the rules after it. The rule itself is turned off and loses its condition, and Outlook says that some rules couldn't be retrieved intact.
+* **Outlook 2002–2007, converting,** go on in the same way, with "(failed): " before the rule's name and no message.
+
+Outlook can also end with an access violation, depending on what the memory was for. With large blocks of memory, this was seen in Outlook 2002, 2007, 2024 and Microsoft 365.
 
 **Checked.** Outlook 97 was run with the CD's Exchange client, on three rules written by another client. The second rule had each of these in turn:
 
@@ -1303,7 +1312,7 @@ In Outlook 2000 the conversion and the read-back were run by themselves on three
 
 **How it happens.** A "Reply with" rule's `OP_REPLY` names its template by its folder and message, and has a 16-byte ReplyTemplateGUID. MS-OXORULE 2.2.5.1.2.2 says it equals the template's `PR_REPLY_TEMPLATE_ID` (`0x65C20102`).
 
-The assistants write whatever 16 bytes were in memory when the rule was made ([Exchange assistants §6](ExchangeAssistants.md#reply-templates)). Opening the rule again and clicking OK writes the same bytes again. The AutoReply rule's `OP_OOF_REPLY` had a GUID of all zeros in every run.
+The assistants write whatever 16 bytes were in memory when the rule was made ([Exchange assistants §6](ExchangeAssistants.md#reply-templates)). Opening the rule again and clicking OK writes the same bytes again, in every version from Outlook 97 to Microsoft 365. The AutoReply rule's `OP_OOF_REPLY` had a GUID of all zeros in every run.
 
 **Checked.** This was seen by running Outlook 97 with the CD's Exchange client.
 
@@ -1818,7 +1827,7 @@ The first byte of the number is taken for the length of the text. Outlook then r
 
 Few files have these elements. Outlook 2000–2007 offer them only with a registry key, and Outlook 2010 doesn't offer them.
 
-**Checked.** This was seen in Outlook 2010–2024 and Microsoft 365 by running each version's own functions, on six samples that Outlook 2007 wrote, and on files made with numbers from 0 to 1000 ([Decompilation §22.21](Decompilation.md#2221-files-made-for-one-question)).
+**Checked.** This was seen in Outlook 2010–2024 and Microsoft 365 by running each version's own functions, on six samples that Outlook 2007 wrote, and on files made with numbers from 0 to 1000. Which versions offer the two elements was seen by opening the wizard in each ([Decompilation §22.21](Decompilation.md#2221-files-made-for-one-question)).
 
 **Evidence.** [Decompilation §10.2](Decompilation.md#102-definitions-and-parameters) and [§10.8](Decompilation.md#108-running-its-load-and-save-functions) (Outlook 2013), [§11.9](Decompilation.md#119-running-its-load-and-save-functions) (Outlook 2016), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
@@ -1922,7 +1931,7 @@ Outlook reads the server's rules back when it has none of its own, or when the u
 * **All of them can run on the server,** as in "from any RSS Feed, delete it". The server then holds no copy of Outlook's rule, so the condition changes.
 * **The rule is handed back to Outlook.** It is whole in its deferred action and comes back unchanged.
 
-**Checked.** Each version's own function that reads the server's rules was run on a model of the server's rules table, with "from any RSS Feed, delete it" uploaded by the same version. The cause was read from the code.
+**Checked.** Each version's own function that reads the server's rules was run on a model of the server's rules table, with "from any RSS Feed, delete it" uploaded by the same version. A rule with an action for Outlook came back unchanged. The cause was read from the code.
 
 **Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back).
 
