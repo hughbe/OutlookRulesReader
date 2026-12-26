@@ -11042,7 +11042,20 @@ No file with one of these identifiers loads ([Rules §7.6](Rules.md#76-identifie
 
 **The file's name.** No Windows function shortens the path. Each version calls a function of Office's library, which it finds by the number `0x3A2` in Outlook 2002 to 2007.
 
-**Numbers and dates from Outlook 2010.** These versions fill them in with a function of Office's library that needs Outlook to have started. Without that it returns the marks for the numbers, such as `<0D>`. The lines with a size, a date, a relevance or a number of days were therefore compared only in Outlook 2002 to 2007.
+**Numbers and dates from Outlook 2010.** Outlook writes them with short formats of its own, such as `<0Du>` for a number. It looks the letter up in a table that holds 11 letters in the program file. As Outlook starts, one of its functions adds D, F, T, t, L and l. The harness calls that function, since a format whose letter is missing stays in the text as it is.
+
+| Version | The function that adds the letters |
+|---|---|
+| Outlook 2010 | `0x3000ACD4` |
+| Outlook 2013 | `0x413EFD` |
+| Outlook 2016 | `0x1400215D4` |
+| Outlook 2019 | `0x14030B4E0` |
+| Outlook 2021 | `0x14037FDE0` |
+| Outlook 2024 | `0x1403ED900` |
+| Microsoft 365 | `0x1403E8570` |
+
+* **Outlook 2010** also needs `0x30008315`, which reads the user's regional settings and chooses string functions for the user's language.
+* **Relevance.** Outlook 2013 and later can't load the usual value of `0x00ED` and `0x0145`, so the test leaves them out there.
 
 ### 22.29 Conditions and actions in Outlook 97 and 98
 
@@ -11786,6 +11799,7 @@ In Outlook 2000 the command itself was called (`0x3A87B789`) while Outlook was r
 
 * Eight messages were used: a plain one, a reply to three people, and messages with a flag, importance and sensitivity, categories, no subject and no recipients.
 * Finish was tried with room on the server and without, and with a later time in the provider data of the server's rules, as another computer's upload leaves it.
+* Outlook 97 and 98 were also started with an Exchange server that couldn't be reached. The message was in the user's Personal Folders (`test_create_rule_works_offline_in_outlook_97_and_98`).
 * For the message about working offline, the test sets Outlook 2000's own flag for it (`0x3A8D782C`, bit 0).
 
 From Outlook 2002 the function behind the command was called without starting Outlook, on a message in a Personal Folders file. An Exchange server's rules were given by a substitute for its rules table.

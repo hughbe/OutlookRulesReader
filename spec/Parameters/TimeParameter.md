@@ -44,8 +44,18 @@ The parameter is 36 bytes in every format.
 | `-700000.0`, before the year 100 | The same | The same date, to within a minute |
 
 * From Outlook 98, a date is kept as a number of minutes in 32 bits, and a later date starts again from 1899.
-* Outlook 97's description shows whatever was in its memory instead of a date. Outlook 98 to 2007 show another date, except that Outlook 2000 to 2007 show "None" for a null one. Later versions' descriptions weren't checked.
 * Writers MUST write a valid date for a bound that applies.
+
+The rule's description shows these dates as follows:
+
+| After | Outlook 97 | Outlook 98 | Outlook 2000 and later |
+|---|---|---|---|
+| Status `1` (invalid) | Whatever was in its memory | 12/30/99 | Saturday, December 30, 1899 |
+| Status `2` (null) | Whatever was in its memory | 1/1/01 | None |
+| `3000000.0`, after the year 9999 | Whatever was in its memory | 8/4/47 | Monday, August 04, 1947 |
+| `-700000.0`, before the year 100 | Whatever was in its memory | 8/2/49 | See below |
+
+For the year before 100, Outlook 2000 to 2003 show "Sunday", a date without a month, and the year 65520. Outlook 2007 and 2010 show "Sunday, January 01, 1601", and Outlook 2013 and later "Thursday, January 01, 1601". That day was a Monday.
 
 **Time zone.** After and Before are local times, and the file doesn't say in which time zone:
 

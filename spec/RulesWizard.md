@@ -733,6 +733,9 @@ Outlook 97 and 98 join the lines in the same way, except that Outlook 97 has no 
 | Reply template | The whole path: reply using C:\TEMPLATES\REPLY.OFT |
 | Office alert | The part of the name before its last U+0001. Nothing is shown for a name without one. |
 | Flag colour | The colour's name. `0` shows the placeholder "a colored flag". `7`, which is no colour, shows "Unknown", or "None" in Outlook 2003. |
+| Size | at least 10 and at most 250 kilobytes. A bound of `0` is left out, and "in a specific range" is shown when both are `0`. |
+| Dates | after Friday, July 24, 1998 and before Friday, July 31, 1998 |
+| Number of days for a flag | The flag's text and the days, such as Follow up within 3 days |
 | Follow-up | The flag's text and the time, such as Follow up This Week. `7` is "No Date". `0`, `5` and `6` show the placeholder "follow up at this time". |
 | Document properties | Always "selected properties" |
 
@@ -746,7 +749,7 @@ Some texts changed with the version:
 | `0x00E9` to `0x00EC` | From Outlook 2010, "(none)" and the name of the list that the rule has. The texts are gone. |
 | `0x0143` | From Outlook 2010, "(none)" |
 
-This was seen by running each version's own function for a line ([Decompilation §22.28](Decompilation.md#2228-the-lines-of-a-description)). How Outlook 2010 and later write numbers and dates wasn't checked, because Office's library fills them in.
+This was seen by running each version's own function for a line ([Decompilation §22.28](Decompilation.md#2228-the-lines-of-a-description)).
 
 ### 3.3 Export Rules and Import Rules by version
 
@@ -946,6 +949,8 @@ In the lists of elements, a click on the box ticks the element or clears its tic
 Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page, except while the name box is empty.
 
 **Tooltips.** Only the wizard's Office Assistant button (control `0x4001`) has a tooltip, "Office Assistant". It shows each time the mouse rests on the button, and not when the mouse leaves first. Next, the element lists and the rest of the wizard show none.
+
+In Outlook 98, 2000 and 2002 the button has no tooltip either. Outlook 2003 and later don't have the button.
 
 **What the lists offer.** Each list offers the elements whose masks overlap the rule's ([§1.2](#12-the-masks)), and any element the rule already has. For example, "notify me when it is read" (`0x013A`) is offered only for sent messages, and "sent directly to me" (`0x00C8`) only for received ones. These are the lists, in order:
 
@@ -1268,6 +1273,8 @@ Other values, such as the words in the body or the size, are left to fill in. Wh
 * **No subject.** The two subject conditions aren't listed with a value.
 * **No recipients.** "sent to" isn't listed with a value.
 * **No sender**, as in a message that a program saved into the folder. The list has "from" with nothing after it. Its value counts as not set, so Next refuses it until the user chooses someone.
+
+**Offline.** The wizard also opens when Outlook 97 works offline, for a message in the user's Personal Folders.
 
 **Back** opens the page with the types of rule, where "Move new messages from someone" is chosen. The elements of a type picked there don't have the message's values. The conditions page then lists the type's own condition as well as the message's.
 
@@ -1919,7 +1926,7 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 | The icon of the message about a value that isn't set | A stop sign | An exclamation mark |
 | Delete's question about a rule with a long name | Shortens the name to 22 characters | Shows the whole name |
 | Create Rule's Finish, when another computer has uploaded rules since | Adds the rule, and asks nothing | Asks which rules to keep, Client or Server ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The rule is added after either. After Cancel it isn't added. |
-| Create Rule while Outlook works offline | Doesn't look for this (read from the code) | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
+| Create Rule while Outlook works offline | Opens the wizard as usual | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
 | Opening the window | — | Has its own messages for server rules it can't read (read from the code), and a message about HTTP accounts ([§3.4](#34-mail-accounts)) |
 
 **Export Rules and Import Rules:**
