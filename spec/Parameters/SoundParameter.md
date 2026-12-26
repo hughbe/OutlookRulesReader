@@ -42,7 +42,10 @@ The wizard fills it in from a file dialog, "Select a Sound to Play". It stores t
 |---|---|---|
 | Outlook 97 | Ran it | The Open dialog shows wave files (`*.wav`) or all files ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | Office's file dialog gives the path. The rule's description shows it whole, as in "play C:\WINDOWS\MEDIA\DING.WAV" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Ran it | The rule's description shows only the file's name, as in "play DING.WAV" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). Read from the code: the dialog shows sounds (`*.wav`) or all files. |
+| Outlook 2002–Microsoft 365 | Ran it | The dialog lists all files, or sound files (`*.wav`), and starts with the rule's present file. The rule's description shows only the file's name, as in "play DING.WAV" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). |
+
+* **Long paths.** Outlook 98 does nothing with a file whose path has 130 characters or more ([Outlook bugs §88](../OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more)). The other versions store a path of 255 characters.
+* **"On this computer only".** From Outlook 2003, choosing a file also adds this condition to the rule ([ProfileStampParameter](ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)).
 
 ## Evidence
 

@@ -36,6 +36,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [Outlook 2021–2024 and Microsoft 365](#outlook-20212024-and-microsoft-365)
   * [3.1 Missing values and Run Rules Now](#31-missing-values-and-run-rules-now)
   * [3.2 How Outlook 2002 and later describe a rule](#32-how-outlook-2002-and-later-describe-a-rule)
+  * [3.3 Export Rules and Import Rules by version](#33-export-rules-and-import-rules-by-version)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -203,7 +204,7 @@ The rule-set mask exists in Outlook 2003 and 2007. Each element definition has a
 * "play *a sound*" (`0x0136`), "start *application*" (`0x0149`) and "run *a script*" (`0x014B`);
 * the account condition and exception (`0x00EE`, `0x0214`);
 * the address book condition and exception (`0x00F0`, `0x0215`);
-* moving or copying to some folders.
+* moving or copying to some folders, and from Outlook 2007 forwarding to a recipient with the address type `MOBILE` ([ProfileStampParameter](Parameters/ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)).
 
 **What bit `0x1` means.** **[Inferred]** It marks rules that run on the server.
 
@@ -550,17 +551,13 @@ The evidence is in [Decompilation §9.9](Decompilation.md#99-evidence-for-each-e
 
 The InfoPath template is there only when InfoPath is available.
 
-**"On this computer only"** (`0x00EF`) is added to a rule in these cases ([ProfileStampParameter](Parameters/ProfileStampParameter.md#in-the-rules-wizard)):
-
-* it has "play a sound", "start application", "run a script", an account element or an address book element;
-* it moves or copies to a folder in another store than the rules' own ([FolderParameter](Parameters/FolderParameter.md));
-* it has a recipient whose address type is `MOBILE`.
+**"On this computer only"** (`0x00EF`) is added to a rule by the same elements as in Outlook 2007 ([ProfileStampParameter](Parameters/ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)). A folder adds it only when it is in another store than the Exchange mailbox that has the rules.
 
 **When warnings come:**
 
 * **The client-only warning** comes when the store the rules are kept in has Exchange server rules. Outlook 2007 goes by whether the profile has the Exchange service.
 * **The question about "stop processing more rules"** comes for any kind of store, but not while Outlook works offline.
-* **The question about a folder that doesn't support Unicode** comes for a rule of any version. Outlook 2007 asks it only at version 1000000 or later.
+* **The question about a folder that doesn't support Unicode** comes for a rule of any version. Outlook 2007 asks it only at version 1000000 or later ([FolderParameter](Parameters/FolderParameter.md#a-store-without-unicode)).
 
 **New or changed messages:**
 
@@ -726,6 +723,43 @@ Some texts changed with the version:
 | `0x0143` | From Outlook 2010, "(none)" |
 
 This was seen by running each version's own function for a line ([Decompilation §22.28](Decompilation.md#2228-the-lines-of-a-description)). How Outlook 2010 and later write numbers and dates wasn't checked, because Office's library fills them in.
+
+### 3.3 Export Rules and Import Rules by version
+
+The user chooses the file in a file dialog. Outlook 97 has Windows' own, and Outlook 98 and later have Office's. The file types it offers are in [Rules §9.4](Rules.md#94-exporting-to-older-formats).
+
+| | Outlook 97 | Outlook 98 | Outlook 2000 | Outlook 2002 and later |
+|---|---|---|---|---|
+| A file name with no extension | The dialog adds `.RWZ` | The dialog adds `.RWZ` | The dialog adds `.RWZ` | Outlook writes the file that the dialog names, and adds nothing |
+| A file name with another extension, `RULES.TXT` | Kept | Becomes `RULES.TXT.RWZ` | Becomes `RULES.TXT.RWZ` | Kept, as above |
+| Longest path for Export Rules | 255 characters | 129 characters ([Outlook bugs §88](OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more)) | 255 characters | 259 characters |
+| Longest path for Import Rules | 259 characters | 129 characters | 255 characters or more | 259 characters |
+| Network path | Works | Works | Works | Works |
+| While Export Rules writes, other programs can | Read the file | Read and delete it | Read and delete it | Read and delete it |
+| While Import Rules reads, other programs can | Read and write the file | Read and delete it | Read and delete it | Read and delete it |
+
+**A path that is too long:**
+
+* Outlook 97 says "The filename you entered is too long. Please enter a shorter one."
+* Outlook 2002 and later export nothing and show no message. Import Rules says that an object could not be found.
+
+From Outlook 2002 the tests gave the path in place of Office's dialog, so what that dialog itself asks or refuses wasn't checked.
+
+**Files of other versions.** Import Rules adds a file's rules to the window's list. Whether it takes a file depends on the file's version stamp ([Rules §3.2](Rules.md#32-identifying-the-format)):
+
+| Version | Files of older versions | Files of newer versions |
+|---|---|---|
+| Outlook 97 | None are older | Refused: "The file you are trying to import has an improper format. No rules were added." |
+| Outlook 98 | Imported | Refused in the same way |
+| Outlook 2000 | Imported | Refused. For Outlook 2002's files it says "Could not import rules.  The rules were created with a later version." |
+| Outlook 2002 and later | Imported | Imported, with no question |
+
+* Outlook 97, 98 and 2000 take a file of Outlook 2010 or later for one with no rules, and add nothing without saying so ([Outlook bugs §58](OutlookBugs.md#58-outlook-97-98-and-2000-import-an-outlook-2010-file-without-saying-that-it-added-nothing)).
+* An older file's rules keep the file's stamp when Outlook 2002 or later saves them ([Rules §9.2](Rules.md#92-a-rules-own-version)).
+* From Outlook 2003, the window deletes imported rules about junk mail (`0x00E9` to `0x00EC`).
+* Outlook 2000 asks before an import that makes its rules unreadable for Outlook 98 ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
+
+What the versions say when a file can't be written or read is in [Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors). The tests are in [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id) and [§22.56](Decompilation.md#2256-the-file-of-an-export-or-import).
 
 ## 4. Import, export and folders in Outlook 97
 

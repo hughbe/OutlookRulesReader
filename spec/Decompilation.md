@@ -272,6 +272,10 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.53 The dialogs' titles and the address book](#2253-the-dialogs-titles-and-the-address-book)
   * [22.54 Choosing forms](#2254-choosing-forms)
   * [22.55 Choosing a custom action](#2255-choosing-a-custom-action)
+  * [22.56 The file of an export or import](#2256-the-file-of-an-export-or-import)
+  * [22.57 "On this computer only", and the files of a sound and a program](#2257-on-this-computer-only-and-the-files-of-a-sound-and-a-program)
+  * [22.58 Choosing a folder](#2258-choosing-a-folder)
+  * [22.59 Choosing categories](#2259-choosing-categories)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11568,7 +11572,7 @@ Supports [Rules Wizard §1](RulesWizard.md#1-element-definitions). `tests/test_e
 
 **The event and the kind of item elsewhere.** `tests/test_event_and_item_type.py` runs rules with other item types, uploads rules with 6 event values and 5 item-type values, and reads them back, in every version.
 
-**The placeholder and the prompt.** `tests/test_element_texts.py` compares them with what the wizard's description and 26 value dialogs show in every version. One dialog didn't open: Outlook 2007's folder dialog needs a class that Outlook registers when it starts (`{0006F0A4-0000-0000-C000-000000000046}`).
+**The placeholder and the prompt.** `tests/test_element_texts.py` compares them with what the wizard's description and 26 value dialogs show in every version.
 
 ### 22.52 Files, accounts and clicks in the window
 
@@ -11627,6 +11631,72 @@ Supports [CustomActionParameter](Parameters/CustomActionParameter.md#in-the-rule
 **The buffer in Outlook 2002.** The list is filled at `0x34AA30CC`. `RegQueryInfoKeyW` gives the length of the longest name in letters. Outlook adds 1 and passes that number to its allocation function (`0x345F7896`, called at `0x34AA31E6`), which takes a number of bytes. It then passes the same number to `RegEnumValueW` (`0x34AA3228`) as a number of letters.
 
 **The registrations in Outlook 97.** The combo box has the style `CBS_SORT`. Outlook 97 adds a name with `CB_ADDSTRING` (`0x1001516D`) and puts the registration at the end of its own list (`0x10015187`), whatever place the box gives the name. Outlook 98 and later put it at the place that the box returns.
+
+### 22.56 The file of an export or import
+
+Supports [Rules Wizard §3.3](RulesWizard.md#33-export-rules-and-import-rules-by-version) and [Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) and [§88](OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more). These are tests in WindowsHarness's `test_export_and_import.py`, run in every version. Outlook 97, 98 and 2000 were started, and the path was typed in their file dialogs. For later versions the test gave the path in place of the dialog.
+
+| Test | What it does |
+|---|---|
+| `test_what_other_programs_may_do_with_the_file` | Reads the access and the sharing of the handle that Outlook writes and reads with. |
+| `test_a_network_path` | Exports to `\\SERVER\SHARE\RULES.RWZ` and imports the file again. |
+| `test_the_length_of_a_path` | Exports and imports with paths of 129 to 260 characters. |
+| `test_the_extension_of_an_export` | Exports to `C:\PLAIN` and `C:\RULES.TXT`. |
+| `test_an_export_on_a_full_disk_of_windows_95` | Exports in Outlook 97, 98 and 2000 while a write to a full disk reports success. |
+| `test_a_file_of_another_version` | Imports a file with the stamp of each version into each version. |
+
+**The buffer in Outlook 98.** `0x6E504C89` opens Office's dialog, and `0x6E5052F5` fetches the path. It passes a buffer of `0x104` bytes on the stack to `0x6E5055BE`, which halves the size and asks the dialog's object for that many characters. When that fails, `0x6E5052F5` returns no path. The caller in Export Rules (`0x6E77BA4B`) frees the empty path at `0x6E77BBEB` and ends.
+
+### 22.57 "On this computer only", and the files of a sound and a program
+
+Supports [ProfileStampParameter](Parameters/ProfileStampParameter.md), [FolderParameter](Parameters/FolderParameter.md), [SoundParameter](Parameters/SoundParameter.md), [ApplicationParameter](Parameters/ApplicationParameter.md) and [Outlook bugs §89](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule). The rules window was opened with one rule, its value was clicked, another value was chosen, and the rule was saved. The tests are in `tests/test_on_this_computer_only.py` (Outlook 2002 to Microsoft 365) and `tests/test_choosing_a_sound_or_program.py` (every version).
+
+| Test | What it covers |
+|---|---|
+| `test_choosing_a_file`, `test_choosing_an_account`, `test_choosing_an_address_list` | The values of elements that only work on this computer, in a rule with the condition and without it. |
+| `test_choosing_a_folder` | Folders in the rules' own store and in another one, first with both stores as Personal Folders and then with both as Exchange mailboxes. The test also reads the saved SecondaryStore. |
+| `test_choosing_people`, `test_choosing_people_for_a_redirect` | People with the address types `SMTP` and `Mobile`, and Cancel, for the four actions with recipients and for "from *people*" (`0x00CB`). |
+| `test_changing_the_importance` | A value that has nothing to do with the computer. |
+| `test_a_new_rule` | The condition is ticked in the wizard, and then "forward it to" and a person. |
+| `test_the_dialog`, `test_a_closed_dialog`, `test_the_length_of_the_path` | The titles, file types and first file of the two file dialogs, Cancel, and paths of 129, 130 and 255 characters. |
+
+* **What is Outlook's and what isn't.** The user's choice of people was given by the test in place of MAPI's address book. From Outlook 2002, so was the choice in Office's file dialog. The folder dialog is Outlook's own.
+* **Mailboxes.** The two Personal Folders files counted as Exchange mailboxes because Outlook's copy of the Exchange provider's ID was changed to theirs.
+* **Ticking.** `test_ticking_an_element` in `tests/test_wizard_pages.py` ticks and unticks every element in the wizard. The condition stays when the element that added it is unticked.
+* **Where.** Outlook 2010 works out the condition at `0x30A0A8A9`: for a folder with `0x309ECE10` (SecondaryStore), and for a recipient with `0x309E123E` (the address type).
+
+### 22.58 Choosing a folder
+
+Supports [FolderParameter](Parameters/FolderParameter.md#in-the-rules-wizard). The tests are in `tests/test_choosing_a_folder.py`. Each one opens the rules window in every version from Outlook 97, clicks the folder in the rule's description, and works in Outlook's own dialog.
+
+| Test | What it covers |
+|---|---|
+| `test_what_it_shows`, `test_a_rule_without_a_folder` | The title, the folder that is selected and the folders that are listed. A test folder with the container class `IPF.Appointment` stands for a calendar. |
+| `test_the_choice` | A mail folder, a calendar and the top of the store. The saved element is compared byte for byte. |
+| `test_a_new_folder` | The New... button in Outlook 97, 98 and 2000. In later versions it needs Outlook's main window, which these tests don't have. |
+| `test_a_folder_that_is_refused` | A folder without one of the two rights, a read-only one and a special one. |
+| `test_a_store_without_unicode`, `test_a_store_without_unicode_in_outlook_2002` | One and two keyboard layouts, rules at the version's own stamp and at 980413, and both answers. |
+
+* **What the tests give.** Each folder's `PR_ACCESS` and the property `0x672D0003` are changed in the answer of MAPI's `GetProps`, because a Personal Folders file works out the first and doesn't keep the second. `PR_EXTENDED_FOLDER_FLAGS` is set on the folder.
+* **The two stores** are Personal Folders files that each version's own `MSPST32.DLL` made. From Outlook 2003 one is of the kind that holds Unicode (service `MSUPST MS`). Outlook 2002 has no such file, so there the test changes the store's `PR_STORE_SUPPORT_MASK` (`0x340D0003`) in MAPI's answer. The bit is `STORE_UNICODE_OK` (`0x40000`).
+* **Outlook 2007's dialog** creates the items of its tree with a class of its own, `{0006F0A4-0000-0000-C000-000000000046}`. Outlook registers it as it starts, with `0x30010752`. The test calls that function.
+* **Where.** Outlook 2002 checks the chosen folder at `0x34AA9A8C`–`0x34AA9C22`, and Outlook 2010 at `0x309ED544`–`0x309ED80F`. Outlook 2002 works out at `0x34938DF2` whether the computer is used in several languages, from `GetKeyboardLayoutList`. Outlook 2010 calls `acctmgr_FMultilingualScenario` in `OLMAPI32.DLL`. In Outlook 2010 `0x3006CBCD` gives the flags for a read-only folder, and `0x3027C8BF` those for a special one.
+
+### 22.59 Choosing categories
+
+Supports [CategoryParameter](Parameters/CategoryParameter.md#in-the-rules-wizard). The tests of the Categories dialog are `test_the_categories_that_outlook_97_to_2000_store` and `test_the_categories_that_outlook_2002_and_2003_store` in `tests/test_value_dialogs.py`, and `tests/test_categories_dialog.py` for the list in Outlook 2002 and 2003. Those of Color Categories are in `tests/test_color_categories.py`, and run in every version from Outlook 2007.
+
+| Test | What it covers |
+|---|---|
+| `test_what_it_shows`, `test_a_category_that_a_rule_has_twice` | The names in the list, how each one is ticked, and the text that Outlook draws for it. |
+| `test_ok_without_a_change`, `test_the_space_bar_ticks` | The value that OK stores, compared byte for byte. |
+| `test_the_first_use_of_a_category`, `test_each_new_category_of_the_rule_is_asked_about` | The Rename Category question and its three answers: No, Yes with the same name, and Yes with another name. |
+| `test_new` and the two tests after it | A name with separators, one of 256 characters, one that is taken, and none. |
+| `test_rename`, `test_rename_to_the_name_of_another_category`, `test_delete`, `test_the_rule_keeps_a_deleted_category` | What each button does to the list and to the rule. |
+
+* **The master category list** is kept in the store's Calendar. The tests make a Calendar and set `PR_IPM_APPOINTMENT_ENTRYID` (`0x36D00102`) on the Inbox and the root folder, as Outlook does. Without that folder the dialog doesn't open from Outlook 2013.
+* **Outlook's session object.** From Outlook 2010 the dialog takes the session from a global that Outlook sets as it starts, such as `0x30D34D78` in Outlook 2010 and `0x141D6E068` in Outlook 2016. The tests put Outlook's own session object there.
+* **The ticks** are state images of the list view: 1 is off, 2 is on and 5 is grey.
 
 ## Appendix. Open questions
 

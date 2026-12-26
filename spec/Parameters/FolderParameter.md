@@ -23,11 +23,17 @@ FolderParameter holds the entry IDs of a folder and its store, and the folder's 
 | FolderEntryID | variable | Counted entry ID of the target folder. |
 | StoreEntryID | variable | Counted entry ID of the store that holds the folder. |
 | FolderName | variable | String. The folder's display name. |
-| SecondaryStore | 4 | In the samples, `0` when the folder is in the Exchange mailbox and `1` when it is in Personal Folders. |
+| SecondaryStore | 4 | `0` or `1`, by the store that the folder is in (next table). |
 
 **SecondaryStore** was added in version 970718. It is absent in Outlook 97's formats (G0 and version stamp 970102) and in G0s (version 0). Outlook 98–2024 and Microsoft 365 check the version before they read it.
 
-Outlook 2010 sets it to `1` when the folder is in another store than the one the rules belong to, if that store is the Exchange mailbox or can hold server rules, and to `0` otherwise ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)).
+| The folder that the user chose | Outlook 98–2007 | Outlook 2010–Microsoft 365 |
+|---|---|---|
+| In Personal Folders, for rules in the same or another Personal Folders file | `1` | `0` |
+| In the Exchange mailbox that has the rules | `0` | `0` |
+| In another store than the Exchange mailbox that has the rules | `1` in Personal Folders, `0` in a mailbox | `1` |
+
+From Outlook 2003 this number also decides whether the rule gets the condition "on this computer only" ([ProfileStampParameter](ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)). The evidence is in [Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element) and [§22.57](../Decompilation.md#2257-on-this-computer-only-and-the-files-of-a-sound-and-a-program).
 
 ## Versions
 
@@ -44,33 +50,43 @@ The samples from Outlook 98 and 2007 are listed on [`0x012C`](../Elements/0x012C
 
 ## In the Rules Wizard
 
-The wizard fills it in from Outlook's folder chooser, and the rule's description shows the folder's name.
+The wizard fills it in from Outlook's folder chooser, and the rule's description shows the folder's name. The chooser lists all folders in every version, those for calendars and contacts too. It opens on the rule's folder, or on the Inbox when the rule has none. Its New... button makes a folder under the selected one, and the chooser then selects the new folder. That button was tried only in Outlook 97, 98 and 2000.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97 | Ran it | Takes both entry IDs and the folder's display name from the chooser, or the store's name for the top of the store's folders. It refuses a folder the user can't change ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98–2000 | Ran it | Outlook's folder chooser gives the folder, shown by its name ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule), [§13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | The chooser opens at the current folder. A folder where the user can't create items is refused. |
-| Outlook 2003 | Read the code | Like Outlook 2002. The dialog is titled "Rules and Alerts". |
-| Outlook 2007 | Read the code | Like Outlook 2003, but read-only and special folders are refused too. |
-| Outlook 2010–2016 | Read the code | Like Outlook 2007, but also sets SecondaryStore ([Layout](#layout)), and the question about Unicode comes for a rule at any version. |
-| Outlook 2019–Microsoft 365 | Read the code | Like Outlook 2010, but with Windows Information Protection on, it can also refuse a folder whose store has another work identity than the rules' store. |
+| Outlook 98–2003 | Ran it | Takes the same values. It refuses a folder where the user can't create items. |
+| Outlook 2007–2016 | Ran it | Like Outlook 2003, but read-only and special folders are refused too. |
+| Outlook 2019–Microsoft 365 | Ran it | Like Outlook 2016. Read from the code: with Windows Information Protection on, it can also refuse a folder whose store has another work identity than the rules' store. |
 
-### Messages
+### Folders that are refused
 
-These were read from the code.
+When Outlook refuses a folder, the chooser closes, a message says why, and the rule keeps the folder that it had.
 
-| Folder | Version | Message |
+| Folder | Versions | Message |
 |---|---|---|
-| The user can't create items in it | Outlook 2002 and later | "You don't have appropriate permissions for this folder." |
+| The user can't change it | Outlook 97 | "You don't have appropriate permissions for this folder." |
+| The user can't create items in it | Outlook 98 and later | "You don't have appropriate permissions for this folder." |
 | Read-only | Outlook 2007 and later | "Cannot copy or move messages to a read-only folder." |
 | Special | Outlook 2007 and later | ""*name*" is a special folder. You cannot move or copy items into this folder." |
 
-**A store without Unicode.** Outlook 2002 warns about one in a multilingual setup. Outlook 2003 and later can ask a question:
+How Outlook tells:
+
+* **The user's rights** are in `PR_ACCESS` (`0x0FF40003`). Outlook 97 looks for `MAPI_ACCESS_MODIFY` (`0x1`), and later versions look for `MAPI_ACCESS_CREATE_CONTENTS` (`0x10`).
+* **A read-only folder** has bit `0x40` in the flags inside `PR_EXTENDED_FOLDER_FLAGS` (`0x36DA0102`), together with one of the bits `0x4`, `0x80`, `0x100`, `0x200`, `0x800000` and `0x40000000`. Which folders have them wasn't found out.
+* **A special folder** has bit `0x10` in the property `0x672D0003`, which has no public name.
+
+### A store without Unicode
 
 > This folder does not support Unicode. Moving Unicode messages to this folder could cause loss of information. Would you like to continue?
 
-They ask it when the user's own store holds Unicode and the chosen folder's store doesn't. In Outlook 2003 and 2007 the rule must also be at version 1000000 or later.
+Outlook 2002 and later ask this when all of these are true:
+
+* The rules' own store holds Unicode, and the chosen folder's store doesn't. An example is a Personal Folders file of Outlook 2002 or earlier.
+* The computer is used in several languages. It has keyboard layouts for two languages, such as English and Russian.
+* In Outlook 2002, 2003 and 2007, the rule is at version 1000000 or later. Later versions ask for a rule of any version.
+
+OK takes the folder, and Cancel keeps the rule's old one. The question has a box to turn it off.
 
 ### Checking the folder again in Outlook 97
 
@@ -78,4 +94,4 @@ When the dialog shows a rule, Outlook 97 checks its folder again and sets Folder
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.2](../Decompilation.md#32-parameter-classes), [§3.6](../Decompilation.md#36-checked-by-running-it), [§9.2](../Decompilation.md#92-definitions-and-parameters), [§10.2](../Decompilation.md#102-definitions-and-parameters).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§3.2](../Decompilation.md#32-parameter-classes), [§3.6](../Decompilation.md#36-checked-by-running-it), [§9.2](../Decompilation.md#92-definitions-and-parameters), [§10.2](../Decompilation.md#102-definitions-and-parameters), [§22.58](../Decompilation.md#2258-choosing-a-folder).

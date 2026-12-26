@@ -42,7 +42,10 @@ The wizard fills it in from a file dialog. It stores the program's whole path.
 |---|---|---|
 | Outlook 97–98 | Not in this version | |
 | Outlook 2000 | Ran it | Office's file dialog gives the path, shown as in "start C:\WINDOWS\NOTEPAD.EXE" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002–Microsoft 365 | Ran it | The rule's description shows only the file's name, as in "start NOTEPAD.EXE" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). Read from the code: the file dialog "Select an Application to Execute" shows programs (`*.exe`) or all files. |
+| Outlook 2002–2016 | Ran it | The dialog "Select an Application to Execute" lists all files, or programs (`*.exe`), and starts with the rule's present program. The rule's description shows only the file's name, as in "start NOTEPAD.EXE" ([Rules Wizard §3.2](../RulesWizard.md#32-how-outlook-2002-and-later-describe-a-rule)). |
+| Outlook 2019–Microsoft 365 | Ran it | No dialog opens. Outlook says "This action is not available in the current mode." and the rule keeps its program. |
+
+From Outlook 2003, choosing a program also adds the condition "on this computer only" to the rule ([ProfileStampParameter](ProfileStampParameter.md#what-adds-the-condition-and-takes-it-out)).
 
 ## Evidence
 
