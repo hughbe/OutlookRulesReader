@@ -38,6 +38,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [3.1 Missing values and Run Rules Now](#31-missing-values-and-run-rules-now)
   * [3.2 How Outlook 2002 and later describe a rule](#32-how-outlook-2002-and-later-describe-a-rule)
   * [3.3 Export Rules and Import Rules by version](#33-export-rules-and-import-rules-by-version)
+  * [3.4 Mail accounts](#34-mail-accounts)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -188,7 +189,7 @@ From Outlook 2003 on, the wizard's first page would also leave out a template wi
 
 **Elements that depend on the account or the store.**
 
-* Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only when mail support isn't Corporate or Workgroup ([§13.1](#131-making-a-rule)).
+* Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only with Internet Only mail support, and only for received messages ([§13.1](#131-making-a-rule)).
 * Outlook 2010–2024 and Microsoft 365 offer the retention policy action (`0x0153`) only when the mailbox has retention policies.
 * Outlook 2013–2024 and Microsoft 365 don't offer "mark it as *importance*" (`0x0137`) for an Exchange ActiveSync store ([ImportanceParameter](Parameters/ImportanceParameter.md)). **[Inferred]** An Outlook.com account added in Outlook 2013 has such a store.
 
@@ -448,9 +449,10 @@ Compared with Outlook 2002:
 
 **Marks in the list of rules.** Besides "(client-only)", a rule's name can be followed by:
 
-* "(For other machine)", when the rule has "on this machine only" (`0x00EF`) with another computer's ID;
-* "(Error)", when an element's value is missing;
-* "(OOF)" or "(External)", for two states in memory that also keep Outlook from running the rule. What sets them wasn't found.
+* "(For other machine)", when the rule has "on this machine only" (`0x00EF`) with another computer's ID.
+* "(Error)", when an element's value is missing.
+
+Outlook has the texts of two more marks, "(OOF)" and "(External)", but never shows them ([below](#the-marks-oof-and-external)).
 
 **Messages:**
 
@@ -459,6 +461,14 @@ Compared with Outlook 2002:
 * **Stop processing more rules.** The question about a rule with it and a client-only condition ([§12.8](#128-the-question-about-stop-processing-more-rules)) has new words:
 
 > The rule has a condition that the server cannot process. The action 'stop processing more rules' will prevent all remaining server rules from being carried out. Are you sure this is what you want to do?
+
+#### The marks "(OOF)" and "(External)"
+
+Outlook 2003 and later have these two marks for two states that a rule can have in memory. No flag in a rules file sets either state, and nothing in Outlook that does was found. The tests set them in memory ([Decompilation §22.62](Decompilation.md#2262-marks-in-the-list-and-mail-accounts)):
+
+* **The list** doesn't show the marks, because Outlook looks for their texts in the wrong place. Outlook 2003, 2010, 2013 and 2016 show nothing. The other versions show an unrelated text, such as "To" and "Cc" in Outlook 2007.
+* **The rule** still runs, and Run Rules Now still lists it.
+* **Saving** leaves the rule out of the file, without a message.
 
 ### Outlook 2007
 
@@ -531,7 +541,7 @@ Compared with Outlook 2007:
 * **Run Rules Now (2330)** adds Select All and Unselect All.
 * **New Item Alerts (2321)** becomes "New Mail Alerts".
 * **Retention policies.** "Retention Policies" (3663) and "Add or Remove Retention Policies" (1361) are new dialogs, used outside the Rules Wizard. The rule's parameter text is "retention policy".
-* **HTTP e-mail accounts.** The messages that rules can't filter them, which came with Outlook 2000, are gone. The account dialog lists every mail account.
+* **HTTP e-mail accounts.** The messages that rules can't filter them, which came with Outlook 2000, are gone. The account dialog lists every mail account ([§3.4](#34-mail-accounts)).
 * **Export file types** are still in `OUTLLIBR.DLL` ([Rules §9.4](Rules.md#94-exporting-to-older-formats)).
 
 The evidence is in [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element).
@@ -775,6 +785,41 @@ From Outlook 2002 the tests gave the path in place of Office's dialog, so what t
 * Outlook 2000 asks before an import that makes its rules unreadable for Outlook 98 ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)).
 
 What the versions say when a file can't be written or read is in [Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors). The tests are in [Decompilation §22.49](Decompilation.md#2249-exports-update-now-and-the-computers-id) and [§22.56](Decompilation.md#2256-the-file-of-an-export-or-import).
+
+### 3.4 Mail accounts
+
+The mail accounts that the user has set up matter in three places. Outlook 2002 and later take them from the profile. Outlook 2000 has them only with Internet Only mail support, and takes them from Windows' Internet Account Manager, which Outlook Express uses too.
+
+**The Account dialog** sets the account of "through the *specified* account" (`0x00EE`, `0x0214`):
+
+| Version | Accounts listed | What the rule keeps |
+|---|---|---|
+| Outlook 2000 | Every account, in alphabetical order | The account's name and its ID, such as `00000002` |
+| Outlook 2002–2007 | Every mail account except HTTP accounts | The account's name and its number |
+| Outlook 2010–Microsoft 365 | Every mail account | The account's name and its number |
+
+The dialog starts at the rule's account. If that account is gone, it starts at the first one.
+
+**The message about HTTP accounts.** An HTTP account is one for a web mail service such as Hotmail. If there is one, Outlook 2000 to 2007 show a message before the rules window opens:
+
+| Version | Message |
+|---|---|
+| Outlook 2000–2002 | "Mail sent and received using HTTP mail accounts cannot be filtered using the Rules Wizard. If server-based mail filtering is available, your mail service provider can tell you how to enable it. Rules will continue to function on all other accounts." |
+| Outlook 2003–2007 | "Messages sent and received using HTTP e-mail accounts cannot be filtered using Outlook rules. If server-based message filtering is available, your e-mail service provider can tell you how to enable it. Outlook rules work on all other accounts." |
+
+* Outlook 2003 and 2007 leave out the last sentence if the user has no other account.
+* The message has the box "Please do not show me this dialog again". In Outlook 2002 to 2007, ticking it adds the number 20 to the value `PONT_STRING` in the registry key `HKEY_CURRENT_USER\Software\Microsoft\Office\12.0\Outlook\Options\General`. Outlook 2002 has `10.0` in the key's name, and Outlook 2003 `11.0`.
+* Outlook 2000 looks for HTTP accounts only if the DWORD value `HTTP mail` in `HKEY_CURRENT_USER\Software\Microsoft\Office\9.0\Outlook` is `1`.
+
+**A profile without a mail account**, or with only an HTTP account, has no rules to show:
+
+| Version | The rules window |
+|---|---|
+| Outlook 2002 | Doesn't open, and no message says why |
+| Outlook 2003–2007 | Has only the page Manage Alerts |
+| Outlook 2010–Microsoft 365 | Opens on the page for rules, without any rules and with its commands turned off |
+
+The tests are in [Decompilation §22.62](Decompilation.md#2262-marks-in-the-list-and-mail-accounts).
 
 ## 4. Import, export and folders in Outlook 97
 
@@ -1764,7 +1809,7 @@ This was seen by running Outlook 2000 with Corporate or Workgroup mail support, 
 
 These elements of Outlook 2000's weren't offered:
 
-* "through the *specified* account" (`0x00EE`, `0x0214`). Read from the code: it is offered only when mail support isn't Corporate or Workgroup.
+* "through the *specified* account" (`0x00EE`, `0x0214`). It is offered with Internet Only mail support, for received messages ([§3.4](#34-mail-accounts)).
 * The relevance elements (`0x00ED`, `0x0145`). Read from the code: they need the registry key `Relevance` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook`.
 * "from senders on my *Exception List*" (`0x00E9`), and the elements with empty masks, `0x00E7`, `0x0140`, `0x0141` and `0x0143`, as in Outlook 98.
 
@@ -1838,7 +1883,7 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 | Delete's question about a rule with a long name | Shortens the name to 22 characters | Shows the whole name |
 | Create Rule's Finish, when another computer has uploaded rules since | Adds the rule, and asks nothing | Asks which rules to keep, Client or Server ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The rule is added after either. After Cancel it isn't added. |
 | Create Rule while Outlook works offline | Doesn't look for this (read from the code) | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
-| Opening the window (read from the code) | — | Has its own messages for server rules it can't read, and a warning about HTTP accounts |
+| Opening the window | — | Has its own messages for server rules it can't read (read from the code), and a message about HTTP accounts ([§3.4](#34-mail-accounts)) |
 
 **Export Rules and Import Rules:**
 

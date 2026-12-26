@@ -501,7 +501,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | The elements each page offers, for received and for sent messages | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | The 11 types of rule on the first page | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | A value for every element offered | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
-| Offering "through the *specified* account" (`0x00EE`, `0x0214`) with Internet Only mail support | Read the code | [Decompilation §5.1](Decompilation.md#51-the-english-build) |
+| Offering "through the *specified* account" (`0x00EE`, `0x0214`) with Internet Only mail support | Ran it | [Rules Wizard §3.4](RulesWizard.md#34-mail-accounts) |
 | Importing a rule with it, when no such account is found | Ran it | [AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard) |
 | Offering the relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |

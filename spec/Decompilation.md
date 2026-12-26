@@ -278,6 +278,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.59 Choosing categories](#2259-choosing-categories)
   * [22.60 Lost folders, work data and refused forwarding](#2260-lost-folders-work-data-and-refused-forwarding)
   * [22.61 The Office Assistant and Create Rule](#2261-the-office-assistant-and-create-rule)
+  * [22.62 Marks in the list and mail accounts](#2262-marks-in-the-list-and-mail-accounts)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -4949,7 +4950,7 @@ The elements and parameters:
 **Not settled.**
 
 * Which account stores `0x30287E8C` accepts. The question about "stop processing more rules" depends on it.
-* What sets the states behind "(OOF)" and "(External)", and rule method `+0x2C`, which makes Run Rules Now leave a rule out.
+* What sets the states behind "(OOF)" and "(External)" ([§22.62](#2262-marks-in-the-list-and-mail-accounts)), and rule method `+0x2C`, which makes Run Rules Now leave a rule out.
 * What the server does with an action of type 0 (`0x0140`).
 * Which program registers the COM object that `IMPMAIL.DLL` creates.
 * What saving a message returns in Cached Exchange Mode when the server is down ([Outlook bugs §32](OutlookBugs.md#32-outlook-97-and-2002-to-microsoft-365-lose-a-category-when-the-server-goes-down-as-a-rule-runs)).
@@ -11802,3 +11803,36 @@ From Outlook 2002 the function behind the command was called without starting Ou
 * `tests/creating_rules.py` has what the two share.
 
 **The computer's ID.** The tests above clear the global that holds it (`0x30701BD0` in Outlook 2003, `0x30A79CA8` in 2007, `0x30D0C378` in 2010) before the dialog opens. `tests/test_on_this_computer_only.py` clears it before Rules and Alerts opens, and finds it filled in from Outlook 2003 on. It also opens a rule whose ID is zeros, and repairs it.
+
+### 22.62 Marks in the list and mail accounts
+
+**"(OOF)" and "(External)"** (`tests/test_marks_in_the_list.py`). In Outlook 2003 to Microsoft 365, a rule in memory has a state field right after its version. The value is `9` for a rule that is on.
+
+* Bit `0x10` is "(Error)", which a missing value sets. Bit `0x20` is "(External)" and bit `0x40` is "(OOF)".
+* All 32 flag bits of a rule in a file were tried in Outlook 2003 and 2010. None sets bit `0x20` or `0x40`.
+* The tests set the bits in memory, then draw the list, open Run Rules Now, run the rule on a message, and save.
+* The marks' texts are in Outlook's own string tables. Outlook asks Windows' `LoadString` for them, which reads only the low 16 bits of the number and looks in the ordinary string resources.
+
+| Version | "(OOF)" drawn as | "(External)" drawn as |
+|---|---|---|
+| Outlook 2003, 2010, 2013, 2016 | Nothing | Nothing |
+| Outlook 2007 | "To" | "Cc" |
+| Outlook 2019 | "To:  %s" | "Cc:  %s" |
+| Outlook 2021 | "Sent:  %s" | "was read on %s." |
+| Outlook 2024, Microsoft 365 | "was read on %s." | "was deleted on %s." |
+
+In Outlook 2003, `0x3061FE7E` makes a row's text and tests the bits at `0x3061FFB7`, `0x3061FFD7` and `0x3062000F`. The save (`0x3061911B`) passes over the rule at `0x30619152` and `0x306191BF`.
+
+**Mail accounts** (`tests/test_mail_accounts.py`).
+
+* **Outlook 2002 to Microsoft 365** ran with test profiles: one with a POP3, an IMAP, an HTTP and a second POP3 account, and others with a single account or none. The IMAP and HTTP accounts are only entries of the account manager there, without message stores of their own. Outlook 2002's window was opened by its menu command (`0x34AA1FA4`), which shows the message at `0x34AA2217`–`0x34AA2256`.
+* **Outlook 2000** was started for Corporate or Workgroup mail support. The tests then changed its own note of the mail support (`0x3A8DFCF8`) to Internet Only, and MAPI stayed as it was. The Internet Account Manager was the real one, `MSOEACCT.DLL` 5.00.2314 from the Internet Explorer 5 on the Outlook 2000 disc. Outlook keeps its accounts under `HKEY_CURRENT_USER\Software\Microsoft\Office\Outlook\OMI Account Manager\Accounts`.
+
+| Version | Text about HTTP accounts, if there are others | If there are no others |
+|---|---|---|
+| Outlook 2000 | `0x1A01DC` | The same text |
+| Outlook 2002 | `0x1A01EB` | The same text |
+| Outlook 2003 | `0x33002E` | `0x1A01E3` |
+| Outlook 2007 | `0x390028` | `0x1A01BD` |
+
+Outlook 2000 reads the value `HTTP mail` at `0x3A4A0803` and counts the HTTP accounts at `0x3A87BADD`–`0x3A87BB27`.
