@@ -634,6 +634,7 @@ These of its functions were run on their own:
 | What | Checked | Where |
 |---|---|---|
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule, by calling the command | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
@@ -726,6 +727,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
@@ -783,6 +785,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -814,6 +817,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -868,6 +872,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -899,6 +904,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -945,6 +951,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -975,6 +982,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1020,6 +1028,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1050,6 +1059,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1095,6 +1105,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1125,6 +1136,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1168,6 +1180,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1198,6 +1211,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1241,6 +1255,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1271,6 +1286,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1313,6 +1329,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1343,6 +1360,7 @@ These of its functions were run on their own:
 |---|---|---|
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
@@ -1386,6 +1404,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§82 Outlook 2021 and later show no rules while the server can't be reached](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§89 Outlook 2003 and later take "on this computer only" out of a rule](OutlookBugs.md#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule) | Ran it |
+| [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 
 ## 14. Elements and parameters
 

@@ -9,8 +9,9 @@ This document describes the editor Outlook uses for rules: the Rules Wizard, ren
 | How its dialogs, templates and messages changed between versions | [§3](#3-dialogs-by-version) |
 | What each page, dialog and message does in Outlook 97 | [§4](#4-import-export-and-folders-in-outlook-97) to [§11](#11-how-outlook-97-describes-a-rule) |
 | The same in Outlook 98 and 2000 | [§12](#12-the-rules-wizard-in-outlook-98) and [§13](#13-the-rules-wizard-in-outlook-2000) |
+| What Create Rule does in Outlook 2002 and later | [§14](#14-create-rule-in-outlook-2002-and-later) |
 
-Unless a section says otherwise, a statement about an Outlook version was read from that version's code. The addresses are in [Decompilation notes](Decompilation.md). §4 to §13 mostly describe what Outlook 97, 98 and 2000 did when they were run, and each of those sections says how that was seen.
+Unless a section says otherwise, a statement about an Outlook version was read from that version's code. The addresses are in [Decompilation notes](Decompilation.md). §4 to §14 mostly describe what Outlook did when it was run, and each of those sections says how that was seen.
 
 ## Contents
 
@@ -75,6 +76,12 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [13.3 How Outlook 2000 describes a rule](#133-how-outlook-2000-describes-a-rule)
   * [13.4 Export and import](#134-export-and-import)
   * [13.5 The rest of the window](#135-the-rest-of-the-window)
+* [14. Create Rule in Outlook 2002 and later](#14-create-rule-in-outlook-2002-and-later)
+  * [14.1 The wizard](#141-the-wizard)
+  * [14.2 The dialog "Create Rule"](#142-the-dialog-create-rule)
+  * [14.3 The rule that the dialog makes](#143-the-rule-that-the-dialog-makes)
+  * [14.4 A message that isn't sent yet](#144-a-message-that-isnt-sent-yet)
+  * [14.5 Before the dialog, and errors](#145-before-the-dialog-and-errors)
 
 ## 1. Element definitions
 
@@ -292,7 +299,7 @@ A dialog keeps its number for as long as it exists.
 | | "Email Rules" | Outlook 2019 and later |
 | 2301, 2303–2306 | "Rules Wizard", the wizard's five pages | All |
 | 2302 | "Manage Alerts" | Outlook 2003 and later |
-| 3002 | "Create Rule" | Outlook 2003 and later |
+| 3002 | "Create Rule" ([§14.2](#142-the-dialog-create-rule)) | Outlook 2003 and later |
 | 2330 | "Run Rules Now" | Outlook 2000 and later |
 | 2322 | "Options" | All |
 | 2329 | "Options", the same controls again | Outlook 98 and 2000 |
@@ -471,7 +478,7 @@ The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each
 
 * ticks "from any RSS Feed" (`0x00F7` or `0x021B`);
 * sets the words of `0x00F5` or `0x0219`;
-* uses Create Rule on an RSS item.
+* uses Create Rule on an RSS item ([§14.5](#145-before-the-dialog-and-errors)). There the dialog opens after any answer.
 
 **Templates.** The wizard has ten templates, all for received messages, and two blank rules:
 
@@ -568,7 +575,7 @@ The InfoPath template is there only when InfoPath is available.
 
 * **A public group as the sender.** When a name chosen for "from *people or public group*" is a public group of the Exchange address book, Outlook asks the question below. Yes leaves the groups out.
 * **A contact group.** The question is now "'*name*' is a contact group that may not be used with this feature. Would you like to use the individual members of '*name*' instead?", in a plain Yes and No message. The dialog "Add Personal Distribution List" (2320) is gone.
-* **Create Rule** refuses a message sent only to a group with "To create a rule from this message, you must add a subject or at least one individual recipient. The rule can’t be based on a message sent only to a public group." Outlook 2003 and 2007 say "distribution list" there.
+* **Create Rule** refuses a draft with no subject that is addressed only to groups. Its text now says "public group" in place of "distribution list" ([§14.4](#144-a-message-that-isnt-sent-yet)).
 
 The question about a public group:
 
@@ -1166,6 +1173,8 @@ In Outlook 97, message `0xE748` ("There is not enough space on the Microsoft Exc
 ## 9. Create Rule in Outlook 97
 
 What follows was seen by running the Rules Wizard's code with substitutes for the parts of Outlook that it calls, and by running Outlook 97 itself where the text says so ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
+
+Outlook 98 and 2000 are in [§12.10](#1210-create-rule), and later versions in [§14](#14-create-rule-in-outlook-2002-and-later).
 
 In a window that shows a received message, Outlook 97 has "&Create Rule..." on the Tools menu. `RULESWIZ.ECF` gives the text and puts it after AutoSignature ([§10.3](#103-configuration-files)). It opens the wizard of [§5](#5-making-a-rule-in-outlook-97) at the conditions page, for received messages, with no template.
 
@@ -1842,3 +1851,125 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 | Export Rules, and another program has the file open | "Unable to write to ; it is read-only or someone else has it open.", with no file name ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)). |
 | Import Rules, and the file is stamped 1000000 | "Could not import rules.  The rules were created with a later version." |
 | Import Rules, for any other error | "The file you are trying to import has an improper format. No rules were added." Which damaged files give an error is in [Storage §5](Storage.md#5-outlook-2000s-rules-file). |
+
+## 14. Create Rule in Outlook 2002 and later
+
+In Outlook 2002, Create Rule opens the wizard, as in earlier versions. From Outlook 2003 it opens a small dialog, "Create Rule", and the wizard is behind its button Advanced Options.
+
+This was seen by calling each version's own command or dialog on test messages ([Decompilation §22.61](Decompilation.md#2261-the-office-assistant-and-create-rule)). Which menus have the command wasn't checked.
+
+### 14.1 The wizard
+
+The wizard opens on the conditions page. Outlook 2002 ticks nothing. Later versions take over the ticks of the dialog.
+
+**The message's values.** These conditions come first, with the message's values filled in. They are in the order of the usual list, and aren't listed a second time without a value:
+
+| Condition | Value |
+|---|---|
+| "from" (`0x00CB`) | The sender |
+| "with *specific words* in the subject" (`0x00CD`) and "in the subject or body" (`0x00CF`) | The whole subject, with its "RE:" |
+| "marked as *importance*" (`0x00D2`) and "marked as *sensitivity*" (`0x00D3`) | The message's own, when they aren't normal |
+| "flagged for *action*" (`0x00D0`) | The message's flag, when it has one |
+| "sent to" (`0x00CC`) | The recipients of To and Cc, joined with "or" |
+| "assigned to *category*" (`0x00D7`) | The categories, when it has any |
+
+On the actions page, "move it to the *specified* folder" (`0x012C`) and "move a copy to the *specified* folder" (`0x0139`) have the message's folder, unless that is the Inbox. The other actions aren't filled in.
+
+**A message without a value.** Without a subject or recipients, those conditions have no value. A message without a sender differs by version:
+
+| Versions | A message without a sender |
+|---|---|
+| Outlook 2002 | "from" is listed with nothing after it. Next says that the value hasn't been set. |
+| Outlook 2003–2019 | The dialog's "From" is greyed out, and the wizard lists "from" without a value. |
+| Outlook 2021–2024 and Microsoft 365 | The dialog doesn't open. The command gets the error `0x8004010F` ("not found"). |
+
+**Back** is greyed out on the first page, so the types of rule can't be reached.
+
+**The name.** The rule is named after its first value, such as the sender. When another rule has that name, a number is added, as in "Bob Jones (1)". Outlook 97, 98 and 2000 make a second rule with the same name.
+
+In Outlook 2003 the dialog has already named the rule when the wizard opens, and the name stays. If nothing was ticked in the dialog, the rule is called "after the message arrives".
+
+**Finish** puts the rule at the top of the list, saves the rules and uploads them. It asks the same questions as for any other rule. **Cancel** makes no rule. From Outlook 2003 it goes back to the dialog, which has kept its ticks.
+
+### 14.2 The dialog "Create Rule"
+
+Dialog 3002 has these parts in Outlook 2003 and later, for a received message:
+
+| Part | What it shows |
+|---|---|
+| "When I get e-mail with all of the selected conditions" | "email" from Outlook 2019 |
+| "From *name*" | The sender |
+| "Subject contains" | A box with the subject, without its "RE:" |
+| "Sent to" | A list of the recipients, groups included, and then "me only" |
+| "Do the following" | |
+| "Display in the New Item Alert window" | |
+| "Play a selected sound:" | The file's name, with Play, Stop and Browse... |
+| "Move e-mail to folder:" | The folder's name, with Select Folder... From Outlook 2007 it is "Move the item to folder:". |
+| "Advanced Options..." | Opens the wizard |
+
+Nothing is ticked at first. OK needs a condition and an action.
+
+* **The subject.** Changing the text ticks its box, and emptying it takes the tick away.
+* **A sound.** Ticking the box opens the file dialog, and so does Browse. Choosing a file ticks the box. Closing the file dialog leaves the box unticked. Play and Stop work once a file is chosen.
+* **A folder.** Ticking the box opens the folder dialog, and so does Select Folder. Choosing a folder ticks the box. Closing the folder dialog leaves the box unticked.
+* **Keys.** Enter is OK and Escape is Cancel.
+
+### 14.3 The rule that the dialog makes
+
+| Tick | Element |
+|---|---|
+| "From" | `0x00CB`, with the sender |
+| "Sent to" and a recipient | `0x00CC`, with that recipient |
+| "Sent to" and "me only" | `0x00C9` ("sent only to me") |
+| "Subject contains" | `0x00CD`, with the text of the box |
+| "Display in the New Item Alert window" | `0x0130`. The alert's text is the rule's name. |
+| "Play a selected sound" | `0x0136`, and `0x00EF` ("on this computer only") |
+| "Move the item to folder" | `0x012C`, and a second element that depends on the version |
+
+**The second element of a move.** Outlook 2003 and 2007 add `0x00EF` for a folder in a Personal Folders file. Outlook 2010 and later add `0x0142` ("stop processing more rules") instead.
+
+**The name** is the first of these that is ticked: the sender, the recipient, the subject. With "me only" it is "sent only to me". A name that another rule has gets a number, as in [§14.1](#141-the-wizard).
+
+**After OK** the rule is at the top of the list, saved and uploaded. A second dialog, "Success", says "The rule "Bob Jones" has been created." It has the box "Run this rule now on messages already in the current folder". With that ticked, OK runs the rule on the folder.
+
+A sound rule, or a move rule in Outlook 2003, may never run if it is the first thing for which Outlook needs this computer's ID ([Outlook bugs §90](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs)).
+
+### 14.4 A message that isn't sent yet
+
+For a draft, the dialog makes a rule for messages *from* its recipients. The parts that differ:
+
+| Part | What it shows |
+|---|---|
+| "From" | A list of the recipients without the groups, and then "Any one of the recipients listed" |
+| "Subject contains *subject*" | The subject can't be changed here |
+| "Sent to" | Isn't there |
+
+* "Any one of the recipients listed" makes one condition with all of them, and the rule is named after them, for example "Kim Ellis or Zoë Ångström".
+* "From" is greyed out when all the recipients are groups. "Subject contains" is greyed out when there is no subject.
+* When both would be greyed out, the dialog doesn't open, and the command gets this text to show: "To create a rule from this message, you must add a subject or at least one individual recipient. The rule can't be based on a message sent only to a public group." Outlook 2003 and 2007 say "distribution list" there.
+* The "Success" dialog has no box for running the rule.
+
+### 14.5 Before the dialog, and errors
+
+These checks come before the dialog, or before Outlook 2002's wizard:
+
+| Case | What Outlook does |
+|---|---|
+| Another computer has uploaded rules since | Asks which rules to keep ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). After Client or Server it goes on. After Cancel it doesn't open. |
+| Outlook works offline with an Exchange mailbox | Shows the message below, and doesn't open. |
+| The item is from an RSS Feed (Outlook 2007 and later) | Asks the question about RSS Feeds ([§3](#outlook-2007)). The dialog opens after Yes and after No. |
+
+The message about working offline:
+
+| Versions | Text |
+|---|---|
+| Outlook 2002 | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
+| Outlook 2003 | "You are currently working offline. To use this command, you must go online and connect to the Microsoft Exchange Server." |
+| Outlook 2007 and later | "You are currently working offline. To use this command, you must go online and connect to Microsoft Exchange." |
+
+**A server without room** for the rule: Outlook makes the rule, turns it off and says so. Earlier versions leave it on ([§9](#9-create-rule-in-outlook-97)).
+
+* Outlook 2002 and 2003: "One or more rules could not be uploaded to Exchange server and have been deactivated. This could be because some of the parameters are not supported or there is insufficient space to store all of your rules."
+* Outlook 2007 and later: "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. …" Outlook 2007 and 2010 show it twice, the second time for their own rule "Clear categories on mail (recommended)".
+
+"Success" still says that the rule has been created.

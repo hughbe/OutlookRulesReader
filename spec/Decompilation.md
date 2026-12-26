@@ -11781,3 +11781,24 @@ In Outlook 2000 the command itself was called (`0x3A87B789`) while Outlook was r
 * Eight messages were used: a plain one, a reply to three people, and messages with a flag, importance and sensitivity, categories, no subject and no recipients.
 * Finish was tried with room on the server and without, and with a later time in the provider data of the server's rules, as another computer's upload leaves it.
 * For the message about working offline, the test sets Outlook 2000's own flag for it (`0x3A8D782C`, bit 0).
+
+From Outlook 2002 the function behind the command was called without starting Outlook, on a message in a Personal Folders file. An Exchange server's rules were given by a substitute for its rules table.
+
+| Version | Function | Makes the dialog's data | Text for a draft that is refused |
+|---|---|---|---|
+| Outlook 2002 | `0x34AA1FA4` (the command) | | |
+| Outlook 2003 | `0x305FA530` | `0x305F8E9F` | `0x305F9361` |
+| Outlook 2007 | `0x304DC46E` | `0x304DBB16` | `0x30329142` |
+| Outlook 2010 | `0x309E0766` | `0x309DFB2F` | `0x309DF4AC` |
+| Outlook 2013 | `0xF04107` | `0xF01F8B` | `0xF00811` |
+| Outlook 2016 | `0x141033394` | `0x141032EF4` | `0x141033EC1` |
+| Outlook 2019 | `0x141592B90` | `0x1415927E0` | `0x141593456` |
+| Outlook 2021 | `0x14155C710` | `0x14155C390` | `0x14155CEA2` |
+| Outlook 2024 | `0x141725638` | `0x1417252C4` | `0x141725D96` |
+| Microsoft 365 | `0x140FE302C` | `0x140FE31B0` | `0x140FE4843` |
+
+* `tests/test_create_rule.py` runs the wizard in all 13 versions, from Outlook 2003 by way of Advanced Options.
+* `tests/test_create_rule_dialog.py` runs the dialog: its contents, each tick and the rule it makes, the sound and folder dialogs, a draft, running the rule at once, a full server and an RSS item.
+* `tests/creating_rules.py` has what the two share.
+
+**The computer's ID.** The tests above clear the global that holds it (`0x30701BD0` in Outlook 2003, `0x30A79CA8` in 2007, `0x30D0C378` in 2010) before the dialog opens. `tests/test_on_this_computer_only.py` clears it before Rules and Alerts opens, and finds it filled in from Outlook 2003 on. It also opens a rule whose ID is zeros, and repairs it.
