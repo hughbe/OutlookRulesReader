@@ -293,6 +293,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.74 Client in the conflict question](#2274-client-in-the-conflict-question)
   * [22.75 Inbox Assistant rules without provider data in the window](#2275-inbox-assistant-rules-without-provider-data-in-the-window)
   * [22.76 The tags of a saved pair](#2276-the-tags-of-a-saved-pair)
+  * [22.77 A file stamped 970101](#2277-a-file-stamped-970101)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12108,3 +12109,17 @@ Supports [Outlook bugs §19](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-
 | `test_a_pair_that_is_not_opened` | Every version | OK in the rules window saved the file's tags in Outlook 97. Later versions saved both records of Words with one tag of their own. |
 
 `tests/test_document_property_ids.py` reads the tags after loading, for names written as in the menu, in other case, and as Office's internal names (`test_the_property_id_of_a_field`). It also runs rules on four properties before and after the rules are read again. In Outlook 98 the rules on Last Author and Document Subject, whose internal names are `LastAuthor` and `Subject`, no longer applied afterwards.
+
+### 22.77 A file stamped 970101
+
+Supports [Outlook bugs §23](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses). The file has two rules. The first tests the document property Subject and names a form, and has no MatchIfMissing. Outlook 97 and 98 got it as their own rules file, and later versions imported it. The tests are in `tests/test_rules_at_970101.py`:
+
+| Test | What it does |
+|---|---|
+| `test_which_versions_load_it` | Loads the file. Outlook 97 to 2003 have both rules. |
+| `test_the_layout_of_the_exports` | Looks for the field in every export that the version writes. |
+| `test_reading_the_exports_again` | Imports each export into a new session of the same version. |
+| `test_an_export_without_the_field` | Imports an export without the field through the rules window of every version, with a form and without one. |
+| `test_as_the_own_copy_of_outlook_2002_and_later` | Gives Outlook 2002 and later an own copy at 970101, 970812 and 980413. They refuse each with `0x82004005`. |
+
+**The crash in Outlook 97.** The loop at `0x100261C8` reads the number of forms, and asks for 4 bytes for each and 4 more. For a class that starts with "IPM" the number is `0x4D504908`, and the multiplication wraps to 893 MB. The function that allocates returns `0x8007000E` and a null pointer. Outlook writes the number to it without a check (`0x100261E3`). A block of that size would also be too small for the forms.

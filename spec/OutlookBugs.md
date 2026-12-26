@@ -812,7 +812,7 @@ As the last page is set up, Outlook uses the wizard's own Finish button, which i
 
 ## 23. Outlook 97 exports rules loaded at 970101 that a new profile refuses
 
-**What goes wrong.** Outlook 97 can export rules with document properties in the layout of a build before Outlook 97, with nothing in the file to say so. A new profile then refuses the export.
+**What goes wrong.** Outlook 97 can export rules with document properties in the layout of a build before Outlook 97, with nothing in the file to say so. A new profile then refuses the export, or Outlook ends as it reads it.
 
 **Versions.** Outlook 97. Outlook 98 and later don't do this.
 
@@ -824,17 +824,27 @@ As the last page is set up, Outlook uses the wizard's own Finish button, which i
 2. Export Rules writes the document properties without the field, though an export has no version stamp.
 3. In the same run, Import reads the export back the same way and adds its rules.
 4. A new profile reads an export as 970102, with the field, and refuses the file: "The file you are trying to import has an improper format. No rules were added."
+5. If the rule also names a form, Outlook 97 reads the start of the form's class as the number of forms. It ends with an access violation ([§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)).
 
 **By version.**
 
-* **Outlook 98 and 2000** load Outlook 97's own rules file at 970101, write the rules at 970812 and can read them back. Outlook 2000 writes them with the field.
+* **Outlook 98 and 2000** load Outlook 97's own rules file at 970101, write the rules at 970812 with the field, and can read them back.
 * **Outlook 2002–2024 and Microsoft 365** were given the same file as an import:
 
 | Version | Loads the file | Its exports at 970812 and 980413 |
 |---|---|---|
-| Outlook 2002 | Yes | Nothing from Outlook 2002 on can read them ([§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)) |
+| Outlook 2002 | Yes | Don't have the field, and nothing from Outlook 2002 on can read them ([§42](#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)). Its export at 1000000 has the field |
 | Outlook 2003 | Yes | Have the field, and every later version reads them |
-| Outlook 2007–2024 and Microsoft 365 | No, `0x800300FD` | |
+| Outlook 2007–2016 | No: `0x800300FD`, or `0x8007000E` if the rule names a form | |
+| Outlook 2019–2024 and Microsoft 365 | No: `0x800300FD`. Outlook ends if the rule names a form ([§59](#59-a-huge-count-in-a-rules-file-ends-outlook-97-and-outlook-2019-and-later)) | |
+
+This is what each version's Import Rules does with Outlook 97's export:
+
+| Version | The rule names no form | The rule names a form |
+|---|---|---|
+| Outlook 97 | "The file you are trying to import has an improper format. No rules were added." | Outlook ends |
+| Outlook 98–2016 | The same message | "Out of memory or system resources. Close some windows or programs and try again." |
+| Outlook 2019–2024 and Microsoft 365 | The same message | Outlook ends |
 
 **Checked.**
 
@@ -843,6 +853,7 @@ As the last page is set up, Outlook uses the wizard's own Finish button, which i
 * **Outlook 98** was started with Outlook 97's own rules file at 970101, which holds a document property with no MatchIfMissing. It loaded the rule, exported it at 970812, and imported that export with no message.
 * **Outlook 2000.** Its own functions were run on such a file. They saved the rules at 970812 with the field, and read that file back. Export Rules itself wasn't run.
 * **Outlook 2002–2024 and Microsoft 365.** Each version's own functions were run.
+* **Every version** was given an export without the field in Import Rules, with a form and without one ([Decompilation §22.77](Decompilation.md#2277-a-file-stamped-970101)).
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
