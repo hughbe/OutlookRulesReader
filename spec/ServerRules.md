@@ -964,6 +964,17 @@ Some other tests are left out too:
 * The rule is turned off for a `RES_OR` with two tests of the subject and one of the body.
 * The rule stays on for `RES_EXIST`, `RES_SIZE`, an empty `RES_OR`, a test of `PR_RECIPIENT_TYPE`, and a test that a sender's or recipient's name equals a text ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
+**Conditions that hold nothing, or count,** stop Outlook 97, 98 and 2000 ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). Outlook 2002 and later do this:
+
+| Condition | Outlook 2002 and later |
+|---|---|
+| An empty `RES_OR` or `RES_AND`, alone, in a `RES_NOT` or in a test of the recipients | On, no condition |
+| An empty `RES_OR` with other tests in a `RES_AND` | On, with the other tests |
+| An empty `RES_OR` after another test in a `RES_OR` | Off, no condition. Outlook says that some of the rules couldn't be retrieved intact |
+| `RES_COUNT` | On, no condition |
+| `RES_COMMENT` with no properties | On, with the restriction inside it |
+| `RES_COMMENT` with no restriction | Outlook crashes |
+
 **Tests joined with "or"** are kept only when they fit one element. Outlook has no element for "important, or sent to me", so it leaves the whole `RES_OR` out:
 
 | `RES_OR` of | Outlook 97 and 98 | Outlook 2000 | Outlook 2002 and later |
@@ -999,6 +1010,7 @@ The tests for these forms are in [Decompilation §22.23](Decompilation.md#2223-t
 | `OP_OOF_REPLY`, `OP_BOUNCE`, `OP_MARK_AS_READ` | Outlook crashes | Outlook crashes | On, no action | On, no action |
 | `OP_REPLY` with a template that can't be opened | On, "reply using *a specific template*" (`0x012F`) with an empty path | The rule is left out | On, no action | Off, no action |
 | `OP_DEFER_ACTION` with no data | Outlook stops reading there | Outlook stops reading there | Outlook crashes | Outlook crashes |
+| `OP_MOVE` or `OP_COPY` with an empty FolderEID | Outlook stops reading there | Outlook stops reading there | Off, with no folder | With no folder. On in Outlook 2010 to 2016, and off in the others |
 
 * An `OP_DEFER_ACTION` with the byte `"0"` or `"1"` gives no action in any version, and the rule stays on.
 * When an `OP_REPLY` has a template that can't be opened, Outlook 2002 and later also lose the actions after it.

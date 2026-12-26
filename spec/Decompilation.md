@@ -298,6 +298,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.79 Choosing another folder](#2279-choosing-another-folder)
   * [22.80 Two computers and the same mailbox](#2280-two-computers-and-the-same-mailbox)
   * [22.81 Uploads that fail](#2281-uploads-that-fail)
+  * [22.82 Deferred action messages that fail](#2282-deferred-action-messages-that-fail)
+  * [22.83 Server rules that Outlook can't read whole](#2283-server-rules-that-outlook-cant-read-whole)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12199,3 +12201,30 @@ The error was `0x80040115` (the connection is lost) or `0x80040301` (the server 
 | Outlook 2002–2024 and Microsoft 365 | `S_OK`, after it has shown the message | `1` |
 
 The upload looks up the flag's text as `PidLidFlagRequest` (`0x8530`), in one call with `Keywords`, the property of the categories. Outlook 2002 and 2003 also look up `PidLidReminderSet` (`0x8503`) and `PidLidRecurring` (`0x8223`), once for all rules if it works, and otherwise for each rule.
+
+### 22.82 Deferred action messages that fail
+
+Supports [Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it). The rule assigns the mail to a category. These are the files in WindowsHarness's `tests/`:
+
+| File | Versions | What fails |
+|---|---|---|
+| `test_failing_deferred_actions_early.py` | Outlook 97 and 98, started with the message waiting on the server | The server answers `RopOpenMessage`, `RopGetPropertiesSpecific` or `RopSaveChangesMessage` with an error, for the mail or for the deferred action message |
+| `test_failing_deferred_actions.py` | Outlook 2000–2024 and Microsoft 365, each version's function for one message | The MAPI method that opens, reads or saves |
+
+* The errors were `0x80070005` (no access) and `0x80040115` (the connection is lost). From Outlook 2000 they were also `0x80040125`, `0x80040126` and `0x8004010F` (not found).
+* From Outlook 2000, the mail is saved with its categories before `IMAPIFolder::DeleteMessages` is called.
+* While Outlook runs, a `TableChanged` notification makes it read the Deferred Action Folder again. Outlook 97 deletes its own messages without running a rule (`test_o97_real_running.py`). Outlook 98 runs its rules first (`test_deferred_messages_in_outlook_98.py`).
+
+### 22.83 Server rules that Outlook can't read whole
+
+Supports [Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) and [§51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), and [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version). These tests in WindowsHarness ran in every version:
+
+| File in `tests/` | What it does |
+|---|---|
+| `test_rules_that_stop_the_reading.py` | Each version's own function reads three rules with the provider `RuleOrganizer`. The second has one of 16 forms: seven with an empty `RES_OR` or `RES_AND`, two with a `RES_COMMENT`, a `RES_COUNT`, no provider data, no actions, an action of type `0`, an `OP_DEFER_ACTION` with no data, and an `OP_MOVE` or `OP_COPY` with an empty FolderEID. |
+| `test_ok_after_a_reading_that_stopped.py` | The rules window opens on a conflict. The server has the rules A, B and C, and B has an empty `RES_OR`. Server is picked, and then OK. |
+
+* In Outlook 97, 98 and 2000 every form left only the first rule.
+* From Outlook 2002 the last rule was always read, except when Outlook ended with an access violation.
+* Reading never changed the server's rules.
+* After OK, B's condition on the server was `RES_EXIST` on `PR_MESSAGE_CLASS` (`0x001A001E`) in Outlook 2002 to 2016, and still the empty `RES_OR` from Outlook 2019.

@@ -1198,9 +1198,11 @@ This is what each version does once the server is back:
 
 **By version.** Outlook 98 runs the rules when the server is back.
 
-Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the message's own rule, before they delete the deferred action message. They do so when they read the folder again after an outage too. When something fails, they do this:
+Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the message's own rule, before they delete the deferred action message. They do so when they read the folder again after an outage too.
 
-| What fails | Outlook 2000–2003 | Outlook 2007–2024 and Microsoft 365 |
+**When something fails.** Outlook 97 and 98 run their rules for the deferred action messages that wait on the server as they start. This is what each version does with such a message when a step fails:
+
+| What fails | Outlook 97–2003 | Outlook 2007–2024 and Microsoft 365 |
 |---|---|---|
 | Reading the deferred action message or its list of actions | They delete the message | They keep it when the connection was lost (errors `0x80040115`, `0x80040125` and `0x80040126`), and delete it after any other error |
 | Opening the mail that it refers to | They delete the message | They keep it, whatever the error is, and also when the mail has been deleted |
@@ -1215,7 +1217,7 @@ Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the me
 * **Outlook 97** was run with the CD's Exchange client and an uploaded client-only rule that shows the New Item Alert window. Mail that matched it was delivered, the server was stopped before Outlook was told of the mail, and the server was started again.
   * The deferred action message was deleted, the mail stayed in the Inbox, and the window was never shown.
 * **Outlook 98** was run in the same way, with an uploaded client-only rule that assigns a category. It showed "The operation failed." When the server was back, the mail got its category.
-* **Outlook 2000–2024 and Microsoft 365.** Each version's own function for one deferred action message was run, with each of the steps in the table made to fail.
+* **When something fails.** Outlook 97 and 98 were started with a deferred action message waiting on the server, and each of the steps in the table was made to fail. For Outlook 2000–2024 and Microsoft 365, each version's own function for one deferred action message was run in the same way.
 
 **Evidence.** [Decompilation §3.6.15](Decompilation.md#3615-when-the-server-cant-be-reached) (Outlook 97, "When the server can't be reached"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
@@ -1241,7 +1243,14 @@ A rule with no `PR_RULE_PROVIDER_DATA` also stops the reading. The CD's Exchange
 * **Converting Inbox Assistant rules.** The rules before it are converted and turned off on the server. That rule and every rule after it are left on the server, turned on and not converted.
 * **Reading the server's rules back after Server in the conflict dialog.** The rules before it are kept and the rest are dropped ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
 
-After a read-back, the next upload removes Outlook's old rules by their position in the table ([Server rules §2](ServerRules.md#2-uploading-rules)). So it can leave the rule that stopped the read and remove a later rule of Outlook's that wasn't read back.
+After a read-back, the next upload removes Outlook's old rules by their position in the table ([Server rules §2](ServerRules.md#2-uploading-rules)). So the server can lose rules that weren't read back. With rules A, B and C on the server and a B that stops the reading, this is left after OK:
+
+| Version | If the table closes up after each removed row | If the rows keep their places |
+|---|---|---|
+| Outlook 97 | B and A. C is lost | A. B and C are lost |
+| Outlook 98 and 2000 | A, C, and A again. B is lost | A. B and C are lost |
+
+Which of the two a real Exchange server does isn't known.
 
 **By version.**
 
@@ -1251,7 +1260,7 @@ After a read-back, the next upload removes Outlook's old rules by their position
 * **Outlook 2000, at OK.** When at least one rule was converted, OK deletes every rule of the Inbox Assistant from the server. The ones it didn't convert are lost.
 * **Outlook 2002–2024 and Microsoft 365** go on with the other rules ([Server rules §5](ServerRules.md#5-reading-server-rules-back)). Another error, such as running out of memory, still ends the conversion.
 * **Outlook 2002–2007, converting,** end with an access violation at two of these forms, a `RES_COMMENT` with no restriction and an `OP_DEFER_ACTION` with no data. They convert a rule with any of the others ([Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007)).
-* **Outlook 2002–2024 and Microsoft 365, reading back,** also end with an access violation at an `OP_DEFER_ACTION` with no data.
+* **Outlook 2002–2024 and Microsoft 365, reading back,** end with an access violation at the same two forms. The other forms are in [Server rules §5.5](ServerRules.md#55-the-same-rules-in-each-version).
 
 In Outlook 2002 to 2007, a rule with a condition or action that can't be converted is turned off. A converted Inbox Assistant rule also gets a mark in its name. Two things still end the reading, and the rules after it aren't read:
 
@@ -1927,6 +1936,8 @@ Outlook reads the server's rules back when it has none of its own, or when the u
 | An empty `RES_OR`, which matches no message | The same in Outlook 2002 and later. A rule that did nothing now runs on everything. Outlook 97, 98 and 2000 stop reading at it |
 | `RES_EXIST` on `PR_MESSAGE_CLASS`, which Outlook writes for a rule with no condition | Leaves it out, rightly |
 
+**The next OK can change the server's rule too.** Outlook 2002 to 2016 upload the rule again without the condition, with a test that every message passes. The server then runs its actions on all mail, also when Outlook isn't running. From Outlook 2019, OK leaves the server's rule as it is.
+
 A test of a property that no element has, such as `PR_CONVERSATION_TOPIC`, is handled differently in each version:
 
 | Version | What it does with the rule |
@@ -1938,6 +1949,8 @@ A test of a property that no element has, such as `PR_CONVERSATION_TOPIC`, is ha
 Outlook itself never writes a restriction that changes the rule in this way, so the rule has to come from another client that uses a provider starting with `RuleOrganizer`.
 
 **Checked.** Outlook 97 and 98 were started with the rules on a model of the server, and read them after Server was picked in the conflict dialog. In Outlook 2000 and later, each version's own function that reads the server's rules was run on a model of the server's rules table. Each rule came back turned on, with its action and no condition.
+
+OK was clicked in the rules window of every version, after Server had brought back a "delete it" rule with an empty `RES_OR`.
 
 **Evidence.** [Decompilation §19.4](Decompilation.md#194-reading-back) and [§22.23](Decompilation.md#2223-the-same-server-rules-in-every-version).
 
