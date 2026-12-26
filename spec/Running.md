@@ -479,13 +479,13 @@ New rules have RunError `0`. Outlook 97 copies and saves the field but doesn't r
 * Its list has a row for each failure, with the rule's name and the message. Close empties the list and hides the window.
 * Each new row goes on top, so the newest failure comes first. That holds for a client rule's action, a deferred error from the server, and a deferred action that failed on the client.
 * Within one message the rules run from the top of the Rules Wizard's list, so the lowest failing rule ends up on top.
-* It and the New Messages of Interest window are minimised, not hidden, when Outlook's main window is activated.
+* It is minimised, not hidden, when Outlook's main window is activated. Outlook 97's New Messages of Interest window is too.
 
 The order of the rows was seen with three failing client rules and a failing server rule, and with a failed deferred action followed by three client failures.
 
-Outlook 98–2007 make the window at the first failure instead. Its rows, its order and its Close button are the same as in Outlook 97 ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
+Outlook 98–2007 make the window at the first failure instead. Its rows, its order and its Close button are the same as in Outlook 97 ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)). Outlook 98 and 2000 also minimise it when the main window is activated, but leave New Messages of Interest as it is ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
 
-**A message that is gone** before the rules run adds a row for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon).
+**A message that is gone** before the rules run adds a row for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon). Outlook 98 and 2000 show nothing for a rule that the server hands to them. They delete the deferred action message ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
 
 **A server that can't be reached.** A "move it to" rule whose folder is in the Exchange mailbox fails when the server can't be reached as its actions run. Rules in Error lists the rule's name, such as "To Projects", with "Cannot move to the 'Projects' folder.", and the mail stays in the Inbox ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
 
@@ -494,6 +494,7 @@ Outlook 98–2007 make the window at the first failure instead. Its rows, its or
 * Rules in Error lists "Server-Requested Client Action" with "  MoveCopy, Unable to create dest msg." (two leading spaces). A deferred action's move of an original that was deleted gives the same row ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 * The mail stays in the Inbox. The rule isn't turned off: the Rules Wizard window opened afterwards still had it on.
 * With room on the disk, the same message, with a body of 520,000 characters, was moved, and the Personal Folders file grew from 32,768 to 655,360 bytes.
+* Outlook 98 and 2000 do the same with a full disk and with room ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
 
 **A failed save of the message.** The changes a run makes to the message itself, such as a category, are saved once when the run ends ([§2](#2-processing-the-rules)). That save can fail, as when the message is in the Exchange mailbox and the server can't be reached.
 
@@ -501,8 +502,8 @@ Outlook ignores the failure in every version. The message keeps none of the chan
 
 **Open in the New Item Alert window** can also fail ([`0x0130`](Elements/0x0130.md#running)):
 
-* For a message it can't open, Outlook says "That message is no longer available;  it may have been deleted." (two spaces after the semicolon), and the row stays in the list. Outlook 2002 says "This message is no longer available. It may have been moved or deleted.". The message may be in a mailbox whose server can't be reached, or deleted from Personal Folders.
-* For a message whose class it doesn't open there, such as a meeting request or a task request, it says "The selected item cannot be opened from the New Messages of Interest dialog box. Please open the request from the message list."
+* For a message it can't open, Outlook says "That message is no longer available;  it may have been deleted." (two spaces after the semicolon), and the row stays in the list. Outlook 98, 2000 and 2002 say "This message is no longer available. It may have been moved or deleted." The message may be in a mailbox whose server can't be reached, or deleted from Personal Folders.
+* For a message whose class it doesn't open there, such as a meeting request or a task request, Outlook 97 says "The selected item cannot be opened from the New Messages of Interest dialog box. Please open the request from the message list." Outlook 98 and 2000 open a meeting request in its form.
 
 ### 5.3 Failures in Outlook 98 and 2000
 
@@ -529,8 +530,8 @@ In each case, the next Export Rules wrote the rule with Enabled `0`, RunError `1
   * "reply using" with its template file deleted;
   * "play *a sound*" with its file deleted;
   * "perform *a custom action*" with its DLL deleted before Outlook started.
-* "Forward it to" a contact that had been deleted since still sent the forward, to the address kept in the rule.
-* "Forward it to" with an X.500 address the Exchange server doesn't have put the forward in the Outbox and then in Sent Items, and Outlook showed nothing. The rule stayed on.
+* "Forward it to" a contact that had been deleted since still sent the forward, to the address kept in the rule. Outlook 97 and 2000 do this too ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
+* "Forward it to" with an X.500 address the Exchange server doesn't have put the forward in the Outbox and then in Sent Items, and Outlook showed nothing. The rule stayed on. Outlook 97 and 2000 show nothing either.
 
 **Outlook 2000** also sets RunError and Enabled in memory after each action: `1` and `0` after a failure, `0` and `1` after a success. The remaining actions still run, so a later success turns the rule on again. It was run with actions that fail, in Personal Folders and in the mailbox ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)):
 

@@ -308,6 +308,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.89 Dates in other time zones, and deferred action messages of one byte](#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte)
   * [22.90 Running out of memory, and reply templates](#2290-running-out-of-memory-and-reply-templates)
   * [22.91 Runs that are aborted](#2291-runs-that-are-aborted)
+  * [22.92 New mail in an Exchange mailbox](#2292-new-mail-in-an-exchange-mailbox)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12372,3 +12373,30 @@ As Outlook opened the folder for the copy, the test set the abort flag. The copy
 | Microsoft 365 | `0x140B017E0` | `+0x1C` |
 
 What sets the flag in Outlook itself wasn't checked.
+
+### 22.92 New mail in an Exchange mailbox
+
+These tests start Outlook 97, 98 and 2000 and deliver mail to the mailbox. They support [Running §5](Running.md#5-errors) and [`0x0130`](Elements/0x0130.md#running). Outlook 2000 ends itself a few seconds after a rule has run, because Office isn't registered on the test machine, so its last state was read as it ended.
+
+`test_errors_as_mail_arrives.py`:
+
+| What was done | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| The rule's folder was deleted, and the main window activated after the failure | Rules in Error is minimised | Rules in Error is minimised |
+| The main window was activated after "notify me using" | New Messages of Interest is minimised | New Messages of Interest stays as it was |
+| Another program deleted the message before Outlook heard of it | A row for "all" in Rules in Error | No row, and the deferred action message is deleted |
+| A 520,000-character message was moved to Personal Folders with a full disk | "  MoveCopy, Unable to create dest msg.", and the message stays in the Inbox | The same row, and the message stays in the Inbox |
+| The same with room on the disk | Moved | Moved |
+
+`test_alerts_and_forwards_of_new_mail.py`:
+
+| What was done | Outlook 97 | Outlook 98 | Outlook 2000 |
+|---|---|---|---|
+| Open, for mail and for a read receipt | Opens it | Opens it | Opens it |
+| Open, for a meeting request | Refuses | Opens it | Opens it |
+| Open, for a task request | Refuses | Not checked | Not checked |
+| Open, for a message that was deleted | "That message is no longer available;  it may have been deleted." | "This message is no longer available. It may have been moved or deleted." | "This message is no longer available. It may have been moved or deleted." |
+| "Forward it to" a contact that was deleted | Sent to the address in the rule | [§4.7](#47-making-rules-files-conversion-and-failures) | Sent to the address in the rule |
+| "Forward it to" a mailbox that the server no longer has | No row, and the server reports that it couldn't be delivered | [§4.7](#47-making-rules-files-conversion-and-failures) | No row, and the server reports that it couldn't be delivered |
+
+The test's task request had no task in it. Outlook 98 and 2000 end with an access violation when that message is opened, from the Inbox too, so it says nothing about the alert window.
