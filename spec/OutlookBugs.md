@@ -33,7 +33,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 |---|---|
 | An empty slot in an element list | [§4](#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) |
 | A rule with no event, or whose event is neither "received" nor "sent" | [§12](#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set), [§22](#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) |
-| An address list with a value outside its block, or a property type that MAPI refuses | [§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) |
+| An address list with a value outside its block, or a property type that MAPI refuses | [§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses), [§92](#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) |
 | An element without its value | [§24](#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) |
 | A first rule with an empty name or certain long names, in an Outlook 97 file | [§44](#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
 | A first rule whose name starts with a character outside ASCII, in an Outlook 97 file | [§57](#57-outlook-2000-cant-import-some-outlook-97-files) |
@@ -140,6 +140,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [89. Outlook 2003 and later take "on this computer only" out of a rule](#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule)
 * [90. Create Rule can make a rule that never runs](#90-create-rule-can-make-a-rule-that-never-runs)
 * [91. Outlook 98 doesn't forward a message that has no text](#91-outlook-98-doesnt-forward-a-message-that-has-no-text)
+* [92. Outlook 2002 and later crash on an address value far outside its block](#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -502,22 +503,23 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 **Versions.**
 
 * Outlook 97, 98 and 2000.
-* Outlook 2002–2016 also load a value that lies outside its block, but they refuse one that MAPI can't read.
-* Outlook 2019–2024 and Microsoft 365 load only values a little outside the block.
+* Outlook 2002–2016 also load a value that lies outside its block. If it points at memory that isn't there, they crash ([§92](#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)).
+* Outlook 2019–2024 and Microsoft 365 load only values a little outside the block. They refuse the others, or crash ([§92](#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)).
 
 **What to do.** Readers SHOULD reject a value that doesn't lie inside its block. A rules file saved by Outlook can hold values made of other memory, where the file it loaded had such a value.
 
 **How it happens.** In an address list, each string or binary value is stored as an offset into the entry's block ([AddressParameter](Parameters/AddressParameter.md)). When it loads the rules, Outlook 97 turns every offset into a pointer with MAPI's `ScRelocProps`. Neither MAPI nor Outlook 97 checks the offsets.
 
-* **A value a little outside the block** points at the memory that follows it. Running the rule compares that memory, and the next save writes it.
+* **A value a little outside the block** points at the memory that follows it, and the next save writes that memory. When the rule runs, Outlook 97, 98 and 2000 compare the recipients with it, so the rule no longer finds the person. Later versions still do, because they compare more than the search key.
 * **A value far enough outside** points at memory that isn't there. MAPI's helpers then refuse the entry, and Outlook 97 goes on as in [§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses): it loads the rules with no message and can't save them.
 
 **By version.**
 
 * **Outlook 98 and 2000** also load such a value and save other memory in its place.
 * **Outlook 2002–2016** stop loading when `ScRelocProps` fails, but none of them compares an offset or a length with the size of the block.
-* **Outlook 2019–2024 and Microsoft 365** give MAPI the size of the block. MAPI refuses a value that ends past it, a string that starts past it, and a string without its ending zero.
-  * The 64-bit versions have by then made the block larger, by 8 bytes for each property, and the offsets still count from the smaller block. So a value a little outside still loads.
+* **Outlook 2019–2024 and Microsoft 365** give MAPI the size of the block. MAPI refuses a binary value that ends past it. It refuses a string that starts past it only when that is the last property in the list ([§92](#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)).
+  * The 64-bit versions have by then rounded the block up to a multiple of 16 bytes and added 8 bytes for each property, and the offsets still count from the smaller block. So a value a little outside still loads.
+* **A string without its ending zero, at the end of the block,** loads in every version. Up to Outlook 2013 it goes on with the memory after the block. From Outlook 2016 the block always has zeros after it.
 
 **Checked.** In each version the offset or the length of `PR_SEARCH_KEY` (`0x300B0102`) was changed.
 
@@ -541,13 +543,15 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 
 * With `PR_SEARCH_KEY` moved to `0xF0`, each loaded the rule with no error, and saved 27 bytes that began with the last 9 bytes of the block.
 * With the offsets `0x7FFF` and `0x1000000`, and with a length of `0x1000`, each also loaded and saved the value.
-* Each refused `Bug_Outlook97_AddressPointsNowhere.rwz`, whose string points at memory that isn't there: as an import with `0x80070057`, and as Outlook's own copy with `0x8007000E`.
+* Each refused `Bug_Outlook97_AddressPointsNowhere.rwz`, as an import with `0x80070057` and as Outlook's own copy with `0x8007000E`. The repeated bytes in that file also shift the properties after them, so these have types that MAPI refuses ([§17](#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)).
 
 **Outlook 2019–2024 and Microsoft 365.** Their own functions were run on the same file.
 
 * With `PR_SEARCH_KEY` moved to `0xF0`, they loaded and saved the value as Outlook 2002–2016 do.
 * They refused the offsets `0x7FFF` and `0x1000000` and the length `0x1000` with `0x8004011B`, and `Bug_Outlook97_AddressPointsNowhere.rwz` with `0x80070057`.
-* In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did a string at `0x140`.
+* In this block of `0xF9` bytes with 8 properties, a value ending at `0x140` still loaded. One ending at `0x141` stopped the load with `0x8004011B` (`MAPI_E_CORRUPT_DATA`), and so did the last property's string at `0x140`.
+
+**Every version** was then given rules in its own format whose key or name lies outside the block. The rules were loaded, saved, described in the rules window and run on messages ([Decompilation §22.72](Decompilation.md#2272-damaged-address-lists)).
 
 **Samples.** In `Bugs/`:
 
@@ -563,7 +567,7 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 **Versions.**
 
 * Outlook 97, 98 and 2000.
-* In Outlook 2002–2016 this happens only with `PT_NULL`, and other such types stop the rules from loading.
+* In Outlook 2002–2016 this happens only with `PT_NULL`, and only in a file that is imported. Other such types stop the rules from loading.
 * Outlook 2019–2024 and Microsoft 365 don't load any of them.
 
 **What to do.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
@@ -579,13 +583,17 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 | Version | Loading | Saving |
 |---|---|---|
 | Outlook 97 | No message | An access violation ends Outlook, and the rules file is left as it was |
-| Outlook 98 (`PT_UNSPECIFIED` only) | No message | "The operation failed." The rules file is left cut short inside this rule, and Outlook goes on |
-| Outlook 2000 | No error | `0x80030057`. The rules file is left cut short where the address block starts |
-| Outlook 2002–2016 | Refused with `0x80070057`, but `PT_NULL` loads | With `PT_NULL`, the same error |
+| Outlook 98 | No message | "The operation failed." The rules file is left cut short inside this rule, and Outlook goes on |
+| Outlook 2000 | No message | "The operation failed." (`0x80030057`). The rules file is left cut short where the address block starts |
+| Outlook 2002–2016 | Refused with `0x80070057`, but an import with `PT_NULL` loads | With `PT_NULL`, the same error. No message is shown |
 | Outlook 2019–2024 and Microsoft 365 | Refused with `0x80070057` | |
 
-* **In Outlook 97 and 98, describing the rule ends Outlook.** The description reads the entry's display name from the missing properties, and nothing catches the access violation. Import describes the last rule in the file, so such a rule there ends Outlook at once.
-* **In Outlook 2000, all the rules in the file are lost.** The next load finds the cut file unreadable and deletes it ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
+* **In Outlook 97, 98 and 2000, describing the rule ends Outlook.** The description reads the entry's display name from the missing properties, and nothing catches the access violation. Import describes the last rule in the file, so such a rule there ends Outlook at once.
+* **In Outlook 98 and 2000, all the rules in the file are lost.** The next load finds the cut file unreadable and deletes it ([§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)).
+* **In Outlook 2002–2016, Import Rules loses rules without a message.** It adds the rules up to the one with `PT_NULL`, and leaves out those after it. OK then shows nothing either:
+  * Outlook 2002 stores that rule with no conditions or actions, turned on.
+  * Outlook 2003–2016 store nothing, so everything that was changed in the window is lost.
+* **From Outlook 2002, the rules window doesn't open** when the stored rules have such a type. Outlook 2003 shows "Could not complete the operation. One or more parameter values are not valid.", and Outlook 2007 and later write a message to the event log.
 * **A property with the tag `0x00000001`**, which is `PT_NULL` with the property number 0, loaded and was saved in Outlook 2000–2024 and Microsoft 365.
 
 **Checked.** The type of `PR_RECIPIENT_TYPE` (`0x0C150003`) was changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`.
@@ -603,9 +611,9 @@ The conversion of Outlook 2002, 2003 and 2007 was run by itself on three rules, 
 
 **Outlook 98.** The rule was imported with Import Rules. When another rule was the one described, OK uploaded the other rules and refused this one, with the message Outlook 97 shows about the server's space. The file the failed save left was 395 bytes.
 
-**Outlook 2000.** Its own functions were run. The rules loaded from an import and from Outlook 2000's own rules file. The failed save made a file of 585 bytes into one of 241.
+**Outlook 2000.** Its own functions were run. The rules loaded from an import and from Outlook 2000's own rules file. The failed save made a file of 585 bytes into one of 241. In its rules window, with an Exchange mailbox, OK did what Outlook 98's did.
 
-**Outlook 2002–2024 and Microsoft 365.** The same four types were tried with each version's own functions.
+**Outlook 2002–2024 and Microsoft 365.** The same four types were tried with each version's own functions, and in its rules window ([Decompilation §22.72](Decompilation.md#2272-damaged-address-lists)).
 
 **Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` made `PT_UNSPECIFIED`.
 
@@ -2686,3 +2694,27 @@ Outlook 2007 reads the ID when a folder is chosen, so its move rules are right. 
 **Checked.** Both versions were started, and a message without `PR_BODY` arrived from the Exchange server. Their own functions were also run on messages with no `PR_BODY` and with an empty one, with another action after the forward and another rule below.
 
 **Evidence.** [Decompilation §22.69](Decompilation.md#2269-forwarded-text-in-outlook-97-and-98).
+
+## 92. Outlook 2002 and later crash on an address value far outside its block
+
+**What goes wrong.** An address list has a value whose offset is far outside its block. Outlook uses it as an address and ends with an access violation while it loads the rules. This happens for an imported file and for the rules in the user's own store, so with such rules the rules window can't be opened.
+
+**Versions.** Which values do this depends on the version:
+
+| Versions | Value | What happens |
+|---|---|---|
+| Outlook 97, 98 and 2000 | Any | The rules load, and can't be saved ([§16](#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)) |
+| Outlook 2002–2016 | A string or binary value that points at memory that isn't there | Crash |
+| Outlook 2019–2024 and Microsoft 365 | A string that starts outside the block, if another property follows it in the list | Crash, unless there happens to be memory at the address that the offset gives |
+| Outlook 2019–2024 and Microsoft 365 | A binary value, or a string in the last property | The rules are refused with `0x8004011B` |
+
+**What to do.** Writers MUST keep every value inside its block. Readers SHOULD reject a file with such a value, and shouldn't pass it on to Outlook.
+
+**How it happens.** Each string or binary value is stored as an offset into the block ([AddressParameter](Parameters/AddressParameter.md)), and MAPI turns the offsets into addresses.
+
+* **Outlook 2002–2016** don't compare the offset with the size of the block. They then copy the value from an address that isn't there.
+* **Outlook 2019 and later** have MAPI compare it. When a string starts outside the block, MAPI leaves the offset as it is and goes on. It returns the error only if no other property follows. Outlook sees no error and copies the string, with the offset as its address. Windows never gives a program the first 64 KB of memory, so an offset below `0x10000` always crashes.
+
+**Checked.** Each version's own functions loaded rules in its own format, with offsets of `0x7000` and `0x60000000` for the name, the address type, the address and the search key. The rules window was opened with such rules in the store. Whether a started Outlook catches the access violation wasn't seen.
+
+**Evidence.** [Decompilation §22.72](Decompilation.md#2272-damaged-address-lists).

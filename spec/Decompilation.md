@@ -288,6 +288,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.69 Forwarded text in Outlook 97 and 98](#2269-forwarded-text-in-outlook-97-and-98)
   * [22.70 Folder runs, marked rules and the offline state](#2270-folder-runs-marked-rules-and-the-offline-state)
   * [22.71 Recipients with no address type, and older rules in exports](#2271-recipients-with-no-address-type-and-older-rules-in-exports)
+  * [22.72 Damaged address lists](#2272-damaged-address-lists)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -7245,7 +7246,7 @@ The files were the 4,195 samples that Outlook 2016 was given, and they were load
 **Address values outside their block** ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)). The address block of `Outlook97_SentTo.rwz` has `0xF9` bytes and 8 properties, and Outlook 2019 gave `ScRelocPropsEx` the size `0x140`. The offset and length of `PR_SEARCH_KEY` (`0x300B0102`) were changed.
 
 * Values that ended at `0xFA`, `0x10B`, `0x13F` and `0x140` loaded and were saved. Values that ended at `0x141`, `0x15A`, `0x15B`, `0x801A` and `0x100001B` failed with `0x8004011B`, at byte 369 of 377. A value that ran to `0x10C8` failed too.
-* The offset of the string `PR_EMAIL_ADDRESS` (`0x3003001E`) was also changed. `0xF8`, `0xF9`, `0x100` and `0x13F` loaded, and `0x140` and `0x7FFF` failed.
+* The offset of the string `PR_EMAIL_ADDRESS` (`0x3003001E`), the last property in this list, was also changed. `0xF8`, `0xF9`, `0x100` and `0x13F` loaded, and `0x140` and `0x7FFF` failed.
 * Outlook 2007 and 2016 loaded and saved all of these. With the offset `0xF0`, Outlook 2010 and 2013 also loaded and saved the value.
 
 **Property types MAPI refuses** ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)). In the same file, `PR_RECIPIENT_TYPE` (`0x0C150003`) was given other types, in Outlook 2007, 2010, 2013, 2016 and 2019.
@@ -12000,3 +12001,17 @@ For the edit event, the test adds an importance to a rule from the menu of Rules
 * Outlook 98 and 2000 import such a file with one rule as a rule with no elements, and refuse one with two rules.
 * The files of Outlook 2003 and later are read by Outlook 98 and 2000, and by the version itself.
 * At 980413, Outlook 2002 writes a rule with an element of Outlook 2000's only if the rule's own version is 980413. Later versions always write it.
+
+### 22.72 Damaged address lists
+
+A rule with "sent to *people or public group*" (`0x00CC`) for one person was given to every version in its own format (`tests/test_damaged_address_lists.py`). Its list has six properties, with `PR_SEARCH_KEY` (`0x300B0102`) last.
+
+**A value outside its block** ([Outlook bugs §16](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block), [§92](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)):
+
+* With the key moved to the last 9 bytes of the block, the next save wrote those 9 bytes and 12 more from memory. In Outlook 97, 98 and 2000 the rule then matched only a recipient with these bytes as its search key. In later versions it matched that recipient and the right one.
+* The offset `0x60000000`, for the name or the key, ended Outlook 2002–2016 in the copy that follows `ScRelocProps`. Outlook 97, 98 and 2000 loaded the rule.
+* In Outlook 2019–2024 and Microsoft 365, a block of `0xD8` bytes let the key end at `0x110`, which is `0xE0` and 8 bytes for each of the six properties.
+* There, `OLMAPI32.DLL`'s `ScRelocPropsEx` returned 0 for a string at `0x7000`, and `0x8004011B` when that string was the last property. After the 0, `ScCopyProps` read the address `0x7000`. In Outlook 2019 it does so at `0x180039519` for an ANSI string and at `0x180078CF8` for a UTF-16 one.
+* A string without its ending zero was tried at the end of blocks of every even size from `0xDA` to `0x128`. In Outlook 2016 and later, zeros always followed.
+
+**A property type that MAPI refuses** ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)). `PR_RECIPIENT_TYPE` (`0x0C150003`) had the type `0x0000`, `0x0001`, `0x0009` or `0x1000`. The rules window was opened with such a rule, described it, saved the rules and imported a file with it between two other rules. For Outlook 97, 98 and 2000 this was also done in a profile with an Exchange mailbox.

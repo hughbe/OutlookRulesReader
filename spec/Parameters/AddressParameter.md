@@ -111,8 +111,8 @@ So a program that writes a file for Outlook 97 MUST include `PR_RECIPIENT_TYPE`.
 
 Readers SHOULD reject a value that doesn't lie inside its block. Outlook doesn't always do so ([Outlook bugs §16](../OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block)):
 
-* **Outlook 97–2016** compare no offset or length with the size of the block. They read whatever memory the value points at, and save those bytes in its place. Outlook 2002–2016 refuse the rules only when there is no memory there.
-* **Outlook 2019–2024 and Microsoft 365** load a value that lies a little outside the block, and refuse one far outside it.
+* **Outlook 97–2016** compare no offset or length with the size of the block. They read whatever memory the value points at, and save those bytes in its place. Outlook 2002–2016 crash when there is no memory there ([Outlook bugs §92](../OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block)).
+* **Outlook 2019–2024 and Microsoft 365** load a value that lies a little outside the block. They refuse a binary value far outside it, and crash on most strings there.
 
 ## Versions
 
