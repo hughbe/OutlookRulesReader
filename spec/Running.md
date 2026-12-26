@@ -103,7 +103,7 @@ Outlook 98 was run with rules for received messages on mail that the Exchange cl
 
 Outlook goes through the rules in list order. For each rule, Outlook 2002–2024 and Microsoft 365 take these steps:
 
-1. The run stops if it was aborted, or if an earlier rule stopped it.
+1. The run stops if it was aborted, or if an earlier rule stopped it. A rule that was already acting on the message when the run was aborted still finishes. Outlook 97, 98 and 2000 do the same.
 2. Outlook skips a rule newer than its own version, which it keeps unparsed ([Rules §5.5](Rules.md#55-rules-from-newer-versions)).
 3. Outlook skips a rule that it leaves to the server ([§2.1](#21-rules-left-to-the-server)).
 4. Outlook skips a rule that is turned off.

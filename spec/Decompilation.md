@@ -307,6 +307,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.88 Damaged files, names and server rules in the rules window](#2288-damaged-files-names-and-server-rules-in-the-rules-window)
   * [22.89 Dates in other time zones, and deferred action messages of one byte](#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte)
   * [22.90 Running out of memory, and reply templates](#2290-running-out-of-memory-and-reply-templates)
+  * [22.91 Runs that are aborted](#2291-runs-that-are-aborted)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12347,3 +12348,27 @@ These tests are in WindowsHarness. They support [Outlook bugs §17](OutlookBugs.
 | `test_assistants_in_every_version.py`: `test_a_reply_rule_keeps_its_template_guid` | Opens a "Reply with" rule whose template GUID is `01` to `10`, clicks OK, and reads the rule from the server. Outlook 2010 and later have no Inbox Assistant, so only the other two assistants were opened there |
 
 In the read-back test, each of the large blocks was refused in turn. No version from Outlook 2002 on dropped a rule, whichever block it was.
+
+### 22.91 Runs that are aborted
+
+`test_aborted_runs.py` in WindowsHarness supports step 1 of [Running §2](Running.md#2-processing-the-rules). It runs two rules on a message in every version. The first copies the message, and the second gives it a category.
+
+As Outlook opened the folder for the copy, the test set the abort flag. The copy was made, the message got no category, and nothing was listed in Rules in Error. Without the flag both rules ran.
+
+| Version | The function that goes through the rules | Where its object has the flag |
+|---|---|---|
+| Outlook 97 | `0x10012172` | `+0x14` |
+| Outlook 98 | `0x6E408847` | `+0x18` |
+| Outlook 2000 | `0x3A8733E8` | `+0x18` |
+| Outlook 2002 | `0x34A9FDCA` | `+0x18` |
+| Outlook 2003 | `0x305FD3EA` | `+0x18` |
+| Outlook 2007 | `0x303E6DC9` | `+0x18` |
+| Outlook 2010 | `0x30161E24` | `+0x18` |
+| Outlook 2013 | `0xEDDEFD` | `+0x18` |
+| Outlook 2016 | `0x141000BE0` | `+0x1C` |
+| Outlook 2019 | `0x14155D0A8` | `+0x1C` |
+| Outlook 2021 | `0x14156309C` | `+0x1C` |
+| Outlook 2024 | `0x14098D0CC` | `+0x1C` |
+| Microsoft 365 | `0x140B017E0` | `+0x1C` |
+
+What sets the flag in Outlook itself wasn't checked.
