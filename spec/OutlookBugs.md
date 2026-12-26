@@ -191,6 +191,7 @@ Outlook 97 doesn't have it: it compares in local time.
 
 * Outlook 98–2016 matched the same messages in all three time zones. Outlook 2016 was run without the update.
 * Outlook 97, Outlook 2019–2024 and Microsoft 365 matched by local time in each. "After 1 January" begins at the end of that day in Outlook 97, and at its first midnight in the later versions.
+* With the setting turned off, Outlook 2019–2024 and Microsoft 365 matched the same messages as Outlook 2016 in both of the other time zones. The setting is on unless something turns it off.
 * The uploaded condition had the right time in UTC in every version.
 
 **Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) and [§22.89](Decompilation.md#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte) (every version).
@@ -1987,7 +1988,7 @@ OK was clicked in the rules window of every version, after Server had brought ba
 * **"All messages" with another criterion.** The rule comes in with no conditions, so it applies to every message. A rule that deletes messages with a word in the subject becomes one that deletes everything.
 * **An importance other than low or high.** The import ends there with "Rules and Filters were not successfully imported.", and no rule is saved, not even those read before it.
 
-**Checked.** The own imports of Outlook 2000 and 2002 were run, and Outlook 2002's `IMPMAIL.DLL` with the functions of Outlook 2003 and 2007 that make the rules. The Outlook Express rules came from a model of its rules manager. Whether Outlook Express itself makes rules like these wasn't checked.
+**Checked.** The whole import was run in Outlook 2000, 2002, 2003, 2007 and 2010. The last three were given Outlook 2002's `IMPMAIL.DLL`. A rule before the one with the unknown importance was saved only when that rule was left out of the import. The Outlook Express rules came from a model of its rules manager. Whether Outlook Express itself makes rules like these wasn't checked.
 
 **Evidence.** [Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import), [§7.5](Decompilation.md#75-import) (Outlook 2003), [§8.6](Decompilation.md#86-import) (Outlook 2007), [§9.5](Decompilation.md#95-import) (Outlook 2010), [§22.30](Decompilation.md#2230-outlook-express-rules-in-outlook-98-and-2000) (Outlook 2000).
 

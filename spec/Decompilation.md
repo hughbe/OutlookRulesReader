@@ -12324,7 +12324,7 @@ These tests are in WindowsHarness. They support [Outlook bugs §4](OutlookBugs.m
 | Test | What it does |
 |---|---|
 | `test_empty_element_slot.py`: `test_an_empty_slot_ends_outlook_as_it_exports` | Empties an element's slot in Outlook 97, 98 and 2000 while the Rules Wizard is open, and exports the rules |
-| `test_dates_in_other_time_zones.py` | Runs "after 1 January 2007" and "before 1 January 2007" in every version, in UTC, UTC-5 and UTC+5, on messages received a minute before and after each time that could be the limit |
+| `test_dates_in_other_time_zones.py` | Runs "after 1 January 2007" and "before 1 January 2007" in every version, in UTC, UTC-5 and UTC+5, on messages received a minute before and after each time that could be the limit. For Outlook 2019–2024 and Microsoft 365 it also turns off the setting `0x30A93D` at the point where the date test asks for it |
 | `test_new_mail_in_outlook_2000_s_mailbox.py` | Starts Outlook 2000 with a mailbox and delivers a message, with its category rule on the server and without. The category was set only with the rule on the server |
 | `test_one_byte_of_data.py` | Uploads rules with the functions of Outlook 2002–2024 and Microsoft 365, stores them, and hands back a message for one of them |
 
