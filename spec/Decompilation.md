@@ -301,6 +301,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.82 Deferred action messages that fail](#2282-deferred-action-messages-that-fail)
   * [22.83 Server rules that Outlook can't read whole](#2283-server-rules-that-outlook-cant-read-whole)
   * [22.84 Messages that can't be saved](#2284-messages-that-cant-be-saved)
+  * [22.85 A profile that can't be written](#2285-a-profile-that-cant-be-written)
+  * [22.86 A custom action that raises an exception](#2286-a-custom-action-that-raises-an-exception)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12241,3 +12243,26 @@ Supports [Outlook bugs §32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-
 | `0x80040109`, twice | Outlook 97, 98 and 2000: once. Later versions: twice | None of the changes |
 
 In every case Outlook showed no message, Rules in Error had no row, and the rule had Enabled `1` and RunError `0`. What happens to the deferred action message is in [§22.82](#2282-deferred-action-messages-that-fail).
+
+### 22.85 A profile that can't be written
+
+Supports [Outlook bugs §34](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section). The registry gave the user only `KEY_READ` on a key of the profile, as an administrator's access list can.
+
+| What was read-only | Outlook 97, 98 and 2000 | Outlook 2002–2024 and Microsoft 365 |
+|---|---|---|
+| The Rules Wizard's section (`f86ed2903a4a11cfb57e524153480001`) | The window has no rules, and OK doesn't write the file | The window has the rules, and OK saves them |
+| The profile's key and everything under it | Two messages, then `ExitProcess(0)` | Not run |
+
+`test_early_rules_file_problems.py` in WindowsHarness has the tests of the early versions. `test_rules_message.py` has those of the later ones, and also looks at every request for a registry key between the change and the end of the save.
+
+### 22.86 A custom action that raises an exception
+
+Supports [Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010). `test_custom_action_that_raises.py` in WindowsHarness gives Outlook 97–2010 a custom action whose `Run` calls `RaiseException` as a C++ `throw` does, with the thrown object and the type information that the compiler writes. The type is a pointer to MFC's `CException` or to a class that Outlook doesn't know.
+
+**Outlook 2010, Run Rules Now, with a `CException`:**
+
+* `0x302ECDFF`, the handler of MFC's `AfxCallWndProc`, passes the exception to the application object's `ProcessWndProcException`, and that calls `0x307DEB13`.
+* `0x3026D130` compares the exception's class with four classes of Outlook's own MFC. None matched, so the error is `0x80004005`.
+* `0x307DE7CF` looks up the text, "The operation failed." `0x307DE60D` gives the kind of the message, and `0x3064936A` works that out from the text's number and the error alone. Text `0x1C0002` is of kind 7.
+* `0x306496F8` looks the kind up in a table at `0x30D11B4C`. Kinds 0, 1 and 2 open a message box. Kind 7 only writes an entry to the event log (`0x3014AE4D`).
+* The call that enables the window again, which returns to `0x30A1C6DD`, isn't reached.

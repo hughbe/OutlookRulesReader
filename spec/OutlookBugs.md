@@ -1390,32 +1390,36 @@ The later versions were checked in these ways:
 
 **What goes wrong.** When the user can't write the registry key where Outlook keeps its settings for the profile, OK in the Rules Wizard doesn't save the rules file and shows no message. The rules made or changed in the window are lost on the client.
 
-**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 keep their rules in the store, so it can't happen in the same way.
+**Versions.** Outlook 97, 98 and 2000. Outlook 2002–2024 and Microsoft 365 keep their rules in the store, and save them without opening the profile section.
 
-**What to do.** Nothing. The rules file is unchanged.
+**What to do.** Nothing in the rules file shows it. While the section can't be written, the rules file stays unchanged. If the section becomes writable while Outlook is open, close the window with Cancel and start Outlook again before changing rules. OK would save only the rules in the window, and the rules in the file would be lost.
 
 **How it happens.** Outlook 97 keeps the profile's GUID and other settings in a profile section of its own ([Storage §3](Storage.md#3-outlook-97s-rules-file)). MAPI opens a profile section with full access, so when the user can't write that section's registry key, Outlook 97 can't open it at all.
 
 * **As the window opens**, it can't tell that this profile wrote the server's rules. So it asks about the conflict ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)) every time, even when the rules are the same.
 * **Client** says "There are no rules in your current selection. Do you wish to proceed?", and the window starts with no rules. The rules in the rules file aren't shown. Outlook 2000 doesn't ask this.
 * **OK** opens the section before it writes the rules file. When that fails, it doesn't write the file. With Server, OK still uploads the rules to the server.
+* **OK once the section can be written again**, in the same session, writes the file. The window still has only the rules made in it since Outlook started, so the older rules in the file are replaced.
 
 **By version.**
 
 * **Outlook 98 and 2000** don't write the file either, and don't report it.
-* **Outlook 2002, 2003 and 2007** don't open the profile section to save the rules. They open it for writing to take over an older version's rules file. With a read-only section the old rules aren't taken over, and no message is shown.
+* **Outlook 2002–2024 and Microsoft 365** don't open the profile section to save the rules.
+* **Outlook 2002, 2003 and 2007** open it for writing to take over an older version's rules file. With a read-only section the old rules aren't taken over, and no message is shown.
   * Outlook 2002 and 2003 try again each time they load the rules, and take the rules over once the section can be written.
   * Outlook 2007 saves a rule of its own, "Clear categories on mail (recommended)", in the same load. So it doesn't try again, and the old rules stay in the file. Import Rules can still read them.
 
 **Checked.**
 
 * **Outlook 97** was run with the CD's Exchange client, with the Rules Wizard's profile section key (`f86ed2903a4a11cfb57e524153480001`) made read-only for the user. Every open of the section failed with `MAPI_E_NO_ACCESS` (`0x80070005`). After OK, the rules file was byte for byte the file that was there before.
-* **The profile's own key.** With that one read-only, Outlook 97 didn't start ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
+* **The profile's own key.** With that one read-only, Outlook 97, 98 and 2000 didn't start. Each showed "An unexpected error has occurred." and then "Unable to open the Outlook window. You don't have appropriate permission to perform this operation." The rules file was unchanged.
 * **Outlook 98** was run with the same section read-only. The window asked about the conflict. After Client or Server, a new rule and OK, the rules file was as it was before.
 * **Outlook 2000** was run in the same way as Outlook 98, with the same result. When its own save function was called with the section writable again, it wrote the file.
-* **Outlook 2002, 2003 and 2007.** Their own functions that load and save the store's rules were run with the section read-only, and again with it writable.
+* **Outlook 97, 98 and 2000, with the section writable again.** A rule was turned off in the window, and OK was clicked. The file then had only the rule that had been made in the window.
+* **Outlook 2002–2024 and Microsoft 365.** Rules and Alerts was opened with the section read-only, a rule was turned off, and OK was clicked. The rules were saved, and Outlook never asked the registry for the section after the change.
+* **Outlook 2002, 2003 and 2007** were also run with an older version's rules file, with the section read-only and then writable.
 
-**Evidence.** [Decompilation §3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "A read-only profile"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §3.6.17](Decompilation.md#3617-profiles) (Outlook 97, "A read-only profile"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§22.85](Decompilation.md#2285-a-profile-that-cant-be-written) (every version).
 
 ## 35. Outlook 97 and 98 can split a double-byte character in their rules file's name
 
@@ -1485,23 +1489,23 @@ Microsoft's Exchange 5.5 sample AdContac ("Add Sender to Contacts") shows this. 
 * **Outlook 2002 and 2003.** Nothing catches the exception for mail that arrives in an Exchange mailbox, neither in Outlook nor in the MAPI code that calls it.
 * **Outlook 2007.** Nothing in Outlook catches the exception, MFC's own exceptions included. Outlook's program and its MAPI library have no code that catches C++ exceptions. The exception reaches the filter Outlook sets for errors that nothing handles, which shows Office's crash window and ends Outlook.
 * **Outlook 2010.** The rules code doesn't catch the exception. The code around it catches only MFC's own exceptions (`CException`), and only on some paths:
-  * When Outlook runs rules on mail being sent, an MFC exception becomes an error and the sending fails.
-  * When a rule runs from a window, as Run Rules Now does, Outlook shows a message and goes on.
-  * For mail that arrives, nothing was found that catches it.
-  * An exception that nothing catches brings up Office's crash window, and then Outlook ends.
+  * **Run Rules Now** catches it, and Outlook goes on. Outlook writes "The operation failed." to Windows' application event log (source Outlook, event 27) and shows no message. It had disabled the Run Rules Now window for the run and doesn't enable it again. Rules and Alerts behind it is disabled as well, so the user can't close either window.
+  * **Mail being sent.** The exception becomes an error, and the sending fails. This was read from the code.
+  * **Mail that arrives.** Nothing was found that catches it. This was read from the code.
 
-What the last three items say was read from the code.
+In Outlook 2007 and 2010, an exception that nothing catches brings up Office's crash window, and then Outlook ends. That was read from the code too.
 
 **Checked.**
 
 * **Outlook 97, 98 and 2000** were run with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
   * Outlook 98 ended the second way in every test case, for a rule on mail that arrived in Personal Folders or in the mailbox, and for a rule on mail being sent.
   * Outlook 2000 was run with a rule on mail that arrived in the mailbox. It ended after the sample had made the contact.
-* **Outlook 2002–2010.** Each version's own functions were run with a custom action that raises a Visual C++ exception (`0xE06D7363`). In all four, no code of Outlook's between the custom action and the function that runs the rules caught it. What happens around that function was read from the code.
+* **Outlook 97–2010.** Each version's own functions that run the rules were run with a custom action that throws a C++ exception, once an exception of MFC's `CException` class and once one of another class. In every version Outlook ended with "Runtime Error!" and exit code 3, because only a C run-time's filter was in place. The mail was unchanged and in its folder, and no later action or rule had run.
+* **Run Rules Now** was run in Outlook 2000–2010 with the same two exceptions. Only Outlook 2010 went on, and only after the `CException`.
 
 How each version of Windows treats an exception that leaves a window procedure, where Outlook 2007 runs these rules, wasn't checked.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002–2010).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002–2010), [§22.86](Decompilation.md#2286-a-custom-action-that-raises-an-exception) (Outlook 97–2010).
 
 ## 38. After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it
 
