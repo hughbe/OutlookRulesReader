@@ -303,6 +303,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.84 Messages that can't be saved](#2284-messages-that-cant-be-saved)
   * [22.85 A profile that can't be written](#2285-a-profile-that-cant-be-written)
   * [22.86 A custom action that raises an exception](#2286-a-custom-action-that-raises-an-exception)
+  * [22.87 A failed save, the junk list's name and an Exchange sender](#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender)
+  * [22.88 Damaged files, names and server rules in the rules window](#2288-damaged-files-names-and-server-rules-in-the-rules-window)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12266,3 +12268,49 @@ Supports [Outlook bugs §37](OutlookBugs.md#37-a-custom-action-that-raises-an-ex
 * `0x307DE7CF` looks up the text, "The operation failed." `0x307DE60D` gives the kind of the message, and `0x3064936A` works that out from the text's number and the error alone. Text `0x1C0002` is of kind 7.
 * `0x306496F8` looks the kind up in a table at `0x30D11B4C`. Kinds 0, 1 and 2 open a message box. Kind 7 only writes an entry to the event log (`0x3014AE4D`).
 * The call that enables the window again, which returns to `0x30A1C6DD`, isn't reached.
+
+### 22.87 A failed save, the junk list's name and an Exchange sender
+
+**A failed save.** Supports [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it). The tests are in `test_early_rules_file.py` and `test_rules_message.py` in WindowsHarness. Each turns a rule off, makes the save fail once, and then saves or exports from the same window.
+
+| Version | The window after the failed save | The next save or export |
+|---|---|---|
+| Outlook 97 | Closes | None |
+| Outlook 98 and 2000 | Starts with `#NET FOLDERS#`, and the last rule isn't in the list | Each rule has the state of the rule below it, and the last one has Enabled `3` |
+| Outlook 2002–2024 and Microsoft 365 | Stays open, after a message | Each rule has its own state |
+
+**The junk list's name.** Supports [Outlook bugs §39](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition). `test_repeated_junk_names.py` in WindowsHarness opens a rule with `0x00EB` or `0x00EC` in the wizard, goes on by one page, clicks Finish, and then exports and saves the rules.
+
+| Version | Stamp of the file | Name in the description | Name in the export and in Outlook's own copy |
+|---|---|---|---|
+| Outlook 98 | 970812 | Once | Once |
+| Outlook 2000 | 970812 | 7 times | Once |
+| Outlook 2000 | 980413 | 7 times | 7 times, with NumberOfParameters 7 |
+| Outlook 2002 | 1000000 | Once | Once |
+
+`test_description_lines.py` has Outlook 98–2024 and Microsoft 365 describe such a rule more than once. Only Outlook 2000 adds a name each time.
+
+**An Exchange sender.** Supports [Outlook bugs §40](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address). `test_microsofts_statements_about_conditions.py` runs `0x00E6` and the exception `0x0212` on a message whose sender has the address type `EX`. `test_elements_on_the_server.py` looks at the restriction that is uploaded for them.
+
+| Version | Words in the address of an Exchange sender | The uploaded restriction tests that the address type is `SMTP` |
+|---|---|---|
+| Outlook 97 and 98 | Not found | Yes |
+| Outlook 2000 | Found | Yes |
+| Outlook 2002–2024 and Microsoft 365 | Found | No |
+
+### 22.88 Damaged files, names and server rules in the rules window
+
+These tests are in WindowsHarness. Each opens the rules window of every version from Outlook 97 to Microsoft 365, unless the table says otherwise.
+
+| Test | What it does | Outlook bugs |
+|---|---|---|
+| `test_export_and_import.py`: `test_a_whole_file_can_end_outlook_97` | Imports 970812 and 980413 files with one rule, whose name has 4, 5 or 6 letters. Only Outlook 97 ends, with 5 letters | [§18](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) |
+| `test_rules_file_format.py`: `test_the_length_of_the_first_name_in_an_outlook_97_export` | Loads Outlook 97 exports with a first name of 0, 1, 254–256, 271, 272, 511, 512, 527 and 528 characters, without the window | [§44](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) |
+| `test_rules_file_format.py`: `test_document_properties_in_a_file_with_the_stamp_0` | Loads a file stamped 0 with `0x00DF` and one with `0x020B`, without the window | [§45](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) |
+| `test_early_rules_file.py`: `test_a_damaged_rules_file_that_is_read_only` | Starts Outlook 97, 98 and 2000 with a read-only file cut inside a rule | [§47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read) |
+| `test_rules_message.py`: `test_an_older_version_s_file_that_is_damaged` | Gives Outlook 2002–2024 and Microsoft 365 an Outlook 98 file cut at three places, and a text file | [§47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule) |
+| `test_converting_conditions_left_out.py` | Puts Inbox Assistant rules with `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` on the server | [§54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message) |
+| `test_export_and_import.py`: `test_a_rule_whose_name_starts_with_an_accented_letter` | Imports files with "École" as the first or the second rule | [§57](OutlookBugs.md#57-outlook-2000-cant-import-some-outlook-97-files) |
+| `test_a_cut_copy_on_the_server.py` | Cuts a server rule's copy of itself to 60 bytes, and takes the server's rules | [§72](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules) |
+
+In Outlook 2002–2007, the text file gives one rule with an empty name, and the window lists it.

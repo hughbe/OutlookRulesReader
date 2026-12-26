@@ -649,6 +649,7 @@ A change to the rules and OK stop the question in every version, except in Outlo
 **By version.**
 
 * **Outlook 97** treats a cut file in the same way when Import Rules reads it. It refuses a file whose count of rules is one too many, as an import and as its own copy.
+* **Outlook 97, with a whole file from a later version.** Import Rules takes the first two bytes of the later file's stamp for the number of rules, and so reads past the end. It normally refuses the file, but some files end Outlook. Of twenty Outlook 98 files with one rule, whose names had 1 to 20 letters, only the one with 5 letters did. Outlook 98 and 2000 refuse every file from a later version.
 * **Outlook 98.** Import Rules accepts a file whose count of rules is one too many. It reads the footer's bytes as another rule, with no name and turned off, and shows no message. As its own rules file, Outlook 98 refuses the same file ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 * **Outlook 2000** does the same with that file as an import, and has one rule more than the file holds. As its own rules file, it refuses it.
 * **Outlook 2002–2024 and Microsoft 365** refuse such a file. A read that gives fewer bytes than it asked for ends the load with an error.
@@ -1518,7 +1519,7 @@ How each version of Windows treats an exception that leaves a window procedure, 
 **How it happens.** To save its rules file, Outlook 98 puts its own `#NET FOLDERS#` rule at the head of the window's rules ([Storage §4](Storage.md#4-outlook-98s-rules-file)).
 
 1. The save fails, because the file is read-only, another program has it open or the disk is full. The window stays open or is opened again with that rule still at the head.
-2. The list's rows and check boxes don't change, so each row now stands for the rule that was above it. The first row is described as `#NET FOLDERS#`'s, "Apply this rule after the message arrives" with "(none)" twice.
+2. The list then starts with `#NET FOLDERS#` and no longer shows the last rule, but its check boxes don't move. So each check box now belongs to the rule that was above it. The first row's description is `#NET FOLDERS#`'s, "Apply this rule after the message arrives" with "(none)" twice.
 3. The next Export Rules or OK takes each rule's on/off state from the row at its new place.
 
 So this is what is written:
@@ -1530,7 +1531,8 @@ So this is what is written:
 **By version.**
 
 * **Outlook 2000** does the same as Outlook 98.
-* **Outlook 2002** (read from the code). OK copies the window's rules into the store's, and never puts a `#NET FOLDERS#` rule first. The window closes after OK, whether or not the save worked.
+* **Outlook 97** closes the window after a save that fails, so there is no next save.
+* **Outlook 2002–2024 and Microsoft 365** say that the save failed and keep the window open. Each rule keeps its own on/off state in the next save or export.
 
 **Checked.** Outlook 98 was run:
 
@@ -1538,7 +1540,9 @@ So this is what is written:
 * Outlook 2000 was run with a read-only file too, and four rules in the window.
 * A rule that was on, with 7 copies that were off, was saved on a full disk. Room was made and the rules exported. The export has `#NET FOLDERS#` turned on, the first rule and all but the last copy turned off, and the last copy with Enabled `3`.
 
-**Evidence.** [Decompilation §4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+Outlook 2002–2024 and Microsoft 365 were run with a store that refused one save. The rules were then saved again or exported from the same window.
+
+**Evidence.** [Decompilation §22.87](Decompilation.md#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 
 ## 39. Outlook 2000 repeats the junk list's name in a junk-mail condition
 
@@ -1557,26 +1561,25 @@ Whether a file holds the copies depends on its stamp:
 
 **By version.**
 
-* **Outlook 98.** Its files and its window have the name once.
-* **Outlook 2002, 2003 and 2007** add the name only when the condition has none (read from the code).
-* **Outlook 2010–2024 and Microsoft 365** no longer add the name of a junk list to a condition (read from the code).
+* **Outlook 98 and 2002** have the name once, in the window and in the file, after the rule has been changed in the wizard.
+* **Outlook 2003–2024 and Microsoft 365** describe a rule from a file with the name once. Their Rules and Alerts window deletes these rules as it opens, so they can't be changed there.
 
-**Checked.** Outlook 2000 was run. The cause was read from the code.
+**Checked.** Outlook 98, 2000 and 2002 were run, with a rule changed in the wizard and then saved and exported. The later versions' functions that describe a rule were run too. The cause was read from the code.
 
 * While the rule was being made in the wizard, the description had the name 10 times. A rule imported from one of Outlook 98's files showed it 3 times. The count depends on how often the condition has been listed.
 * "Print it" (`0x0148`) in the same rule needs the stamp 980413. With it, both the export and Outlook's own copy had NumberOfParameters 11 and the name 11 times, for `0x00EB` and for `0x00EC`.
 
 **Samples.** `Versions/Outlook2000_Versions_Repeated_0x00EB.rwz` and `Versions/Outlook2000_Versions_Repeated_0x00EC.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md).
 
-**Evidence.** [Decompilation §5.2](Decompilation.md#52-checked-by-running-it) (Outlook 2000), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
+**Evidence.** [Decompilation §22.87](Decompilation.md#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender) (Outlook 98–Microsoft 365), [§5.2](Decompilation.md#52-checked-by-running-it) (Outlook 2000).
 
 ## 40. Outlook 2000 and the server disagree on words in an Exchange sender's address
 
 **What goes wrong.** "with *specific words* in the sender's address" ([`0x00E6`](Elements/0x00E6.md)) and its exception `0x0212` can match an Exchange sender when Outlook 2000 runs the rule, and never do when the Exchange server runs it.
 
-**Versions.** Outlook 2000. Outlook 98 and Outlook 2002–2024 and Microsoft 365 don't do this.
+**Versions.** Outlook 2000. Outlook 97, 98 and 2002–2024 and Microsoft 365 don't do this.
 
-**What to do.** The file doesn't show the difference. A program that runs these rules has to choose one behaviour, and the server's is the one Outlook 98 has in both places.
+**What to do.** The file doesn't show the difference. A program that runs these rules has to choose one behaviour, and the server's is the one that Outlook 97 and 98 have in both places.
 
 **How it happens.**
 
@@ -1585,17 +1588,17 @@ Whether a file holds the copies depends on its stamp:
 
 **By version.**
 
-* **Outlook 98** tests the address type in both places: in the condition it uploads, and when it runs the rule itself.
+* **Outlook 97 and 98** test the address type in both places: in the condition they upload, and when they run the rule themselves.
 * **Outlook 2002–2024 and Microsoft 365** test it in neither place, so the two agree.
 
 **Checked.**
 
-* **Outlook 2000** was run with the word "example" and a message from Bob Jones, an Exchange user. In Personal Folders Outlook moved the message, and in the mailbox the server left it in the Inbox. That Outlook doesn't test the address type was read from the code.
-* **Outlook 2002–2024 and Microsoft 365.** The uploaded condition was seen by running each version's own functions. Outlook's own test was read from the code.
+* **Outlook 2000** was run with the word "example" and a message from Bob Jones, an Exchange user. In Personal Folders Outlook moved the message, and in the mailbox the server left it in the Inbox.
+* **Every version from Outlook 97 to Microsoft 365** was run on a message from an Exchange sender, with the condition and with the exception. The restriction that each version uploads for the two was looked at as well.
 
 **Samples.** `Conditions/Outlook2000_Conditions_Run_0x00E6.rwz` and `Conditions/Outlook2000_Conditions_Run_0x00E6_Server.rwz` in the [corpus](../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md).
 
-**Evidence.** [`0x00E6`](Elements/0x00E6.md#on-the-exchange-server), [Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000), [§6.4](Decompilation.md#64-running-client-rules) (Outlook 2002), [§7.8](Decompilation.md#78-evaluating-conditions-on-the-client) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§19.3](Decompilation.md#193-uploading) (the uploads in Outlook 2002–2024 and Microsoft 365).
+**Evidence.** [`0x00E6`](Elements/0x00E6.md#on-the-exchange-server), [Decompilation §22.87](Decompilation.md#2287-a-failed-save-the-junk-lists-name-and-an-exchange-sender), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) (Outlook 2000), [§6.4](Decompilation.md#64-running-client-rules) (Outlook 2002), [§7.8](Decompilation.md#78-evaluating-conditions-on-the-client) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§19.3](Decompilation.md#193-uploading) (the uploads in Outlook 2002–2024 and Microsoft 365).
 
 ## 41. Outlook 2000 ends when it forwards to a contact that isn't there
 
@@ -1746,7 +1749,7 @@ Outlook shows no message about the rules it leaves out.
 
 The message depends on the failure:
 
-| What fails | Error | What the user sees (read from the code) |
+| What fails | Error | What the user sees |
 |---|---|---|
 | Windows refuses the block | `0x8007000E` | "Out of memory or system resources. Close some windows or programs and try again." |
 | Outlook gets the block, and the file ends too soon, or the name is empty | `0x800300FD` | "The file you are trying to import has an improper format. No rules were added." |
@@ -1758,7 +1761,7 @@ The message depends on the failure:
 
 **By version.** Outlook 97, 98 and 2000 load an export whose first rule's name has 256 characters or is empty, with no message. Outlook 2000 refuses the export with the three long names.
 
-**Checked.** This was seen by running the ten versions' own functions. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded. The file with the three long names was run in Outlook 2000 and in all ten.
+**Checked.** Rules and Alerts was opened in every version, and Import Rules was given names of 0, 254, 255, 256 and 4096 characters. More lengths were tried by running the ten versions' own functions. In all ten, first names of 256, 269, 4096, 4097 and 4352 characters failed, as did an empty one, and names of 100, 254, 255, 4095 and 4351 loaded. The file with the three long names was run in Outlook 2000 and in all ten.
 
 **Evidence.** [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [§8.9](Decompilation.md#89-running-its-load-and-save-functions) (Outlook 2007), [§9.8](Decompilation.md#98-running-its-load-and-save-functions) (Outlook 2010), [§10.8](Decompilation.md#108-running-its-load-and-save-functions) (Outlook 2013), [§11.9](Decompilation.md#119-running-its-load-and-save-functions) (Outlook 2016), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
@@ -1792,7 +1795,7 @@ A parameter with no message class fails with `0x800300FD` in all of them.
 | Outlook 2013, 2016 and 2019 | 16 each | None |
 | Outlook 2021, 2024 and Microsoft 365 | 8 each | None |
 
-Outlook 2000 and 2002 read all 14 files that they were given from Outlook 2003.
+Outlook 2000 and 2002 read all 14 files that they were given from Outlook 2003. Import Rules was also given a file with the condition and one with the exception in every version. Outlook 97 and 98 take the stamp for a number of rules, and add nothing.
 
 **Evidence.** [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions) (Outlook 2003 and 2007), [§9.8](Decompilation.md#98-running-its-load-and-save-functions) (Outlook 2010), [§10.8](Decompilation.md#108-running-its-load-and-save-functions) (Outlook 2013), [§11.9](Decompilation.md#119-running-its-load-and-save-functions) (Outlook 2016), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
 
@@ -1845,7 +1848,9 @@ Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although 
 
 * **Outlook 97** was run with files it can't read ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** was run with a file cut inside a rule. The file was deleted as the Rules Wizard opened, and not before.
-* **Outlook 2000** was run with 17 damaged files, and so were the other two. [Storage §5.1](Storage.md#51-missing-and-damaged-files) lists what it did. A damaged file marked read-only was kept.
+* **Outlook 2000** was run with 17 damaged files, and so were the other two. [Storage §5.1](Storage.md#51-missing-and-damaged-files) lists what it did.
+* **A damaged file marked read-only** was kept by all three, with the same message.
+* **Outlook 2002–2024 and Microsoft 365** were run with a damaged Outlook 98 file in the place where Outlook 2002–2007 look for one. Every version left the file as it was.
 * **A locked file** was run in all three, with its first 16 bytes or a part of its second rule locked.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.8](Decompilation.md#68-where-the-rules-are-kept) and [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007).
@@ -2005,7 +2010,7 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 * **Outlook 2002 and 2003** write nothing at first, and read the file again the next time the rules load. The next save writes the shortened rules to the store, and from then on the file isn't read.
 * **Outlook 2007** writes the shortened rules to the store as part of the same load, so the file isn't read again.
 
-**Checked.** Each version's own functions were run. The file held two Outlook 98 rules, the second with a condition, an action and an exception, and was cut at eight places. What the user sees was read from the code.
+**Checked.** Each version's own functions were run. The file held two Outlook 98 rules, the second with a condition, an action and an exception, and was cut at eight places. Rules and Alerts was then opened with a cut file. It listed what had been read, with no message.
 
 **Evidence.** [Decompilation §6.8](Decompilation.md#68-where-the-rules-are-kept) (Outlook 2002), [§7.7](Decompilation.md#77-the-rules-message-and-cached-exchange-mode) (Outlook 2003 and 2007), [§21.3](Decompilation.md#213-an-older-versions-rules) (Outlook 2002, 2003 and 2007).
 
@@ -2033,13 +2038,15 @@ The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of 
 **By version.**
 
 * **Outlook 97 and 98** ask before they convert.
-* **Outlook 2000 to 2007** convert each time their rules window opens, without asking (read from the code).
+* **Outlook 2000 to 2007** convert each time their rules window opens, without asking.
+* **Outlook 2010–2024 and Microsoft 365** don't convert these rules.
 * **Outlook 2002 to 2007** do the same with an empty `RES_OR` or `RES_AND` and with a `RES_COUNT`, which stop the conversion in earlier versions.
 
 **Checked.**
 
 * **Outlook 97 and 98** were run with an Exchange mailbox. The server had a rule with each restriction alone and one with each beside a test of the subject, all with the action `OP_DELETE`. Yes converted all of them.
 * **Outlook 2000 to 2007.** Each version's own conversion function was called on rules with each of the three restrictions, and turned each rule on without it.
+* **Every version** was run with the six rules on the server and its rules window open. After OK, Outlook 97 to 2007 had saved all six, turned on.
 
 **Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) and [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007).
 
@@ -2113,7 +2120,7 @@ Those bytes are the number of rules, then the length and first character of the 
 
 The same name in a later rule causes no problem. Neither does one in a file with a stamp, which Outlook 98 and later write.
 
-**Checked.** Outlook 97 and 98 were started and imported the files. The other versions' own functions were run on first names of "Etage", "Étage" and eight others. Outlook 2000 gave the error `0x800300FD` or `0x84104005`.
+**Checked.** Import Rules was used in every version, on names that start with "É" in the first and the second rule. The other versions' own functions were run on first names of "Etage", "Étage" and eight others. Outlook 2000 gave the error `0x800300FD` or `0x84104005`.
 
 **Evidence.** [Decompilation §22.21](Decompilation.md#2221-files-made-for-one-question).
 
@@ -2415,21 +2422,26 @@ A rule with a part that needs Outlook keeps a copy of itself on the server, and 
 
 | Version | What the user sees | Rules that are left |
 |---|---|---|
-| Outlook 97 | "An attempt was made to access  past its end." or " has a bad format.", and then a Rules Wizard window that lists no rules, not even the user's own | OK saves the user's own rules and those read before the damaged one. Cancel changes nothing |
-| Outlook 98 and 2000 | Nothing | Every rule but the damaged one |
+| Outlook 97 | "An attempt was made to access  past its end.", " has a bad format." or " contained an unexpected object.", and then a Rules Wizard window that lists no rules, not even the user's own | OK saves the user's own rules and those read before the damaged one, and turns them off. Cancel changes nothing |
+| Outlook 98 and 2000 | Nothing | Every rule but the damaged one. OK saves those |
 | Outlook 2002–2024 and Microsoft 365 | "There was an error reading the rules from the server. …" | Those read before the damaged one, and an empty rule that is on |
+
+From Outlook 2002, OK writes nothing if the user hasn't changed a rule. After a change, it does this:
+
+* **Outlook 2002–2016** save the rules in the window and take the others off the server. So the rules after the damaged one are lost in both places. The damaged rule is saved without conditions or actions, and isn't uploaded.
+* **Outlook 2019–2024 and Microsoft 365** say "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated." They turn off the damaged rule in Outlook's own copy, which no longer has the rules after it. The server keeps the damaged rule and those after it.
 
 **Versions.** Outlook 97, and Outlook 2002–2024 and Microsoft 365. Outlook 98 and 2000 leave the damaged rule out and go on.
 
-**What to do.** A program that copies rules between mailboxes MUST copy the whole of `PR_RULE_PROVIDER_DATA` and of the deferred action's data.
+**What to do.** A program that copies rules between mailboxes MUST copy the whole of `PR_RULE_PROVIDER_DATA` and of the deferred action's data. If Outlook shows one of these messages, click Cancel, which changes nothing. If Outlook's own copy has the rules, open the window again and answer Client in the conflict question. OK then writes a whole copy of each rule to the server.
 
 **How it happens.** Outlook 97 reads the copy as it reads a rules file. The error leaves the whole reading, and Outlook's window shows the general message for a file that ends too early. The message has a gap where the file's name would be, because no file is being read.
 
 In Outlook 97, a copy that ends exactly between two numbers can also end Outlook with an access violation, or be read as a rule with fewer elements ([§18](#18-outlook-97-reads-past-the-end-of-a-rules-file)).
 
-**Checked.** Outlook 97 and 98 were started with a model of an Exchange server that held three rules, the second with its copy cut. In the other versions, the function that reads the server's rules was run.
+**Checked.** Every version was run with a model of an Exchange server that held three rules, the second with its copy cut. The user answered Server in the conflict question, and then clicked OK, clicked Cancel, or turned off the first rule and clicked OK.
 
-**Evidence.** [Decompilation §22.32](Decompilation.md#2232-more-server-rules-in-every-version).
+**Evidence.** [Decompilation §22.32](Decompilation.md#2232-more-server-rules-in-every-version) and [§22.88](Decompilation.md#2288-damaged-files-names-and-server-rules-in-the-rules-window).
 
 ## 73. Outlook 97 to Microsoft 365 crash running a rule that lacks a value
 
