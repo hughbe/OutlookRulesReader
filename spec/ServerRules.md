@@ -490,6 +490,22 @@ Other actions on the server:
 * "Stop processing more rules" sets `ST_EXIT_LEVEL`, and a rule with no other server action is still handed back to Outlook.
 * `0x013C` ("Cc the message to *people or public group*") and the hidden `0x0140` become an action whose type is `0` and that has no data. MS-OXORULE defines no such action.
 
+**A rule with several actions.** One action that only Outlook can do is enough for the server to hand the whole message back ([§4](#4-client-only-parts-and-deferred-actions)). Otherwise each action is sent, in this order:
+
+| Version | The order of the server's actions |
+|---|---|
+| Outlook 97 | An order of its own. Move, forward and "Cc" come before a copy, and delete comes after it |
+| Outlook 98–2016 | The rule's order |
+| Outlook 2019–2024 and Microsoft 365 | An order of its own. Move, forward, redirect, server reply, forward as attachment and "clear message's categories" come before a copy, and delete and the retention policy come after it |
+
+"Cc" (`0x013C`) and `0x0140` aren't actions that a server knows. Beside another action:
+
+* Outlook 97 sends an `OP_DEFER_ACTION` in its place.
+* Outlook 98 and 2000 don't upload the rule.
+* Outlook 2002 and later pass over it, and leave an empty action of type `0` at the end of the list.
+
+This was seen by running every version on a rule with a copy and one more action, in both orders ([Decompilation §22.67](Decompilation.md#2267-several-actions-and-messages-handed-back)).
+
 **Identifiers outside the definition tables.** No version loads a file with one of these, and none of them has a text ([Rules §7.6](Rules.md#76-identifiers-outside-the-tables)). Outlook still has server forms for some of them. Each was tried in every version by giving it to an element of a rule that was already loaded ([Decompilation §22.27](Decompilation.md#2227-identifiers-that-no-version-defines)).
 
 | Identifier | What Outlook sends | Versions |
@@ -557,7 +573,7 @@ A rule with client-only parts still goes to the server, which hands each message
 * A client-only condition added nothing to the restriction, so a rule left with no condition got `RES_EXIST` on `PR_MESSAGE_CLASS`. `ST_EXIT_LEVEL` stayed when the rule stopped processing.
 * Outlook ran the rule's actions on the message from each deferred action message that arrived while it was running. It also ran one that was waiting when it started, after which the Deferred Action Folder was empty.
 * A "move it to" rule whose folder had been deleted gave a [deferred error](#deferred-error-messages). The server's row for the rule then had `PR_RULE_STATE` `3` (`ST_ENABLED` and `ST_ERROR`) ([Running §5](Running.md#5-errors)).
-* For a deferred action message, Outlook ran only the rules marked as uploaded (ServerRule `1`), whichever rule the message was for. It tested their conditions again. Outlook 2000 did the same.
+* For a deferred action message, Outlook ran only the rules marked as uploaded (ServerRule `1`), whichever rule the message was for, and Outlook 2000 did the same. All three early versions test the rules' conditions again ([Decompilation §22.67](Decompilation.md#2267-several-actions-and-messages-handed-back)).
 * Mail in the mailbox that had no deferred action message ran no rules, whether it stayed in the Inbox or a rule of another program moved it.
 * When the folder's table reported `TABLE_CHANGED`, Outlook read the folder again and ran its rules for its own messages before deleting them. Outlook 97 deletes them without running any rules.
 
@@ -981,7 +997,8 @@ The tests for these forms are in [Decompilation §22.23](Decompilation.md#2223-t
 | `OP_REPLY` with a template that can't be opened | On, "reply using *a specific template*" (`0x012F`) with an empty path | The rule is left out | On, no action | Off, no action |
 | `OP_DEFER_ACTION` with no data | Outlook stops reading there | Outlook stops reading there | Outlook crashes | Outlook crashes |
 
-An `OP_DEFER_ACTION` with the byte `"0"` or `"1"` gives no action in any version, and the rule stays on.
+* An `OP_DEFER_ACTION` with the byte `"0"` or `"1"` gives no action in any version, and the rule stays on.
+* When an `OP_REPLY` has a template that can't be opened, Outlook 2002 and later also lose the actions after it.
 
 **A rule that lacks something:**
 

@@ -282,6 +282,8 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.63 Profiles with no default store](#2263-profiles-with-no-default-store)
   * [22.64 InfoPath in the wizard](#2264-infopath-in-the-wizard)
   * [22.65 What the list of rules tells a screen reader](#2265-what-the-list-of-rules-tells-a-screen-reader)
+  * [22.66 Questions and warnings in the wizard](#2266-questions-and-warnings-in-the-wizard)
+  * [22.67 Several actions, and messages handed back](#2267-several-actions-and-messages-handed-back)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11902,3 +11904,31 @@ The tests are in `tests/test_profiles_of_other_shapes.py`.
 * The harness has models of `OLEACC.DLL` and `UIAutomationCore.dll`, which hand the program's own object to the test. The texts come from Outlook's code.
 * `test_what_each_action_is_called` gives one rule each action that the version has. It leaves out the relevance (`0x0145`) from Outlook 2013, because its test value can't be read there.
 * `test_a_rule_with_several_actions` gives one rule all the named actions and "stop processing more rules". The order is the same in Outlook 2003 to Microsoft 365.
+
+### 22.66 Questions and warnings in the wizard
+
+Supports [Rules Wizard §3.6](RulesWizard.md#36-questions-and-warnings-about-an-element) and [Rules §9.2](Rules.md#92-a-rules-own-version). Each test runs in every version that has the elements.
+
+| Test | What it does |
+|---|---|
+| `test_wizard_pages.py`: `test_ticking_an_element` | Ticks each element that the wizard offers in a new rule, for messages that arrive and that are sent, with stored rules of three versions |
+| `test_no_leaves_an_element_out` | Answers No, and ticks the element again |
+| `test_the_question_says_where_the_rule_runs` | Ticks an element beside others that the server can or can't run |
+| `test_ticking_the_relevance` | Ticks `0x00ED` and `0x0145` with the registry key, in Outlook 2000 to 2007 |
+| `test_rule_versions_in_the_window.py`: `test_what_is_asked_about_a_changed_rule` | Opens the user's rules in Outlook 2002 to Microsoft 365, changes a rule of each version, and ticks `0x0149`, `0x014C`, `0x014F` or `0x0152` |
+| `test_what_is_asked_about_a_new_rule` | The same with a new rule, also in a store without rules |
+| `test_the_store_s_version_doesn_t_matter_for_a_changed_rule` | Gives the stored rules and the changed rule different versions |
+| `test_wizard_pages.py`: `test_what_finish_says_of_a_rule_with_each_element` | Finishes a rule with each element, with and without the Exchange Server service or a store with server rules |
+| `test_a_move_or_copy_needs_outlook_when_the_folder_is_in_another_store` | Finishes a move and a copy to a folder of the same store and of another |
+| `test_a_rule_for_messages_that_are_sent_is_one_that_outlook_runs`, `test_finish_without_a_condition_or_an_action` | Finish a rule for sent messages, and one without an action |
+
+* Outlook 2002's word for the version of its first rules is `0x000F4240`. Its index is 0, so it is lower than `0x010ED03C`, `0x020EF5BD` and `0x030F4240`, the words with which Outlook compares it.
+* In Outlook 97 and 98 no element is newer than the rule, so nothing is asked.
+
+### 22.67 Several actions, and messages handed back
+
+Supports [Server rules §3](ServerRules.md#3-server-forms-of-elements), [§4](ServerRules.md#4-client-only-parts-and-deferred-actions) and [§5](ServerRules.md#5-reading-server-rules-back).
+
+* **`tests/test_uploading_two_actions.py`** gives each version's upload function a rule that moves a copy and has one more action, above or below the copy. It reads the server's row back with the version's own function. The template of the server reply can't be opened there.
+* **`test_each_condition_is_tested_again`** in `tests/test_handed_back_rules_early.py` hands a message back to started Outlook 97, 98 and 2000. The rules file has a rule for each condition and exception, and the message has nothing that the conditions look for. Only the rules with an exception ran, and the ones with conditions that match every message.
+* **`tests/test_conditions_on_sent_messages.py`** runs `0x00EF`, `0x00F0` and `0x00F3`, and the exception `0x0215`, in rules for received and for sent messages in Outlook 2002 to Microsoft 365. Both kinds matched the same messages. Run Rules Now ran both.

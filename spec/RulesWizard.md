@@ -40,6 +40,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [3.3 Export Rules and Import Rules by version](#33-export-rules-and-import-rules-by-version)
   * [3.4 Mail accounts](#34-mail-accounts)
   * [3.5 Screen readers](#35-screen-readers)
+  * [3.6 Questions and warnings about an element](#36-questions-and-warnings-about-an-element)
 * [4. Import, export and folders in Outlook 97](#4-import-export-and-folders-in-outlook-97)
 * [5. Making a rule in Outlook 97](#5-making-a-rule-in-outlook-97)
   * [5.1 Pages, lists and templates](#51-pages-lists-and-templates)
@@ -851,6 +852,68 @@ A mark such as "(Error)" follows the rule's name. The list itself is called "Lis
 | "Other Actions" | All other actions, once for all of them |
 
 The two actions that only Outlook 2003 and 2007 have, [`0x014D`](Elements/0x014D.md) and [`0x014E`](Elements/0x014E.md), have no name in the list ([Decompilation §22.65](Decompilation.md#2265-what-the-list-of-rules-tells-a-screen-reader)).
+
+### 3.6 Questions and warnings about an element
+
+Two messages of the wizard depend on the elements of a rule: a question when a newer element is ticked, and a warning at Finish about a rule that only Outlook can run. Both were seen by running every version ([Decompilation §22.66](Decompilation.md#2266-questions-and-warnings-in-the-wizard)).
+
+#### The question about older versions
+
+Every rule has a version ([Rules §9.2](Rules.md#92-a-rules-own-version)), and [Rules §9.4](Rules.md#94-exporting-to-older-formats) lists the version that each element needs. Outlook 2000 and later ask before they tick an element that needs a later version than the rule has. Yes ticks it and raises the rule's version. No leaves it unticked.
+
+| The element needs | The rule is below | The question begins |
+|---|---|---|
+| 980413 | 980413 | "You are creating a rule that will be incompatible with versions of Outlook earlier than Outlook 2000. If you create this rule, you cannot use your rules with Outlook 98 and earlier versions." |
+| 1000000, in Outlook 2002 | 1000000 | "The rule you are creating will not be seen in the list of rules when you use a previous version of Outlook." |
+| 1000000 or later, in Outlook 2003 and later | 1000000 | "You are creating a rule that will be incompatible with some earlier versions of Outlook. If you create this rule you cannot use your rules with some earlier versions of Outlook." |
+| 1100000 or 1200000 | that version, but not below 1000000 | "The rule you are creating can never be edited in previous versions of Outlook once you save this change." |
+
+**The end of the question.** The first and third refer to a help topic, "Upgrading Rules" in Outlook 2000 and 2002 and "Upgrade my rules from a previous version" from Outlook 2003, and end with "Are you sure you want to create this rule?". The other two say what happens in previous versions, and end with "Would you like to continue?":
+
+* "However, because it is a rule run on the server it will run correctly." This is said when the Exchange server can run every element of the rule and the new one.
+* "Because this is a new type of client side rule, this rule will not run on previous versions of Outlook." This is said of other rules. A rule for sent messages is one of them, and so is a rule that has no action yet. In Outlook 2002 it reads "Because this is a client side rule, …".
+
+**Which version counts** ([Rules §9.2](Rules.md#92-a-rules-own-version)):
+
+* For a changed rule it is the rule's own version. The version that the rules are stored at doesn't matter.
+* For a new rule it is the version that Outlook gives it:
+
+| Version | A new rule's version | In a store without rules |
+|---|---|---|
+| Outlook 2000 | The version that the rules are saved at ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)) | 970812 |
+| Outlook 2002 | The stored rules' version | 1000000 without an index, which counts as 970102, so it always asks |
+| Outlook 2003 | The stored rules' version | 1100000, so it never asks |
+| Outlook 2007–2024 and Microsoft 365 | The stored rules' version, and at least 1000000 | 1000000 |
+
+Two elements are special:
+
+* **The exception `0x0215`** ("except if sender is in *specified* Address Book") is never asked about.
+* **"permanently delete it"** (`0x014A`) has a question of its own as well: "All messages deleted by this rule will be gone from your mailbox with no way to retrieve them. Are you sure you want the permanent delete action?".
+
+#### The client-only warning
+
+Finish warns about a rule that only Outlook can run:
+
+| Version | When it warns | The warning |
+|---|---|---|
+| Outlook 97 | Always | "This rule, "*name*," is a client-only rule, and will process only when Outlook is running. There may be rules on the server that will run before it." |
+| Outlook 98 | If the profile has the Exchange Server service | "This rule, "*name*,' is a client-only rule, and will process only when Outlook is running." |
+| Outlook 2000–2007 | If the profile has the Exchange Server service | "This rule is a client-only rule, and will process only when Outlook is running." |
+| Outlook 2010 | If the rules are in a store with Exchange server rules | "This rule is a client-only rule, and will process only when Outlook is running." |
+| Outlook 2013–2024 and Microsoft 365 | If the rules are in a store with Exchange server rules | "This rule will only run when you check your email in Outlook. If Outlook isn't running, this rule won't work for email you check online or from another device." |
+
+These rules get it:
+
+* every rule for sent messages;
+* a rule with no action;
+* from Outlook 98, a rule that moves or copies to a folder in another store than the rules';
+* a rule with one of these elements:
+
+| | Client-only elements |
+|---|---|
+| Conditions | `0x00D7`, `0x00DF`, `0x00E5`, `0x00E9`–`0x00F0` and `0x00F4` |
+| Actions | `0x012F`–`0x0133`, `0x0136`, `0x0137`, `0x013F`, `0x0141`, `0x0143`, `0x0145`, `0x0148`–`0x014C` and `0x014F`–`0x0151` |
+| Exceptions | `0x0203`, `0x020B`, `0x0211`, `0x0214`, `0x0215` and `0x0218` |
 
 ## 4. Import, export and folders in Outlook 97
 

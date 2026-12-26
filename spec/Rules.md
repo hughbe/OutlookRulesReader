@@ -1249,8 +1249,8 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 **Which version a rule starts at.**
 
 * **Outlook 2002 and 2003** give a new rule the store's WriterVersion word ([§9.1](#91-version-words)). In a store with rules from Outlook 98, that is `0x010ED03C`.
-  * In a store with no rules message yet that word has index 0, so the rule counts as 970102, and still does after Outlook has saved and loaded it.
-  * In Outlook 2002, adding an element that needs 980413 or 1000000 to such a rule asks about earlier versions of Outlook, though the rule is already stamped 1000000.
+  * In a store with no rules message yet, that word has index 0, and the rule still has it after Outlook has saved and loaded it.
+  * Outlook 2002 takes such a rule for one of 970102. When an element that needs 980413 or 1000000 is added to it, Outlook asks about earlier versions, though the rule is already stamped 1000000. Outlook 2003 goes by the stamp and doesn't ask.
 * **Outlook 2007–2024 and Microsoft 365** give a new rule `0x030F4240`, which is 1000000 with its index. They raise the store's WriterVersion to that too when it is lower, even if the user has just said No to upgrading the rules.
 * **The Clear categories rule** that Outlook 2007 and 2010 make themselves gets 1200000 ([§4.3](#43-clearcategoriesrulecreated)). Later versions don't make it.
 * **A rule rebuilt from a server rule** gets the version its actions need in Outlook 2010 and later: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
@@ -1260,7 +1260,7 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
 | The user | The rule's new version | Outlook asks first |
 |---|---|---|
 | Gives a word condition a second text | 980413, if it was lower | Yes. No leaves the rule as it was |
-| Ticks an element that needs 1000000, such as "mark it as read" | 1000000 if it was lower, with index 3 in any case | Outlook 2002 always. Later versions only when WriterVersion is below 1000000 |
+| Ticks an element that needs 1000000, such as "mark it as read" | 1000000 if it was lower, with index 3 in any case | When the rule's own version is lower, whatever WriterVersion is ([Rules Wizard §3.6](RulesWizard.md#36-questions-and-warnings-about-an-element)) |
 | Accepts the upgrade of all the rules ([§9.3](#93-upgrading-rules)) | The program's own | Yes |
 
 Outlook 2002 writes the raised 980413 with index 0, and later versions with index 2.
