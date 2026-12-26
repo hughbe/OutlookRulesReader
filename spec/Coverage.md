@@ -461,6 +461,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§74 Outlook 98 to 2007 save a name of more than 65,535 characters so that it can't be read](OutlookBugs.md#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read) | Ran it |
 | [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 | [§88 Outlook 98 does nothing with an export or import path of 130 characters or more](OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more) | Ran it |
+| [§91 Outlook 98 doesn't forward a message that has no text](OutlookBugs.md#91-outlook-98-doesnt-forward-a-message-that-has-no-text) | Ran it |
 
 ## 3. Outlook 2000
 

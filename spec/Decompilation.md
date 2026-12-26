@@ -285,6 +285,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.66 Questions and warnings in the wizard](#2266-questions-and-warnings-in-the-wizard)
   * [22.67 Several actions, and messages handed back](#2267-several-actions-and-messages-handed-back)
   * [22.68 Actions run again, and hidden actions](#2268-actions-run-again-and-hidden-actions)
+  * [22.69 Forwarded text in Outlook 97 and 98](#2269-forwarded-text-in-outlook-97-and-98)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11946,3 +11947,12 @@ Supports the pages [`0x0136`](Elements/0x0136.md), [`0x013E`](Elements/0x013E.md
 | `test_retention_policy.py`: `test_what_it_sets_on_a_message` | 2010–365 | Runs `0x0153` in rules for received and for sent messages |
 | `test_hidden_actions.py` | 2003, 2007 | Changes the last field of the definitions of `0x014D` and `0x014E` from `1` to `3`, so that loading keeps them ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)). Then it runs and uploads them, and shows them in the window |
 | `test_rss_item_classes.py` | 97–365 | Runs a rule on messages of classes such as `IPM.Post.Rss.Other` and `IPM.Post.RssOther` |
+
+### 22.69 Forwarded text in Outlook 97 and 98
+
+Supports the page [`0x012E`](Elements/0x012E.md) and [Outlook bugs §91](OutlookBugs.md#91-outlook-98-doesnt-forward-a-message-that-has-no-text).
+
+* `test_forwarded_text.py` calls the versions' own functions with a rule that forwards to Bob, on 37 messages in Personal Folders. It compares the forward's `PR_BODY`, its decompressed `PR_RTF_COMPRESSED` and its attachments' positions. Apart from the header, both versions wrote the same rich text for every message.
+* `test_mail_left_out.py: test_a_message_with_no_text_is_not_forwarded_by_outlook_98` starts both versions and lets two messages arrive from the Exchange server, the first without `PR_BODY`. Outlook 97 forwarded both, and Outlook 98 only the second. "Reply using" answered both in Outlook 98.
+
+**Why Outlook 98 stops.** After it has copied the message, it opens the original's `PR_BODY` with `OpenProperty` to read it. For a message without the property, MAPI returns `MAPI_E_NOT_FOUND` (`0x8004010F`). Outlook then leaves out the last steps, which save and submit the forward, and the action counts as done.
