@@ -464,6 +464,19 @@ Outlook 2010 and 2013 post the update to their main thread when needed.
 
 **A move or copy that times out** (`0x800CCC19`) doesn't turn the rule off from Outlook 2002 on, and nothing is shown. The message stays, and the rules below run. The code of Outlook 2019–2024 and Microsoft 365 puts the move or copy in a queue to try it again later. Outlook 97, 98 and 2000 treat a timeout like any other failure ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
+**A folder that can't take the message**, such as one in Personal Folders on a full disk, or in a mailbox whose server can't be reached, makes a move or copy fail like a folder that was deleted. In every version the message stays where it was, the rule is turned off and listed, and the rules below run.
+
+* From Outlook 2010, Personal Folders can take a message before it is written to the file. A copy made on a full disk can then count as made, although the file hasn't grown, and the rule stays on.
+* When the server hands the move or copy to Outlook ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), the row is for "Server-Requested Client Action", and its text depends on the version:
+
+| Versions | Text in Rules in Error |
+|---|---|
+| Outlook 97–2002 | "  MoveCopy, Unable to create dest msg." |
+| Outlook 2003 | " Unable to find destination folder.  The folder may be deleted or in a PST Outlook could not open." |
+| Outlook 2007–2013 | " Cannot find destination folder. The folder may be deleted or in a PST Outlook cannot open." |
+
+Outlook 2002 also leaves the deferred action message in its folder. The other versions delete it. These texts weren't run in Outlook 2016 and later ([Decompilation §22.93](Decompilation.md#2293-moves-and-copies-that-the-folder-refuses)).
+
 **Protected messages.** In Outlook 2019–2024 and Microsoft 365, Windows Information Protection can refuse to let a message leave the organization's stores ([Rules Wizard §3](RulesWizard.md#outlook-2019)). A rule that moves or copies such a message then fails. The message stays where it is, the rule is turned off, and Rules in Error has "Cannot move to the "*folder*" folder. This is work content only.", or "Cannot copy to …" ([Decompilation §22.60](Decompilation.md#2260-lost-folders-work-data-and-refused-forwarding)).
 
 ### 5.2 Failures in Outlook 97

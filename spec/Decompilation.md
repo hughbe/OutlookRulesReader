@@ -309,6 +309,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.90 Running out of memory, and reply templates](#2290-running-out-of-memory-and-reply-templates)
   * [22.91 Runs that are aborted](#2291-runs-that-are-aborted)
   * [22.92 New mail in an Exchange mailbox](#2292-new-mail-in-an-exchange-mailbox)
+  * [22.93 Moves and copies that the folder refuses](#2293-moves-and-copies-that-the-folder-refuses)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12400,3 +12401,17 @@ These tests start Outlook 97, 98 and 2000 and deliver mail to the mailbox. They 
 | "Forward it to" a mailbox that the server no longer has | No row, and the server reports that it couldn't be delivered | [§4.7](#47-making-rules-files-conversion-and-failures) | No row, and the server reports that it couldn't be delivered |
 
 The test's task request had no task in it. Outlook 98 and 2000 end with an access violation when that message is opened, from the Inbox too, so it says nothing about the alert window.
+
+### 22.93 Moves and copies that the folder refuses
+
+Two sets of tests in WindowsHarness support [Running §5.1](Running.md#51-what-counts-as-a-failure).
+
+**Rules that Outlook runs itself** (`test_moves_that_fail.py`, every version):
+
+* `test_a_move_or_copy_that_times_out` has the folder return `E_FAIL`, or `MAPI_E_NETWORK_ERROR`, to every way of putting a message in it. The rule was listed and turned off, the message stayed, and the rule below ran.
+* `test_a_long_message_moved_to_another_file` moves and copies a message of 520,000 characters to a second Personal Folders file in Outlook 97–2007. With a full disk the rule failed in the same way. With room on the disk it worked.
+* `test_a_long_message_copied_to_another_file_from_outlook_2010` copies 6,000,000 characters with a full disk in Outlook 2010 and later. The copy could be read in the folder and the rule stayed on, but the file hadn't grown.
+
+What later happens to such a copy, when Personal Folders tries to write it, wasn't checked.
+
+**Actions that the server hands to Outlook** (`test_a_move_or_copy_that_the_folder_refuses` in `test_assistants_deferred_actions.py`). The folder returns `MAPI_E_NOT_ENOUGH_DISK` for an `OP_MOVE` and an `OP_COPY` of Outlook's own rule. Outlook 2002–2013 gave the texts in the table there. Outlook 97, 98 and 2000 were started for this ([§22.92](#2292-new-mail-in-an-exchange-mailbox)). Outlook 2016 and later need an object that Outlook's start makes, so they weren't run.
