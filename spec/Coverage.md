@@ -502,8 +502,9 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | Importing a rule with it, when no such account is found | Ran it | [AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard) |
 | Offering the relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |
-| Unset values, a rule with no action, names, Cancel, renaming and modifying | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
-| Create Rule, and what Back keeps | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
+| Unset values, a rule with no action, names, Cancel, renaming and modifying | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| What Back keeps | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| Create Rule | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 
 ### 3.4 The Rules Wizard window
 
@@ -511,8 +512,8 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 |---|---|---|
 | How the window describes a rule | Ran it | [Rules Wizard §13.3](RulesWizard.md#133-how-outlook-2000-describes-a-rule) |
 | Export Rules, Import Rules and Delete | Ran it | [Rules Wizard §13.4](RulesWizard.md#134-export-and-import) |
-| Export and import errors, other than a stamp that is too new | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
-| Copy, Move Up and Move Down, and the check boxes | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code) |
+| Export and import errors, other than a stamp that is too new | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| Copy, Move Up and Move Down, and the check boxes | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 
 ### 3.5 Running rules and the Exchange server
 

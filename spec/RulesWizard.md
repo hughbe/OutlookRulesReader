@@ -73,7 +73,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [13.2 Questions and warnings](#132-questions-and-warnings)
   * [13.3 How Outlook 2000 describes a rule](#133-how-outlook-2000-describes-a-rule)
   * [13.4 Export and import](#134-export-and-import)
-  * [13.5 The parts read from the code](#135-the-parts-read-from-the-code)
+  * [13.5 The rest of the window](#135-the-rest-of-the-window)
 
 ## 1. Element definitions
 
@@ -642,6 +642,7 @@ The window can hold a rule that lacks a value. OK treats two cases differently:
 | Outlook 2007–2024 and Microsoft 365 | The same as Outlook 2003. | The same. |
 
 * From Outlook 98, "Rule description" is in single quotes in the first message.
+* An imported rule with an account that the profile doesn't have, or a server reply that the store doesn't have, loses the value in Outlook 2000 and 2002. Later versions show its name, but count it as gone ([AccountParameter](Parameters/AccountParameter.md#an-imported-rule)).
 * With many conditions and actions, a rule that OK lets through ends Outlook when the next message arrives ([Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)).
 * In an Exchange mailbox, uploading such a rule ends Outlook, in some versions already as the window opens ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
 * From Outlook 2003 on, the window also says "One or more rules contain errors. Delete or modify these rules." as it opens.
@@ -669,6 +670,20 @@ Both tables come from running each version ([Decompilation §22.7](Decompilation
 ### 3.2 How Outlook 2002 and later describe a rule
 
 The description has one line for each element, with the texts of [Rules §7](Rules.md#7-elements). A value that isn't set has the placeholder of its text, such as *specific words*.
+
+From the second condition on, a line starts with two spaces and "and". The same goes for the actions. From the second exception on, it starts with three spaces and "or". "stop processing more rules" (`0x0142`) has a line of its own at the end:
+
+```
+Apply this rule after the message arrives
+where my name is in the To box
+  and which has an attachment
+delete it
+except if sent only to me
+   or except if it has an attachment
+stop processing more rules
+```
+
+Outlook 97 and 98 join the lines in the same way, except that Outlook 97 has no "stop processing more rules".
 
 | Value | What the line shows |
 |---|---|
@@ -787,6 +802,8 @@ The wizard has five pages:
 3. The actions, as a list of elements to tick.
 4. The exceptions, as a list of elements to tick.
 5. The rule's name, and "Turn on this rule", which starts ticked.
+
+In the lists of elements, a click on the box ticks the element or clears its tick. A click on the words only selects the row. This is the same in every version.
 
 Every page shows the rule description, with each value to fill in underlined ([§11](#11-how-outlook-97-describes-a-rule)). The first page starts with the first template, "Move new messages from someone", chosen. The wizard's Finish button is enabled on every page, except while the name box is empty.
 
@@ -1641,7 +1658,7 @@ The Organize pane's "Using Folders" page can make a rule without the Rules Wizar
 
 The wizard is Outlook 98's ([§12](#12-the-rules-wizard-in-outlook-98)) with more actions and some new questions. This section gives the differences.
 
-This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). Rules were made, exported, imported and saved with OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Rename, Modify, Copy, Create Rule and the errors were compared with Outlook 98 in the code ([§13.5](#135-the-parts-read-from-the-code)).
+This was seen by running Outlook 2000 with Corporate or Workgroup mail support, an Exchange mailbox and automatic updates ([Decompilation §5.2](Decompilation.md#52-checked-by-running-it)). Rules were made, exported, imported and saved with OK. What the rules did to mail is in [Running](Running.md), and the update settings in Options are in [Server rules §2.4](ServerRules.md#24-keeping-the-server-up-to-date). Create Rule was only compared with Outlook 98 in the code ([§13.5](#135-the-rest-of-the-window)).
 
 ### 13.1 Making a rule
 
@@ -1705,35 +1722,42 @@ The new actions read "redirect it to Alice Example (E-mail)", "forward it to Ali
 * Export Rules offers two file types, one of them for Outlook 98 ([Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp)). It leaves out the `#NET FOLDERS#` rule. With no rules in the window, it says "There are no rules defined for export."
 * Two rules were exported and deleted, and the file was imported. A second export was byte for byte the same as the first.
 * A copy of its own rules file can be imported, as in Outlook 98.
-* Outlook 97's export of every element and five of Outlook 98's exports imported with no message, and the exports written afterwards held the same rules at version 970812.
+* An export of Outlook 97 or 98 with a rule for every element imports with no message. The rules keep their elements and values, and stay at version 970812.
 * A file with "through the *specified* account" (`0x00EE` or `0x0214`) imported after the question about Outlook 2000's rules, without its value ([AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard)).
 * The question before importing a file with a newer stamp, and what OK then does, are in [Rules §9.5](Rules.md#95-how-outlook-2000-chooses-the-stamp).
 
-### 13.5 The parts read from the code
+### 13.5 The rest of the window
 
-These parts weren't run in Outlook 2000, except the Delete question ([Decompilation §22.13](Decompilation.md#2213-points-in-one-version)). Its functions were compared with Outlook 98's, whose behaviour was seen by running it ([§12.5](#125-the-types-of-rule-on-the-first-page) to [§12.12](#1212-what-export-rules-and-import-rules-say)). They make the same tests in the same places and show the same messages, apart from the differences listed here ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).
+The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-on-the-first-page) to [§12.12](#1212-what-export-rules-and-import-rules-say)), apart from the differences below. This was seen by running both versions ([Decompilation §22.52](Decompilation.md#2252-files-accounts-and-clicks-in-the-window)), except where it says "read from the code".
 
 **The same in both versions:**
 
-* **The wizard's pages:** the question about changing the type, the message about a value that isn't set, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change.
-* **Rename.**
+* **The wizard's pages:** the question about changing the type, the question about a rule with no action, the message about an empty name, and the question when Cancel follows a change.
 * **Back.** The elements ticked and the name typed are kept. "Turn on this rule" is stored only by Finish, so for a new rule it is ticked again each time the last page is shown. Picking another type empties the name.
-* **Copy** and **Delete** give the copy the same name and ask the same question.
-* **Move Up, Move Down and the check boxes.**
-* **Create Rule** ([§12.10](#1210-create-rule)). It is on the Actions menu of a received message's window, and opens the wizard on the conditions page, which lists the same conditions with the message's own values.
+* **Rename, Move Up, Move Down and the check boxes.**
+* **Copy** gives the copy the same name and turns it off.
 * **OK** asks the same question about "stop processing more rules" (`0x0142`).
+* **OK with a full server** says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated."
+* **Create Rule** ([§12.10](#1210-create-rule)), read from the code. It is on the Actions menu of a received message's window, and opens the wizard on the conditions page, which lists the same conditions with the message's own values.
 
 **The differences:**
 
-* **An unset value.** The message has a warning icon, where Outlook 98's has an error icon.
-* **Delete.** Outlook 98 shortens a long name in the question to 22 characters, and Outlook 2000 shows all of it.
-* **Create Rule and the server.** Finish first checks whether the server's rules conflict with Outlook's. When that check fails or the user cancels it, the new rule isn't added.
-* **Create Rule offline.** While Outlook works offline, the command shows "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." and does nothing else.
-* **OK with a full server.** When the server doesn't have room for all the rules, OK says "There is not enough space on the Microsoft Exchange Server to store all of your rules. The rules that failed to upload have been deactivated." Outlook 98 has two messages.
-* **Opening the window.** Outlook 2000 has its own messages for server rules it can't read, and a warning about HTTP accounts that Outlook 98 doesn't have.
+| Part | Outlook 98 | Outlook 2000 |
+|---|---|---|
+| The icon of the message about a value that isn't set | A stop sign | An exclamation mark |
+| Delete's question about a rule with a long name | Shortens the name to 22 characters | Shows the whole name |
+| Create Rule's Finish (read from the code) | Adds the rule | First checks whether the server's rules conflict with Outlook's. If that check fails or the user cancels it, the rule isn't added. |
+| Create Rule while Outlook works offline (read from the code) | Works | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
+| Opening the window (read from the code) | — | Has its own messages for server rules it can't read, and a warning about HTTP accounts |
 
 **Export Rules and Import Rules:**
 
-* **Export Rules.** The message for a file that can't be written is Outlook 98's, "Unable to write to *name*; it is read-only or someone else has it open." If it can't be opened, the message has no file name, as in Outlook 98 ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)).
-* **Import Rules, for a file stamped 1000000,** says "Could not import rules.  The rules were created with a later version."
-* **Import Rules, for any other error,** says "The file you are trying to import has an improper format. No rules were added." Which damaged files give an error is in [Storage §5](Storage.md#5-outlook-2000s-rules-file).
+| Case | What Outlook 2000 did |
+|---|---|
+| A name with no extension, or with another one | Added `.RWZ` to it, as in Outlook 98. |
+| The folder doesn't exist | "The folder 'C:\NOWHERE\A.RWZ' isn't accessible. The folder may be located on an unavailable volume or protected with a password." The dialog stays open. |
+| Import Rules, and the file doesn't exist | No message, and the dialog stays open. |
+| Export Rules, and the file is read-only | "Cannot save the file 'OLD.RWZ'. The file exists and is marked Read-Only. Save the file with another file name or to another location." Outlook 98 names the whole path. |
+| Export Rules, and another program has the file open | "Unable to write to ; it is read-only or someone else has it open.", with no file name ([Outlook bugs §27](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors)). |
+| Import Rules, and the file is stamped 1000000 | "Could not import rules.  The rules were created with a later version." |
+| Import Rules, for any other error | "The file you are trying to import has an improper format. No rules were added." Which damaged files give an error is in [Storage §5](Storage.md#5-outlook-2000s-rules-file). |

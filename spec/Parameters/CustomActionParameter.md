@@ -52,6 +52,12 @@ The wizard fills it in from the "Select Custom Action" dialog (2309), in the ver
 | Outlook 2010 | Read the code | The dialog is still there in RTM ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). Later updates don't offer the action unless unsafe actions are allowed ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 | Outlook 2013–Microsoft 365 | Read the code | The dialog is gone, and the wizard no longer offers the action ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version), [§1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
 
+**OK with no action chosen** closes the dialog without a message:
+
+* Outlook 97, 98 and 2000 leave the value unset.
+* Outlook 2007 and 2010 store a value whose four texts are empty.
+* In Outlook 2002 and 2003 this wasn't checked.
+
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§22.52](../Decompilation.md#2252-files-accounts-and-clicks-in-the-window) (OK with nothing chosen).

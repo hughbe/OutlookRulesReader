@@ -268,6 +268,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.49 Exports, Update Now and the computer's ID](#2249-exports-update-now-and-the-computers-id)
   * [22.50 The dialogs and messages in the resources](#2250-the-dialogs-and-messages-in-the-resources)
   * [22.51 The element definitions](#2251-the-element-definitions)
+  * [22.52 Files, accounts and clicks in the window](#2252-files-accounts-and-clicks-in-the-window)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3384,7 +3385,7 @@ The addresses are the English build's. Outlook 2000 wasn't started for any of th
 * Property types ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)): the save's `0x80030057` came with the file already written up to 241.
 * Loading `0x00DF` looks up named properties through Outlook's MAPI session (`0x3A8E2ED4`), which was set to the session the functions ran with. The file stamped 970101 that was used for [Outlook bugs §23](OutlookBugs.md#23-outlook-97-exports-rules-loaded-at-970101-that-a-new-profile-refuses) has 285 bytes.
 
-**The Rules Wizard** ([Rules Wizard §13.5](RulesWizard.md#135-the-parts-read-from-the-code)). The functions of Outlook 98 and Outlook 2000 were matched by comparing their instructions, calls and constants, and then read side by side.
+**The Rules Wizard** ([Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window)). The functions of Outlook 98 and Outlook 2000 were matched by comparing their instructions, calls and constants, and then read side by side.
 
 | What | Outlook 98 | Outlook 2000 |
 |---|---|---|
@@ -11565,6 +11566,20 @@ Supports [Rules Wizard §1](RulesWizard.md#1-element-definitions). `tests/test_e
 **The event and the kind of item elsewhere.** `tests/test_event_and_item_type.py` runs rules with other item types, uploads rules with 6 event values and 5 item-type values, and reads them back, in every version.
 
 **The placeholder and the prompt.** `tests/test_element_texts.py` compares them with what the wizard's description and 26 value dialogs show in every version. One dialog didn't open: Outlook 2007's folder dialog needs a class that Outlook registers when it starts (`{0006F0A4-0000-0000-C000-000000000046}`).
+
+### 22.52 Files, accounts and clicks in the window
+
+Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version), [§12](RulesWizard.md#12-the-rules-wizard-in-outlook-98) and [§13](RulesWizard.md#13-the-rules-wizard-in-outlook-2000), and [AccountParameter](Parameters/AccountParameter.md). These are tests in WindowsHarness, run in Outlook 97 to Microsoft 365. The rules window of Outlook 97, 98 and 2000 was opened in a started Outlook. In later versions the window was opened by its own functions.
+
+| Test | What it does |
+|---|---|
+| `test_an_export_of_an_earlier_version_with_every_element` | Imports exports of Outlook 97, 98 and 2000 in every later version. Each has a rule for every element of that version except document properties, up to 80 rules. All came in with their elements and values, apart from the junk mail rules, which Outlook 2003 and later drop. |
+| `test_an_import_whose_account_or_reply_isn_t_there`, `test_an_import_whose_account_is_there` | Import rules with `0x00EE`, `0x0214` and `0x0146`. The profile's only account is mail.example.com. |
+| `test_what_office_s_dialog_says`, `test_the_extension_of_an_export` | Export to and import from files that aren't there, are read-only, or have another extension, in Outlook 97, 98 and 2000. |
+| `test_the_icon_of_the_message_about_a_value_that_isn_t_set` | Reads the flags given to the message box. In Outlook 97 and 2000 the Office Assistant shows the message without the icon. |
+| `test_a_click_on_an_element` | Clicks the box and the words of a condition in the wizard's list. |
+| `test_how_the_lines_are_joined` | Reads the description of a rule with two conditions, two actions, two exceptions and `0x0142`. |
+| `test_a_custom_action_with_nothing_chosen` | Clicks OK in Select Custom Action. Outlook 2002 and 2003 fill the dialog's list with Office's library, which wasn't started. |
 
 ## Appendix. Open questions
 

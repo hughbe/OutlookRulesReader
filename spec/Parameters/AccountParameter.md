@@ -46,16 +46,27 @@ The wizard fills it in from the Account dialog.
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version | |
-| Outlook 2000 | Ran it | Doesn't offer the elements that use it, with Corporate or Workgroup mail support ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). An imported rule can have it ([below](#an-imported-rule-in-outlook-2000)). |
-| Outlook 2002 | Read the code | The Account dialog (2333) fills it in ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–2007 | Read the code | A dialog lists the profile's mail accounts, without the HTTP (Hotmail) ones. The parameter stores the chosen account's name and account number. |
-| Outlook 2010–Microsoft 365 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number. |
+| Outlook 2000 | Ran it | Doesn't offer the elements that use it, with Corporate or Workgroup mail support ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). An imported rule can have it ([below](#an-imported-rule)). |
+| Outlook 2002 | Ran it | The Account dialog (2333) lists the profile's mail accounts, and the first one is chosen when the rule's account isn't there. The parameter stores the chosen account's name and account number ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003–2007 | Ran it | The same as Outlook 2002. Read from the code: the list leaves out HTTP (Hotmail) accounts. |
+| Outlook 2010–Microsoft 365 | Ran it | The same as Outlook 2002. |
 
-### An imported rule in Outlook 2000
+### An imported rule
 
-Read from the code: Outlook 2000 looks AccountStamp up as an account ID in the Internet Account Manager. If it finds the account, it takes the account's current name. If it doesn't, it clears both strings.
+Outlook looks the account up by AccountStamp. AccountName doesn't matter.
 
-When this was run it found no account, so a rule imported with both strings came in with neither ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). The window's OK then refused it as a rule with a value that isn't set ([Rules Wizard §13.2](../RulesWizard.md#132-questions-and-warnings)).
+| Versions | The profile has the account | The profile doesn't have it |
+|---|---|---|
+| Outlook 2000 | Not checked. Read from the code: the rule gets the account's current name. | The rule comes in turned off, without its value |
+| Outlook 2002 | The rule gets the account's current name as it is imported | The same as Outlook 2000 |
+| Outlook 2003–Microsoft 365 | The window shows the name from the file, and saves the account's current name | The window shows the name from the file, and the rule is turned on |
+
+When the account isn't there, the value isn't set, and OK says so ([Rules Wizard §3.1](../RulesWizard.md#31-missing-values-and-run-rules-now)):
+
+* **Outlook 2000 and 2002** show the message about a value that isn't set, and keep the window open.
+* **Outlook 2003 and later** ask whether to save the rules. After Yes the rule is saved turned off, with an empty AccountName and the AccountStamp `0`.
+
+Outlook 2000 looks for the account in the Internet Account Manager. That is read from the code. The rest was run in every version ([Decompilation §22.52](../Decompilation.md#2252-files-accounts-and-clicks-in-the-window)).
 
 ## Evidence
 
