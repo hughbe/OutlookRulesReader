@@ -284,6 +284,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.65 What the list of rules tells a screen reader](#2265-what-the-list-of-rules-tells-a-screen-reader)
   * [22.66 Questions and warnings in the wizard](#2266-questions-and-warnings-in-the-wizard)
   * [22.67 Several actions, and messages handed back](#2267-several-actions-and-messages-handed-back)
+  * [22.68 Actions run again, and hidden actions](#2268-actions-run-again-and-hidden-actions)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -11932,3 +11933,16 @@ Supports [Server rules §3](ServerRules.md#3-server-forms-of-elements), [§4](Se
 * **`tests/test_uploading_two_actions.py`** gives each version's upload function a rule that moves a copy and has one more action, above or below the copy. It reads the server's row back with the version's own function. The template of the server reply can't be opened there.
 * **`test_each_condition_is_tested_again`** in `tests/test_handed_back_rules_early.py` hands a message back to started Outlook 97, 98 and 2000. The rules file has a rule for each condition and exception, and the message has nothing that the conditions look for. Only the rules with an exception ran, and the ones with conditions that match every message.
 * **`tests/test_conditions_on_sent_messages.py`** runs `0x00EF`, `0x00F0` and `0x00F3`, and the exception `0x0215`, in rules for received and for sent messages in Outlook 2002 to Microsoft 365. Both kinds matched the same messages. Run Rules Now ran both.
+
+### 22.68 Actions run again, and hidden actions
+
+Supports the pages [`0x0136`](Elements/0x0136.md), [`0x013E`](Elements/0x013E.md), [`0x0146`](Elements/0x0146.md), [`0x014D`](Elements/0x014D.md), [`0x014E`](Elements/0x014E.md) and [`0x0153`](Elements/0x0153.md).
+
+| Test | Versions | What it does |
+|---|---|---|
+| `test_repeated_sounds.py` | 97–365 | Runs a rule with a sound on messages 6 seconds apart, then 12. Runs two rules with different sounds in turn. Takes the file away and puts it back |
+| `test_deferred_delivery.py` | 97–365 | Defers a message's delivery when the clock isn't on a whole minute |
+| `test_rules_left_to_the_server.py`: `test_an_action_that_only_the_server_has` | 2000–365 | Runs `0x0144` and `0x0146` on received and sent messages, in Personal Folders and in a store that counts as an Exchange mailbox |
+| `test_retention_policy.py`: `test_what_it_sets_on_a_message` | 2010–365 | Runs `0x0153` in rules for received and for sent messages |
+| `test_hidden_actions.py` | 2003, 2007 | Changes the last field of the definitions of `0x014D` and `0x014E` from `1` to `3`, so that loading keeps them ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)). Then it runs and uploads them, and shows them in the window |
+| `test_rss_item_classes.py` | 97–365 | Runs a rule on messages of classes such as `IPM.Post.Rss.Other` and `IPM.Post.RssOther` |

@@ -177,7 +177,7 @@ In Outlook 2000, "delete it" and the Net Folders action also kept the rule below
 
 This was seen by calling the functions that run their rules on test messages, without starting Outlook ([Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365)). "Permanently delete it" was run only in Outlook 2002 and 2003, where it also kept the rules below from running.
 
-**RSS items.** Outlook 2007–2024 and Microsoft 365 skip a message whose class starts with `IPM.Post.Rss` unless "Enable rules on all RSS Feeds" is on ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)). No rule then runs on it, not even one without conditions. Outlook 2002 and 2003 don't have the setting, and run their rules on such a message as on any other.
+**RSS items.** Outlook 2007–2024 and Microsoft 365 skip a message whose class is `IPM.Post.Rss`, or starts with `IPM.Post.Rss.`, unless "Enable rules on all RSS Feeds" is on ([Rules Wizard §3](RulesWizard.md#3-dialogs-by-version)). No rule then runs on it, not even one without conditions. Outlook 2002 and 2003 don't have the setting, and run their rules on such a message as on any other.
 
 ## 3. Condition tests
 
