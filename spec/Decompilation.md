@@ -12455,5 +12455,6 @@ These tests in WindowsHarness support [Running §1](Running.md#1-when-rules-run)
 | The line in Rules in Error, in Outlook 2010 and 2013 | `::FDisplayRuleErrorFg`, `::FDisplayRuleErrorFgDuplicate` |
 
 * **Closing.** After giving out a job, Outlook waits for two events. The first says that Outlook is closing (`0x30D0E538` in Outlook 2010), and the second that the job is done. The test ends the wait with the first. No action except the replies was listed as an error, and those rules stayed on. The reply rules were off afterwards. When the wait ended with the second event, the reply rule stayed on.
+* **The rules below "permanently delete it"** didn't run when the wait ended with the second event, and ran when it ended with the first. The rules below every other action in the table ran in both cases.
 * **On the main thread** the alert was shown at once, without a job.
 * The jobs themselves weren't run, so the test doesn't show what they do.
