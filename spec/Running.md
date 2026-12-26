@@ -64,24 +64,26 @@ From Outlook 2000 on, the run starts from the Run Now button of Run Rules Now, a
 **Outlook 97.**
 
 * It skips new mail when no enabled rule is for received messages, and a sent message when no enabled rule is for sent ones. With only rules for sent messages, it didn't open new mail at all.
-* A sent message's rules run once Outlook has finished writing the message.
+* A sent message's rules run once Outlook has finished writing the message. Outlook then saves the message and submits it.
 * New mail is what the default store reports as new ([Rules Wizard §10](RulesWizard.md#10-how-outlook-97-loads-the-rules-wizard)). This includes mail collected by POP3, which arrives with the class `IPM.Note.RFC822`. So a rule that "uses the Message form" (`IPM.Note`, [`0x00E4`](Elements/0x00E4.md)) doesn't match that mail.
 * When a server rule had moved mail out of the Inbox, the mail was reported in its new folder, and the rules ran on it there.
 * A deferred action message makes Outlook run all its rules on the original message, except uploaded rules that the server runs by itself. Outlook does this only for the messages waiting when its main window opens. It deletes one that arrives later without running the rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)).
 * No other bit of the event flags matches, and no rule runs in any mode but `0` and `2`.
 
-The two skips, and when a sent message's rules run, were read from the code ([Decompilation §7.4](Decompilation.md#74-running-client-rules)). The rest was seen by running Outlook 97, on Windows Messaging's Personal Folders and Internet Mail (for POP3, and for a message sent by SMTP) and with the CD's Exchange client.
+This was seen by running Outlook 97 ([Decompilation §22.96](Decompilation.md#2296-which-mail-starts-a-run)), on Windows Messaging's Personal Folders and Internet Mail (for POP3, and for a message sent by SMTP) and with the CD's Exchange client.
 
 **Outlook 98.**
 
-* It skips new mail when no enabled rule is for received messages. A sent message's rules run once Outlook has finished writing the message. Both were read from the code ([Decompilation §7.4](Decompilation.md#74-running-client-rules)).
-* It asks its default store for new-mail notifications only when an idle task first runs, which was about 6 seconds after it started. No rule runs in Personal Folders on mail that arrives before that.
+* It skips mail that no enabled rule is for, and runs a sent message's rules at the same point as Outlook 97 ([Decompilation §22.96](Decompilation.md#2296-which-mail-starts-a-run)).
+* It asks its default store for new-mail notifications when an idle task first runs, about 6 seconds after its window opens. Check for New Mail makes it ask at once. No rule runs in Personal Folders on mail that arrives before Outlook has asked.
 * It handles deferred action messages that arrive while it is running as well as those waiting when it starts.
 
 Outlook 98 was run with rules for received messages on mail that the Exchange client downloaded to Personal Folders as the default store, and on deferred action messages. Its rules for sent messages were run on mail sent from its own message form through the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server)).
 
 **Outlook 2000.**
 
+* It skips mail that no enabled rule is for, and runs a sent message's rules at the same point as Outlook 97 ([Decompilation §22.96](Decompilation.md#2296-which-mail-starts-a-run)).
+* It also starts late with new mail in Personal Folders. No rule ran on mail that was there within 5 seconds of its window opening. One ran on mail that arrived after 8 seconds.
 * Its rules ran on mail downloaded to Personal Folders, on deferred action messages, including one that was waiting when it started, and on mail sent through its object model ([Decompilation §5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). Mail sent from its own message form wasn't run.
 * Its functions were also run by themselves on a message already in a folder, where rules for received messages ran, and on a sent message, where they didn't ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)).
 * The functions that run rules on deferred action messages match Outlook 98's ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)).

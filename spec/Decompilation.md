@@ -312,6 +312,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.93 Moves and copies that the folder refuses](#2293-moves-and-copies-that-the-folder-refuses)
   * [22.94 Run modes and Outlook's cleanup](#2294-run-modes-and-outlooks-cleanup)
   * [22.95 Actions on the main thread](#2295-actions-on-the-main-thread)
+  * [22.96 Which mail starts a run](#2296-which-mail-starts-a-run)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12458,3 +12459,24 @@ These tests in WindowsHarness support [Running §1](Running.md#1-when-rules-run)
 * **The rules below "permanently delete it"** didn't run when the wait ended with the second event, and ran when it ended with the first. The rules below every other action in the table ran in both cases.
 * **On the main thread** the alert was shown at once, without a job.
 * The jobs themselves weren't run, so the test doesn't show what they do.
+
+### 22.96 Which mail starts a run
+
+`tests/test_which_mail_starts_a_run.py` in WindowsHarness supports [Running §1](Running.md#1-when-rules-run) and [Running §2](Running.md#2-processing-the-rules). It starts Outlook 97, 98 and 2000, makes one rule in the Rules Wizard, and watches the function that runs the rules (`0x10011C56`, `0x6E40809F` and `0x3A87312B`).
+
+**Which mail.** The rule was for received messages, for sent messages, or turned off. A message then arrived or was sent. The function was called only when the rule was turned on and was for that kind of message.
+
+**Sent messages.** The Exchange server was asked for these things after the user sent the message:
+
+| Rule | In order |
+|---|---|
+| For sent messages | The rules ran, then two saves, then the submission |
+| For received messages, or turned off | The submission |
+
+With "move a copy to the specified folder", the copy was in the folder when the submission came.
+
+**How soon after the start.** A second session began with the rule already made, and mail was downloaded from the mailbox to Personal Folders:
+
+* **Outlook 97** ran the rule on mail downloaded with Check for New Mail (F5) as soon as the window was open.
+* **Outlook 98** made the object that takes the new-mail notifications (`0x6E45B142`) after its idle task (`0x6E45AE5C`) had run. With F5 it made the object before the idle task, and the rule ran.
+* **Outlook 2000** downloaded the mail within 5 seconds of its window opening, and didn't run the rule on it. When the mail came after 8 seconds, the rule ran.
