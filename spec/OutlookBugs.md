@@ -1003,7 +1003,7 @@ On Windows 95 a write to a full disk writes the part that fits and reports succe
 * **Outlook 2002–2007** read an older version's rules file only to take it over, when the store has no rules yet, or to import it.
   * When the file is empty, they start with none of its rules and show no message. The file isn't changed.
   * Outlook 2002 and 2003 read the file again at each load until the store has rules. Outlook 2007 saves a rule of its own, "Clear categories on mail (recommended)", in the same load, so it doesn't read the file again.
-* **Outlook 2010–2024 and Microsoft 365** don't read an older version's rules file at all (read from the code).
+* **Outlook 2010–2024 and Microsoft 365** don't read an older version's rules file at all.
 
 **Checked.** Outlook 97 was run with a disk that had no free space:
 

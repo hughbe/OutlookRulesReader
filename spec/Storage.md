@@ -526,7 +526,7 @@ When the file is already there, Outlook reads its rules as the Rules Wizard wind
 * A name of 64 characters, the longest MAPI takes, is kept whole.
 * Each profile has its own file. A second profile of the same user starts with no rules.
 
-Of the device names, `CON`, `NUL`, `COM1`, `LPT1:` and `nul` were run, and the others were read from the code.
+All of these device names were run, and so were `COM5` and `LPT5`, which keep their names.
 
 **Outlook 97's file.** When Outlook 98 has no file of its own and Outlook 97's file for the profile is in the Windows folder ([§3](#3-outlook-97s-rules-file)), Outlook 98 copies it to its own folder and reads its rules. Outlook 97's file stays where it was. When Outlook 98 has a file of its own, it doesn't use Outlook 97's.
 

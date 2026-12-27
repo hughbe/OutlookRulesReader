@@ -692,7 +692,7 @@ Rule := RuleHeader  Element[RuleHeader.NumberOfElements]
 * Outlook 97 adds the tab to a name it read without one, so such a name gets a trailing tab when Outlook 97 saves it.
 * The Rules Wizard and Rename accept names of up to 256 characters in every version. Outlook 97 counts them before it adds the template. Rename keeps a tab that is pasted into a name ([Rules Wizard §6](RulesWizard.md#6-renaming-a-rule-in-outlook-97)).
 * Outlook 98's wizard keeps the first 256 characters of a name ([Rules Wizard §12.7](RulesWizard.md#127-names-back-cancel-and-turn-on-this-rule)).
-* The Rename dialog of Outlook 98–2024 and Microsoft 365 has a limit of 256 characters too. This was read from the code.
+* The Rename dialog of Outlook 98–2024 and Microsoft 365 has a limit of 256 characters too.
 * A file can hold a longer name ([§2.2](#22-string)).
 * Outlook 98–2024 and Microsoft 365 split the name at the first tab when loading and save only the part before it. So they drop the template name, and they would cut such a name at its own tab.
   * Outlook 98 and 2000 keep the template's name in memory, also from an imported file. When the user modifies the rule, the wizard's first page has that template chosen. A name that isn't in their list shows the first row, "Check messages when they arrive".
@@ -1367,7 +1367,7 @@ Outlook 2000 keeps a "save version" with its rules and writes that stamp, not it
 
 **Loading.** When Outlook loads its own rules file and the file's stamp is higher than 970812, the save version becomes that stamp. After a file with a lower stamp it stays at 970812.
 
-**Rules that need 980413** use an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was read from the code.
+**Rules that need 980413** use an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was seen in exports, where Outlook 2000 leaves a rule with one of these elements out of an older format.
 
 While the save version is below 980413, Outlook asks before the user makes such a rule:
 

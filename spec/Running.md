@@ -554,7 +554,7 @@ Outlook ignores the failure in every version. The message keeps none of the chan
 
 ### 5.3 Failures in Outlook 98 and 2000
 
-**Outlook 98** runs the actions one by one and, after each, sets RunError and Enabled from whether that action succeeded. The remaining actions still run, and a later success resets both fields. This was read from the code. The rest was seen by running it with actions that fail, in Personal Folders and in the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
+**Outlook 98** runs the actions one by one and, after each, sets RunError and Enabled from whether that action succeeded. The remaining actions still run, and a later success resets both fields. This was seen by running it with actions that fail, in Personal Folders and in the mailbox ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)).
 
 **A folder that was deleted:**
 
