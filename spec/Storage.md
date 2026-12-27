@@ -219,7 +219,7 @@ The three versions differ in these points:
 | A message whose sender has no address, or an empty one | Not marked for that | Marked `1` | Marked `1` |
 | A sender's address that starts with eight or more digits | Marked `1` | Not marked for that | Not marked for that |
 | Runs when no rule is there | No | No | Yes, if the feature is on |
-| The Actions menu when the filter is disabled in the registry | Keeps "Junk E-mail" | Leaves it out | Not checked |
+| The Actions menu when the filter is disabled in the registry | Keeps "Junk E-mail" | Leaves it out | Not checked, because the menu needs Outlook's main window |
 
 #### The Junk E-mail page
 
@@ -247,7 +247,7 @@ Turning the feature on adds these rules to Outlook's own, turned on, with the Fl
 * **Changing from "move" to "color"** turns the kind's rule off.
 * **Finding them again.** Outlook finds the rules by their Flags, so a renamed rule is still turned on and off with the feature. A deleted rule is made again.
 * **Exports** hold the three rules with the same Flags, and importing such a file keeps them (Outlook 98 and 2000).
-* **Uploads** (Outlook 98 and 2000). With an Exchange mailbox, the rules are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `PR_RULE_USER_FLAGS` (`0x66780003`) is `0`, and the Flags are in the copy of the rule in the provider data.
+* **Uploads.** With an Exchange mailbox, the rules are uploaded like other client-only rules ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). The Flags are only in the copy of the rule in the provider data. `PR_RULE_USER_FLAGS` (`0x66780003`) is `0` in Outlook 98 and 2000, and Outlook 2002 doesn't write it.
 
 **The folder.** "move" with "Junk E-Mail" uses the folder "Junk E-mail" if there is one. Otherwise Outlook 98 and 2000 open Create New Folder:
 
@@ -295,14 +295,17 @@ The lists are text files in the folder that holds Outlook's rules file ([§4](#4
 * An entry matches every sender's address that contains it, in capitals or small letters. So an entry can be an address, a domain, or any part of one.
 * The rules hold only the list's name. Outlook reads `Exception List.txt` even when the rule named Exception List is turned off.
 
-The user has two ways to change the lists. Both were run in Outlook 98 and 2000:
+The user has two ways to change the lists. Both were run in all three versions:
 
 * **The dialogs** "Edit Junk Senders", "Edit Adult Content Senders" and "Edit Exception List". The Organize page opens the first two. Clicking *Exception List* in its rule's description in the Rules Wizard opens the last one. OK writes the file and Cancel doesn't.
 * **The menu.** Actions, Junk E-mail has "Add to Junk Senders list" and "Add to Adult Content Senders list". They add the selected message's sender at once, without showing the sender, and then say "The senders of the selected messages have been added to your Junk E-mailers list.", with the advice where to find the feature.
 
 Two texts name the wrong list. The note in "Edit Adult Content Senders" and the message after "Add to Adult Content Senders list" both speak of the junk list, though the right file is changed.
 
-Before the feature has been turned on, both menu commands say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
+Before the feature has been turned on, both menu commands refuse:
+
+* **Outlook 98 and 2000** say "You must first turn on the junk e-mail feature. To set this option, click Organize, and then click Junk E-mail."
+* **Outlook 2002** says "You must first turn on the Junk E-mail feature. To set this option, click Organize in Tools menu, and then click Junk E-mail."
 
 #### When it runs
 
@@ -320,7 +323,15 @@ Outlook 2002 runs its rules on new mail only when a rule for received messages i
 
 #### Its settings
 
-**The feature's switch** is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds. Outlook 98 also sets the value `FiddledWithJunkEmail` to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook\Options\General` once the feature has been turned on. Outlook 2000 has the value's name in its code but didn't write it.
+**The feature's switch** is a true or false property (`0x0371000B`) in the profile section `0a0d020000000000c000000000000046`, one for both kinds.
+
+**Turned on once.** When the feature is turned on for the first time, Outlook sets a DWORD value to `1` under `HKEY_CURRENT_USER\Software\Microsoft\Office\<version>\Outlook\Options\General`. It stays `1` when the feature is turned off again.
+
+| Version | `<version>` | Value |
+|---|---|---|
+| Outlook 98 | `8.0` | `FiddledWithJunkEmail` |
+| Outlook 2000 | `9.0` | `FiddledWithJunkMail` |
+| Outlook 2002 | `10.0` | `FiddledWithJunkMail` |
 
 **Disabling it.** An administrator can disable the filter with the DWORD value `Disable`, set to `1`, under `HKEY_CURRENT_USER\Software\Microsoft\Office\<version>\Outlook\JunkEmail`. The version is `8.0` for Outlook 98, `9.0` for Outlook 2000 and `10.0` for Outlook 2002, and each version ignores the others' keys. Then:
 

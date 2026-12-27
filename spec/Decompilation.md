@@ -11445,13 +11445,16 @@ Outlook 2002 starts Office's library in the function at `0x345F481F`. The functi
 * **"color".** The formatting rules were read from the view. Their colours were `0x808080` and `0x000080`, and `0x0000FF` when Red was picked, as `COLORREF` values. The folder's hidden messages had no such rule while the folder was open.
 * **The senders' lists.** The dialogs were opened with their links and used, and the files read. The menu commands were chosen with a message from Bob Jones selected.
   * Outlook 98 shows no dialog for the sender because the dialog procedure (`0x6E242798` in `OUTLAS.DLL`) does what OK does and calls `EndDialog` when it gets `WM_INITDIALOG`.
-* **The settings.** `FiddledWithJunkEmail` is setting `0xB` in Outlook 98 and `0xE5` in Outlook 2000.
+* **The settings.** The value that says the feature was turned on once is setting `0xB` in Outlook 98 (`FiddledWithJunkEmail`) and `0xE5` in Outlook 2000 (`FiddledWithJunkMail`). It was read from the registry after the feature had been turned on and off.
 
 **Outlook 2002** wasn't started. Its function for the page's commands (`0x3483F06A`, called by the handler at `0x346EAF7A`) was called on the rules of a store. It got objects in place of the page and of Outlook's main window, and Outlook's own session.
 
 * It turned the two kinds on and off in eight series with "move" to Deleted Items, and once with the folder "Junk E-mail" that was there. The rules were those of the older versions.
 * A renamed rule and a deleted one were put in the stored rules before the feature was turned off and on.
 * `0x34ACBC8F` makes or turns on Exception List, `0x34ACBE1E` turns a kind on or off, and `0x34ACB361` makes a rule. The table of the two kinds is at `0x346F0040`.
+* The dialogs for the lists (`0x34AA1747`) were opened and used, and Exception List's dialog from the value of its rule's condition.
+* The menu's commands (`0x34985F8F`, with `0x847` for the junk list and `0x848` for the adult content list) got one message from Bob Jones twice, as the selected ones, and wrote its address once. Office's library was started for them. Outlook keeps `FiddledWithJunkMail` through that library, as setting `0xF8`.
+* The three rules were exported, imported and uploaded in the rules window.
 * "color" and Create New Folder weren't run, as they need the main window.
 
 **The marks** were read from messages after each version's own functions had run a rule with `0x00EB` or `0x00EC` on them.
