@@ -37,20 +37,27 @@ Outlook 2000 added it, and every version since has this layout. Its strings are 
 
 ## In the Rules Wizard
 
-The user writes the reply in a message window. Outlook keeps it as a message in the Inbox, and puts the message's entry ID and subject in the parameter.
+The user writes the reply in a message window. Outlook keeps it as a hidden (associated) message in the Inbox, with the class `IPM.Note.Rules.ReplyTemplate.Microsoft`. It puts the message's entry ID and subject in the parameter.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version | |
-| Outlook 2000 | Ran it | Clicking the underlined words of `0x0146` opens the window. Closing it and answering Yes to "Do you want to save changes?" stores an associated message in the Inbox, whose entry ID has 70 bytes ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | Opens a new message, or the one the rule already has. Name is "[No Subject]" when the subject is empty. |
-| Outlook 2003–Microsoft 365 | Read the code | Like Outlook 2002. The new message is hidden, with the class `IPM.Note.Rules.ReplyTemplate.Microsoft`. If the rule's own message can't be opened, the value is cleared. |
+| Outlook 2000 | Ran it | Clicking the underlined words of `0x0146` opens the window, and closing it asks "Do you want to save changes?" if something was written ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). The entry ID has 70 bytes in an Exchange mailbox. |
+| Outlook 2002–Microsoft 365 | Ran it | The same as Outlook 2000. The message window itself wasn't run. |
 
-**Closing without saving**, in Outlook 2002 and later:
+What happens to the reply when the window closes is the same in every version:
 
-* A new message is deleted, and the value is cleared.
-* A message the rule already had is left as it was, with the value unchanged.
+| The rule's reply | The user saves it | The user closes it without saving |
+|---|---|---|
+| A new message | The parameter gets its entry ID and subject | The message is deleted or never made, and the value stays unset |
+| The message the rule already has | Name becomes the new subject | Nothing changes |
+
+**No subject.** Name is "[No Subject]" when the reply has no subject.
+
+**A message that can't be opened.** When the rule's own message is gone, Outlook 2002 and later say "The message you specified cannot be found." and clear the value. Outlook 2010 and later do this only in the user's own Exchange mailbox. In any other store the value stays, and Outlook says "You don't have appropriate permission to perform this operation."
+
+All of this is tested ([Decompilation §22.113](../Decompilation.md#22113-writing-the-reply-for-the-server)).
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§5.3](../Decompilation.md#53-running-rules-and-the-exchange-server).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§5.3](../Decompilation.md#53-running-rules-and-the-exchange-server), [§22.113](../Decompilation.md#22113-writing-the-reply-for-the-server).

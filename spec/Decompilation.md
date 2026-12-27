@@ -329,6 +329,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.110 The question about the rules and Outlook's own copy](#22110-the-question-about-the-rules-and-outlooks-own-copy)
   * [22.111 "Delete it" and the default store](#22111-delete-it-and-the-default-store)
   * [22.112 Comparing document properties](#22112-comparing-document-properties)
+  * [22.113 Writing the reply for the server](#22113-writing-the-reply-for-the-server)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12848,6 +12849,34 @@ All 13 versions gave the same results, apart from two:
 | An empty text "contains" an empty text | Yes | Yes | No | Yes |
 
 **Saving.** A record with MatchIfMissing `0`, `1`, `2`, `0x100` or `0xFFFFFFFF` was loaded and saved in the version's own format. Every version wrote the same bytes back. In an export for an earlier version (980413), Outlook 2002 and later wrote the type `PT_STRING8` in place of `PT_UNICODE`.
+
+### 22.113 Writing the reply for the server
+
+Supports [ServerReplyParameter](Parameters/ServerReplyParameter.md#in-the-rules-wizard). The tests are in `tests/test_writing_a_server_reply.py`.
+
+**Outlook 2000** was started with an Exchange mailbox, and the reply was written in its message window.
+
+* With the subject "Away", the value was the message's entry ID and "Away". With only a text, it was "[No Subject]".
+* After No to "Do you want to save changes?", or when nothing was written, the Inbox had no such message. OK in the rules window then said that a value hadn't been set.
+* In a second session, the window showed the message again. Closing it left the value as it was. A changed subject changed Name, and the entry ID stayed the same.
+
+**Outlook 2002 to Microsoft 365.** The function that edits a value was called in each version, on a store that reported itself as an Exchange mailbox. The message window needs a running Outlook, so `IMAPISession::ShowForm` was answered in its place. It either wrote and saved the message, or returned `MAPI_E_USER_CANCEL` (`0x80040113`), as for a window that is closed without saving.
+
+| Step | What every version did |
+|---|---|
+| A new reply | Called `CreateMessage` on the Inbox with `MAPI_ASSOCIATED`, then `PrepareForm` and `ShowForm` with the class `IPM.Note.Rules.ReplyTemplate.Microsoft` |
+| Saved | Stored the entry ID, with the subject or "[No Subject]" |
+| Not saved | Called `DeleteMessages` on the Inbox. The value was unset |
+| The rule's own message | Opened it without `CreateMessage`. It changed the value only after a save |
+
+**A message that can't be opened** (`test_a_server_reply_that_cannot_be_opened` in `tests/test_value_dialogs.py`). The rule's message was deleted, or was in a store that isn't in the profile. The value was clicked in Outlook 2002 to Microsoft 365.
+
+| Store | Outlook 2002–2007 | Outlook 2010–2024 and Microsoft 365 |
+|---|---|---|
+| The user's own Exchange mailbox | A message, and the value was cleared | A message, and the value was cleared |
+| Another store | A message, and the value was cleared | "You don't have appropriate permission to perform this operation.", and the value stayed |
+
+The message was "The message you specified cannot be found." for the deleted one and "Could not open the item. Try again." for the other. Outlook 2002 then also said "The operation failed."
 
 ## Appendix. Open questions
 
