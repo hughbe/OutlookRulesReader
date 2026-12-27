@@ -679,7 +679,7 @@ The three versions read the messages in the same way, and differ in when they ru
 
 Exchange puts the messages in the mailbox's Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`). Their class is `IPC.Microsoft Exchange 4.0.Deferred Action`.
 
-**When.** Outlook handles the messages already waiting when its main window opens, or at the first server update if that comes first. Then it watches the folder.
+**When.** Outlook handles the messages already waiting when its main window opens. Then it watches the folder. If the main window hasn't done this, Outlook 97 does it when it next writes rules to the server, and Outlook 98 and 2000 do it when the rules window opens.
 
 **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` (`0x66450102`) and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`, `0x66460102`). Then it runs all its rules on the original, testing their conditions again, as for new mail. Afterwards it deletes the deferred action message.
 
@@ -1305,7 +1305,7 @@ The runs are in [Decompilation §22.110](Decompilation.md#22110-the-question-abo
 * **Outlook 98 and every later version** keep it in whole minutes ([Rules §6](Rules.md#6-rulesfooter)).
 * **Outlook 2002** sets it at each upload to the timestamp in the provider data ([§2.3](#23-recording-the-upload)).
 
-The files of Outlook 97 to 2002 also have the message "Your client rules have been modified more recently than your Exchange Server rules". Nothing in Outlook 97 and 98 shows it. Outlook 2003 and later don't have it.
+The files of Outlook 97 to 2002 also have the message "Your client rules have been modified more recently than your Exchange Server rules". None of these versions shows it. Outlook 2003 and later don't have it.
 
 ## 7. Inbox Assistant and Out of Office rules
 

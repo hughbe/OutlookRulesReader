@@ -2867,7 +2867,7 @@ When Outlook 98 reads the server's rules (`0x6E77A1A7`) it notes whether any loc
 * The dialog is 234, with Client (ID 1), Server (ID 3) and Cancel (ID 2). Its text has one space before "Which rules do you want to save?", where Outlook 97's has two. The later wordings are in [Server rules §6.1](ServerRules.md#61-the-question), read from each version's resources.
 * **Client** keeps the local rules to be uploaded. **Server** takes the server's timestamp and deletes the local rules that would go to the server (`0x6E77A309`).
 
-The message "Your client rules have been modified more recently than your Exchange Server rules" (string 59286) is still in the resources and still unused, as in Outlook 97.
+The message "Your client rules have been modified more recently than your Exchange Server rules" (string 59286) is still in the resources and still unused, as in Outlook 97. No instruction in Outlook 97, 98, 2000 or 2002 has the number 59286 (`test_texts_that_nothing_uses` in `tests/test_wizard_resources.py`).
 
 ### 4.4 Running client rules
 
@@ -12713,6 +12713,10 @@ The three versions were started with a rule that Outlook itself had uploaded, an
 * **Waiting at the start** (`test_a_message_that_waits_as_outlook_starts`):
   * Outlook ran the rule and deleted the message, with `PR_DAM_BACK_PATCHED` true or false, and without the two entry IDs.
   * Without `PR_RULE_IDS` or `PR_CLIENT_ACTIONS`, or with 4 or 16 bytes of `PR_RULE_IDS` for one action, it deleted the message and ran nothing.
+* **When the main window leaves the messages** (`test_a_main_window_that_leaves_the_messages`). The function that handles the waiting messages (`0x10017E08` in Outlook 97, `0x6E774D64` in 98, `0x3A499748` in 2000) was skipped once, as the main window opened. Outlook then had no handler.
+  * With nothing else done, the message stayed in the folder.
+  * Opening the rules window ran the rule and deleted the message in Outlook 98 and 2000, but not in Outlook 97.
+  * Outlook 97 did so once a rule was changed and OK was clicked.
 * **While Outlook runs** (`test_what_a_running_outlook_hears_of`):
   * For a new row and for `TABLE_CHANGED`, Outlook 97 only deleted the message. Outlook 98 and 2000 ran the rule first.
   * A changed row, a deleted row and a changed restriction did nothing.
