@@ -1018,6 +1018,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -1105,6 +1106,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1192,6 +1194,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1276,6 +1279,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1360,6 +1364,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1443,6 +1448,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1527,6 +1533,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 
 ## 14. Elements and parameters
 

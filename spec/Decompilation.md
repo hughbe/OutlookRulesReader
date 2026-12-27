@@ -317,6 +317,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.98 The folder pages and moderated folders](#2298-the-folder-pages-and-moderated-folders)
   * [22.99 The Exchange assistants in every version](#2299-the-exchange-assistants-in-every-version)
   * [22.100 Forms libraries in every version](#22100-forms-libraries-in-every-version)
+  * [22.101 The alert window, Rules in Error and full disks](#22101-the-alert-window-rules-in-error-and-full-disks)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12378,8 +12379,9 @@ Two sets of tests in WindowsHarness support [Running §5.1](Running.md#51-what-c
 **Rules that Outlook runs itself** (`test_moves_that_fail.py`, every version):
 
 * `test_a_move_or_copy_that_times_out` has the folder return `E_FAIL`, or `MAPI_E_NETWORK_ERROR`, to every way of putting a message in it. The rule was listed and turned off, the message stayed, and the rule below ran.
-* `test_a_long_message_moved_to_another_file` moves and copies a message of 520,000 characters to a second Personal Folders file in Outlook 97–2007. With a full disk the rule failed in the same way. With room on the disk it worked.
-* `test_a_long_message_copied_to_another_file_from_outlook_2010` copies 6,000,000 characters with a full disk in Outlook 2010 and later. The copy could be read in the folder and the rule stayed on, but the file hadn't grown.
+* `test_a_long_message_moved_to_another_file_with_room` moves and copies a message of 520,000 characters to a second Personal Folders file, in every version. Both work.
+* `test_a_long_message_moved_to_another_file_on_a_full_disk` does the same with a full disk in Outlook 97–2007. The rule fails in the same way.
+* `test_a_long_message_moved_on_a_full_disk_from_outlook_2010` moves and copies 6,000,000 characters with a full disk in Outlook 2010 and later. The copy can be read in the folder and the rule stays on, but the file hasn't grown. Outlook 2010 removes the original of the move, and Outlook 2013 and later leave it and add a line to Rules in Error.
 
 What later happens to such a copy, when Personal Folders tries to write it, wasn't checked.
 
@@ -12570,6 +12572,18 @@ These modules of WindowsHarness ran forms libraries in Outlook 97 to Microsoft 3
 **Platforms.** `0x682C1014` in a description lists which platform uses another's file. Each value is 8 bytes: the platform with the file in the low half, and the one that uses it in the high half.
 
 **Not found out.** The cache's folder in Outlook 2007 couldn't be confirmed. Clear Cache, on the Forms Manager from Outlook 2002, wasn't followed.
+
+### 22.101 The alert window, Rules in Error and full disks
+
+**The two windows.** `test_rules_in_error_window.py` opens both in Outlook 97 to Microsoft 365. They support [Running §5](Running.md#5-errors) and [0x0130](Elements/0x0130.md#running).
+
+* Rules in Error is dialog 2326. Rules whose folder was deleted fill it. Outlook 97 has it, hidden, from the start, and later versions make it at the first failure, in the middle of the screen.
+* The alert window is dialog 2321. Two rules with different texts fill it.
+* Open Item was followed up to the point where Outlook asks for the message's form. Forms need parts of Office that these runs don't start.
+
+**Deferred action messages whose mail is gone.** The message that the deferred action message names was deleted before the rule ran. Nothing was listed in Rules in Error in Outlook 98 to Microsoft 365. Outlook 98 to 2003 deleted the deferred action message, and Outlook 2007 and later left it.
+
+**Full disks.** The tests in `test_moves_that_fail.py` are described in [§22.93](#2293-moves-and-copies-that-the-folder-refuses).
 
 ## Appendix. Open questions
 

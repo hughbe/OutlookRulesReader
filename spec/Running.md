@@ -495,9 +495,11 @@ Outlook 2010 and 2013 have their main thread add the line to Rules in Error. Out
 
 **A move or copy that times out** (`0x800CCC19`) doesn't turn the rule off from Outlook 2002 on, and nothing is shown. The message stays, and the rules below run. The code of Outlook 2019–2024 and Microsoft 365 puts the move or copy in a queue to try it again later. Outlook 97, 98 and 2000 treat a timeout like any other failure ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)).
 
-**A folder that can't take the message**, such as one in Personal Folders on a full disk, or in a mailbox whose server can't be reached, makes a move or copy fail like a folder that was deleted. In every version the message stays where it was, the rule is turned off and listed, and the rules below run.
+**A folder that can't take the message**, such as one in Personal Folders on a full disk, or in a mailbox whose server can't be reached, makes a move or copy fail like a folder that was deleted. The message stays where it was, the rule is turned off and listed, and the rules below run.
 
-* From Outlook 2010, Personal Folders can take a message before it is written to the file. A copy made on a full disk can then count as made, although the file hasn't grown, and the rule stays on.
+* **A full disk from Outlook 2010** is different. Personal Folders take a message in memory before they write it to the file, so the copy counts as made and the rule stays on, although the file hasn't grown ([Outlook bugs §104](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made)):
+  * Outlook 2010 then removes the original of a move.
+  * Outlook 2013 and later can't remove it. The message is in both folders, and Rules in Error has "Cannot remove messages from the folder."
 * When the server hands the move or copy to Outlook ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)), the row is for "Server-Requested Client Action", and its text depends on the version:
 
 | Versions | Text in Rules in Error |
@@ -527,9 +529,9 @@ New rules have RunError `0`. Outlook 97 copies and saves the field but doesn't r
 
 The order of the rows was seen with three failing client rules and a failing server rule, and with a failed deferred action followed by three client failures.
 
-Outlook 98–2007 make the window at the first failure instead. Its rows, its order and its Close button are the same as in Outlook 97 ([Decompilation §22.41](Decompilation.md#2241-failed-rules-lost-folders-and-meeting-requests)). Outlook 98 and 2000 also minimise it when the main window is activated, but leave New Messages of Interest as it is ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
+Outlook 98 and later make the window at the first failure instead. Its rows, its order and its Close button are the same as in Outlook 97 ([Decompilation §22.101](Decompilation.md#22101-the-alert-window-rules-in-error-and-full-disks)). Outlook 98 and 2000 also minimise it when the main window is activated, but leave New Messages of Interest as it is ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
 
-**A message that is gone** before the rules run adds a row for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon). Outlook 98 and 2000 show nothing for a rule that the server hands to them. They delete the deferred action message ([Decompilation §22.92](Decompilation.md#2292-new-mail-in-an-exchange-mailbox)).
+**A message that is gone** before the rules run adds a row for the rule name "all", with "Could not apply the rules;  the message may have been deleted or moved." (two spaces after the semicolon). For a rule that the server hands back, later versions show nothing. Outlook 98 to 2003 delete the deferred action message, and Outlook 2007 and later leave it in its folder until they clean the folder up ([Decompilation §22.101](Decompilation.md#22101-the-alert-window-rules-in-error-and-full-disks)).
 
 **A server that can't be reached.** A "move it to" rule whose folder is in the Exchange mailbox fails when the server can't be reached as its actions run. Rules in Error lists the rule's name, such as "To Projects", with "Cannot move to the 'Projects' folder.", and the mail stays in the Inbox ([Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached)).
 
