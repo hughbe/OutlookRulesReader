@@ -626,6 +626,8 @@ A change to the rules and OK stop the question in every version, except in Outlo
   * Outlook 2003–2016 store nothing, so everything that was changed in the window is lost.
 * **From Outlook 2002, the rules window doesn't open** when the stored rules have such a type. Outlook 2003 shows "Could not complete the operation. One or more parameter values are not valid.", and Outlook 2007 and later write a message to the event log.
 * **In Outlook 98, a first address with no properties** also breaks the save. OK says "The operation failed.", the rules file is cut short inside this rule, and the next session has no rules. An address with no properties later in the list is saved, and so is an empty list. The other versions save all of these.
+  * With an Exchange mailbox, OK has already uploaded the rules when the save fails, and the server gets them all.
+  * Create Rule breaks the rules file in the same way when any other rule has such a list, and shows no message.
 * **A property with the tag `0x00000001`**, which is `PT_NULL` with the property number 0, loaded and was saved in Outlook 2000–2024 and Microsoft 365.
 
 **Checked.** The type of `PR_RECIPIENT_TYPE` (`0x0C150003`) was changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`.

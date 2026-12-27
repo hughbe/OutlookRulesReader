@@ -331,6 +331,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.112 Comparing document properties](#22112-comparing-document-properties)
   * [22.113 Writing the reply for the server](#22113-writing-the-reply-for-the-server)
   * [22.114 What a save keeps, and the dialogs of the values](#22114-what-a-save-keeps-and-the-dialogs-of-the-values)
+  * [22.115 Recipients after a run, and values with a mailbox](#22115-recipients-after-a-run-and-values-with-a-mailbox)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12903,6 +12904,17 @@ Supports the pages of the parameters. Everything here was run in every version t
 * **Add Address List** (`tests/test_choosing_an_address_list.py`). The address book had the Outlook Address Book with one contacts folder in it.
 * **RSS Feeds.** The dialog's list was empty, because its feeds come from a running Outlook. So choosing a feed wasn't run.
 * **Select Flag Color** in Outlook 2003 wasn't run.
+
+### 22.115 Recipients after a run, and values with a mailbox
+
+Supports [AddressParameter](Parameters/AddressParameter.md#after-a-rule-has-run), [ServerReplyParameter](Parameters/ServerReplyParameter.md) and [Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses).
+
+* **Recipients after a run** (`tests/test_recipients_after_a_run.py`). Each version's own functions loaded a rule, saved it, ran it on a message and saved it again. "Cc the message to" ran as for a sent message in Outlook 97 to Microsoft 365. "forward it to" ran in Outlook 97 and 98. Later versions need Office's start-up code to forward a message.
+* **Uploading an address with no properties** (`tests/test_uploading_empty_addresses.py`). The rule's condition on the server was the same as for the list without that address, at the start or in the middle of the list, in every version. Outlook 98 was started, and OK clicked in its rules window. The others' upload functions were called.
+  * Outlook 98's upload function ended with an access violation (`0x6E777F44`) when it got the rules straight from a file and another address came after the empty one. In the window it got a copy of the rules, in which the empty address has no pointer to properties, and it didn't end.
+* **Create Rule** (`tests/test_what_a_save_keeps.py`) was run in every version next to a rule whose list starts with such an address. Outlook 98's rules file was cut short, and its next session said "There was an error reading your rules: bad schema".
+* **SecondaryStore with a mailbox** (`tests/test_choosing_a_folder.py`). In Outlook 98 and 2000, choosing the mailbox's Inbox stored `0`, and choosing Personal Folders stored `1`.
+* **A reply that is gone** (`tests/test_writing_a_server_reply.py`). Outlook 2000 was started with a rule whose reply had been deleted, and with one whose entry ID belongs to no store.
 
 ## Appendix. Open questions
 

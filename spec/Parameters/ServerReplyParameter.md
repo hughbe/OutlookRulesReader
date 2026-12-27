@@ -54,7 +54,7 @@ What happens to the reply when the window closes is the same in every version:
 
 **No subject.** Name is "[No Subject]" when the reply has no subject.
 
-**A message that can't be opened.** When the rule's own message is gone, Outlook 2002 and later say "The message you specified cannot be found." and clear the value. Outlook 2010 and later do this only in the user's own Exchange mailbox. In any other store the value stays, and Outlook says "You don't have appropriate permission to perform this operation."
+**A message that can't be opened.** When the rule's own message is gone, Outlook 2000 shows the value as one that isn't set. A click opens a new message, and OK in the rules window asks for the value. Outlook 2002 and later say "The message you specified cannot be found." and clear the value. Outlook 2010 and later do this only in the user's own Exchange mailbox. In any other store the value stays, and Outlook says "You don't have appropriate permission to perform this operation."
 
 All of this is tested ([Decompilation §22.113](../Decompilation.md#22113-writing-the-reply-for-the-server)).
 

@@ -210,16 +210,19 @@ The first was picked in MAPI's own address book ([Rules Wizard §5](../RulesWiza
 
 ### After a rule has run
 
-In Outlook 98 and 2000, a rule's action uses the recipients in memory. The next save writes them as the action left them:
+Some actions change the recipients that the rule holds in memory, and the next save or export writes them as they are then. This is what a run leaves of them:
 
-* **"forward it to"** (`0x012E`), in Outlook 98: the same eight properties, with `PR_SEARCH_KEY` moved first.
-* **"Cc the message to"** (`0x013C`) on a sent message, in Outlook 98: fourteen properties in another order.
-  * `PR_RECIPIENT_TYPE` is `MAPI_CC`.
-  * `PR_TRANSMITABLE_DISPLAY_NAME`, `PR_SMTP_ADDRESS` and `PR_SEND_INTERNET_ENCODING` are added.
-  * `PR_SEND_RICH_INFO`, `PR_7BIT_DISPLAY_NAME` and `PR_USER_CERTIFICATE` are added as `PT_ERROR` `MAPI_E_NOT_FOUND`.
-* **"Cc the message to"** in Outlook 2000: `PR_RECIPIENT_TYPE` is `MAPI_CC`, as in Outlook 98.
+| Action | Outlook 97–2000 | Outlook 2002–Microsoft 365 |
+|---|---|---|
+| "forward it to" (`0x012E`) | `PR_SEARCH_KEY` moves to the start (run in Outlook 97 and 98) | Not run |
+| "Cc the message to" (`0x013C`) on a sent message | `PR_RECIPIENT_TYPE` becomes `MAPI_CC`, and `PR_SEARCH_KEY` moves to the start | `PR_RECIPIENT_TYPE` becomes `MAPI_CC` |
 
-These were seen in exports made after the rule ran. Outlook's own copy of the rules was written before that, at the window's OK, and has the recipient as the address book gave it, with `MAPI_TO` ([Decompilation §4.6](../Decompilation.md#46-running-rules-and-the-exchange-server), [§5.3](../Decompilation.md#53-running-rules-and-the-exchange-server)).
+The address book can add properties too. For a recipient from the Outlook Address Book, the Cc action in Outlook 98 left fourteen properties:
+
+* `PR_TRANSMITABLE_DISPLAY_NAME`, `PR_SMTP_ADDRESS` and `PR_SEND_INTERNET_ENCODING` were added.
+* `PR_SEND_RICH_INFO`, `PR_7BIT_DISPLAY_NAME` and `PR_USER_CERTIFICATE` were added as `PT_ERROR` `MAPI_E_NOT_FOUND`.
+
+A copy of the rules that was saved before the run still has the recipient as the address book gave it, with `MAPI_TO`. See Decompilation [§4.6](../Decompilation.md#46-running-rules-and-the-exchange-server), [§5.3](../Decompilation.md#53-running-rules-and-the-exchange-server) and [§22.115](../Decompilation.md#22115-recipients-after-a-run-and-values-with-a-mailbox).
 
 ## Evidence
 
