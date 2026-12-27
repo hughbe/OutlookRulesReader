@@ -279,7 +279,7 @@ On the client, an exception is its condition's test inverted ([Running §3](Runn
   * A message from an older rule holds one byte, and Outlook then runs its stored rules once. Outlook 2003 and later run only those below version 1000000.
   * For a message that holds one byte, Outlook leaves out the rules with ServerRule `0`. It also leaves out those that the server can do by itself, unless Outlook is offline and the rule moves or copies the message ([Running §2.1](Running.md#21-rules-left-to-the-server)).
 * **Outlook 2002–2024 and Microsoft 365, on new mail.** Outlook doesn't look at ServerRule when it runs its rules on new mail, so a rule the server has already carried out runs again.
-* **Outlook 2007–2024 and Microsoft 365** run rules on new mail only when the mail store marks the message with the message flag `0x10000` (read from the code).
+* **Outlook 2007–2024 and Microsoft 365** run rules on new mail only when the mail store marks the message with the message flag `0x10000`. When the message has the flag `0x20000` too and has been read, no rule runs. Outlook 97, 98 and 2000 don't need the mark ([Decompilation §22.124](Decompilation.md#22124-the-mark-on-new-mail)).
 
 So from Outlook 2007 on, a second forward depends on whether the Exchange store marks mail that the server's rules have already handled. Only a real Exchange server can show that.
 

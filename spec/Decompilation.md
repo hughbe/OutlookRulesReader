@@ -340,6 +340,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.121 Stamps of rebuilt rules, and Create Rule with older rules](#22121-stamps-of-rebuilt-rules-and-create-rule-with-older-rules)
   * [22.122 When the junk filter runs](#22122-when-the-junk-filter-runs)
   * [22.123 Two rules that match one server rule](#22123-two-rules-that-match-one-server-rule)
+  * [22.124 The mark on new mail](#22124-the-mark-on-new-mail)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13134,6 +13135,22 @@ Supports [Server rules §2.3](ServerRules.md#23-recording-the-upload) and [Outlo
 The exception is `std::out_of_range` with the text "invalid unordered_map<K, T> key". It is thrown while the rules are written to the server.
 
 **What prevents it.** An imported rule with another name was added as usual (`test_a_rule_with_another_name`). So was one with the same name, when OK had been clicked once before the import (`test_an_import_after_the_rules_were_saved`). That OK gives the server's rule a ServerRuleId. In Outlook 2002–2016 the imported rule then still matched the server's rule by name, and the server was left with one rule, which had the imported rule's conditions.
+
+### 22.124 The mark on new mail
+
+Supports [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice). The tests are in WindowsHarness.
+
+**Outlook 2007 and later.** `tests/test_marked_new_mail.py` calls the function that handles one new message (`0x303E745D` in Outlook 2007, `0x30159B38` in 2010, `0x56EF87` in 2013, `0x1401C523C` in 2016). The function gets the message's row of the folder's table and looks at `PR_MESSAGE_FLAGS` (`0x0E070003`) in it. The tests stopped it at the step it chose:
+
+| Flags of the message | Step |
+|---|---|
+| None, `0x1` (read), or `0x20001` | The step for other mail |
+| `0x10000` or `0x10001` | The step that runs the rules |
+| `0x30001` | None. The function ends |
+
+From Outlook 2010 another function looks at a marked message first (`0x30159BEC` in 2010). In the second case the tests gave its answer. When the answer was no, no rule ran. In the third case it was run, and its own answer was no. All eight versions from Outlook 2007 gave these results.
+
+**Outlook 97, 98 and 2000.** `test_the_mail_has_no_mark` in `tests/test_delete_it_in_another_store.py` downloads a message to Personal Folders. The rule ran, and the message didn't have the flag `0x10000`.
 
 ## Appendix. Open questions
 
