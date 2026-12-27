@@ -1291,7 +1291,7 @@ The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46
 * **Another thread.** Outlook 2003 and later ask only on their main thread. On another thread they give up, as if the user had clicked Cancel. Outlook 2002 asks on any thread.
 * **Two flags.** The part of Outlook that loads the rules can pass flags. From Outlook 2002, one skips the check. From Outlook 2007, another makes it give up instead of asking.
 * **A second attempt.** When a load that skips the check fails, Outlook 2007 and later load the rules once more with the check on.
-* **Personal Folders.** No version asks in a profile without a mailbox, even when its rules say that they were uploaded. Outlook 2013 and later don't look for server rules there (read from the code).
+* **Personal Folders.** No version asks in a profile without a mailbox, even when its rules say that they were uploaded. When Rules and Alerts opens (the Rules Wizard in Outlook 2002), Outlook 2002 and later ask the Inbox once for the server's rules, and a Personal Folders file has none.
 
 When Outlook gives up, its rules aren't loaded. A mail that the server has just handed back then misses its rule ([Outlook bugs §111](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy)).
 

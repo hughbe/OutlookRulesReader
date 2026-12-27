@@ -271,7 +271,7 @@ Whether a user meets that message depends on the version:
 
 | Versions | A second assistant for the same folder, in one program |
 |---|---|
-| Outlook 97 and 98 | The user can't ask for one. While an assistant or the Rules Wizard window is open, every Outlook window is disabled. |
+| Outlook 97 and 98 | The user can't ask for one. While an assistant or the Rules Wizard window is open, every Outlook window is disabled. When a test asked for one all the same, the message was shown and the window didn't open. |
 | Outlook 2000–2007 | The message is shown, after "The Inbox Assistant could not be displayed.", and the window doesn't open. |
 | Outlook 2010–Microsoft 365 | The second window opens. Rules added in both are kept, and both get the sequence `100`. |
 

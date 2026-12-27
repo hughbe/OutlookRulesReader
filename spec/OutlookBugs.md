@@ -1343,7 +1343,7 @@ In Outlook 2000 the conversion and the read-back were run by themselves on three
 
 The assistants write whatever 16 bytes were in memory when the rule was made ([Exchange assistants §6](ExchangeAssistants.md#reply-templates)). Opening the rule again and clicking OK writes the same bytes again, in every version from Outlook 97 to Microsoft 365. The AutoReply rule's `OP_OOF_REPLY` had a GUID of all zeros in every run.
 
-**Checked.** A "Reply with" rule was made in every version. In Outlook 98, an Inbox Assistant rule had `BC 71 05 20 00 00 00 00 70 08 05 00 20 76 05 20`, and the other two assistants' rules had zeros. In Outlook 2000 the GUIDs held pieces of text, such as "lder" and "ccept". Outlook 97 was run with the CD's Exchange client:
+**Checked.** A "Reply with" rule was made in every version. In Outlook 98, an Inbox Assistant rule had `BC 71 05 20 00 00 00 00 70 08 05 00 20 76 05 20`. The other two assistants' rules had zeros, and so did a rule from a moderated folder with Custom Response. In Outlook 2000 the GUIDs held pieces of text, such as "lder" and "ccept". Outlook 97 was run with the CD's Exchange client:
 
 * For an Inbox Assistant rule, and for a rule from the Folder Assistant's moderated folder with Custom Response ([Exchange assistants §1](ExchangeAssistants.md#moderated-folders)), the GUID was all zeros.
 * The Out of Office Assistant was run twice, once to make a rule and once to open it again. Both times the server held `00 00 00 00 00 00 00 00 20 15 07 6C 00 00 00 00`.
@@ -1537,6 +1537,7 @@ In Outlook 2007 and 2010, an exception that nothing catches brings up Office's c
 * **Outlook 97, 98 and 2000** were run with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
   * Outlook 98 ended the second way in every test case, for a rule on mail that arrived in Personal Folders or in the mailbox, and for a rule on mail being sent.
   * All three were run with a rule on mail that arrived in the mailbox. Each ended after the sample had made the contact.
+  * All three were also run with a rule on mail being sent, and with an exception raised as the action started. Each ended, with an exception of MFC's `CException` class and with one of another class. The exit code was 3 in Outlook 97 and 2000, and `0xE06D7363` in Outlook 98.
 * **Outlook 97–2010.** Each version's own functions that run the rules were run with a custom action that throws a C++ exception, once an exception of MFC's `CException` class and once one of another class. In every version Outlook ended with "Runtime Error!" and exit code 3, because only a C run-time's filter was in place. The mail was unchanged and in its folder, and no later action or rule had run.
 * **Run Rules Now** was run in Outlook 2000–2010 with the same two exceptions. Only Outlook 2010 went on, and only after the `CException`.
 
