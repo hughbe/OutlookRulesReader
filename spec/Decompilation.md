@@ -12004,7 +12004,7 @@ Supports the pages [`0x0136`](Elements/0x0136.md), [`0x013E`](Elements/0x013E.md
 
 | Test | Versions | What it does |
 |---|---|---|
-| `test_repeated_sounds.py` | 97–365 | Runs a rule with a sound on messages 6 seconds apart, then 12. Runs two rules with different sounds in turn. Takes the file away and puts it back |
+| `test_repeated_sounds.py` | 97–365 | Runs a rule with a sound on messages 6 seconds apart, then 12. Runs two rules with different sounds in turn. Takes the file away and puts it back. Plays files whose paths have 255, 256 and 259 characters, and one that another program has open |
 | `test_deferred_delivery.py` | 97–365 | Defers a message's delivery when the clock isn't on a whole minute |
 | `test_rules_left_to_the_server.py`: `test_an_action_that_only_the_server_has` | 2000–365 | Runs `0x0144` and `0x0146` on received and sent messages, in Personal Folders and in a store that counts as an Exchange mailbox |
 | `test_retention_policy.py`: `test_what_it_sets_on_a_message` | 2010–365 | Runs `0x0153` in rules for received and for sent messages |
@@ -13091,6 +13091,8 @@ In a second run the user made a rule there. The versions that were saved, with t
 | 2010–Microsoft 365 | `0x06140000` | `0x060F4240` | `0x030F4240` |
 
 After No, WriterVersion was `0` and the older rule had the stamp it came with.
+
+**Run Rules Now.** Two tests in `tests/test_rule_versions_in_the_window.py` open it on rules of an earlier program, after No to the window's question. The window's own button was run in Outlook 2002 to Microsoft 365. The main window's command was called in Outlook 2007 to 2019, where it is a function of its own. The dialog opened each time without a question.
 
 ### 22.122 When the junk filter runs
 

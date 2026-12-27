@@ -84,10 +84,11 @@ The wizard fills it in from the Date Received dialog (2318), which has After and
 | Outlook 98 | Ran it | Stores After at 23:59 of its day and Before at midnight. The rule's description shows the date as in "received after 3/15/97" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | Like Outlook 98, but the description shows the date in full, as in "received after Saturday, March 15, 1997" ([Rules Wizard §13.3](../RulesWizard.md#133-how-outlook-2000-describes-a-rule)). |
 | Outlook 2002 | Ran it | OK stores After at 23:59 and Before at 0:00 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version), [Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)). |
-| Outlook 2003 | Ran it | Like Outlook 2002. Read from the code: a Before date that isn't after the After date is refused. |
-| Outlook 2007–Microsoft 365 | Ran it | Like Outlook 2003. Read from the code: when both dates are ticked, the refusal says "Enter a date in the 'Before' box that is after *date*." |
+| Outlook 2003–Microsoft 365 | Ran it | Like Outlook 2002. |
 
-So from Outlook 98 the span begins with the last minute of the After day and ends with the first minute of the Before day. An After of 15 March 1997 is stored as `35504.9993`.
+When both dates are ticked and Before isn't later than After, every version refuses them. It says "Enter a date in the 'Before' box that is after *date*."
+
+From Outlook 98 the span begins with the last minute of the After day and ends with the first minute of the Before day. An After of 15 March 1997 is stored as `35504.9993`.
 
 ## Evidence
 

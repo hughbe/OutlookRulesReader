@@ -234,7 +234,7 @@ The wizard fills it in from the Document or Form Properties dialog (2311), which
 | Outlook 97 | Ran it | The dialog offers the 26 [Office document properties](#office-document-properties) and the fields of forms the user chooses ([Forms' fields](#forms-fields)). |
 | Outlook 98 | Ran it | Choosing Author under Document fields, with "contains" and a value, gave one DocumentProperty record with MatchIfMissing `0`. The rule's description shows the placeholder "selected properties" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000–2007 | Ran it | Adds one record with MatchIfMissing `0`, as Outlook 98 does. A saved pair stays a pair, with the copy's tag taken from its place in the list. |
-| Outlook 2010–Microsoft 365 | Ran it | Like Outlook 2007. Read from the code: the dialog gets the IDs of all 52 names with `GetIDsFromNames`. |
+| Outlook 2010–Microsoft 365 | Ran it | Like Outlook 2007. |
 
 ## Evidence
 

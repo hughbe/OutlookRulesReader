@@ -246,7 +246,7 @@ On the client, an exception is its condition's test inverted ([Running §3](Runn
 
 * **Outlook 97.** Its own code was run.
 * **Outlook 98.** It was run. With 10 to 12 KB, its own test matched messages of 10,240 to 13,311 bytes, and the uploaded condition was more than 10,240 and less than 12,288.
-* **Outlook 2000.** The server's tests were seen in the rules it uploaded. The client's test was read from the code.
+* **Outlook 2000.** The server's tests were seen in the rules it uploaded, and its own test was run on messages at the bounds.
 * **Outlook 2002–2024 and Microsoft 365.** Each version's own upload was run.
 
 **Evidence.** [`0x00E0`](Elements/0x00E0.md#on-the-exchange-server), [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) and [§4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds) (Outlook 98), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server) and [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§19.3](Decompilation.md#193-uploading) (the uploads in Outlook 2002–2024 and Microsoft 365).
@@ -315,8 +315,8 @@ The later versions were checked in these ways:
 **By version.**
 
 * **Outlook 98** does as Outlook 97 does. A multi-valued number field has an empty Condition list and no box for a value.
-* **Outlook 2000** (read from the code). As in Outlook 98, the dialog lists both kinds of field. For a list of numbers it shows no conditions and no value box. For Unicode text it shows the text conditions, and doesn't store the text that was typed.
-* **Outlook 2002–2024 and Microsoft 365** (read from the code):
+* **Outlook 2000.** As in Outlook 98, the dialog lists both kinds of field. For a list of numbers it shows no conditions and no value box. For Unicode text it shows the text conditions, and doesn't store the text that was typed.
+* **Outlook 2002–2024 and Microsoft 365:**
   * The dialog lists a form's `PT_MV_LONG` field, because it ignores the bit that marks a list when it chooses which fields to show. Picking the field gives no conditions and no value box. Add to List still adds it, with StringMatch `-1`.
   * A `PT_UNICODE` field gets the text conditions, and its text is kept.
 
@@ -784,8 +784,8 @@ As a floating-point number, ".5" and "0.05" aren't 0, "0.99999999999999999999" r
 **By version.**
 
 * **Outlook 98** does the same.
-* **Outlook 2000** (read from the code). As in Outlook 98, the check uses the number as it was typed, and the save uses its whole part, also after the message.
-* **Outlook 2002–2024 and Microsoft 365** (read from the code). The check and the save use the same whole number, taken from the start of the box.
+* **Outlook 2000.** As in Outlook 98, the check uses the number as it was typed, and the save uses its whole part, also after the message.
+* **Outlook 2002–2024 and Microsoft 365.** The check and the save use the same whole number, taken from the start of the box.
   * A result of 0 is refused, in Outlook 2007 with "Invalid property value(s); numeric value out of range.", so "0.5" and "0.99999999999999999999" are refused, as "0" is.
   * "1.5" and "1e3" are saved as 1 without a message.
   * An empty box isn't checked. In Outlook 2010 it is saved as 0 after a field has been picked. After double-clicking a criterion in the list, it keeps that criterion's number.
@@ -813,7 +813,7 @@ Yes keeps the dialog open, but first sets its boxes up again for the field, as p
 **By version.**
 
 * **Outlook 98** does the same.
-* **Outlook 2000–2024 and Microsoft 365** set the boxes up again too (read from the code).
+* **Outlook 2000–2024 and Microsoft 365** set the boxes up again too.
 * **The question** in Outlook 2007 is "You have a partially-specified criterion that has not been added to the list. Would you like to finish specifying it now?", and Outlook 2010–2024 and Microsoft 365 ask the same.
 
 **Checked.**
@@ -1483,7 +1483,7 @@ Outlook 97's test of whether a byte is a lead byte looks at the low byte of the 
 * **Outlook 98, with Japanese as the user's language,** named the file 漾烟`.RWZ`, with both bytes kept.
 * **Outlook 2000.** Its own save function was run with English and Japanese as the user's language, on code pages 932 and 1252. On 932 it kept both bytes with either language.
 * **Outlook 2002, 2003 and 2007.** Their own load functions were run on code page 932. They took over the rules in 漾烟`.RWZ`, and none from the split name.
-* Korean and Chinese weren't run. That they count as Japanese does was read from the code.
+* **Korean and Chinese.** Outlook 98 and 2000 were also run with Korean, and with the Chinese of Taiwan and of China, as the user's language. Each counted as Japanese does.
 
 **Evidence.** [Decompilation §3.6.18](Decompilation.md#3618-code-page-932-and-windows-95) (Outlook 97, "Code page 932"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365).
 

@@ -1308,7 +1308,7 @@ Outlook doesn't move rules to its own version by itself. The user does it with "
 
 * A store without rules is raised without a question. So is one that holds only the hidden rule `#NET FOLDERS#`.
 * Outlook 2002 and later also ask when the user chooses Create Rule. After Cancel, Create Rule doesn't open. After Yes, the rules are raised once the new rule is saved, and cancelling Create Rule leaves them as they were. After No, Outlook 2003 and later ask again at Advanced Options.
-* Outlook 2007 and later also ask in Run Rules Now. That was read from the code.
+* Run Rules Now doesn't ask, in any version.
 * Two commands that make a rule without the Rules Wizard ask too: the Organize pane in Outlook 2002 to 2007 ([Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane)) and Always Move Messages from Outlook 2010 ([Rules Wizard §14.6](RulesWizard.md#146-always-move-messages)). After No they add the new rule and leave the others as they are.
 
 ### 9.4 Exporting to older formats

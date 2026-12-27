@@ -818,7 +818,7 @@ This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the serve
 * When the rule has no client-only condition or exception, Outlook runs its actions without testing anything.
 * When it has one, Outlook tests all the rule's conditions and exceptions again, also those the server has tested. A rule with "with *specific words* in the subject" and "assigned to *category* category" didn't run on a message that had the category and not the words.
 * "On this computer only" (`0x00EF`) doesn't count as client-only here. The computer was already checked by the ID in the provider name, before the message was handled.
-* From Outlook 2007 on, two RSS conditions and their exceptions count as client-only here (read from the code). They are `0x00F5` ("from RSS Feeds with *specified text* in the title") with `0x0219`, and `0x00F7` ("from any RSS Feed") with `0x021B`.
+* From Outlook 2007 on, two RSS conditions and their exceptions count as client-only here. They are `0x00F5` ("from RSS Feeds with *specified text* in the title") with `0x0219`, and `0x00F7` ("from any RSS Feed") with `0x021B`.
 
 **What runs:**
 
@@ -1045,7 +1045,8 @@ Outlook 2002 and later leave each rule there once.
 **Microsoft 365** converts a server rule as Outlook 2024 does, with one more test ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. A registry value turns the test off: `12244236`, set to `1`, under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Ripcord`.
 
 * If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. An Office setting can turn the test off.
-* By its code, Outlook 2024 takes the first action's data without this test. When there is no action data, it stops reading the server's rules with an error.
+* Outlook 2007–2024 don't make this test. When there is no action data, they say that the format of the server rules wasn't recognized, and go on.
+* Outlook 2002 and 2003 end with an access violation when there is no action data.
 
 ### 5.5 The same rules in each version
 
@@ -1321,7 +1322,7 @@ Two fields of the header hold the settings ([Rules §4.5](Rules.md#45-inbox-assi
 
 * "Do not prompt me again" clears it. Outlook 98 clears the field at the next save.
 * With it cleared, Outlook 97 never converts, whatever ConvertInboxAssistantRules says.
-* Outlook 2000's Options dialog no longer has the option, and the prompt is no longer used. Each time the Rules Wizard window opens, Outlook 2000 converts the Inbox Assistant's rules without asking (read from the code).
+* Outlook 2000's Options dialog no longer has the option, and the prompt is no longer used. Each time the Rules Wizard window opens, Outlook 2000 converts the Inbox Assistant's rules without asking.
 
 **ConvertInboxAssistantRules** is the last answer to that prompt: `1` = Yes (convert), `0` = No.
 
@@ -1562,7 +1563,7 @@ Actions are converted by MAPI action type:
 
 ### 7.6 Converting in Outlook 2000 to 2007
 
-These versions convert the Inbox Assistant's rules each time their rules window opens. They don't show the prompt of Outlook 97 and 98. This was read from the code. What the conversion does was seen by calling each version's own functions ([Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)).
+These versions convert the Inbox Assistant's rules each time their rules window opens. They don't show the prompt of Outlook 97 and 98. What the conversion does was also seen by calling each version's own functions ([Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007)).
 
 Outlook 2002 to 2007 also have code that converts as Outlook starts, deletes the rules from the server and saves Outlook's own. What makes it run isn't known.
 
@@ -1588,7 +1589,7 @@ Outlook 2002 to 2007 also have code that converts as Outlook starts, deletes the
 | "(changed): " | The condition was made simpler | The rule is on | The rule is off |
 | "(failed): " | Part of the condition or an action couldn't be converted | The rule is off | The rule is off |
 
-Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …" (read from the code).
+Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …".
 
 **OK deletes every rule of the Inbox Assistant from the server.** That includes the rules that are off and the ones that couldn't be converted. Outlook 2002 to 2007 also delete a rule whose provider is `msft:tdx rules`, in lower case, even when it is the only one.
 

@@ -1956,7 +1956,7 @@ This was seen by running Outlook 2000 with Corporate or Workgroup mail support, 
 These elements of Outlook 2000's weren't offered:
 
 * "through the *specified* account" (`0x00EE`, `0x0214`). It is offered with Internet Only mail support, for received messages ([§3.4](#34-mail-accounts)).
-* The relevance elements (`0x00ED`, `0x0145`). Read from the code: they need the registry key `Relevance` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook`.
+* The relevance elements (`0x00ED`, `0x0145`). They need the registry key `Relevance` under `HKEY_CURRENT_USER\Software\Microsoft\Office\8.0\Outlook`.
 * "from senders on my *Exception List*" (`0x00E9`), and the elements with empty masks, `0x00E7`, `0x0140`, `0x0141` and `0x0143`, as in Outlook 98.
 
 **Values.** Every element offered was put in a rule. Most values are chosen as in Outlook 98. These are different:
