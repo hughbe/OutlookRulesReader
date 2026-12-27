@@ -188,23 +188,30 @@ Two types can't be tested as the user expects:
 
 A document property condition compares each property of the message with the values in its DocumentProperty record. [Layout](#documentproperty) says which fields apply to each type.
 
-Outlook 97 and Outlook 2003 compare these types in the same way:
+Every version compares the types in the same way:
 
 * **Integers** are compared as signed numbers.
 * **Booleans:** BoolMatch `0` matches a non-zero value and `1` matches zero.
 * **Dates:** DateMatch `0` matches dates before DateValue and `1` dates after it.
 * **Strings:** "contains" and "does not contain" are case-sensitive, and "is exactly" ignores case.
+* **Any other type** matches whatever its value, if the message has the property.
+* **A missing property** fails every test, including "does not contain" and "not equal to", unless [MatchIfMissing](#matchifmissing) is `1`.
 
-The strings they compare differ:
+**The type of the text.** Outlook 97, 98 and 2000 compare ANSI strings (`PT_STRING8`). Outlook 2002 and later compare `PT_UNICODE` strings.
 
-* **Outlook 97** compares ANSI strings (`PT_STRING8`). It first joins a multi-valued string (`PT_MV_STRING8`) with `|`. There is no `|` before a value while the text so far is empty, so `a`, empty, `b` gives `a||b`, and empty, `Hello` gives `Hello`.
-* **Outlook 2003** compares `PT_UNICODE` strings. It first joins a multi-valued string (`PT_MV_UNICODE`, for example Keywords) with `;`.
+**A property with several texts**, such as Keywords, is joined into one text before the comparison:
 
-In Outlook 97, a property of any other type, `PT_UNICODE` for example, matches whatever its value, if the message has it.
+| Version | Type | Separator | Home and Work become |
+|---|---|---|---|
+| Outlook 97 | `PT_MV_STRING8` | `\|` | `Home\|Work` |
+| Outlook 98–2000 | `PT_MV_STRING8` | `;` | `Home;Work` |
+| Outlook 2002–2024 and Microsoft 365 | `PT_MV_UNICODE` | `;` | `Home;Work` |
 
-**Outlook 2007, 2010 and 2013** compare the same way as Outlook 2003. Every test was compared in their code: the six tests of NumberMatch, the three string tests, BoolMatch, DateMatch, and a missing property with MatchIfMissing. Outlook 2007 and 2010 handle `PT_I2`, `PT_LONG`, `PT_ERROR`, `PT_BOOLEAN`, `PT_UNICODE`, `PT_SYSTIME` and `PT_MV_UNICODE`. Outlook 2010 gets a `PT_ERROR` value for a property the message doesn't have, and uses it for MatchIfMissing.
+There is no separator before a value while the joined text is still empty. With `;`, the values `a`, empty and `b` give `a;;b`, and empty and `Hello` give `Hello`.
 
-**Run on messages.** Rules that test strings, integers, booleans, dates and missing properties gave the same results in Outlook 2002–2024 and Microsoft 365 ([`0x00DF`](../Elements/0x00DF.md#run-on-messages)).
+**An empty StringValue.** "Contains" matches every message that has the property, and "does not contain" matches none. Outlook 2002 and 2003 differ when the message's text is empty as well: there "contains" doesn't match, and "does not contain" does.
+
+**Run on messages.** Each comparison was run in every version ([Decompilation §22.112](../Decompilation.md#22112-comparing-document-properties)). A larger set of rules was run in Outlook 2002–2024 and Microsoft 365, with the same results ([`0x00DF`](../Elements/0x00DF.md#run-on-messages)).
 
 ## Versions
 

@@ -328,6 +328,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.109 Converting the Inbox Assistant's rules in Outlook 97 to 2007](#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007)
   * [22.110 The question about the rules and Outlook's own copy](#22110-the-question-about-the-rules-and-outlooks-own-copy)
   * [22.111 "Delete it" and the default store](#22111-delete-it-and-the-default-store)
+  * [22.112 Comparing document properties](#22112-comparing-document-properties)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12826,6 +12827,27 @@ Supports [Server rules §2.3](ServerRules.md#23-recording-the-upload), and [Outl
 | None | Not uploaded and turned off, with a message. The other rule was uploaded | Its own Deleted Items |
 
 The store had no `PR_IPM_DAF_ENTRYID` (`0x661F0102`), the Deferred Action Folder's entry ID, in any of these runs. The rules were uploaded without it.
+
+### 22.112 Comparing document properties
+
+Supports [FormParameter: Document properties](Parameters/FormParameter.md#document-properties) and [MatchIfMissing](Parameters/FormParameter.md#matchifmissing).
+
+**The comparisons** (`tests/test_document_property_comparisons.py`). Outlook 97 to Microsoft 365 each ran a rule for every comparison on six messages.
+
+* **Numbers.** The six tests of NumberMatch were run on a `PT_I2` and a `PT_LONG` property with the values 4, 5, 6 and -1. The field for the other type held 77 and made no difference.
+* **Yes or no, and dates.** Each choice matched one message and not the other.
+* **Text.** The three tests were run with `ell`, `Kim Ellis`, `kim ellis` and an empty text.
+* **Another type.** A `PT_DOUBLE` property matched with both of its values, and not when it was missing.
+* **Two properties** had to match together.
+
+All 13 versions gave the same results, apart from two:
+
+| Test | Outlook 97 | Outlook 98–2000 | Outlook 2002–2003 | Outlook 2007–2024 and Microsoft 365 |
+|---|---|---|---|---|
+| The separator between several texts | `\|` | `;` | `;` | `;` |
+| An empty text "contains" an empty text | Yes | Yes | No | Yes |
+
+**Saving.** A record with MatchIfMissing `0`, `1`, `2`, `0x100` or `0xFFFFFFFF` was loaded and saved in the version's own format. Every version wrote the same bytes back. In an export for an earlier version (980413), Outlook 2002 and later wrote the type `PT_STRING8` in place of `PT_UNICODE`.
 
 ## Appendix. Open questions
 
