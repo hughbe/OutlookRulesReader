@@ -2029,7 +2029,7 @@ The pages and the window work as in Outlook 98 ([§12.5](#125-the-types-of-rule-
 | Delete's question about a rule with a long name | Shortens the name to 22 characters | Shows the whole name |
 | Create Rule's Finish, when another computer has uploaded rules since | Adds the rule, and asks nothing | Asks which rules to keep, Client or Server ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). The rule is added after either. After Cancel it isn't added. |
 | Create Rule while Outlook works offline | Opens the wizard as usual | "You are currently working offline. To use this command you must restart Outlook and choose to connect to the Exchange server." |
-| Opening the window | — | Has its own messages for server rules it can't read (read from the code), and a message about HTTP accounts ([§3.4](#34-mail-accounts)) |
+| Opening the window | — | Can show a message about HTTP accounts ([§3.4](#34-mail-accounts)) |
 
 **Export Rules and Import Rules:**
 

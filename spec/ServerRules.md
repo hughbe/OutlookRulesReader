@@ -1302,7 +1302,7 @@ The runs are in [Decompilation §22.110](Decompilation.md#22110-the-question-abo
 ### 6.5 The time in Outlook's copy
 
 * **Without a mailbox**, OK in the rules window writes the time of the session in Outlook 97, 98 and 2000. Outlook 2002 and later write back the time that was there.
-* **When Outlook 97 saves its rules for another reason**, it writes the stored time again (read from the code).
+* **When Outlook 97 saves its rules for another reason**, it writes the stored time again.
 * **Outlook 98 and every later version** keep it in whole minutes ([Rules §6](Rules.md#6-rulesfooter)).
 * **Outlook 2002** sets it at each upload to the timestamp in the provider data ([§2.3](#23-recording-the-upload)).
 

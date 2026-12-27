@@ -343,6 +343,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.124 The mark on new mail](#22124-the-mark-on-new-mail)
   * [22.125 The later builds of Outlook 2010, 2013 and 2016](#22125-the-later-builds-of-outlook-2010-2013-and-2016)
   * [22.126 Lines of moved messages, and property names of forms](#22126-lines-of-moved-messages-and-property-names-of-forms)
+  * [22.127 A Rules Wizard rule without provider data in the window](#22127-a-rules-wizard-rule-without-provider-data-in-the-window)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13211,6 +13212,31 @@ The discs of these versions carry a later `OUTLOOK.EXE` and `OLMAPI32.DLL` in th
 * The code that reads it halves the property's length in bytes and takes away one (`0x409E21DC` to `0x409E21E6` in Outlook 2010's `OLMAPI32.DLL`). That is the number of the last character. It then clears the byte with that number (`0x409E21EF`).
 * That byte is in the middle of the names. When its number is even, it is the first byte of a character, and a Latin letter becomes the zero that ends a name. When it is odd, the byte is zero already.
 * The Rules Wizard's Document or Form Properties dialog stored the whole names of the same forms in all 13 versions.
+
+### 22.127 A Rules Wizard rule without provider data in the window
+
+Supports [Outlook bugs §117](OutlookBugs.md#117-outlook-97-to-2002-end-when-a-rule-on-the-server-has-no-provider-data). The tests are in `tests/test_server_rule_without_provider_data.py` in WindowsHarness.
+
+The server had three rules that Outlook had uploaded, One, Two and Three. Rule Two's `PR_RULE_PROVIDER_DATA` (`0x66840102`) was then taken away or made empty. The rules window was opened in all 13 versions, the conflict question was answered with Server, and OK was clicked.
+
+| Outlook | The property is missing | The property is empty |
+|---|---|---|
+| 97, 98 | Access violation | Lists all three rules, and keeps them on the server |
+| 2000 | Access violation | Leaves out rule Two, and OK deletes it from the server |
+| 2002 | Access violation | Says that the server's rules can't be read, and lists only rule One. OK changes nothing |
+| 2003–2016 | Leaves out rule Two, and OK deletes it from the server | As Outlook 2002 |
+| 2019–365 | Leaves out rule Two, and keeps it on the server | Leaves out rule Two, and keeps it on the server |
+
+**The access violations.** Each is in Outlook's own code, which uses the property's pointer without checking that the server gave a value:
+
+| Outlook | Instruction | What it reads |
+|---|---|---|
+| 97 | `0x10136248` | 12 bytes into the data |
+| 98 | `0x6E7800A3` | 8 bytes into the data, the rule's time |
+| 2000 | `0x3A8898A5` | 8 bytes into the data, the rule's time |
+| 2002 | `0x34AC7D79` | The start of the data |
+
+In the first three the pointer was whatever the memory held before. The harness fills new memory with values that aren't addresses, so a real computer might read other memory and go on.
 
 ## Appendix. Open questions
 

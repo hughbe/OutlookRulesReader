@@ -304,6 +304,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 | [§110 Outlook 97 loses the Inbox Assistant's rules when the user cancels after converting them](OutlookBugs.md#110-outlook-97-loses-the-inbox-assistants-rules-when-the-user-cancels-after-converting-them) | Ran it |
 | [§112 Outlook 97 to 2000 don't delete mail when the mailbox isn't the default store](OutlookBugs.md#112-outlook-97-to-2000-dont-delete-mail-when-the-mailbox-isnt-the-default-store) | Ran it |
+| [§117 Outlook 97 to 2002 end when a rule on the server has no provider data](OutlookBugs.md#117-outlook-97-to-2002-end-when-a-rule-on-the-server-has-no-provider-data) | Ran it |
 
 ## 2. Outlook 98
 
@@ -485,6 +486,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
 | [§112 Outlook 97 to 2000 don't delete mail when the mailbox isn't the default store](OutlookBugs.md#112-outlook-97-to-2000-dont-delete-mail-when-the-mailbox-isnt-the-default-store) | Ran it |
+| [§117 Outlook 97 to 2002 end when a rule on the server has no provider data](OutlookBugs.md#117-outlook-97-to-2002-end-when-a-rule-on-the-server-has-no-provider-data) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -634,6 +636,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
 | [§112 Outlook 97 to 2000 don't delete mail when the mailbox isn't the default store](OutlookBugs.md#112-outlook-97-to-2000-dont-delete-mail-when-the-mailbox-isnt-the-default-store) | Ran it |
+| [§117 Outlook 97 to 2002 end when a rule on the server has no provider data](OutlookBugs.md#117-outlook-97-to-2002-end-when-a-rule-on-the-server-has-no-provider-data) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -751,6 +754,7 @@ The earlier versions' bugs were looked for in Outlook 2002, in its code or by ru
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
 | [§114 Outlook 2002 can't load the rules of a damaged older file after upgrading them](OutlookBugs.md#114-outlook-2002-cant-load-the-rules-of-a-damaged-older-file-after-upgrading-them) | Ran it |
+| [§117 Outlook 97 to 2002 end when a rule on the server has no provider data](OutlookBugs.md#117-outlook-97-to-2002-end-when-a-rule-on-the-server-has-no-provider-data) | Ran it |
 
 ## 5. Outlook 2003
 
