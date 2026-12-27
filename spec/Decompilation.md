@@ -327,6 +327,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.108 Reading server rules back in every version](#22108-reading-server-rules-back-in-every-version)
   * [22.109 Converting the Inbox Assistant's rules in Outlook 97 to 2007](#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007)
   * [22.110 The question about the rules and Outlook's own copy](#22110-the-question-about-the-rules-and-outlooks-own-copy)
+  * [22.111 "Delete it" and the default store](#22111-delete-it-and-the-default-store)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12804,6 +12805,27 @@ Supports [Server rules §4](ServerRules.md#running-deferred-actions) and [§6](S
 **Mail that waited while Outlook 97, 98 and 2000 were closed** (`tests/test_waiting_messages_early.py`). With an older own copy the rule ran and Outlook asked nothing. With a damaged or missing one it didn't run. Outlook 97 left the deferred action message in its folder, and Outlook 98 and 2000 deleted it.
 
 **Without a mailbox** (`tests/test_after_server.py`, `tests/test_what_the_rules_say_about_the_server.py`). The uploaded rules opened without a question in all 13 versions. After a change and OK, Outlook 97, 98 and 2000 had written the time of the session, and later versions the time from before.
+
+### 22.111 "Delete it" and the default store
+
+Supports [Server rules §2.3](ServerRules.md#23-recording-the-upload), and [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice) and [§112](OutlookBugs.md#112-outlook-97-to-2000-dont-delete-mail-when-the-mailbox-isnt-the-default-store).
+
+**Outlook 97, 98 and 2000** (`tests/test_delete_it_in_another_store.py`). The profile had a mailbox, and Personal Folders was the default store. The rule was turned on in the rules window and uploaded with OK. In a second session, mail came 7 seconds after the start and was downloaded with Check for New Mail (F5).
+
+* **On the server.** The rule "delete it" was an `OP_MOVE` with FolderInThisStore `0` and an entry ID of `mspst.dll`, the Personal Folders provider. With "clear the Message Flag" it was an `OP_DEFER_ACTION`.
+* **"Delete it".** The second session was run with ServerRule `1` and `0`, and with `PR_RECEIVED_BY_ADDRTYPE` `EX` and `SMTP`. Only `1` with `EX` left the mail in the Inbox.
+* **"Forward it to Bob".** The server forwarded the mail once in every case. Outlook forwarded it again except with `1` and `EX`.
+* **The end of the session.** Office's licence check ended Outlook 2000 in the second session. The stores were read after that.
+
+**Outlook 2002 to Microsoft 365** (`tests/test_uploading_in_other_profiles.py`). The function that uploads the rules was called with two rules, one with "delete it" and one with "clear the Message Flag".
+
+| Default store | Outlook 2002, 2003 and 2007 | Outlook 2010–2024 and Microsoft 365 |
+|---|---|---|
+| The store with the rules | Its own Deleted Items | Its own Deleted Items |
+| Another Personal Folders file | The other file's Deleted Items | Its own Deleted Items |
+| None | Not uploaded and turned off, with a message. The other rule was uploaded | Its own Deleted Items |
+
+The store had no `PR_IPM_DAF_ENTRYID` (`0x661F0102`), the Deferred Action Folder's entry ID, in any of these runs. The rules were uploaded without it.
 
 ## Appendix. Open questions
 

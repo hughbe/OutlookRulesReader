@@ -239,6 +239,10 @@ This was seen by running each version with rules one step and more newer than it
 * **No default store.** The same message comes when the profile has no default store and a rule needs the default store's Deleted Items, as "delete it" does ([§3](#3-server-forms-of-elements)). Outlook 97, 98 and 2000 were run with a profile that had a mailbox and Personal Folders, where neither was the default store.
   * Outlook opened on Public Folders, the first store, and OK with "sent directly to me, delete it" failed to upload.
   * The rules were saved turned off, with ServerRulesOutOfDate `0`.
+  * Outlook 2002, 2003 and 2007 also turn the rule off and show their message below. Outlook 2010 and later upload it ([Decompilation §22.111](Decompilation.md#22111-delete-it-and-the-default-store)).
+* **Another default store.** When the mailbox isn't the default store, every version uploads "delete it" without a message. Which store's Deleted Items the server rule names depends on the version:
+  * Outlook 97–2007 name those of the default store. The server can't reach them, so it hands the mail back to Outlook. In Outlook 97, 98 and 2000 the mail can then stay in the Inbox ([Outlook bugs §112](OutlookBugs.md#112-outlook-97-to-2000-dont-delete-mail-when-the-mailbox-isnt-the-default-store)).
+  * Outlook 2010–2024 and Microsoft 365 name those of the store with the rules.
 * **A rule with only the hidden action `0x0140`,** loaded from a file, can't be uploaded, so this happens to it in Outlook 98 too ([`0x0140`](Elements/0x0140.md)).
 
 **Later versions** also turn off the rules that only Outlook can run. What they do depends on whether the server had the rules before:
@@ -682,6 +686,7 @@ Exchange puts the messages in the mailbox's Deferred Action Folder (`PR_IPM_DAF_
 * When the message asks for an `OP_MOVE` or `OP_COPY`, Outlook moves or copies the mail to that folder itself. It then didn't run its own rule for the mail.
 * It leaves out a rule that the server can run by itself. Outlook 97 does this only when the rule has been uploaded (ServerRule set), and the message's store is an Exchange mailbox or the message's `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is `EX`.
 * Outlook 98 and 2000 also leave out a rule whose ServerRule is `0`.
+* On mail that was downloaded to Personal Folders, Outlook 98 and 2000 do as Outlook 97 does: they leave out a rule that the server can run by itself when its ServerRule is `1` and the mail's `PR_RECEIVED_BY_ADDRTYPE` is `EX` ([Decompilation §22.111](Decompilation.md#22111-delete-it-and-the-default-store)).
 * In Outlook 97, other rules that the server could run by itself run again. When such a rule's ServerRule is `0`, a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
 
 **A deferred action message it can't read.** Outlook deletes it without running any rules, and shows nothing. This happens in three cases:
