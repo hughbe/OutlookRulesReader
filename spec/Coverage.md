@@ -1026,6 +1026,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
+| [§108 Outlook 2010 to 2019 upload an old forward rule without its address](OutlookBugs.md#108-outlook-2010-to-2019-upload-an-old-forward-rule-without-its-address) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -1114,6 +1115,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
+| [§108 Outlook 2010 to 2019 upload an old forward rule without its address](OutlookBugs.md#108-outlook-2010-to-2019-upload-an-old-forward-rule-without-its-address) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1202,6 +1204,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
+| [§108 Outlook 2010 to 2019 upload an old forward rule without its address](OutlookBugs.md#108-outlook-2010-to-2019-upload-an-old-forward-rule-without-its-address) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1287,6 +1290,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
+| [§108 Outlook 2010 to 2019 upload an old forward rule without its address](OutlookBugs.md#108-outlook-2010-to-2019-upload-an-old-forward-rule-without-its-address) | Ran it |
 
 ## 11. Outlook 2021
 

@@ -875,7 +875,7 @@ In Outlook 97 and 98, `0x00E4` comes back with its form's name, which the server
 |---|---|
 | "Delete it", as a move to Deleted Items | "Move it to the Deleted Items folder" |
 | "Received *in a specific date span*" (`0x00E1`) | The same, with After at 23:59:59 on the chosen day, where Outlook 97's dialog wrote midnight ([TimeParameter](Parameters/TimeParameter.md)) |
-| "Forward it to" | The same, with each recipient's properties as uploaded. The upload adds `PR_TRANSMITABLE_DISPLAY_NAME` (`0x3A20001E`) and `PR_SEND_RICH_INFO` (`0x3A40000B`, `TRUE`) to those in the rule |
+| "Forward it to" | The same, with the properties that each recipient has on the server ([§5.5](#55-the-same-rules-in-each-version)). They include `PR_TRANSMITABLE_DISPLAY_NAME` (`0x3A20001E`) and `PR_SEND_RICH_INFO` (`0x3A40000B`, `TRUE`), which the rule may not have had |
 | "From" and "sent to" whose server form tests the search key | The same, with the address that the form's comment carries (below) |
 | "From" and "sent to" whose server form tests the display name | The same, with only the display name, also as `PR_ADDRTYPE`, and an empty entry ID |
 
@@ -1046,7 +1046,10 @@ Outlook 2002 to Microsoft 365 were run on the same server rules ([Decompilation 
 **What stays the same.** Every element that isn't in the tables above comes back byte for byte, with these exceptions:
 
 * A folder has its own name, which can differ from the name in the rule. Its SecondaryStore is `1` in Outlook 98 to 2007 and `0` from Outlook 2010.
-* The people of a forward or a redirect come back unchanged, with MatchAny `0`.
+* The people of a forward or a redirect come back as the server has them, with MatchAny `0`. The Exchange client changes them during the upload. It asks the address book about each person, and sends the properties that the address book gives:
+  * An SMTP address gets `PR_OBJECT_TYPE` (`0x0FFE0003`), `PR_DISPLAY_TYPE` (`0x39000003`), `PR_TRANSMITABLE_DISPLAY_NAME` (`0x3A20001F`), `PR_SEND_RICH_INFO` (`0x3A40000B`) and `PR_SEND_INTERNET_ENCODING` (`0x3A710003`).
+  * An Exchange user gets `PR_SMTP_ADDRESS` (`0x39FE001F`) in place of `PR_SEND_RICH_INFO`. From Outlook 2010, `PR_AB_PROVIDERS` (`0x3D010102`) is added too.
+  * Outlook 2010 to 2019 lose the address of a person whose rule was made in Outlook 97, 98 or 2000 ([Outlook bugs §108](OutlookBugs.md#108-outlook-2010-to-2019-upload-an-old-forward-rule-without-its-address)).
 * A person in "from" or "sent to" has the properties in [§5.1](#51-outlook-97).
 * A retention policy (`0x0153`) that the mailbox doesn't have comes back as a GUID of zeros and an empty name.
 

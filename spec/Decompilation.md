@@ -323,6 +323,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.104 When the server goes down in Outlook 97, 98 and 2000](#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)
   * [22.105 Deferred action messages in Outlook 97, 98 and 2000](#22105-deferred-action-messages-in-outlook-97-98-and-2000)
   * [22.106 Changes to the Deferred Action Folder from Outlook 2002](#22106-changes-to-the-deferred-action-folder-from-outlook-2002)
+  * [22.107 The recipients of a forward on the server](#22107-the-recipients-of-a-forward-on-the-server)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12703,6 +12704,26 @@ MAPI reports a change of the folder's table by calling a function of Outlook's. 
   * With it true, all four deleted the message. The mail got its categories in Outlook 2003 and later, and not in Outlook 2002.
 * **Error messages.** Each was listed in Rules in Error and deleted after the same events, with `PR_DAM_BACK_PATCHED` false in both kinds of profile. In a profile that downloads mail, `TABLE_ROW_MODIFIED` did the same.
 * **Closing.** Outlook 2007 and later read the folder only while the event that Outlook sets as it closes exists, as it does in a running Outlook.
+
+### 22.107 The recipients of a forward on the server
+
+`tests/test_recipients_of_a_forward_on_the_server.py` uploads a rule that forwards to one person.
+
+* **Outlook 97, 98 and 2000** were started. The rule had six properties for the person: `PR_ENTRYID`, `PR_DISPLAY_NAME`, `PR_EMAIL_ADDRESS`, `PR_ADDRTYPE`, `PR_RECIPIENT_TYPE` and `PR_SEARCH_KEY`. It came back from the server with the eleven that the address book gives.
+* **What later versions upload.** The Rules and Alerts window of each version from Outlook 2002 gave MAPI the same six properties, with the entry ID byte for byte as in the file.
+* **What their client sends.** Each version's own `EMSMDB32.DLL` was connected to the model server, and a row was written with `IExchangeModifyTable::ModifyTable`. The client asks `IAddrBook::PrepareRecips` about the person first.
+
+| Entry ID | Outlook 2002–2007 | Outlook 2010–2019 | Outlook 2021–365 |
+|---|---|---|---|
+| One-off, UTF-16 strings | Eleven properties | Eleven properties | Eleven properties |
+| Exchange user | Eleven properties | Twelve properties | Twelve properties |
+| One-off, 8-bit strings | Eleven properties | The name and `PR_RECIPIENT_TYPE`, and from Outlook 2013 `PR_TRANSMITABLE_DISPLAY_NAME`. The name is `=SMTP:bob@example.com` | The rule's six properties and `PR_TRANSMITABLE_DISPLAY_NAME` |
+
+* **The lookup.** For the 8-bit entry ID, `PrepareRecips` looked for `=SMTP:bob@example.com` in the server's address book. The model server answered `MID_UNRESOLVED` without a row, as MS-OXNSPI 3.1.4.7 says for an address that isn't in the directory.
+  * In Outlook 2010 to 2019, `PrepareRecips` then returned that text as the name and `MAPI_E_NOT_FOUND` for the other properties it was asked for, and it reported success.
+  * When it was asked only for properties that the person already had, it changed nothing.
+* **New entry IDs.** `IAddrBook::ResolveName` made a one-off entry ID with UTF-16 strings (flags `0x9001`) for a typed address in every version from Outlook 2002.
+* **Entry IDs in files.** The Outlook 97 sample files have one-off entry IDs with 8-bit strings (flags `0`).
 
 ## Appendix. Open questions
 
