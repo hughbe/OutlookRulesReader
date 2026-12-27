@@ -478,6 +478,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§102 Outlook 98 says it can't forward meeting messages when nothing is wrong](OutlookBugs.md#102-outlook-98-says-it-cant-forward-meeting-messages-when-nothing-is-wrong) | Ran it |
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
+| [§107 Outlook 98 and 2000 don't upload a first rule that was made while the server was down](OutlookBugs.md#107-outlook-98-and-2000-dont-upload-a-first-rule-that-was-made-while-the-server-was-down) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -622,6 +623,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
+| [§107 Outlook 98 and 2000 don't upload a first rule that was made while the server was down](OutlookBugs.md#107-outlook-98-and-2000-dont-upload-a-first-rule-that-was-made-while-the-server-was-down) | Ran it |
 
 ## 4. Outlook 2002
 

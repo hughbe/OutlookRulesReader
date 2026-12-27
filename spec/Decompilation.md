@@ -320,6 +320,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.101 The alert window, Rules in Error and full disks](#22101-the-alert-window-rules-in-error-and-full-disks)
   * [22.102 When the rules are uploaded](#22102-when-the-rules-are-uploaded)
   * [22.103 The server's numbers in Outlook's rules](#22103-the-servers-numbers-in-outlooks-rules)
+  * [22.104 When the server goes down in Outlook 97, 98 and 2000](#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3222,7 +3223,7 @@ The fourth round ran 8,145 blocks, 98,136 bytes, that the first three didn't.
 
 * The Organize pane's page was read, but neither the page nor the colours it gives messages were seen on the screen. The formatting rules that give the colours were read from the view ([§22.44](#2244-the-junk-filters-rules-and-lists-in-three-versions)).
 * Exchange 5.5's own rules table wasn't checked, so it isn't known whether it drops a deleted row at once, or what it gives for a missing `PR_RULE_PROVIDER_DATA`. [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) has what Microsoft's documents say.
-* `Inbox_Move_Personal` showed "The operation failed." after the Inbox Assistant's OK, though the rule was saved. The error came from Outlook's own work on its "Reminders" folder: when Personal Folders opens, it deletes that folder on the server and then tries to open it. Whether that happens with a real server isn't known.
+* **"The operation failed." and the Reminders folder.** When Personal Folders opens, Outlook deletes its "Reminders" folder on the server and then tries to open it. In the same request it asks for property names on that folder. The message appears if the server answers with the names. A server should answer `ecNullObject` (`0x000004B9`) for a folder that was never opened (MS-OXCROPS), and then Outlook shows nothing.
 
 ## 5. Outlook 2000
 
@@ -10664,7 +10665,7 @@ After a failed open, `PrepareRecips` succeeded. Outlook 2002 to 2010 left a reci
 * **[O98] `0x0141`** (`0x6E771BF3` → `0x6E76A01F`) opens the folder in property `0x60010102` of the profile section `{03BE1060-D870-11D0-B892-6CB2C6000000}`. With a folder there, it moved all 7 messages that arrived into it. Outlook 2000's functions for it are `0x3A879C15` and `0x3A86D660`.
 * **[O98] The `#NET FOLDERS#` row** is written as the window opens and Outlook first loads its rules (`0x6E454E86` → `0x6E4AC69B`).
 * **[O98–2000] The same step with the server down.** Opening the server's rules gave `0x80004005`. ServerRulesOutOfDate became `0` in memory, and the save failed with error 32, because Outlook had the file open for reading. Outlook 98: `0x6E454FE1`, `0x6E454FE5`, `0x6E4AC5E3`, `0x6E4AC66C`, `0x6E7692E2`, `0x6E4AC6BE`. Outlook 2000: `0x3A49712C`, `0x3A4972B5`, `0x3A4F6CAA`, `0x3A86D813`.
-* **[O98] "The operation failed."** after a failed save comes from `0x6E49EBAE` and `0x6E45C4EF`, outside the rules code. Outlook 2000's `OUTLLIB.DLL` has no reference to its string (`0x1B0160`). With `SaveChanges` returning `0x80040115` or `0x80040109`, its rules functions showed nothing and added no row to Rules in Error.
+* **[O98–2000] A failed save shows nothing.** With `SaveChanges` returning `0x80040115` or `0x80040109`, Outlook 2000's rules functions showed no message and added no row to Rules in Error. Outlook 98 and 2000 also showed none when they were started and the server went down ([§22.104](#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)).
 * **[O2000] A folder that is gone.** After a move or copy failed, the rule was off with RunError `1`, and the file still had the folder. Listing the rule in the window (`0x3A8848BC`, call at `0x3A88493A`) emptied the folder and turned the rule off.
 * **[O2000] The Delete question** (`0x3A884F53` in `0x3A884EEE`, string `0x180093`) had the whole name, with names of 5, 22, 60 and 255 characters.
 * **[O2000] `0x00E1` with a Before date** was uploaded as earlier than that date at 00:00, and with both dates as a `RES_AND`. With neither, nothing was uploaded (`0x80004005`).
@@ -12635,6 +12636,26 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 **`test_rules_window.py`** copies a rule that has ServerRule `1` in every version, and reads the numbers of the copy.
 
 **Mail after Client.** `test_when_rules_are_uploaded.py` chooses Client, clicks OK with nothing changed, and then delivers mail for a "delete it" rule.
+
+### 22.104 When the server goes down in Outlook 97, 98 and 2000
+
+`test_starting_without_the_server.py` starts the three versions with the model of an Exchange server, stops the server and starts it again.
+
+**The first rule.** Outlook starts without a rules file. The user makes a rule, the server goes down, and OK saves the file. The next session has the server.
+
+* Outlook 98 and 2000 save ServerRule `0` for `#NET FOLDERS#`, because there is no server at that moment.
+* When they load the file with the server up, they correct that number and set ServerRulesOutOfDate to `0` in memory ([§22.13](#2213-points-in-one-version)). They then upload `#NET FOLDERS#` only.
+* With that one ServerRule changed to `1` in the file, they upload the user's rule as the window opens.
+
+**A client-only rule.** Its mail arrives, and the server goes down at one of three moments. No version showed a message.
+
+| The server goes down | Outlook 97, once it is back | Outlook 98, once it is back |
+|---|---|---|
+| Before Outlook hears of the mail | The deferred action message is deleted, and the rule doesn't run | The rule runs |
+| After Outlook has opened the mail | The same as in the first row | The rule runs |
+| After Outlook has saved the mail | The mail has its category | The mail has its category |
+
+Outlook 2000 left the deferred action message in place at all three moments. Its licence check ended it before it had reached the server again ([§5.3](#53-running-rules-and-the-exchange-server)). Started with such a message waiting, it ran the rule.
 
 ## Appendix. Open questions
 

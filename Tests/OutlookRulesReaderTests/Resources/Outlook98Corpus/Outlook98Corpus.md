@@ -609,7 +609,7 @@ The Exchange server unavailable when Outlook starts, when the Rules Wizard opens
 | `Open_Window` | the server goes down while Outlook runs, before the Rules Wizard opens; a rule made and OK; the server back, and the window again |
 | `OK` | the server goes down while the window is open; OK; the server back, and the window again |
 | `Upload` | the server goes down as OK uploads the first rule; then it is back, and the window again |
-| `ClientRule` | the client-only "with Budget in the subject, assign it to the Business category"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions: "The operation failed."; then it is back, and the mail gets its category |
+| `ClientRule` | the client-only "with Budget in the subject, assign it to the Business category"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions; then it is back, and the mail gets its category |
 | `DeferredAction` | the same rule; Budget mail arrives and the server goes down before Outlook has had the notification; then it is back, and the mail gets its category |
 
 ## OtherClients

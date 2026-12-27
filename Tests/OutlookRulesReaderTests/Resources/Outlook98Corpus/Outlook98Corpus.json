@@ -1094,8 +1094,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -1951,7 +1950,6 @@
   "covers": "Tools > Inbox Assistant...: Move to Personal Folders' Archive, which needs this computer",
   "descriptions": [],
   "messages": [
-   "The operation failed.",
    "There are no rules defined for export."
   ],
   "problems": [],
@@ -4933,9 +4931,7 @@
     " move it to the Projects folder"
    ]
   ],
-  "messages": [
-   "The operation failed."
-  ],
+  "messages": [],
   "problems": [],
   "rules": [
    {
@@ -10166,9 +10162,7 @@
     " except if it uses the Vacation Request form"
    ]
   ],
-  "messages": [
-   "The operation failed."
-  ],
+  "messages": [],
   "problems": [],
   "rules": [
    {
@@ -24112,7 +24106,7 @@
   "section": "SizeBounds"
  },
  "Outlook98_Unavailable_ClientRule": {
-  "covers": "the client-only \"with Budget in the subject, assign it to the Business category\"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions: \"The operation failed.\"; then it is back, and the mail gets its category",
+  "covers": "the client-only \"with Budget in the subject, assign it to the Business category\"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions; then it is back, and the mail gets its category",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -24121,8 +24115,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -24156,8 +24149,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [

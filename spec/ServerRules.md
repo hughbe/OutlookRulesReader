@@ -461,27 +461,36 @@ The same happens when the server goes down as the upload looks up the named prop
 * **Down when Outlook starts.** Outlook 98 showed no message and started on the mailbox's offline folder file. It stayed offline until it was closed, even when the server came back before the Rules Wizard opened.
   * A rule made then was saved and not uploaded, with no message.
   * Outlook's rules file had ServerRulesOutOfDate `1`, and the new rule had ServerRule `0`.
-* **Down when the window opens, or when OK is clicked.** No message was shown. OK saved the rules file with ServerRulesOutOfDate `1` and ServerRule `0`. The next time the window opened with the server up, it uploaded the rules.
+* **Down when the window opens, or when OK is clicked.** No message was shown. OK saved the rules file with ServerRulesOutOfDate `1` and ServerRule `0`. When the window was opened again in the same session with the server up, it uploaded the rules.
   * An export made then had ServerRulesOutOfDate `0` and ServerRule `1`.
   * The rules file wasn't written again, because OK with nothing changed doesn't write it.
 * **Down during the upload.** Outlook 98 did what Outlook 97 does ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)):
   * It showed the message about the server's space.
   * It saved the rule the server could run turned off, and left the client-only rule on. Both had ServerRule `0`, and ServerRulesOutOfDate was `0`.
   * Once the server was back, opening the window uploaded nothing.
-* **Down as a client-only rule runs.** Outlook showed "The operation failed." When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)). Both hold in two cases:
+* **Down as a client-only rule runs.** No message was shown. When the server was back, the mail got the category the rule assigns. Outlook 97 loses the category ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§32](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved)). Both hold in two cases:
   * the server went down as Outlook started on the rule's actions;
   * it went down after the mail was delivered and before Outlook was told of it.
 
 **Outlook 2000.** The function that uploads the rules is the same as Outlook 98's. Its upload was run by itself ([Decompilation §5.6](Decompilation.md#56-running-its-functions-without-starting-outlook)), and OK was clicked in a started Outlook 2000 with the server down ([Decompilation §22.73](Decompilation.md#2273-the-server-goes-down-at-ok)). The rest was read from the code ([Decompilation §5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter)). When the server goes down during the upload, each rule whose upload fails is turned off, and the message about the server's space follows ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
 
 * **Down when the window opens.** The window opens with no message, and doesn't look for a conflict.
-* **Down when OK is clicked.** No message is shown. The file is saved with ServerRulesOutOfDate `1`, and the next time the window opens it uploads the rules.
+* **Down when OK is clicked.** No message is shown. The file is saved with ServerRulesOutOfDate `1`. The table below has what the next session does.
 * **Down when Outlook starts.** Outlook shows "The information store could not be opened." The Rules Wizard window still opens, and OK saves the rules with ServerRulesOutOfDate `1` ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)).
 * **ServerRulesOutOfDate after such a start.** It stays as it was in the file, so the window still uploads the rules when it next opens with the server up. Outlook 98 was started this way, and Outlook 2000's function was called by itself:
   * When Outlook first loads its rules, it changes the rule `#NET FOLDERS#` if that rule's ServerRule doesn't match what the store can do. With the server down, a store whose rules had been uploaded counts as one that takes no server rules, so this always happens.
   * Outlook can't open the server's rules, and shows no message.
   * It sets ServerRulesOutOfDate to `0` in memory and tries to save the file. The save fails, because Outlook still has the file open for reading, so the file doesn't change. A `1` left by an earlier OK is therefore kept.
 * **Down as a client-only rule runs.** The deferred action message stays, and the rule runs again when Outlook next reads that folder ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
+
+**The session after an OK without the server.** Outlook was closed after OK, and started again with the server up ([Decompilation §22.104](Decompilation.md#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)):
+
+| The user's rules | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| Uploaded before | The window asks about the conflict | The window asks about the conflict |
+| Never uploaded | The window uploads them | Nothing is uploaded until the next change ([Outlook bugs §107](OutlookBugs.md#107-outlook-98-and-2000-dont-upload-a-first-rule-that-was-made-while-the-server-was-down)) |
+
+**Mail that waits as Outlook starts without the server.** Outlook 97, 98 and 2000 leave its deferred action message in the mailbox for that whole session, also after the server is back. The next session that starts with the server runs the rule.
 
 **Outlook 2002 to Microsoft 365.** The upload and the rules window were run, without starting Outlook ([Decompilation §22.73](Decompilation.md#2273-the-server-goes-down-at-ok)). When the server fails during it, Outlook 2002 to 2016 turn off every rule they were uploading. Outlook 2019–2024 and Microsoft 365 do so only when they can read the server's rules afterwards and a rule isn't there ([Outlook bugs §28](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload)).
 
