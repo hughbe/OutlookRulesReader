@@ -321,6 +321,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.102 When the rules are uploaded](#22102-when-the-rules-are-uploaded)
   * [22.103 The server's numbers in Outlook's rules](#22103-the-servers-numbers-in-outlooks-rules)
   * [22.104 When the server goes down in Outlook 97, 98 and 2000](#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)
+  * [22.105 Deferred action messages in Outlook 97, 98 and 2000](#22105-deferred-action-messages-in-outlook-97-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12656,6 +12657,26 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 | After Outlook has saved the mail | The mail has its category | The mail has its category |
 
 Outlook 2000 left the deferred action message in place at all three moments. Its licence check ended it before it had reached the server again ([§5.3](#53-running-rules-and-the-exchange-server)). Started with such a message waiting, it ran the rule.
+
+### 22.105 Deferred action messages in Outlook 97, 98 and 2000
+
+The three versions were started with a rule that Outlook itself had uploaded, and the model server wrote the deferred action messages. The tests are in `tests/test_waiting_messages_early.py`.
+
+* **Waiting at the start** (`test_a_message_that_waits_as_outlook_starts`):
+  * Outlook ran the rule and deleted the message, with `PR_DAM_BACK_PATCHED` true or false, and without the two entry IDs.
+  * Without `PR_RULE_IDS` or `PR_CLIENT_ACTIONS`, or with 4 or 16 bytes of `PR_RULE_IDS` for one action, it deleted the message and ran nothing.
+* **While Outlook runs** (`test_what_a_running_outlook_hears_of`):
+  * For a new row and for `TABLE_CHANGED`, Outlook 97 only deleted the message. Outlook 98 and 2000 ran the rule first.
+  * A changed row, a deleted row and a changed restriction did nothing.
+* **The information store restarts** (`test_the_information_store_restarts`). Outlook 97 deleted a message that hadn't been announced, and Outlook 98 ran the rule for it. Outlook 2000's licence check ends the program before this can be seen.
+* **A move to Personal Folders** (`test_a_move_to_personal_folders`). With the mail deleted or moved by another client, only Outlook 97 added a row to Rules in Error.
+* **The server's own actions** (`test_a_message_that_asks_for_something_else`). The message's data was replaced by an `OP_MOVE` or `OP_COPY` to Deleted Items, with the store and the folder given by entry IDs. The mail was moved or copied there, and it didn't get the category that Outlook's own rule assigns.
+* **Rules the server has carried out** (`test_a_rule_that_the_server_has_carried_out`). A copy rule and a category rule matched the same mail. Only Outlook 97 made a second copy, and only with ServerRule `0`.
+* **A copy whose folder is gone** (`test_a_copy_on_the_server_whose_folder_is_gone`). All three listed the rule's name with "Folder to move/copy to doesn't exist", and changed the server rule's `PR_RULE_STATE` from `1` to `3` (`ST_ENABLED` and `ST_ERROR`).
+* **Downloaded mail** (`test_a_profile_that_downloads_mail`). The client sent `RopUpdateDeferredActionMessages` for the mail with a deferred action message, and `RopDeleteMessages` for a mail without one. The rule ran once, on the copy in Personal Folders.
+* **A forward** (`test_a_forward_for_a_message_that_waits`). `RopSubmitMessage` had SubmitFlags `0`, and the forward reached the recipient.
+* **Another user's Inbox** (`test_another_users_mailbox`). The same mail went to both mailboxes. The rule ran only on the profile's own.
+* **An assistant's message** (`test_an_assistants_message_while_outlook_runs`). Outlook left it in the folder. In Outlook 97 Exchange's extension deleted it a few seconds later.
 
 ## Appendix. Open questions
 

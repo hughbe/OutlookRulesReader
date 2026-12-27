@@ -16,7 +16,7 @@ Unless the text says that a version was run, a statement about it was read from 
   * [2.6 When the server can't be reached](#26-when-the-server-cant-be-reached)
 * [3. Server forms of elements](#3-server-forms-of-elements)
 * [4. Client-only parts and deferred actions](#4-client-only-parts-and-deferred-actions)
-  * [Deferred action messages in Outlook 97](#deferred-action-messages-in-outlook-97)
+  * [Deferred action messages in Outlook 97, 98 and 2000](#deferred-action-messages-in-outlook-97-98-and-2000)
   * [Whose messages each version handles](#whose-messages-each-version-handles)
   * [Deferred error messages](#deferred-error-messages)
   * [Running deferred actions](#running-deferred-actions)
@@ -660,36 +660,50 @@ Every version was run on every element. The others differ from Outlook 98 like t
 * If two stored rules have the same ServerRuleId, Outlook 2019 turns off the second one too, because the server's rule with that ID is gone by then.
 * A ServerRuleId of `0` is matched like any other. If the message's rule has `0`, Outlook turns off the first enabled rule that also has `0`, which may not be the rule that failed. An upload gives every rule a number, so this needs a message whose rule was written without one.
 
-### Deferred action messages in Outlook 97
+### Deferred action messages in Outlook 97, 98 and 2000
 
-Outlook 97 runs its rules only for the deferred action messages that are waiting when it starts. It deletes the ones that arrive later without running any rules. This was seen by running it.
+The three versions read the messages in the same way, and differ in when they run their rules. All of this was seen by running them ([Decompilation §22.105](Decompilation.md#22105-deferred-action-messages-in-outlook-97-98-and-2000)).
+
+| What happens | Outlook 97 | Outlook 98 and 2000 |
+|---|---|---|
+| A message is waiting when Outlook starts | Runs the rules, then deletes the message | Runs the rules, then deletes the message |
+| New mail arrives while Outlook runs | Has already run the rules on the mail as new mail, and only deletes the message | Runs the rules for the message, then deletes it |
+| Another client deletes the message before Outlook handles it | The rules have already run on the mail | The rules don't run |
+| Outlook reads the folder again (Rescans, below) | Deletes the message without running any rules | Runs the rules, then deletes the message |
+| Another client has deleted or moved the mail | Lists the failure in Rules in Error | Shows nothing |
 
 Exchange puts the messages in the mailbox's Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`). Their class is `IPC.Microsoft Exchange 4.0.Deferred Action`.
 
-**When.** Outlook handles the messages already waiting when its main window opens, or at the first server update if that comes first. Then it watches the folder, and deletes each message that arrives while it is running. By then it has already run its rules on the original message, as new mail.
+**When.** Outlook handles the messages already waiting when its main window opens, or at the first server update if that comes first. Then it watches the folder.
 
 **What it runs.** It reads the message's `PR_CLIENT_ACTIONS` (`0x66450102`) and opens the original message (`PR_DAM_ORIGINAL_ENTRYID`, `0x66460102`). Then it runs all its rules on the original, testing their conditions again, as for new mail. Afterwards it deletes the deferred action message.
 
-* It doesn't look at the deferred action's data, or at which rule the message is for (`PR_RULE_ID`, `0x66740014`, and `PR_RULE_IDS`, `0x66750102`).
-* It leaves out a rule that the server can run by itself and that has been uploaded (ServerRule set), when the message's store is an Exchange mailbox or the message's `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is `EX`.
-* Other rules the server could run by itself run again. When such a rule's ServerRule is `0`, a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
+* It doesn't look at the data of an `OP_DEFER_ACTION`, or at which rule the message is for (`PR_RULE_ID`, `0x66740014`, and `PR_RULE_IDS`, `0x66750102`).
+* When the message asks for an `OP_MOVE` or `OP_COPY`, Outlook moves or copies the mail to that folder itself. It then didn't run its own rule for the mail.
+* It leaves out a rule that the server can run by itself. Outlook 97 does this only when the rule has been uploaded (ServerRule set), and the message's store is an Exchange mailbox or the message's `PR_RECEIVED_BY_ADDRTYPE` (`0x0075001E`) is `EX`.
+* Outlook 98 and 2000 also leave out a rule whose ServerRule is `0`.
+* In Outlook 97, other rules that the server could run by itself run again. When such a rule's ServerRule is `0`, a message the server forwarded is forwarded a second time ([Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice)).
 
 **A deferred action message it can't read.** Outlook deletes it without running any rules, and shows nothing. This happens in three cases:
 
 * The message has no `PR_RULE_IDS` or `PR_CLIENT_ACTIONS`, as another client could leave it. In the runs, the mail stayed in the Inbox without the category the rule would have given it.
-* Another client deletes the message before Outlook handles it, so Outlook can't read its `PR_CLIENT_ACTIONS`. Outlook was running when that mail arrived, so it had already run its rules on the mail as new mail, and the mail got its category.
+* Another client deletes the message before Outlook handles it, so Outlook can't read its `PR_CLIENT_ACTIONS`. Outlook 97 had already run its rules on the mail as new mail, so the mail got its category. In Outlook 98 and 2000 it didn't.
 * The message's `PR_RULE_IDS` doesn't have 8 bytes for each action in `PR_CLIENT_ACTIONS`. The Exchange client refuses such a property, and Outlook then can't read the actions.
   * MS-OXORULE 2.2.6.7 has the rule ID repeated once for each rule that contributed actions, which gives the same length only when each rule contributed one action.
-  * **[Inferred]** A server that writes it once per rule, for a rule with two actions, makes Outlook 97 delete the message without running its rules.
+  * **[Inferred]** A server that writes it once per rule, for a rule with two actions, makes Outlook 97, 98 and 2000 delete the message without running their rules.
 
-The Exchange client reads the server's own properties in place of `PR_DAM_ORIGINAL_ENTRYID` and `PR_RULE_FOLDER_ENTRYID` (`0x66510102`). So another client that deletes those two documented properties from the message doesn't change what Outlook 97 sees.
+The Exchange client reads the server's own properties in place of `PR_DAM_ORIGINAL_ENTRYID` and `PR_RULE_FOLDER_ENTRYID` (`0x66510102`). So another client that deletes those two documented properties from the message doesn't change what Outlook sees.
 
 **An original that is gone.** Outlook opens the original with `MAPI_DEFERRED_ERRORS`, so an original that another client has deleted still opens, and the failure comes when an action uses it.
 
-* For a move to Personal Folders, Rules in Error listed "Server-Requested Client Action" with "  MoveCopy, Unable to create dest msg." (two leading spaces). The folder stayed empty, and the deferred action message was deleted.
-* The same happens when another client has moved the original to another folder, such as Deleted Items, because `PR_DAM_ORIGINAL_ENTRYID` still names the copy that was in the Inbox. The mail stays where the other client put it.
+* **Outlook 97** lists the failure in Rules in Error:
+  * for a move to Personal Folders, "Server-Requested Client Action" with "  MoveCopy, Unable to create dest msg." (two leading spaces);
+  * for a rule that assigns a category, "all" with "Could not apply the rules;  the message may have been deleted or moved."
+* **Outlook 98 and 2000** show nothing.
+* In all three, the action isn't carried out and the deferred action message is deleted.
+* It is the same when another client has moved the original to another folder, such as Deleted Items, because `PR_DAM_ORIGINAL_ENTRYID` still names the copy that was in the Inbox. The mail stays where the other client put it.
 
-**While the server can't be reached.** Outlook 97 handles deferred action messages only while the Exchange server answers ([§2.6](#26-when-the-server-cant-be-reached)):
+**While the server can't be reached.** Outlook handles deferred action messages only while the Exchange server answers ([§2.6](#26-when-the-server-cant-be-reached)):
 
 * With the server down when Outlook starts and a deferred action message waiting, Outlook can't read the message's `PR_CLIENT_ACTIONS`. It doesn't run its rules, and the deferred action message stays on the server.
 * When the server goes down after mail is delivered but before Outlook has been told of it, Outlook never runs its rules on that mail.
@@ -711,19 +725,21 @@ Running it showed where back-patching starts:
 
 **[Inferred]** Exchange also removes its own copy of the message, since the transport never deletes it.
 
-**Forwarding from a deferred action message** was run with Personal Folders as the default store and no `PR_PROFILE_TRANSPORT_FLAGS`. Outlook made the forward in the mailbox's Outbox, and the Exchange client submitted it for the client's spooler to send. With no spooler for that mailbox running, the forward stayed in the spooler queue (MS-OXOMSG 3.3.5.1.2).
+**Forwarding from a deferred action message.** Outlook makes the forward in the mailbox's Outbox and has the Exchange server send it. It doesn't leave it to the client's spooler. Outlook 98 doesn't forward a message that has no text ([Outlook bugs §91](OutlookBugs.md#91-outlook-98-doesnt-forward-a-message-that-has-no-text)).
 
-**Another user's mailbox.** Only the profile's own mailbox is watched. With another user's Inbox open (File, Open, Exchange Server Folder) and Outlook's uploaded rules on it, mail reaching that user left a deferred action message in that user's Deferred Action Folder. Outlook left it there and didn't run its rules on the mail.
+When Outlook 97's default store was Personal Folders and its profile had no `PR_PROFILE_TRANSPORT_FLAGS`, the Exchange client left the forward for the client's spooler. With no spooler running for that mailbox, it stayed in the spooler queue (MS-OXOMSG 3.3.5.1.2).
+
+**Another user's mailbox.** Only the profile's own mailbox is watched. With another user's Inbox open and Outlook's uploaded rules on it, mail reaching that user left a deferred action message in that user's Deferred Action Folder. Outlook left it there and didn't run its rules on the mail.
 
 **Rescans.** When the folder's contents table reports that it changed or was reloaded (`TABLE_CHANGED`, `TABLE_RELOAD`), Outlook reads the folder again. Other table notifications, apart from a new row and the changed row above, do nothing.
 
-* **What it deletes.** On a rescan, Outlook deletes its own deferred action and error messages without running any rules.
+* **Its own messages.** On a rescan, Outlook 97 deletes its own deferred action and error messages without running any rules. Outlook 98 and 2000 run their rules for a deferred action message first.
 * **Old messages.** It also deletes old messages whose provider starts with `RuleOrganizer` but has another suffix, such as another profile's GUID. Later messages and other providers stay.
   * A message is old when its `PR_CREATION_TIME` (`0x30070040`) is no later than 1,440 hours (60 days), in local time, before Outlook set up its handling of deferred action messages.
   * Exchange's assistants work out the same 60-day limit with the same code, and use it to turn off another profile's rules ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
-* **The Inbox Assistant's messages.** In a profile with an Exchange mailbox, Exchange's Inbox Assistant is there too. It deletes a `MSFT:TDX Rules` message on the same rescan, as its own ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
+* **The Inbox Assistant's messages.** Outlook itself leaves them. In Outlook 97, in a profile with an Exchange mailbox, Exchange's Inbox Assistant is there too. It deletes a `MSFT:TDX Rules` message on the same rescan, as its own ([Exchange assistants §8](ExchangeAssistants.md#8-running-actions-on-the-client)).
 * **When `TABLE_CHANGED` comes.** An Exchange server sends it only when it can't send the changed row itself (MS-OXCNOTIF 3.1.4.3). Outlook sets the table's columns, so the server sends the rows instead.
-* **When `TABLE_RELOAD` comes.** MS-OXCNOTIF has no table event for a reload. The Exchange client raises it when it reconnects after the server lost its session (MS-OXCRPC 3.2.4.5). So Outlook 97 reads the folder again when the information store restarts while it runs. It showed no message in the run.
+* **When `TABLE_RELOAD` comes.** MS-OXCNOTIF has no table event for a reload. The Exchange client raises it when it reconnects after the server lost its session (MS-OXCRPC 3.2.4.5). So Outlook 97 and 98 read the folder again when the information store restarts while they run. Neither showed a message. Outlook 2000 wasn't checked.
 
 ### Whose messages each version handles
 
