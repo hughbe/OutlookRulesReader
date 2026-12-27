@@ -43,7 +43,7 @@ In Outlook 97 to 2003 the extension adds the commands "Inbox Assistant..." and "
 * **Outlook 97.** The commands come after Synchronize. Outlook's setup registers the extension in every install ("Exchange Extensions", under Core Files). Installing the Rules Wizard removes "Inbox Assistant...", and "Rules Wizard..." takes its place ([Rules Wizard](RulesWizard.md)). Running Outlook 97 showed both menus.
 * **Outlook 98.** The menu always has "Out of Office Assistant...", and either "Rules Wizard..." or "Inbox Assistant...". The user chooses between those two in the Add-In Manager, or when asked to convert the Inbox Assistant's rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
 * **Outlook 2000.** The menu has "Rules Wizard..." and "Out of Office Assistant...". "Inbox Assistant..." is there too, but hidden, and the user can't choose it: the Add-In Manager no longer lists the Rules Wizard, and the setting that Outlook 98 uses for the choice changes nothing.
-* **Outlook 2010 and later** call the Out of Office Assistant's window "Automatic Replies". Opened for the rules alone, it is "Automatic Reply Rules".
+* **Outlook 2010 and later** call the Out of Office Assistant's window "Automatic Replies". The "Rules..." button in Outlook 2010's own Automatic Replies dialog opens the same window without the reply, titled "Automatic Reply Rules".
 
 The dialogs:
 
@@ -260,8 +260,9 @@ These states were seen:
 
 * A new rule is a `ROW_ADD` with exactly the six properties above.
 * Changing a saved rule's state, as the assistants do when an action fails ([§8](#8-running-actions-on-the-client)), is a `ROW_MODIFY` with only `PR_RULE_ID` (`0x66740014`) and `PR_RULE_STATE`.
-* A saved rule that was edited or numbered again in the window is a `ROW_MODIFY` with the six properties above and `PR_RULE_ID`. An edited rule keeps its sequence.
-  * The row is changed in place. So a rule that another client wrote with `PR_RULE_NAME` and `PR_RULE_PROVIDER_DATA` keeps both when it is edited, in either assistant.
+* A saved rule that was edited is a `ROW_MODIFY` with `PR_RULE_ID`, the state, the condition, the actions and the provider. The Folder Assistant leaves the provider out. The rule keeps its sequence.
+  * The row is changed in place. So a rule that another client wrote with `PR_RULE_NAME` and `PR_RULE_PROVIDER_DATA` keeps both when it is edited, in every assistant.
+* A saved rule that was only numbered again is a `ROW_MODIFY` with `PR_RULE_ID` and the new sequence.
 * A rule that wasn't changed isn't written. Another client's rule was left as it was when the window was opened and closed with OK and nothing changed.
 
 **Editing in two places at once.** Nothing stops two programs from editing the same rules. The assistants have a message for a folder whose rules are already open in an assistant: "Rules for this folder are currently being edited elsewhere and cannot be edited here at the same time."

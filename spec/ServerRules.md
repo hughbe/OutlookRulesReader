@@ -1655,18 +1655,17 @@ Out of Office rules are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF R
 
 **Outlook 98** leaves them alone too. "Out of Office Assistant..." is on its Tools menu whether the Rules Wizard or the Inbox Assistant is chosen. With only the Out of Office Assistant's rules on the server, the Rules Wizard asked nothing, and its OK left them there ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
 
-**Outlook 2003** has no Out of Office Assistant: neither `OUTLLIB.DLL` nor its resources have its dialogs. Outlook only recognises the provider name on deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)), and through the Exchange store provider's cached-mode query ([Running §1.1](Running.md#11-cached-exchange-mode)).
+**From Outlook 2003**, the assistant that edits these rules isn't part of Outlook itself. It is Exchange's extension in Outlook 2003 and part of MAPI in later versions ([Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs)). Outlook's own dialogs for being away are these:
 
-**Outlook 2007**'s "Out of Office Assistant" dialog is Exchange 2007's: on or off, a time range, and the reply text. It has no rule editor. Its only use of the provider name is the same deferred-action test.
+| Version | Outlook's own dialog | Rules |
+|---|---|---|
+| Outlook 2003 | None | |
+| Outlook 2007 | "Out of Office Assistant", for Exchange 2007. It has on and off, a time range and the reply text | It can't edit rules |
+| Outlook 2010–2024 and Microsoft 365 | "Automatic Replies" | Its "Rules..." button opens the list of Out of Office rules |
 
-**Outlook 2010**'s Out of Office dialog is "Automatic Replies", which has a "Rules..." button. `OUTLOOK.EXE` has no rule editor for it, and uses the provider names only in the deferred-action test.
+**The list behind "Rules..."** is MAPI's Out of Office Assistant without the reply. It keeps its rules on the server under the provider `MSFT:TDX OOF Rules`, not in Outlook's rules. MAPI in Outlook 2007 has this window too, titled "Out of Office Rules" ([Decompilation §7.9](Decompilation.md#79-out-of-office-rules)).
 
-* The Exchange assistants' dialogs are in `MAPIR.DLL`, the resources of Office 2010's MAPI: an older "Automatic Replies" dialog with a rule list, "Inbox Assistant" and two "Edit Rule" dialogs.
-  * Their conditions are From, Sent To, Sent directly to me, Copied (Cc) to me, Subject and Message body.
-  * Their actions include Alert, Delete, Move, Copy, Forward, Reply with template and Return to Sender.
-* The provider names `MSFT:TDX OOF Rules` and `MSFT:TDX Rules` are in `OLMAPI32.DLL`. **[Inferred]** The "Rules..." button opens that editor, which keeps its rules on the server under those providers rather than in this format.
-
-**Outlook 2013–2024** are the same as Outlook 2010: the same "Automatic Replies" dialog, the same four Exchange assistant dialogs in `MAPIR.DLL`, and the provider names used only in the deferred-action test. Microsoft 365's dialogs are the same as Outlook 2024's.
+Apart from converting the Inbox Assistant's rules, up to Outlook 2007, Outlook uses the provider names only to recognise deferred action messages ([§4](#4-client-only-parts-and-deferred-actions)). In Outlook 2003 the Exchange store provider also uses them for cached mode ([Running §1.1](Running.md#11-cached-exchange-mode)).
 
 **Mask bit `0x1`.** Nothing in Outlook 2003 or 2007 shows that bit `0x1` of the rule-set mask marks Out of Office or other server-only rules:
 
