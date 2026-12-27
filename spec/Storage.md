@@ -414,7 +414,7 @@ The device names are `CON`, `AUX`, `COM1`–`COM4`, `LPT1`–`LPT4`, `PRN` and `
 
 Outlook 97 reads the file when it starts. It opens the file for reading, letting other programs read it but not write it, and reads it whole in one read.
 
-When it can't open or read the file, Outlook 97 has no rules, and shows no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)). It then tries the rules property (`0x60030102`) of the Rules Wizard's profile section instead, but Outlook 97 never writes that property ([§3.4](#34-saving)).
+When it can't open or read the file, Outlook 97 has no rules, and shows no message ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)). It then tries the rules property (`0x60030102`) of the Rules Wizard's profile section instead, but Outlook 97 never writes that property ([§3.4](#34-saving)). When the property has rules, the window shows them. With a file that it can open, even a damaged one, Outlook 97 doesn't look at the property. Outlook 98 and 2000 never read it.
 
 * A file another program has open for writing can't be opened, even when that program lets others write it too.
 * A file part of which another program has locked can be opened but not read.
@@ -580,7 +580,13 @@ OK with nothing changed doesn't write the file. A rule that was turned off and o
 
 **The file is missing.** Outlook shows no message, and the Rules Wizard window opens empty. When the server has rules, the conflict dialog comes first ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
 
-**The file can't be read.** Outlook shows nothing when it starts or when mail arrives, runs no client rules, and leaves the file alone. Opening the Rules Wizard then:
+**The file can't be read.** Outlook shows nothing when it starts, and leaves the file alone. It finds the damage the first time it needs the rules:
+
+* **Mail arrives in the Exchange mailbox.** Outlook reads its rules only when the server hands a message back to it, and then says "bad schema" too ([Outlook bugs §111](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy)). For other mail it shows nothing.
+* **Mail is downloaded to Personal Folders.** Outlook reads its rules to run them on the mail. It says "There was an error reading your rules: bad schema", runs no rule, and puts a file with only the `#NET FOLDERS#` rule in the damaged one's place.
+* **The user opens the Rules Wizard**, as described here.
+
+Opening the Rules Wizard:
 
 1. says "There was an error reading your rules: bad schema";
 2. deletes the file ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read));
@@ -640,7 +646,7 @@ Outlook 2000 keeps its rules where Outlook 98 does, in `%APPDATA%\Microsoft\Outl
 ### 5.1 Missing and damaged files
 
 * **The file is missing.** There are no rules and no message. With an Exchange mailbox, Outlook 2000 writes a file of 162 bytes as it starts, with only the `#NET FOLDERS#` rule. Outlook 98 does that when the Rules Wizard window opens.
-* **The file is damaged.** Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept.
+* **The file is damaged.** Outlook says "There was an error reading your rules: bad schema", deletes the file and has no rules ([Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read)). A damaged file that is read-only is kept. With an Exchange mailbox this happens as Outlook starts, and a file with only the `#NET FOLDERS#` rule takes the damaged one's place. Without one it happens as the Rules Wizard window opens.
 * **Another program has the file open for writing**, whether or not it shares the file. There are no rules and no message, and the file is kept ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
 * **Another program has locked a part of the file.** Outlook 2000 takes the file for a damaged one, as Outlook 98 does.
 * **The file is read-only.** The rules load.

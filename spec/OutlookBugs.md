@@ -1866,8 +1866,8 @@ Few files have these elements. Outlook 2000–2007 offer them only with a regist
 **How it happens.** Outlook says "There was an error reading your rules:", with "bad schema" after it in Outlook 98 and 2000. When the file is deleted depends on the version:
 
 * **Outlook 97** deletes the file for a version it doesn't take, an element it doesn't know or a stream that ends early. With an Exchange mailbox it also takes its own rules off the server ([Storage §3](Storage.md#3-outlook-97s-rules-file)). Outlook 98 and 2000 leave them there.
-* **Outlook 98** leaves the file alone when it starts and when mail arrives, and deletes it when the Rules Wizard opens.
-* **Outlook 2000** also deletes it when the Rules Wizard opens. For a version stamp of 1000000 or more, Outlook 2000 asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
+* **Outlook 98** leaves the file alone when it starts. It deletes the file when the Rules Wizard opens, or when mail is downloaded to Personal Folders and Outlook reads its rules to run them.
+* **Outlook 2000** deletes it as it starts when the profile has an Exchange mailbox, and otherwise when the Rules Wizard opens. For a version stamp of 1000000 or more, Outlook 2000 asks whether to delete it ([Storage §5](Storage.md#5-outlook-2000s-rules-file)).
 
 **A locked file.** Another program, such as one that makes backups, can lock a part of the file while it reads it. Outlook 98 and 2000 then say "bad schema" as well, and delete the file if the other program lets others delete it. Outlook 97 has no rules and says nothing, and keeps the file.
 
@@ -1879,6 +1879,7 @@ Outlook 98 and 2000 refuse a file that has lost only its last 4 bytes, although 
 
 * **Outlook 97** was run with files it can't read ([Storage §3](Storage.md#3-outlook-97s-rules-file)).
 * **Outlook 98** was run with a file cut inside a rule. The file was deleted as the Rules Wizard opened, and not before.
+* **All three** were run with a file cut in its header while mail arrived, in the mailbox and in Personal Folders ([Decompilation §22.119](Decompilation.md#22119-the-rules-file-in-a-session-of-outlook-97-98-and-2000)).
 * **Outlook 2000** was run with 17 damaged files, and so were the other two. [Storage §5.1](Storage.md#51-missing-and-damaged-files) lists what it did.
 * **A damaged file marked read-only** was kept by all three, with the same message.
 * **Outlook 2002–2024 and Microsoft 365** were run with a damaged Outlook 98 file in the place where Outlook 2002–2007 look for one. Every version left the file as it was.

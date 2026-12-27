@@ -335,6 +335,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.116 Rules made without the Rules Wizard](#22116-rules-made-without-the-rules-wizard)
   * [22.117 The note about rules that Outlook can't show](#22117-the-note-about-rules-that-outlook-cant-show)
   * [22.118 The import with Outlook 2003's, 2007's and 2010's own IMPMAIL.DLL](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)
+  * [22.119 The rules file in a session of Outlook 97, 98 and 2000](#22119-the-rules-file-in-a-session-of-outlook-97-98-and-2000)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13000,6 +13001,27 @@ The rules window was opened in Outlook 2010 to Microsoft 365 with rules on the s
 The import of rules never asked for the identity manager and never opened that key.
 
 **An imported reply.** `tests/test_imported_replies_that_are_sent.py` runs "reply using" in a started Outlook 2000 with an Exchange mailbox. With the template that the import made, Bob got "RE: Budget review" without `PR_BODY` (`0x1000001E`) and with `reply.eml` attached. With a template that Outlook saved, he got its text. With no template he got nothing.
+
+### 22.119 The rules file in a session of Outlook 97, 98 and 2000
+
+Supports [Storage §3](Storage.md#3-outlook-97s-rules-file), [§4](Storage.md#4-outlook-98s-rules-file) and [§5](Storage.md#5-outlook-2000s-rules-file), and [Outlook bugs §47](OutlookBugs.md#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read). All three versions were started for `tests/test_what_a_session_does_with_the_rules_file.py` in WindowsHarness.
+
+| Test | What was run | Result |
+|---|---|---|
+| `test_rules_in_the_profile` | The profile's rules property (`0x60030102`) held a rule, with no file, a good file or a text as the file | Only Outlook 97 with no file showed the property's rule. No version changed the property |
+| `test_the_rules_are_saved_only_in_the_file` | A rule was turned off and saved | The file had the change. The property wasn't there |
+| `test_the_first_save` | A first rule was made with no file | Outlook 97 wrote the rule. The others wrote the `#NET FOLDERS#` rule too, at 970812 |
+| `test_leaving_outlook` | File, Exit after Cancel, and after a change and OK | The file wasn't written after OK |
+| `test_mail_with_a_file_that_can_t_be_read` | Mail arrived with a file cut after 20 bytes, and with a good file | See the next table |
+
+With the good file, the rule ran on the mail in Personal Folders in every version. With the damaged one it didn't run, and this is when Outlook gave its message:
+
+| Default store | Outlook 97 | Outlook 98 | Outlook 2000 |
+|---|---|---|---|
+| Exchange mailbox | As it started | Not at all | As it started |
+| Personal Folders, with an Exchange mailbox in the profile | As it started | When the mail was downloaded | As it started |
+
+After the message, Outlook 97 had no file. Outlook 98 and 2000 had one with only the `#NET FOLDERS#` rule.
 
 ## Appendix. Open questions
 
