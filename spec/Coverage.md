@@ -1409,6 +1409,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
+| [§115 Importing an older version's rules that the server still has ends Outlook](OutlookBugs.md#115-importing-an-older-versions-rules-that-the-server-still-has-ends-outlook) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1496,6 +1497,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
+| [§115 Importing an older version's rules that the server still has ends Outlook](OutlookBugs.md#115-importing-an-older-versions-rules-that-the-server-still-has-ends-outlook) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1584,6 +1586,7 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§104 Outlook 2010 and later count a move on a full disk as made](OutlookBugs.md#104-outlook-2010-and-later-count-a-move-on-a-full-disk-as-made) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
+| [§115 Importing an older version's rules that the server still has ends Outlook](OutlookBugs.md#115-importing-an-older-versions-rules-that-the-server-still-has-ends-outlook) | Ran it |
 
 ## 14. Elements and parameters
 

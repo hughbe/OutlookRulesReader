@@ -339,6 +339,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.120 Failures in Run Rules Now, and the question in Download Options](#22120-failures-in-run-rules-now-and-the-question-in-download-options)
   * [22.121 Stamps of rebuilt rules, and Create Rule with older rules](#22121-stamps-of-rebuilt-rules-and-create-rule-with-older-rules)
   * [22.122 When the junk filter runs](#22122-when-the-junk-filter-runs)
+  * [22.123 Two rules that match one server rule](#22123-two-rules-that-match-one-server-rule)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -7793,7 +7794,7 @@ The mechanism is the one in [§12.2](#122-the-clientrules-message), with new fea
   * **Rules being removed** (`0x1415BC04F`), as in Outlook 2019 (`0x14158417E`, [§12.2](#122-the-clientrules-message)). For a deleted rule (state bit `0x2`), or a disabled one when the two features aren't both on, Outlook looks for its server rule (`0x1415BC066`).
     * If there is one, it clears the rule's ServerRuleId and sets its server sequence to −1 (`0x1415BC090`–`0x1415BC097`), and adds a `ROW_REMOVE` row for the server rule (`0x1415BC0A5`).
     * A failure is logged with tag `0x1055419` (`0x1415BC1C1`), as in Outlook 2019 (`0x141584281`).
-  * Both steps log the rule's index, ServerRuleId and provider data as a diagnostic event (`0x141591880`: event `0x4FB6`, written only when a logging flag is set).
+  * Both steps log the rule's index, ServerRuleId and provider data as a diagnostic event (`0x141591880`: event `0x4FB6`, written only when a logging flag is set). `test_what_writing_a_copy_again_logs` in `tests/test_uploading_rules.py` counted one call for a rule matched by name and none for a rule with another name, in Outlook 2021, 2024 and Microsoft 365. In Microsoft 365 the function starts at `0x141B5CFA4`.
 * **The server form of `0x00DC`** still uses the class name `IPM.Note.Rules.OofTemplate.Microsoft` (`0x141D06910`, referenced at `0x1415B7D17` in the builder's code).
 
 ### 13.5 Running client rules
@@ -9026,7 +9027,7 @@ Microsoft 365 was compared with Outlook 2024 ([§14](#14-outlook-2024)) in the s
   * The ServerRuleId repair still doesn't check a setting: it runs when bit `0x2` of the state word is set (`0x14097CF27`) and the server rule has no ServerRuleId (`0x14097CF32`).
   * The record of the setting's use remains (`0x140BB1390`, setting `0x39728D`, name `Rules conflict server bug fix` at `0x14236A400`).
   * The allocator is a function again (`0x140F21990`). It gives out the lowest free number first, otherwise the next number. A routine (`0x140EB1EE0`) stores the result, and a `0` there still sets `+0x9C` to `-1`.
-  * The repair's two early exits now log trace tags (`0x2369838A`, `0x23698388`) before going on to the next rule, where Outlook 2024 went on silently.
+  * The repair's two early exits now log trace tags (`0x2369838A`, `0x23698388`) before going on to the next rule, where Outlook 2024 went on silently. The first is logged when another rule has already had the same server rule removed ([§22.123](#22123-two-rules-that-match-one-server-rule)).
 * **Deferred actions** (`0x14097EB60`). They still match only rules from version 1000000 to `0x140000`; the test is now inline (`0x14097EE0A`). The retest (`0x14097F388`) inlines the "newer than `0x140000`, or state bit `0x20`/`0x40`" test (`0x14097F3E5`, `0x14097F3F0`).
 
 ### 15.5 Running client rules
@@ -9504,7 +9505,7 @@ The elements are below. A record is an element's entry in the definition tables.
 | `0x30A93D` | The time zone of "received in a specific date span" | Still asked (`0x141B55E3C`) |
 | `372564` | Unsafe actions | Still asked (`0x140CE8855`–`0x140CE88B6`) |
 | 7174086 (`0x6D77C6`) | How reading back finds an empty `PR_MESSAGE_CLASS` value: by its length, or by a null pointer | Asked (`0x140A860C0`, called at `0x140DEC855`). Outlook 2024 has it too |
-| 12244236 (`0xBAD50C`) | The test of a server rule's first action | New (`0x141B712DC`, called at `0x141B70FFD` and `0x141B71040`) |
+| 12244236 (`0xBAD50C`) | The test of a server rule's first action | New (`0x141B712DC`, called at `0x141B70FFD` and `0x141B71040`). With the value 1 the test is off, and Microsoft 365 answers as Outlook 2024 does. Outlook 2002–2024 ignore the value (`test_the_setting_for_the_test_of_the_first_action` in `tests/test_reading_server_rules.py`) |
 | 11904256 (`0xB5A500`) | Keeping a copy of the part before the domain while an address's domain is converted | New (`0x141D2AD64`, called at `0x14010F34D`) |
 
 **Deferred action messages** ([Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions)). `0x14097EB60` tests that the message's data is longer than one byte (`0x14097ECE9`–`0x14097ECEC`), reads the rule from it (`0x14097EDFD`), accepts versions 1000000 to `0x140000` (`0x14097EE0A`–`0x14097EE1F`) and runs that rule alone (`0x14097EF35` → `0x14097F388`). When the run has turned the copy off, Outlook turns off the stored rule with the same ServerRuleId and marks its RunError (`0x14097EF6F` → `0x141B5CC18`). For other data it runs the stored rules once for each message (`0x14097F063`–`0x14097F0B9` → `0x140B9ADFC`).
@@ -13111,6 +13112,24 @@ With the feature on, the user also turned the only rule off, or deleted it, befo
 | 98 | `4.0;C:\OFFICE\outlas.dll;1;00000101001100` |
 | 2000 | `4.0;C:\Program Files\Microsoft Office\Office\outlas9.dll;1;00000101001100` |
 | 2002 | `4.0;C:\Program Files\Microsoft Office\Office10\outlas.dll;1;00000101001100` |
+
+### 22.123 Two rules that match one server rule
+
+Supports [Server rules §2.3](ServerRules.md#23-recording-the-upload) and [Outlook bugs §115](OutlookBugs.md#115-importing-an-older-versions-rules-that-the-server-still-has-ends-outlook). The tests are in `tests/test_importing_rules_the_server_has.py` in WindowsHarness.
+
+**The files.** `test_what_the_early_versions_export` makes a rule in Outlook 97, 98 and 2000, uploads it to an Exchange mailbox and exports it. The exported rule has ServerRule `1` and ServerRuleId `0`. The server rule's provider data has the ID `0`.
+
+**The import.** `test_ok_after_the_import` opens the rules window of Outlook 2002–Microsoft 365 when the server has that rule and Outlook has no rules of its own. It imports each of the three files and clicks OK.
+
+| Outlook | Result |
+|---|---|
+| 2002, 2003, 2013, 2016, 2019 | Outlook and the server have both rules |
+| 2007, 2010 | Outlook has both rules, and the server has one |
+| 2021, 2024, Microsoft 365 | A C++ exception that nothing catches. The server's rules are unchanged, and Outlook has saved no copy of its own |
+
+The exception is `std::out_of_range` with the text "invalid unordered_map<K, T> key". It is thrown while the rules are written to the server.
+
+**What prevents it.** An imported rule with another name was added as usual (`test_a_rule_with_another_name`). So was one with the same name, when OK had been clicked once before the import (`test_an_import_after_the_rules_were_saved`). That OK gives the server's rule a ServerRuleId. In Outlook 2002–2016 the imported rule then still matched the server's rule by name, and the server was left with one rule, which had the imported rule's conditions.
 
 ## Appendix. Open questions
 

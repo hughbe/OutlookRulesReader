@@ -276,6 +276,7 @@ A copied rule keeps the ServerRule of the original up to Outlook 2016, although 
 * **By name.** A rule without a ServerRuleId can also match a server rule with the same name, in the same capitals.
   * Outlook 2002 does this for any rule. Later versions do it only for a rule below version 1000000.
   * Outlook 2019 and later also need the rule's ServerRule to be `1`.
+  * Two of Outlook's rules can match one server rule in this way, for example after an import of rules that the server still has from Outlook 97–2000. In Outlook 2002–2016 the server can then end up with only one of them. Outlook 2021 and later end instead ([Outlook bugs §115](OutlookBugs.md#115-importing-an-older-versions-rules-that-the-server-still-has-ends-outlook)).
 * Outlook 2002 and later also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently.
@@ -1041,7 +1042,7 @@ Outlook 2002 and later leave each rule there once.
 
 **Outlook 2019–2024** otherwise use the same element IDs and property tags as Outlook 2016. They also read the server's `PR_RULE_SEQUENCE` (`0x66760003`) for a rule without a ServerRuleId ([§2.3](#23-recording-the-upload)), and copy at most 4 bytes of provider data into Flags.
 
-**Microsoft 365** converts a server rule as Outlook 2024 does, with one more test ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule.
+**Microsoft 365** converts a server rule as Outlook 2024 does, with one more test ([Decompilation §15.10](Decompilation.md#1510-evidence-for-each-element)). For a rule of version 1000000 or later, it first tests that the server rule's first action is an `OP_DEFER_ACTION`, whose data holds the rule. A registry value turns the test off: `12244236`, set to `1`, under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Ripcord`.
 
 * If it isn't, or the server rule has no actions, Microsoft 365 passes over the rule without a message. An Office setting can turn the test off.
 * By its code, Outlook 2024 takes the first action's data without this test. When there is no action data, it stops reading the server's rules with an error.
