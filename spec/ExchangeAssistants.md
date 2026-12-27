@@ -4,23 +4,22 @@ Before Outlook had rules of its own, Exchange users made server rules with the E
 
 Outlook meets these rules on the server, and Outlook 97 to 2007 convert the Inbox Assistant's rules to their own ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)). Outlook 97, 98, 2000 and 2002 can't do so when the server gives an error for a property the assistant doesn't write ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
 
-The assistants are an Exchange client extension, `EMSUIX32.DLL`:
+The assistants started as an Exchange client extension, a DLL that Outlook loads at logon. Outlook 2007 moved them into its own MAPI library. Every version studied still has their code:
 
-* **Outlook 97's CD** has version 5.0.1457.3, the version described here. It has one build for Windows 95 and one for Windows NT. Outlook's setup installs the Windows NT build on Windows NT.
-* **Outlook 98's CD** has version 8.1.2174.0 ([Decompilation §4.8](Decompilation.md#48-the-junk-filter-the-assistants-and-size-bounds)).
-  * Opened from Outlook 98's Tools menu, its Inbox Assistant wrote the rows this document describes in all 15 cases run.
-  * For the Out of Office Assistant, 19 of the cases run in Outlook 97 were repeated, and they gave the same results.
-
-Later versions of Outlook keep some of the assistants' dialogs in other files. They were seen in each file's resources, and weren't run:
-
-| Versions | File | Dialogs |
+| Versions | File | File's version |
 |---|---|---|
-| Outlook 2000 and 2002 | `OUTEX.DLL` | All |
-| Outlook 2003 | `MAPIR.DLL` | All |
-| Outlook 2007 | `MAPIR.DLL` | Inbox Assistant, Out of Office Assistant, Folder Assistant and Reply Template |
-| Outlook 2010–2024 and Microsoft 365 | `MAPIR.DLL` | Inbox Assistant and Folder Assistant |
+| Outlook 97 | `EMSUIX32.DLL` | 5.0.1457.3, with one build for Windows 95 and one for Windows NT |
+| Outlook 98 | `EMSUIX32.DLL` | 8.1.2174.0 |
+| Outlook 2000 | `OUTEX.DLL` | 8.20.2803.0 |
+| Outlook 2002 | `OUTEX.DLL` | 10.0.2625.0 |
+| Outlook 2003 | `OUTEX.DLL`, with its dialogs in `MAPIR.DLL` | 11.0.5525.0 |
+| Outlook 2007–Microsoft 365 | `OLMAPI32.DLL`, with its dialogs in `MAPIR.DLL` | The same as Outlook's |
 
-Except where the text says otherwise, everything below was seen by running the Outlook 97 version. Conclusions that weren't seen are marked **[Inferred]**. The addresses and the tests are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+Outlook 97's setup installs the Windows NT build on Windows NT.
+
+**What was run.** The assistants' windows were opened in Outlook 97 to Microsoft 365, and most of what this document says was run in every version ([Decompilation §22.99](Decompilation.md#2299-the-exchange-assistants-in-every-version)). Everything holds for all of them, except where the text names versions. Outlook 97 was used with the CD's Exchange client. Conclusions that weren't seen are marked **[Inferred]**. The addresses for Outlook 97 are in [Decompilation §16](Decompilation.md#16-exchanges-assistants-emsuix32dll).
+
+**Messages.** This document quotes the messages as Outlook 97 to 2003 write them. Where those say "could not be", Outlook 2007 and later say "cannot be".
 
 ## Contents
 
@@ -39,27 +38,29 @@ Except where the text says otherwise, everything below was seen by running the O
 
 ## 1. The assistants and their dialogs
 
-`EMSUIX32.DLL` adds the commands "Inbox Assistant..." and "Out of Office Assistant..." to the Tools menu. Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog, described below.
+In Outlook 97 to 2003 the extension adds the commands "Inbox Assistant..." and "Out of Office Assistant..." to the Tools menu. Each opens a window with a list of rules. Adding or editing a rule opens an Edit Rule dialog, described below.
 
 * **Outlook 97.** The commands come after Synchronize. Outlook's setup registers the extension in every install ("Exchange Extensions", under Core Files). Installing the Rules Wizard removes "Inbox Assistant...", and "Rules Wizard..." takes its place ([Rules Wizard](RulesWizard.md)). Running Outlook 97 showed both menus.
 * **Outlook 98.** The menu always has "Out of Office Assistant...", and either "Rules Wizard..." or "Inbox Assistant...". The user chooses between those two in the Add-In Manager, or when asked to convert the Inbox Assistant's rules ([Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules)).
+* **Outlook 2000.** The menu has "Rules Wizard..." and "Out of Office Assistant...". "Inbox Assistant..." is there too, but hidden, and the user can't choose it: the Add-In Manager no longer lists the Rules Wizard, and the setting that Outlook 98 uses for the choice changes nothing.
+* **Outlook 2010 and later** call the Out of Office Assistant's window "Automatic Replies". Opened for the rules alone, it is "Automatic Reply Rules".
 
 The dialogs:
 
-| Dialog | ID |
-|---|---|
-| Edit Rule, from the Inbox and Out of Office Assistants | 201 |
-| Edit Rule, from the Folder Assistant | 202 |
-| Advanced (from Edit Rule) | 203 |
-| Alert Actions (from Edit Rule) | 204 |
-| Inbox Assistant | 205 |
-| Out of Office Assistant | 206 |
-| New Items of Interest | 209 |
-| Rules in Error | 210 |
+| Dialog | ID in Outlook 97–2002 | ID from Outlook 2003 |
+|---|---|---|
+| Edit Rule, from the Inbox and Out of Office Assistants | 201 | 15105 |
+| Edit Rule, from the Folder Assistant | 202 | 15106 |
+| Advanced (from Edit Rule) | 203 | 15107 |
+| Alert Actions (from Edit Rule) | 204 | 15108 |
+| Inbox Assistant and Folder Assistant | 205 | 15109 |
+| Out of Office Assistant | 206 | 15110 |
+| New Items of Interest | 209 | 15113, only in Outlook 2003 |
+| Rules in Error | 210 | 15114, only in Outlook 2003 |
 
-The two Edit Rule dialogs share their code. The Out of Office Assistant uses the Inbox Assistant's: running it in Outlook 97 loaded dialog 201, which has no Return to Sender.
+The two Edit Rule dialogs share their code. The Out of Office Assistant uses the Inbox Assistant's, which has no Return to Sender.
 
-Outlook starts the extension when it logs on. The extension then makes the New Items of Interest and Rules in Error windows, hidden, and registers each with Outlook as a modeless window. Each is shown when something is added to it ([§8](#new-items-of-interest), [§9](#9-rules-in-error)).
+Outlook 97 to 2003 start the extension when they log on. The extension then makes the New Items of Interest and Rules in Error windows, hidden, and registers each with Outlook as a modeless window. Each is shown when something is added to it ([§8](#new-items-of-interest), [§9](#9-rules-in-error)).
 
 **The Folder Assistant.** The extension also has a *Folder Assistant* for public folders, whose rules "will be applied to messages as they arrive in the folder". Its button, Folder Assistant..., is on the Administration tab of a folder's Properties. It is enabled only for a folder in Exchange's public store, and only for an owner of the folder.
 
@@ -265,14 +266,20 @@ These states were seen:
 
 **Editing in two places at once.** Nothing stops two programs from editing the same rules. The assistants have a message for a folder whose rules are already open in an assistant: "Rules for this folder are currently being edited elsewhere and cannot be edited here at the same time."
 
-The message covers only one program, because the record of an open assistant isn't shared between programs, and nothing is sent to the server. MS-OXORULE 3.2.5.2 defines no lock on a folder's rules either. No user action was found that shows the message:
+Whether a user meets that message depends on the version:
 
-* While an assistant or the Rules Wizard window is open in Outlook 97, every Outlook window is disabled, so a second assistant can't be opened from another window. No message is shown.
-* In the Exchange client, while the Inbox Assistant is open, every viewer window is disabled in the same way.
-  * Starting the Exchange client again passes its command line to the running copy, and the new copy ends. The running copy says "A new window could not be opened.  A dialog box is open. Close it and then try again."
-* Two programs can have an assistant open at once, with no message. This was run on the same mailbox with Outlook 97's Out of Office Assistant and the Exchange client's Inbox Assistant, and with the Out of Office Assistant on two computers.
-  * Each OK writes only its own changes, so both new rules were kept.
-  * Each assistant numbered its rule from its own list. Both rules got the sequence `100` each time.
+| Versions | A second assistant for the same folder, in one program |
+|---|---|
+| Outlook 97 and 98 | The user can't ask for one. While an assistant or the Rules Wizard window is open, every Outlook window is disabled. |
+| Outlook 2000–2007 | The message is shown, after "The Inbox Assistant could not be displayed.", and the window doesn't open. |
+| Outlook 2010–Microsoft 365 | The second window opens. Rules added in both are kept, and both get the sequence `100`. |
+
+The message covers only one program, because the record of an open assistant isn't shared between programs, and nothing is sent to the server. MS-OXORULE 3.2.5.2 defines no lock on a folder's rules either. So two programs, on one computer or two, can have the same rules open at once, with no message:
+
+* Each OK writes only its own changes, so both new rules are kept.
+* Each assistant numbers its rule from its own list, so both rules get the sequence `100`.
+
+In the Exchange client, the open Inbox Assistant disables every viewer window. Starting the client again passes its command line to the running copy, and the new copy ends. The running copy says "A new window could not be opened.  A dialog box is open. Close it and then try again."
 
 ## 4. Conditions
 
@@ -310,14 +317,14 @@ The Edit Rule dialog's condition boxes make these restrictions:
 **Picking people.** From... opens the address book as "Choose Sender", and Sent To... and Forward's To... open it as "Choose Recipient".
 
 * A person picked there gives the same bytes as the name typed and resolved with Check Names. A name already resolved in the box stays, and the pick is added after it.
-* A contact picked from Outlook's Contacts folder is written with the Contacts address book's entry ID, which holds the Exchange store's short-term entry ID for the contact (flags `0xEF`).
-  * In the run, the word at byte 22 of that inner entry ID was `0` in the rule and `3` when the Contacts table was read again later.
+* A contact picked from Outlook's Contacts folder is written with the Contacts address book's entry ID, which holds the contact's own entry ID. In an Exchange mailbox that is the store's short-term entry ID (flags `0xEF`).
+  * In a run of Outlook 97, the word at byte 22 of that inner entry ID was `0` in the rule and `3` when the Contacts table was read again later.
 
 **Personal distribution lists.** A personal distribution list in From, Sent To or Forward's To is refused when Edit Rule's OK is clicked, not at Check Names.
 
-A dialog titled "Add Personal Distribution List", with OK and Cancel, offers the list's members instead. It says "Friends is a personal distribution list, which may not be used with this feature.  Would you like to use the individual members of Friends instead?" (two spaces after the full stop).
+A dialog titled "Add Personal Distribution List", with OK and Cancel, offers the list's members instead. It says "Friends is a personal distribution list, which may not be used with this feature.  Would you like to use the individual members of Friends instead?" (two spaces after the full stop). Outlook 2010 and later call it "a contact group".
 
-* OK puts the list's members in its place:
+* OK puts the list's members in its place, in the order of their names. Outlook 2002 has them in descending order.
   * From gets a `RES_OR` of one person comment for each member, around the `PR_SENDER_SEARCH_KEY` test, such as `SMTP:CAROL@EXAMPLE.COM`.
     * The comment holds the display name, `DT_MAILUSER` and the member's entry ID as the list's contents table gives it. That entry ID has flags `0xBF` and the Personal Address Book's provider UID `b53bc2c02c77101aa1bc08002b2a56c2`.
   * Sent To puts the same comments inside the `RES_SUBRESTRICTION` on `PR_MESSAGE_RECIPIENTS`, testing `PR_SEARCH_KEY`.
@@ -344,18 +351,35 @@ When a rule is opened in Edit Rule, the dialog fills its boxes from the rule's r
 
 A rule with every box of the Edit Rule dialog filled in was saved, opened again and saved with OK. It was written with the same bytes.
 
-Another client can write other restrictions. The assistants handle them in one of three ways:
+Another client can write other restrictions. The assistants refuse some, and show the others without a message.
 
-* **Refused.** When it opens, the window says "The Out Of Office Assistant could not be displayed. The rule is too complex to be implemented." The rule is left on the server as it was. The Out of Office Assistant refused these tests:
-  * any other `RES_PROPERTY`, run with `PR_MESSAGE_TO_ME` `RELOP_EQ` `1`, with one on `PR_READ_RECEIPT_REQUESTED` (`0x0029000B`), and with `PR_MESSAGE_CC_ME` with `RELOP_EQ` or with the value true;
-  * a `RES_CONTENT` on `PR_DISPLAY_TO` (`0x0E04001E`);
-  * a `RES_OR` whose first member is a `RES_AND` or a `RES_NOT`.
+**Refused restrictions.** The window says "The Out Of Office Assistant could not be displayed. The rule is too complex to be implemented.", with the name of the assistant. These tests are refused:
 
-  The Folder Assistant says "The Folder Assistant could not be displayed. The rule is too complex to be implemented."
-* **Shown, with no message.** A `RES_CONTENT` on `PR_DISPLAY_NAME`, a selected-forms comment (kind `3`) at the top of the restriction, and a `RES_OR` of `PR_MESSAGE_CC_ME` then `PR_MESSAGE_TO_ME`.
-* **Dropped, with no message.** Other restriction types, such as `RES_EXIST`, `RES_SIZE` and `RES_COMPAREPROPS`. The rule is listed with no conditions, and its row on the server stays as it was until the rule is edited.
+* any other `RES_PROPERTY`, such as one on `PR_READ_RECEIPT_REQUESTED` (`0x0029000B`) or `PR_IMPORTANCE` (`0x00170003`), and `PR_MESSAGE_TO_ME` or `PR_MESSAGE_CC_ME` with `RELOP_EQ` or with the value true;
+* a `RES_CONTENT` on another property, such as `PR_DISPLAY_TO` (`0x0E04001E`) or `PR_MESSAGE_CLASS`;
+* a `RES_OR` with a `RES_AND`, a `RES_NOT`, a `RES_BITMASK` or a `RES_COMPAREPROPS` in it, or with `RES_EXIST` or `RES_SIZE` first. With `RES_EXIST` or `RES_SIZE` second, Outlook ends.
 
-Editing a rule whose condition was dropped loses the condition. Edit Rule shows none, and OK asks "This rule will fire for all incoming messages.  Is this what you want?" (two spaces after the full stop). Yes saves the rule with no restriction, which the Exchange client sends as the byte `0xFF` ([§7](#7-the-autoreply-rule)). The rule then matches every message.
+What becomes of the rule depends on the version:
+
+* **Outlook 97** then says that there is not enough memory, and doesn't open the window. The rule stays on the server, and none of the user's rules can be edited until it is gone.
+* **Outlook 98 and later** open the window with the other rules and say "Some of your rules were corrupted and have been deleted. Check your rules and recreate any that are missing." The refused rule is still on the server. OK deletes it, and Cancel leaves it ([Outlook bugs §98](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show)).
+
+**Restrictions shown without a message.** OK in the window leaves the rule on the server as it is. Edit Rule and OK write only what the dialog's boxes show. A `RES_OR` of `PR_MESSAGE_CC_ME` then `PR_MESSAGE_TO_ME`, and a selected-forms comment (kind `3`) alone at the top, are shown too. Parts of these conditions are changed or lost:
+
+| Restriction | After Edit Rule and OK |
+|---|---|
+| `RES_CONTENT` with another match, such as the whole subject | `FL_SUBSTRING`, `FL_IGNORECASE` and `FL_LOOSE` (`0x50001`) |
+| `PR_DISPLAY_NAME` outside a `RES_SUBRESTRICTION`, or inside one on `PR_MESSAGE_ATTACHMENTS` | A test of the recipients' names (Sent To) |
+| `RES_AND` of two tests of the subject | Only the second |
+| `RES_AND` with another `RES_AND` or a `RES_EXIST` in it | Only the tests outside those |
+| `RES_EXIST`, `RES_SIZE`, `RES_COMPAREPROPS` or `RES_BITMASK` alone, or two `RES_NOT`s | No condition |
+
+A rule whose condition is lost whole would match every message, so OK asks "This rule will fire for all incoming messages.  Is this what you want?" (two spaces after the full stop). Yes saves the rule with no restriction, which the Exchange client sends as the byte `0xFF` ([§7](#7-the-autoreply-rule)).
+
+**People's names.** The list shows the name stored in the rule in Outlook 97 to 2002. Later versions show the name in the address book entry that the person's entry ID opens, and Edit Rule and OK write that name.
+
+* If the entry can't be opened, the stored name is shown, and Edit Rule and OK turn the person into a `RES_CONTENT` test of that name.
+* Outlook 2013 and 2016 show no name for such a person, or for a name kept as text. Edit Rule and OK then lose the test ([Outlook bugs §99](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names)).
 
 ### The comments
 
@@ -411,7 +435,7 @@ The choice is saved only when a box in the dialog is set. Choosing Folder or Doc
 
 ### Forms libraries
 
-Forms... opens Select Forms, which picks forms from a forms library. Its list of libraries had the folder's own library (here the Inbox), the organization's library for the user's locale (in the public folders), Personal Forms and Application Forms.
+Forms... opens Select Forms, which picks forms from a forms library. Its list of libraries had the folder's own library (here the Inbox), the organization's library for the user's locale (in the public folders), Personal Forms and Application Forms. Outlook 2010 and later also list Form Regions.
 
 Each form is an associated message in the library's folder. The list shows those whose:
 
@@ -547,7 +571,7 @@ The Advanced dialog lists properties of the selected forms, the document or the 
   * Ticking it and typing `Apollo` gave the comment (kind `4`, "more than one" false) around `RES_EXIST` and `RES_CONTENT` (`0x50001`) on the property.
   * A named property's tag is the ID the server gives its name in the mailbox.
 
-"Lists of values" and "From a library" were seen by running Outlook 97 with the CD's Exchange client.
+**Outlook 2003** can test only a form's yes/no properties, dates and lists of values. A text or number property has a tick box but no box for its value, and OK refuses it when it is ticked ([Outlook bugs §100](OutlookBugs.md#100-outlook-2003s-advanced-dialog-has-no-boxes-for-a-forms-texts-and-numbers)).
 
 ## 6. Actions
 
@@ -558,7 +582,7 @@ The actions each check box of the Edit Rule dialog makes:
 | Alert with | `OP_DEFER_ACTION` with an alert ([below](#alerts-and-custom-actions)). |
 | Delete | `OP_MOVE` to the mailbox's Deleted Items (`PR_IPM_WASTEBASKET_ENTRYID`, `0x35E30102`), with the action's flags set to `1`. In the Folder Assistant, `OP_DELETE`. |
 | Move to, Copy to | `OP_MOVE`, `OP_COPY` |
-| Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. |
+| Forward | `OP_FORWARD`. Its flavor is the Method: `0` Standard, `3` Leave message intact, `4` Insert message as an attachment. The last two are offered only with Exchange 5.0 or later. |
 | Reply with | `OP_REPLY`, naming the template ([below](#reply-templates)). |
 | Custom | `OP_DEFER_ACTION` with a custom action ([below](#alerts-and-custom-actions)). |
 | Return to Sender (Folder Assistant only) | `OP_BOUNCE` with code `38` (`0x26`), which MS-OXORULE gives as "The message delivery was denied for other reasons" |
@@ -580,18 +604,20 @@ The Edit Rule dialog of the Inbox and Out of Office Assistants never writes `OP_
 
 ### Reply templates
 
-Template... makes the template: an associated message in the Inbox, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`. It is opened in Outlook 97's own message window, titled "Untitled - Message", where the user writes the subject and text.
+Template... makes the template: an associated message in the Inbox, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`. It is opened in Outlook's own message window, titled "Untitled - Message", where the user writes the subject and text. OK in Edit Rule refuses Reply with when there is no template: "The rule could not be added. You must create a reply template. In the Edit Rule dialog box, select Reply With and then choose Template."
 
 * Closing the window asks "Do you want to save changes?", and Yes saves them.
-* Outlook adds its `PidLidCurrentVersion` and `PidLidCurrentVersionName` (`8.0`).
+* Outlook adds its `PidLidCurrentVersion` and `PidLidCurrentVersionName`: `3817` and `8.0` in Outlook 97, `5104` and `8.5` in Outlook 98.
 * The rule's `OP_REPLY` names the template by its folder and message.
 
-**The template's GUID isn't set.** The assistants never set the `OP_REPLY`'s ReplyTemplateGUID, which MS-OXORULE 2.2.5.1.2.2 says equals the template's `PR_REPLY_TEMPLATE_ID` (`0x65C20102`). The 16 bytes are whatever was in memory ([Outlook bugs §31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid)):
+**The template's GUID isn't set.** The assistants never set the `OP_REPLY`'s ReplyTemplateGUID, which MS-OXORULE 2.2.5.1.2.2 says equals the template's `PR_REPLY_TEMPLATE_ID` (`0x65C20102`). What it holds depends on the version:
 
-* In an Inbox Assistant run they were all zeros.
-* In two Out of Office Assistant runs they were `00 00 00 00 00 00 00 00 20 15 07 6C 00 00 00 00`. In one of them the rule was opened again, and clicking OK wrote the same bytes again.
+| Versions | The 16 bytes |
+|---|---|
+| Outlook 97–2000 | Whatever was in memory. It differs from window to window, and is sometimes all zeros. |
+| Outlook 2002–Microsoft 365 | All zeros |
 
-This was seen by running Outlook 97 with the CD's Exchange client.
+Opening the rule again and clicking OK writes the same bytes again ([Outlook bugs §31](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid)).
 
 ### Alerts and custom actions
 
@@ -608,22 +634,24 @@ The Out of Office Assistant keeps its "AutoReply only once to each sender" text 
 * **One `OP_OOF_REPLY` action,** whose template is a message of class `IPM.Note.Rules.OofTemplate.Microsoft`.
 * **State** `0xD` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_KEEP_OOF_HIST`), sequence `50` and user flags `2`.
 
-Running the assistant in Outlook 97 with the CD's Exchange client showed:
+Running the assistant showed:
 
 * **The state.** "I am currently Out of the Office" and OK set `PR_OOF_STATE` (`0x661D000B`) on the mailbox. "I am currently In the Office" and OK clear it. The window opens showing the state and the text.
 * **The template** is an associated message in the Inbox, and the text is its `PR_BODY` (`0x1000001E`). `OP_OOF_REPLY` names the template by its folder, the Inbox, and its message, with a GUID of all zeros.
 * **When the rule is saved.**
-  * "I am currently Out of the Office" with no text still saves the AutoReply rule, with a template whose `PR_BODY` is empty.
+  * "I am currently Out of the Office" with no text still saves the AutoReply rule in Outlook 97 to 2002, with a template whose `PR_BODY` is empty. Outlook 2003 and later save no AutoReply rule, and remove one that is there.
   * Text typed while "I am currently In the Office" is selected is saved in the same way, and `PR_OOF_STATE` stays clear.
   * Changing the text writes the new text to the same template. The rule isn't added again.
   * Going back to "In the Office" leaves the AutoReply rule and the template.
 * **Other rules.** A rule added in the window, such as "Hello" in Subject with Delete, has sequence `100` and state `0x15` (`ST_ENABLED`, `ST_ONLY_WHEN_OOF` and `ST_EXIT_LEVEL`). With both the AutoReply text and a rule, the AutoReply rule is `50` and the rule `100`.
 
-**At logon.** When Outlook logs on and the mailbox's `PR_OOF_STATE` is set, the extension asks "Out of Office is currently on.  Would you like to turn it off?" (two spaces after the full stop). Yes clears `PR_OOF_STATE`, and No leaves it set.
+**At logon.** When Outlook 97 to 2003 log on and the mailbox's `PR_OOF_STATE` is set, the extension asks "Out of Office is currently on.  Would you like to turn it off?" (two spaces after the full stop). Yes clears `PR_OOF_STATE`, and No leaves it set.
 
 ## 8. Running actions on the client
 
-When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. The assistants' code reads that folder with ten columns:
+When a rule's action needs the client, Exchange puts a *deferred action message* in the mailbox's Deferred Action Folder. In Outlook 97 to 2003 the assistants' extension runs it. From Outlook 2007 Outlook itself does, in the same way as its own rules' messages, with some differences ([below](#from-outlook-2007)).
+
+The extension reads that folder with ten columns:
 
 * `PR_MESSAGE_CLASS` (`0x001A001E`)
 * `PR_DAM_ORIGINAL_ENTRYID` (`0x66460102`)
@@ -638,10 +666,12 @@ When a rule's action needs the client, Exchange puts a *deferred action message*
 
 **Starting.** When Outlook starts the extension, the extension looks through the profile's stores for the Exchange mailbox: the store whose `PR_MDB_PROVIDER` (`0x34140102`) is Exchange's private store. It opens the mailbox and its Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`). It also watches the profile's stores table.
 
-**Another user's mailbox.** Opening another user's Inbox (File, Open, Exchange Server Folder) logs on to that mailbox, but the extension doesn't watch its Deferred Action Folder. Running Outlook 97 with the CD's Exchange client, with Lee's Inbox shared with Kim for reading, showed:
+* **Outlook 2003 in Cached Exchange Mode** (`0x580` in `PR_PROFILE_CONFIG_FLAGS`, `0x66010003`) doesn't open the folder here. Outlook itself then looks for a function `ScProcessDAMsInCachedMode` in `OUTEX.DLL`, which the file doesn't have. So the messages stay in the folder, and their actions aren't run.
+
+**Another user's mailbox.** Opening another user's Inbox (File, Open, Exchange Server Folder in Outlook 97; File, Open, Other User's Folder in Outlook 98 and 2000) logs on to that mailbox, but the extension doesn't watch its Deferred Action Folder. This was run in Outlook 97, 98 and 2000, with Lee's Inbox shared with Kim for reading:
 
 * Kim's alert rule, moved to Lee's Inbox, left a deferred action message in Lee's Deferred Action Folder when mail reached Lee, though its provider named Kim's profile. The message stayed, and New Items of Interest didn't appear.
-* In Lee's window, Tools had the Inbox Assistant as its fifth item. It showed Kim's own Inbox rules, not Lee's.
+* In Lee's window, Outlook 97 and 98 have the Inbox Assistant in the Tools menu. It showed Kim's own Inbox rules, not Lee's.
 
 **Store changes.** The extension keeps a list of the profile's stores. It updates the list when the stores table reports a row added, removed or changed (`TABLE_ROW_ADDED`, `TABLE_ROW_DELETED`, `TABLE_ROW_MODIFIED`), and ignores other events, such as `TABLE_CHANGED`. After a change to the mailbox or to the default store, the extension works out again whether only back-patched messages are handled (below).
 
@@ -679,7 +709,7 @@ Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart f
 **What each action does:**
 
 * **`OP_MOVE`, `OP_COPY`.** The target store is opened. A new message is made in the folder, and the original message (`PR_DAM_ORIGINAL_ENTRYID`) is copied into it.
-  * The copy's `PR_MESSAGE_FLAGS` (`0x0E070003`) are the original's without `MSGFLAG_NRN_PENDING` (`0x200`). `MSGFLAG_RN_PENDING` (`0x100`) is kept. In a run, a downloaded message with flags `0x303` gave a copy in Personal Folders with `0x101`: Personal Folders cleared `MSGFLAG_UNMODIFIED` when the copy was saved.
+  * The copy's `PR_MESSAGE_FLAGS` (`0x0E070003`) are the original's without `MSGFLAG_NRN_PENDING` (`0x200`). `MSGFLAG_RN_PENDING` (`0x100`) is kept. In a run, a downloaded message with flags `0x303` gave a copy in Personal Folders with `0x101`: Personal Folders clear `MSGFLAG_UNMODIFIED` in every message they save.
   * For a move, the original's read receipt is cleared (`SetReadFlag` with `CLEAR_NRN_PENDING`), and the original is deleted from its folder (`PR_PARENT_ENTRYID`, `0x0E090102`).
 * **Alert** (`n`). The original message's sender (`PR_SENDER_NAME`, `0x0C1A001E`), subject and received time (`PR_MESSAGE_DELIVERY_TIME`, `0x0E060040`) are read.
   * If the data names a sound file, it is played with `sndPlaySound`, asynchronously, unless the message was found by the start-up read or `winmm.dll` reports no version (`mmsystemGetVersion` gives `0`).
@@ -703,13 +733,33 @@ Other messages, such as Outlook's own (`RuleOrganizer`), are left alone, apart f
 
 Newer messages are left alone, and so are other providers'. A message that arrives later (`TABLE_ROW_ADDED`) isn't part of a whole-folder read, so it is left too.
 
+### From Outlook 2007
+
+Outlook 2007 and later run the assistants' deferred action messages themselves, so the extension's two windows are gone. They differ from the extension in these ways:
+
+| | Outlook 97–2003 | Outlook 2007–Microsoft 365 |
+|---|---|---|
+| An alert's window | New Items of Interest | Outlook's own alert window ([0x0130](Elements/0x0130.md)) |
+| An alert's sound | Played for each alert | Not played again within ten seconds |
+| An alert whose sound file can't be played | The message is listed, and the rule isn't marked | The message isn't listed, and the rule gets `ST_ERROR` |
+| After an action fails | The message's other actions aren't run | They are still run |
+| What the user sees of a failed action | "Failed to perform client side action" in Rules in Error | Nothing. The rule gets `ST_ERROR` |
+| A deferred error message | Listed in the extension's Rules in Error | Listed in Outlook's own Rules in Error window |
+| Another profile's message that is 60 days old | The rules it names are turned off, and the message is deleted | The message is deleted, and the rules are left on |
+| A provider with fewer than 32 characters after the assistant's name | Another profile's | This profile's |
+
+Two actions also differ between these later versions:
+
+* **Custom actions.** Outlook 2007 and 2010 run them as the extension does. Outlook 2013 and later leave them out, without an error.
+* **A copy to a folder that is gone.** Outlook 2007, 2010 and 2013 add a line to Outlook's own Rules in Error window: "Cannot find destination folder. The folder may be deleted or in a PST Outlook cannot open." Only Outlook 2007 also marks the rule. Outlook 2016 and later weren't run.
+
 ### New Items of Interest
 
-An alert with `T` adds the message to New Items of Interest (dialog 209) and shows the window in front of the others:
+In Outlook 97 to 2003, an alert with `T` adds the message to New Items of Interest and shows the window in front of the others:
 
 * Each item holds the sender, subject and received date. The sender and subject are cut to fit their columns, ending with `...`.
 * The newest item is selected. The box above the list shows the selected item's alert text.
-* Read opens the selected message in its form. It hands the message to the Exchange client's shared code (`wmsui32.dll`), which loads the form for its `PR_MESSAGE_CLASS` (`IMAPIFormMgr::LoadForm`) and opens it (`IMAPIForm::DoVerb` with verb `0`).
+* Read opens the selected message in its form. In Outlook 2000 to 2003 it asks Outlook's object model for the item (`NameSpace.GetItemFromID`). In Outlook 97 and 98 it hands the message to the Exchange client's shared code (`wmsui32.dll`), which loads the form for its `PR_MESSAGE_CLASS` (`IMAPIFormMgr::LoadForm`) and opens it (`IMAPIForm::DoVerb` with verb `0`).
   * If there is no form for the class, the form for `IPM` is tried. If that fails too, "The action could not be completed." is shown.
   * The item stays in the list in every case.
 * Close hides the window and empties the list.
@@ -717,7 +767,7 @@ An alert with `T` adds the message to New Items of Interest (dialog 209) and sho
 
 ## 9. Rules in Error
 
-Rules in Error (dialog 210) lists the rules that failed: those with a deferred error message from the server, and those whose action on the client failed ([§8](#8-running-actions-on-the-client)). It is shown when a rule is added.
+Rules in Error is a window of the extension in Outlook 97 to 2003. It lists the rules that failed: those with a deferred error message from the server, and those whose action on the client failed ([§8](#8-running-actions-on-the-client)). It is shown when a rule is added.
 
 Both kinds were seen by running Outlook 97 with the CD's Exchange client:
 
@@ -781,7 +831,7 @@ The rule list shows each rule's condition as a short text. Each part of the cond
 
 The parts of a text with a list of values are joined with `; `, so `Red; Green` shows as `Red;  Green`.
 
-A forms' name of 10 characters or more is cut to its first 10, after `FORMS:` instead: `FORMS:Vacation R`. `...` follows the cut name only once the extension has shortened another text to fit a box in this session, such as a Move or Copy folder in the Edit Rule dialog.
+A forms' name of 10 characters or more is cut to its first 10, after `FORMS:` instead: `FORMS:Vacation R`. `...` follows the cut name only once another text has been shortened to fit its place in this session, such as a Move or Copy folder in the Edit Rule dialog. From Outlook 2003 that happens only if the first text to be shortened was in a dialog and not in the rule list.
 
 For example, a rule with a subject, a sender and "Sent directly to me" shows `SUBJECT:hello; FROM:Someone; Sent Directly to Me`.
 

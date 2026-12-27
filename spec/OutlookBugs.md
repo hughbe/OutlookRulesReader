@@ -47,7 +47,7 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 
 **The other bugs** are in what Outlook does with the rules:
 
-* **Rules on an Exchange server:** [§97](#97-an-address-with-smtp-in-small-letters-ends-outlook), [§96](#96-turning-a-moderated-folder-off-can-leave-its-rules), [§94](#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules), [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
+* **Rules on an Exchange server:** [§100](#100-outlook-2003s-advanced-dialog-has-no-boxes-for-a-forms-texts-and-numbers), [§99](#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names), [§98](#98-the-exchange-assistants-delete-rules-they-cant-show), [§97](#97-an-address-with-smtp-in-small-letters-ends-outlook), [§96](#96-turning-a-moderated-folder-off-can-leave-its-rules), [§94](#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules), [§6](#6-outlook-97s-size-exception-misses-the-bounds), [§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules), [§15](#15-outlook-97-and-2000-can-ask-about-the-conflict-again-after-client), [§29](#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it), [§30](#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy), [§31](#31-the-exchange-assistants-write-an-unset-reply-template-guid), [§40](#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address), [§49](#49-outlook-97-to-microsoft-365-crash-reading-back-a-server-rule-that-tests-the-read-flag), [§50](#50-outlook-2007-to-2021-read-their-rss-conditions-back-as-a-form-condition), [§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on), [§54](#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message), [§60](#60-outlook-97-to-microsoft-365-read-is-not-in-a-server-rule-as-is), [§61](#61-outlook-2002-and-2003-lose-letters-from-a-server-rule-in-rules-that-were-never-upgraded), [§62](#62-outlook-2002-to-2016-turn-off-a-rule-from-a-newer-outlook), [§63](#63-outlook-2002-to-2016-lose-a-server-rule-when-two-rules-have-the-same-serverruleid), [§64](#64-outlook-97-and-98-crash-reading-a-server-rule-that-joins-a-senders-name-with-another-test), [§67](#67-outlook-98-loses-its-own-rule-on-words-in-the-senders-address), [§68](#68-outlook-98-to-2016-crash-on-a-server-rule-with-long-provider-data), [§69](#69-outlook-2000-and-later-lose-a-form-that-isnt-installed-when-they-read-their-own-rule-back), [§70](#70-outlook-97-to-2019-crash-uploading-a-person-with-a-search-key-and-no-entry-id), [§71](#71-outlook-98-and-2000-move-the-date-span-when-they-read-their-own-rule-back), [§72](#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules), [§74](#74-outlook-98-to-2007-save-a-name-of-more-than-65535-characters-so-that-it-cant-be-read), [§78](#78-outlook-2002-to-microsoft-365-dont-upload-a-change-made-while-the-server-couldnt-be-reached), [§79](#79-outlook-2019-to-microsoft-365-dont-say-that-the-server-refused-a-change).
 * **Running rules on a message:** [§95](#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run), [§91](#91-outlook-98-doesnt-forward-a-message-that-has-no-text), [§5](#5-outlook-98-to-2016-compare-the-date-span-in-utc), [§7](#7-outlook-97-forwards-a-message-twice), [§10](#10-outlook-97-crashes-on-a-recipient-with-no-address-type), [§32](#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved), [§37](#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010), [§41](#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there), [§56](#56-outlook-97-2000-and-2002-forward-only-the-first-message-with-each-subject), [§65](#65-outlook-98-still-reminds-of-a-message-whose-flag-a-rule-cleared), [§73](#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value), [§75](#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails).
 * **Where Outlook keeps its rules file:** [§26](#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open), [§34](#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section), [§35](#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name), [§47](#47-outlook-97-98-and-2000-delete-a-rules-file-they-cant-read), [§53](#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule).
 * **The Rules Wizard's windows:** [§93](#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar), [§90](#90-create-rule-can-make-a-rule-that-never-runs), [§89](#89-outlook-2003-and-later-take-on-this-computer-only-out-of-a-rule), [§88](#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more), [§87](#87-outlook-97-can-store-another-actions-dll-for-a-custom-action), [§86](#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end), [§85](#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed), [§84](#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar), [§83](#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk), [§82](#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached), [§81](#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule), [§80](#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there), [§76](#76-outlook-97-cant-import-its-own-rules-file-and-can-end), [§77](#77-outlook-2002-to-microsoft-365-lose-letters-in-an-export-for-outlook-98-or-2000), [§33](#33-outlook-97-crashes-choosing-document-properties-in-a-profile-with-no-default-store), [§36](#36-outlook-98s-client-only-warning-has-mismatched-quotes).
@@ -146,6 +146,9 @@ The entries' numbers are fixed, because other pages cite them, and some numbers 
 * [95. Outlook 2013 and later turn off a reply rule when they close during a run](#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run)
 * [96. Turning a moderated folder off can leave its rules](#96-turning-a-moderated-folder-off-can-leave-its-rules)
 * [97. An address with smtp: in small letters ends Outlook](#97-an-address-with-smtp-in-small-letters-ends-outlook)
+* [98. The Exchange assistants delete rules they can't show](#98-the-exchange-assistants-delete-rules-they-cant-show)
+* [99. The Exchange assistants of Outlook 2013 and 2016 lose people's names](#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names)
+* [100. Outlook 2003's Advanced dialog has no boxes for a form's texts and numbers](#100-outlook-2003s-advanced-dialog-has-no-boxes-for-a-forms-texts-and-numbers)
 
 ## 4. Outlook 97 to Microsoft 365 end on an empty slot in an element list
 
@@ -1310,7 +1313,7 @@ In Outlook 2000 the conversion and the read-back were run by themselves on three
 
 **What goes wrong.** The assistants' "Reply with" rules name their reply template with a GUID that was never set. It doesn't match the template's own.
 
-**Versions.** The Inbox Assistant and Out of Office Assistant of `EMSUIX32.DLL` 5.0.1457.3, from the Outlook 97 CD.
+**Versions.** Outlook 97, 98 and 2000 leave 16 bytes that were in memory. Outlook 2002 and later write zeros, which don't match the template either.
 
 **What to do.** A reader SHOULD NOT expect an assistant's reply GUID to match its template. **[Inferred]** A server that finds the template by the GUID, as MS-OXORULE describes, doesn't find it for these rules.
 
@@ -1318,14 +1321,14 @@ In Outlook 2000 the conversion and the read-back were run by themselves on three
 
 The assistants write whatever 16 bytes were in memory when the rule was made ([Exchange assistants §6](ExchangeAssistants.md#reply-templates)). Opening the rule again and clicking OK writes the same bytes again, in every version from Outlook 97 to Microsoft 365. The AutoReply rule's `OP_OOF_REPLY` had a GUID of all zeros in every run.
 
-**Checked.** This was seen by running Outlook 97 with the CD's Exchange client.
+**Checked.** A "Reply with" rule was made in every version. In Outlook 98, an Inbox Assistant rule had `BC 71 05 20 00 00 00 00 70 08 05 00 20 76 05 20`, and the other two assistants' rules had zeros. In Outlook 2000 the GUIDs held pieces of text, such as "lder" and "ccept". Outlook 97 was run with the CD's Exchange client:
 
 * For an Inbox Assistant rule, and for a rule from the Folder Assistant's moderated folder with Custom Response ([Exchange assistants §1](ExchangeAssistants.md#moderated-folders)), the GUID was all zeros.
 * The Out of Office Assistant was run twice, once to make a rule and once to open it again. Both times the server held `00 00 00 00 00 00 00 00 20 15 07 6C 00 00 00 00`.
 
 The value `0x6C071520` in that GUID is an address in the Exchange client's address book provider, which is loaded in Outlook's memory.
 
-**Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97).
+**Evidence.** [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) and [Decompilation §22.99](Decompilation.md#2299-the-exchange-assistants-in-every-version).
 
 ## 32. Outlook 97 to Microsoft 365 lose a category when a message can't be saved
 
@@ -2907,3 +2910,50 @@ Outlook 2007 and 2010 usually have their own rule "Clear categories on mail (rec
 **Checked.** Addresses with `SMTP:`, with `smtp:` and with both were used in Outlook 97 to 2007. With both, Outlook used the one in capitals.
 
 **Evidence.** [Decompilation §22.98](Decompilation.md#2298-the-folder-pages-and-moderated-folders).
+
+## 98. The Exchange assistants delete rules they can't show
+
+**What goes wrong.** Another program has written a rule in the Inbox Assistant's, Out of Office Assistant's or Folder Assistant's name, with a condition that the assistant can't show. The user opens the assistant's window to look at another rule and clicks OK. The rule is deleted from the server.
+
+**Versions.** Outlook 98 and later. Outlook 97 keeps the rule, but its window can't be opened at all while the rule is on the server.
+
+**What to do.** Click Cancel, which leaves the rule on the server. A program that writes rules for the assistants SHOULD use only the conditions that their dialogs write.
+
+**How it happens.** The window reads every rule as it opens, and leaves out one that it can't show. It says "Some of your rules were corrupted and have been deleted. Check your rules and recreate any that are missing.", although the rule is still there. OK then removes it.
+
+One condition is worse. A `RES_OR` whose second test is `RES_EXIST` or `RES_SIZE` ends Outlook as the window opens, in every version from Outlook 97.
+
+**Checked.** A rule with each of 17 refused conditions was put between two others in all three windows. The rules on the server were read after OK and after Cancel. The conditions are listed in [Exchange assistants §4](ExchangeAssistants.md#reading-a-rule-back).
+
+**Evidence.** [Decompilation §22.99](Decompilation.md#2299-the-exchange-assistants-in-every-version).
+
+## 99. The Exchange assistants of Outlook 2013 and 2016 lose people's names
+
+**What goes wrong.** A rule of the Out of Office Assistant or the Folder Assistant tests a sender or a recipient by name. The user opens it with Edit Rule. The From or Sent To box is empty, and OK writes the rule without the test, or with an empty one. The rule can then match messages from anyone.
+
+**Versions.** Outlook 2013 and 2016. The other versions show the name and write it again.
+
+**What to do.** Type the name again before clicking OK in Edit Rule, or click Cancel.
+
+**How it happens.** The two boxes show a name that isn't linked to an address book entry as an empty text. This is a name that was typed and not found, one that another program wrote, or a person whose entry can no longer be opened.
+
+* A name kept as text (`RES_CONTENT` on `PR_SENDER_NAME` or `PR_DISPLAY_NAME`) is dropped.
+* A person whose entry can't be opened becomes a `RES_AND` with no tests, which every message passes. Outlook doesn't ask whether the rule should be for every message.
+
+**Checked.** Rules with each kind of name were opened and saved with OK in every version.
+
+**Evidence.** [Decompilation §22.99](Decompilation.md#2299-the-exchange-assistants-in-every-version).
+
+## 100. Outlook 2003's Advanced dialog has no boxes for a form's texts and numbers
+
+**What goes wrong.** In the assistants' Advanced dialog, the user picks a form and ticks one of its text or number properties. There is no box to type the value in. OK refuses the property with "field must be filled in" or "numeric value out of range", so the rule can't be made.
+
+**Versions.** Only Outlook 2003.
+
+**What to do.** Make the rule in another version, or test another property. Yes/no properties, dates and properties with a list of values work.
+
+**How it happens.** The dialog shows the tick box and leaves out the box beside it.
+
+**Checked.** Forms with a property of each type were picked in every version.
+
+**Evidence.** [Decompilation §22.99](Decompilation.md#2299-the-exchange-assistants-in-every-version).

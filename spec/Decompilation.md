@@ -315,6 +315,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.96 Which mail starts a run](#2296-which-mail-starts-a-run)
   * [22.97 Mail collected by Internet Mail](#2297-mail-collected-by-internet-mail)
   * [22.98 The folder pages and moderated folders](#2298-the-folder-pages-and-moderated-folders)
+  * [22.99 The Exchange assistants in every version](#2299-the-exchange-assistants-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12508,6 +12509,35 @@ In the first row, Outlook 2002 to 2007 sent no `RopModifyRules` for the second O
 In Outlook 2002, 2003 and 2007 the template was made, and the first rule named it with flavor `0`. Its message window needs a running Outlook, so it didn't open.
 
 **A post.** In Outlook 98 and 2000 a program made the post through Outlook's object model. It had the properties of Outlook 97's post.
+
+### 22.99 The Exchange assistants in every version
+
+These modules of WindowsHarness support [Exchange assistants](ExchangeAssistants.md) §1 to §10:
+
+| Module | What it runs |
+|---|---|
+| `test_assistants_in_every_version.py`, `test_assistants_in_detail.py` | The three windows and their dialogs, in Outlook 97 to Microsoft 365 |
+| `test_assistants_in_outlook_98.py`, `test_assistants_in_later_versions.py` | The cases that were made for Outlook 97, in the later versions |
+| `test_extension_in_every_version.py` | The extension's deferred action messages and its two windows, in Outlook 97 to 2003 |
+| `test_assistants_deferred_actions.py` | The assistants' deferred action messages in Outlook 2002 to Microsoft 365 |
+| `test_another_users_inbox.py` | Another user's Inbox, and the Tools menu, in Outlook 98 and 2000 |
+
+**How the windows were opened.** Outlook 97 and 98 were started. In the other versions the function that shows the window was called on its own, with a mailbox whose rules table was written for these tests.
+
+* Outlook 2000, 2002 and 2003 have it in `OUTEX.DLL`, at `0x6209FA95`, `0x3576341F` and `0x35E1A29B`. Outlook 2007 has it in `OLMAPI32.DLL`, at `0x390D1888`.
+* From Outlook 2010, `OLMAPI32.DLL` exports `DisplayOOF`, for the Out of Office Assistant, and `ListRulesForFolder`, for the Folder Assistant. The Inbox Assistant's window has no export, so it wasn't opened there.
+
+**The file with the assistants.** `test_the_file_with_the_assistants` watched which file asks for Edit Rule's controls. The versions in the page's table are those files' own.
+
+**A reply template.** `test_the_reply_template` clicked Template... without Outlook's message window. The extension says that the template could not be displayed, and OK still makes the rule, with an `OP_REPLY` that names no template. So its GUID shows what the version leaves there.
+
+**A template from the message window.** `test_a_reply_template_written_in_the_message_window` wrote one in Outlook 97 and 98, in all three windows. Neither gave the template a `PR_REPLY_TEMPLATE_ID` (`0x65C20102`).
+
+**The names' three dots.** The dots are a string that is loaded when a text is first cut: 50004 in `EMSUIX32.DLL` and `OUTEX.DLL` to Outlook 2002, and 29954 in `MAPIR.DLL` from Outlook 2003. From Outlook 2003 there is an ANSI and a Unicode copy, with one flag that says both are loaded. The rule list's cut loads one copy, and a dialog's cut the other.
+
+**Deferred action messages from Outlook 2016.** A move or a copy asks for an object that Outlook's start makes, so they were run only in Outlook 2002 to 2013.
+
+**Outlook 2000's menu.** `test_outlook_2000_always_has_the_rules_wizard` read the Tools menu through Outlook's object model, which also lists hidden commands. Outlook 98 keeps its choice in bit `0x4000` of the DWORD at offset 12 of the registry value `Settings`. Outlook 2000 has the same value under `Office\9.0\Outlook`, and the menu was the same with the bit set and clear.
 
 ## Appendix. Open questions
 
