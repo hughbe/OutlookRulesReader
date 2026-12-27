@@ -194,7 +194,7 @@ From Outlook 2003 on, the wizard's first page would also leave out a template wi
 **Elements that depend on the account or the store.**
 
 * Outlook 2000 offers "through the *specified* account" (`0x00EE`, `0x0214`) only with Internet Only mail support, and only for received messages ([§13.1](#131-making-a-rule)).
-* Outlook 2010–2024 and Microsoft 365 offer the retention policy action (`0x0153`) only when the mailbox has retention policies.
+* Outlook 2010–2024 and Microsoft 365 offer the retention policy action (`0x0153`) only when the mailbox has retention policies (read from the code). Outlook 2016 first asks whether Office's licence includes them.
 * Outlook 2013–2024 and Microsoft 365 don't offer "mark it as *importance*" (`0x0137`) for an Exchange ActiveSync store ([ImportanceParameter](Parameters/ImportanceParameter.md)). **[Inferred]** An Outlook.com account added in Outlook 2013 has such a store.
 
 To find an ActiveSync store, Outlook asks whether the store supports the undocumented interface `{1291AD20-0F92-4833-BF72-A0F763DDB434}`. Of the stores that Office's own providers make, only those do.

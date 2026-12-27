@@ -1453,6 +1453,7 @@ How each version reads, writes and uses them:
 
 * Its serializer (`0x30A01374`) writes Reserved, the 16-byte GUID and then Name as a String (so String8 below version 1000000, though `0x0153` itself needs `0x140000`).
 * In memory the object also holds a retention period (`+0x24`), which isn't written. Outlook fills it in from the policy.
+* The first release doesn't look the policy up when it loads a rule. The update 14.0.7261.5000 does ([§9](#9-outlook-2010)).
 * The action sets the message's `PR_POLICY_TAG` (`0x30190102`) to PolicyId and `PR_RETENTION_PERIOD` (`0x301A0003`) to that period (`0x309FA596`).
 * Its server form is two `OP_TAG` actions for the same two properties (`0x30A1F746`).
 * The UI text is "apply retention policy: %s", with the placeholder "retention policy".
@@ -10751,7 +10752,7 @@ These are the functions that fill the lists of conditions, actions and exception
 * The relevance elements, in Outlook 2013 and later ([Outlook bugs §46](OutlookBugs.md#46-outlook-2013-to-2024-and-microsoft-365-cant-load-a-relevance-range-and-lose-the-number-of-add-to-relevance)).
 * `0x014D` and `0x014E`. Outlook 2003 and 2007 load the rule without them. In Outlook 2010 and later, loading fails.
 
-**Not run:** the retention policy action with policies in the mailbox (Outlook 2010 tests for them at `0x3099A62D`), "mark it as *importance*" with an ActiveSync store, and the wizard opened by Create Rule from a message with values.
+**Not run:** the retention policy action with policies in the mailbox (Outlook 2010 tests for them at `0x3099A62D`, and Outlook 2016 asks Office's licence first, at `0x1401088FF`), "mark it as *importance*" with an ActiveSync store, and the wizard opened by Create Rule from a message with values.
 
 ### 22.16 Mail that isn't answered or forwarded
 
@@ -10803,7 +10804,7 @@ Each point was run in the versions named, with a test in the harness that runs O
 
 **The Date Received dialog** ([TimeParameter](Parameters/TimeParameter.md#in-the-rules-wizard), `tests/test_date_received_dialog.py`). The function that shows the dialog and stores its dates was run in Outlook 2002 to Microsoft 365, with OK or Cancel as the dialog's answer. The dates were 15 March 1997 14:37 and 20 March 1997 9:05. OK stored 15 March 23:59 and 20 March 0:00, and Cancel left them as they were. Outlook 2002's function is `0x34AC9E8C`.
 
-**Retention policies** ([RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md)). A rule at version `0x140000` with `0x0153` ("apply retention policy: *retention policy*") was loaded and saved in Outlook 2010 to Microsoft 365. Each wrote the element back byte for byte at `0x140000`, and left the rule out at 1000000, 980413 and 970812.
+**Retention policies** ([RetentionPolicyParameter](Parameters/RetentionPolicyParameter.md)). A rule at version `0x140000` with `0x0153` ("apply retention policy: *retention policy*") was loaded and saved in Outlook 2010 to Microsoft 365. Each wrote the element back byte for byte at `0x140000`, and left the rule out at 1000000, 980413 and 970812. Outlook 2016 and later call a function with the policy's GUID as they load the rule (`0x140FBF6D8` in Outlook 2016). Outlook 2010 and 2013 don't.
 
 ### 22.18 Unusual field values
 

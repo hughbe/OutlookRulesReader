@@ -23,7 +23,7 @@ RetentionPolicyParameter holds the GUID and the name of an Exchange retention po
 | PolicyId | 16 | The GUID of the policy's retention tag. |
 | Name | variable | String. The policy's name. |
 
-The policy's retention period isn't written, because Outlook takes it from the policy. Outlook 2010's later updates also look the policy up by its GUID when loading. What the action does is in [`0x0153`](../Elements/0x0153.md#running).
+The policy's retention period isn't written, because Outlook takes it from the policy. Outlook 2016 and later look the policy up by its GUID when they load a rule. Outlook 2010 and 2013 as first released don't, and Outlook 2010's later updates do (read from the code). What the action does is in [`0x0153`](../Elements/0x0153.md#running).
 
 ## Versions
 
