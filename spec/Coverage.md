@@ -299,6 +299,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 | [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
+| [§105 Outlook 97 can delete mail for good that the server's rule only moved](OutlookBugs.md#105-outlook-97-can-delete-mail-for-good-that-the-servers-rule-only-moved) | Ran it |
 
 ## 2. Outlook 98
 

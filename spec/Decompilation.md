@@ -318,6 +318,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.99 The Exchange assistants in every version](#2299-the-exchange-assistants-in-every-version)
   * [22.100 Forms libraries in every version](#22100-forms-libraries-in-every-version)
   * [22.101 The alert window, Rules in Error and full disks](#22101-the-alert-window-rules-in-error-and-full-disks)
+  * [22.102 When the rules are uploaded](#22102-when-the-rules-are-uploaded)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -2358,7 +2359,7 @@ These rules were made in Outlook 97 from its own start-up ([Storage §3](Storage
 * A non-zero result means the rule failed. Its ServerRule stays `0`, and when the rule's vtable method `+0x30` is true, the rule is turned off through `+0x28`, which writes Enabled (`0x1003AB2F`–`0x1003AB3C`).
   * After the loop, if a rule failed and `+0x184` is clear, Outlook shows message `0xE890`. If `+0x184` is set, it calls `0x1003B161` instead, which opens the table for `MSFT:TDX Rules` (`0x10084D74`), and the run showed message `0xE748`.
   * Then ServerRulesOutOfDate (application `+0xDC`) is set to `0` (`0x1003AB7B`, setter `0x1003DC29`), whatever happened.
-* The first upload calls `CoCreateGuid` (`0x10016C09`) and stores the GUID in the profile with `SetProps` as the profile GUID (`0x60020048`), with "show rules for all profiles" (`0x6001000B`) set to true. `0x10016D15` works out the time 1,440 hours (`0x5A0`) before now with MAPI's `FtMulDw` and `FtSubFt` (MAPI32 ordinals 124 and 123, as named in the export table of the `MAPI32.DLL` on the Outlook 97 CD): `FtSubFt(local time now, 1,440 hours)`.
+* A profile without a GUID gets one from `CoCreateGuid` (`0x10016C09`). `SetProps` stores it as the profile GUID (`0x60020048`), with "show rules for all profiles" (`0x6001000B`) set to true. When a user starts Outlook this happens before any upload ([§22.102](#22102-when-the-rules-are-uploaded)). `0x10016D15` works out the time 1,440 hours (`0x5A0`) before now with MAPI's `FtMulDw` and `FtSubFt` (MAPI32 ordinals 124 and 123, as named in the export table of the `MAPI32.DLL` on the Outlook 97 CD): `FtSubFt(local time now, 1,440 hours)`.
 * The flagged condition's named property comes from `GetIDsFromNames` on the object `IExchExtCallback::GetObject` gives (`0x1002A23D`), for `Keywords` in `PS_PUBLIC_STRINGS` (`0x100848D4`, GUID `0x10071C38`) and `PidLidFlagRequest` (`0x8530` in `PSETID_Common`).
 
 Every Outlook 97 sample but MoveToFolder, MoveCopyToFolder and FormFieldsNotTested was uploaded in Outlook 97 on Windows Messaging's MAPI and the CD's Exchange client (`tests/test_o97_real_upload.py`), and move and copy rules were made in the folder chooser. The rows are in [Server rules §2–§4](ServerRules.md#2-uploading-rules) and on the element pages.
@@ -12584,6 +12585,25 @@ These modules of WindowsHarness ran forms libraries in Outlook 97 to Microsoft 3
 **Deferred action messages whose mail is gone.** The message that the deferred action message names was deleted before the rule ran. Nothing was listed in Rules in Error in Outlook 98 to Microsoft 365. Outlook 98 to 2003 deleted the deferred action message, and Outlook 2007 and later left it.
 
 **Full disks.** The tests in `test_moves_that_fail.py` are described in [§22.93](#2293-moves-and-copies-that-the-folder-refuses).
+
+### 22.102 When the rules are uploaded
+
+These tests support [Server rules §2](ServerRules.md#2-uploading-rules). They use a model of an Exchange server. Outlook 97, 98 and 2000 are started, and the window of the later versions is opened by itself.
+
+**`test_when_rules_are_uploaded.py`** has the rules in step with the server's at the start, unless a test says otherwise.
+
+* **Opening the window.** Each value of ServerUpdateMode was tried with ServerRulesOutOfDate `0` and `1`. Only `2` with `1` uploaded the rules. With rules that differ from the server's, the question came first and nothing had been uploaded by then.
+* **Old rows.** The server had three old rules. A table that drops each removed row at once kept the second, and one that keeps its rows lost all three. Rows of other providers stayed.
+* **The Options dialog, Create Rule and OK** were used with each setting, with a mailbox and without one.
+* **The Deferred Action Folder.** The mailbox had no such folder. The Exchange client still gives the store a `PR_IPM_DAF_ENTRYID`. `test_ruleswiz.py` also has a store without the property, in Outlook 97.
+* **The default store.** A second Personal Folders file was made the default store of a profile with a mailbox.
+* **The profile's GUID** was read from the profile in every version.
+* **Code page 932.** Outlook 97, 98 and 2000 ran on Japanese Windows. `test_uploading_rules.py` has the strings of the later versions.
+* **Mail after an update that wasn't saved** is the evidence for [Outlook bugs §105](OutlookBugs.md#105-outlook-97-can-delete-mail-for-good-that-the-servers-rule-only-moved).
+
+**`test_what_the_rules_say_about_the_server.py`** compares the time in the rows with the footer Timestamp of Outlook's own copy in every version. It also has the `#NET FOLDERS#` row.
+
+**A message that is in the folder already.** `test_run_modes.py` runs "delete it", "move it" and "move a copy" on messages in the Inbox, in Deleted Items and in the folder that the action names, in every version. From Outlook 2000 on, Outlook calls no MAPI method to copy a message to the folder it is in.
 
 ## Appendix. Open questions
 

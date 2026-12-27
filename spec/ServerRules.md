@@ -89,9 +89,9 @@ Outlook writes each rule to the Inbox's server rules table as a MAPI rule ([MS-O
 
 **Outlook 97.** Running its Rules Wizard showed how it uploads:
 
-* **Where.** Only to an Exchange mailbox: the first message store in the profile whose `PR_MDB_PROVIDER` (`0x34140102`) is Exchange's private store (`{5494A1C0-297F-101B-A587-08002B2A2517}`). The mailbox must also have a Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`).
+* **Where.** Only to an Exchange mailbox: the first message store in the profile whose `PR_MDB_PROVIDER` (`0x34140102`) is Exchange's private store (`{5494A1C0-297F-101B-A587-08002B2A2517}`). It can be any store of the profile, also when Personal Folders are the default. The rules are uploaded even when the mailbox has no Deferred Action Folder (`PR_IPM_DAF_ENTRYID`, `0x661F0102`). Outlook 98 and 2000 do the same.
 * **When.** Only the Rules Wizard window and Create Rule upload, and only if ServerUpdateMode isn't `0`. Nothing in the Rules Wizard uploads when Outlook starts. The rules are uploaded:
-  * when the window opens, if ServerRulesOutOfDate is set and updates are automatic;
+  * when the window opens, if ServerRulesOutOfDate is set, updates are automatic and the rules are in step with the server's. If they aren't, the window asks about the conflict first ([§6](#6-client-and-server-rules-conflict));
   * when the user clicks OK after changing the rules and updates are automatic. The rules are uploaded, then saved;
   * when the user clicks Update Now;
   * after Create Rule makes a rule, if updates are automatic ([§2.4](#24-keeping-the-server-up-to-date), [Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)).
@@ -110,17 +110,29 @@ Outlook writes each rule to the Inbox's server rules table as a MAPI rule ([MS-O
 
 MS-OXCTABL says tables are dynamic. Whether Exchange 5.0's rules table dropped a removed row at once wasn't checked.
 
-**The profile GUID.** On its first upload, Outlook 97 creates a GUID and stores it as the profile GUID (`0x60020048`) in the profile section that holds its rules. It also sets "show rules for all profiles" (`0x6001000B`) there to true. Later uploads read the GUID back.
+**The profile GUID.** Outlook gives each profile a GUID (`0x60020048`), which it keeps in the profile section that holds its rules. When it does so depends on the version ([Decompilation §22.102](Decompilation.md#22102-when-the-rules-are-uploaded)):
 
-Outlook 97 uses the GUID, as 32 uppercase hex digits of its 16 bytes in order, to tell this profile's deferred action messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). It never adds the GUID to a provider name itself.
+| Versions | When the profile gets its GUID | "Show rules for all profiles" (`0x6001000B`) |
+|---|---|---|
+| Outlook 97 | As Outlook starts. The Inbox Assistant's section of the profile gets one too | Set to true |
+| Outlook 98 and 2000 | As Outlook starts, if the profile has an Exchange mailbox | Set to true |
+| Outlook 2002 | Never | Not set |
+| Outlook 2003 and 2007 | As the rules window opens | Set to true |
+| Outlook 2010–2024 and Microsoft 365 | As the rules window opens | Not set |
+
+Uploading the rules doesn't make one.
+
+Outlook 97 uses the GUID, as 32 uppercase hex digits of its 16 bytes in order, to tell this profile's deferred action messages from another's ([§4](#4-client-only-parts-and-deferred-actions)). It never adds the GUID to a provider name itself. Outlook 2002 and later add an ID to the name only for a rule with "on this computer only" (`0x00EF`), and it is the ID in that rule ([0x00EF](Elements/0x00EF.md)).
 
 **The code page.** The Exchange client sends the rule's strings, such as `PR_RULE_NAME` and the words of a condition, as `PtypString8` in the computer's ANSI code page. It tells the server that code page when it connects.
 
-This was run with Japanese Windows' code page, 932, and a rule named 経理報告 that looks for 「経理報告書」 in the subject. The name and the words reached the server as bytes of code page 932. A server that read them as 932 kept the name and words, and ran the rule on mail with 「経理報告書」について in the subject.
+This was run with Japanese Windows' code page, 932, and a rule named 経理報告 that looks for 「経理報告書」 in the subject. In Outlook 97, 98 and 2000 the name and the words reached the server as bytes of code page 932. A server that read them as 932 kept the name and words, and ran the rule on mail with 「経理報告書」について in the subject.
+
+Outlook 2002 and later send both as Unicode strings (`PtypString`), whatever the code page is.
 
 **Outlook 98.** Running it showed ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures)):
 
-* **When.** With "Update Exchange server" set to Automatically, the Rules Wizard window's OK uploaded the rules. With Manually, OK uploaded none of the user's rules, and Update Now did ([§2.4](#24-keeping-the-server-up-to-date)).
+* **When.** With "Update Exchange server" set to Automatically, the Rules Wizard window's OK uploaded the rules. With Manually, OK uploaded none of the user's rules, and Update Now did ([§2.4](#24-keeping-the-server-up-to-date)). Outlook 98 and 2000 also upload the rules as the window opens, in the same cases as Outlook 97. They don't do this for rules that have never been uploaded, and Outlook 97 does.
 * **Other providers.** The rules of the providers `Example Client` and `MSFT:TDX OOF Rules` stayed on the server as they were.
 * **Properties.** `PR_RULE_PROVIDER` was `RuleOrganizer`. `PR_RULE_STATE` was `ST_ENABLED`, with `ST_EXIT_LEVEL` added for "delete it" and for "stop processing more rules".
 * **Provider data.** A rule the server runs by itself had version `1` with no rule after it. A rule handed back to Outlook had `970812` followed by the rule ([§4](#4-client-only-parts-and-deferred-actions)). The timestamp at offset 8 was the time of the upload, the same as the own copy's footer Timestamp.
@@ -131,16 +143,18 @@ This was run with Japanese Windows' code page, 932, and a rule named 経理報�
 
 **Outlook 2000.** It uploads its rules with the same function as Outlook 98 ([§2.6](#26-when-the-server-cant-be-reached)). Running that function on its own showed that:
 
-* it removes the rules whose whole provider name is `RuleOrganizer`, ignoring case, one at a time. It leaves the rules of `RuleOrganizer2` and other providers alone;
+* it removes the rules whose whole provider name is `RuleOrganizer`, ignoring case, one at a time and by position, as Outlook 97 and 98 do. It leaves the rules of `RuleOrganizer2` and other providers alone;
 * `PR_RULE_SEQUENCE` starts at `0` and carries on in the next upload, as in Outlook 97;
 * the copy of a rule that is handed back to Outlook has version `980413`.
 
-**`#NET FOLDERS#`.** After every run of Outlook 98 the server's rules table also had a row named `#NET FOLDERS#`, the rule Outlook 98 keeps first in its own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With Manually, it was there even when nothing else had been uploaded. Outlook writes it as the window opens and it first loads its rules ([§2.6](#26-when-the-server-cant-be-reached)). The row had:
+**`#NET FOLDERS#`.** After every run of Outlook 98 and 2000 the server's rules table also had a row named `#NET FOLDERS#`, the rule these versions keep first in their own copy ([Storage §4](Storage.md#4-outlook-98s-rules-file)). With Manually, it was there even when nothing else had been uploaded. Outlook writes it as the window opens and it first loads its rules ([§2.6](#26-when-the-server-cant-be-reached)). The row had:
 
 * the state `ST_EXIT_LEVEL` without `ST_ENABLED`;
 * the restriction `RES_CONTENT` with `FL_PREFIX` on `PR_SUBJECT` (`0x0037001E`) for `#NET FOLDERS#`;
 * one action, `OP_DEFER_ACTION` with the byte `"1"`;
-* provider data of version `970812` with the rule after it.
+* provider data of version `970812` in Outlook 98 and `980413` in Outlook 2000, with the rule after it.
+
+A rule that the user makes with the Net Folders condition (`0x00E7`) has the same restriction and action. Its state is `ST_ENABLED` with `ST_EXIT_LEVEL`.
 
 **Outlook 2002–2024 and Microsoft 365.** Running the functions that write the rules to the server showed ([Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)):
 
@@ -178,7 +192,7 @@ After "Client" was chosen in a conflict ([§6](#6-client-and-server-rules-confli
 |---|---|---|
 | `0x00` | 4 | Version. `1` when the server rule holds no copy of Outlook's rule. Otherwise the version the copy was written with: `2` from Outlook 97, `970812` from Outlook 98, `980413` from Outlook 2000, and from Outlook 2002 the rule's own version stamp (for example `1000000`). |
 | `0x04` | 4 | `0` before Outlook 2002. From Outlook 2002, the rule's ServerRuleId ([Rules §5.1](Rules.md#51-ruleheader)). |
-| `0x08` | 8 | A timestamp (OLE date). When Outlook 97's Rules Wizard window uploads on OK, it writes the time of that save, the same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)). |
+| `0x08` | 8 | A timestamp (OLE date), which equals the footer Timestamp of Outlook's own copy ([Rules §6](Rules.md#6-rulesfooter)). [§2.3](#23-recording-the-upload) says which time it is. |
 | `0x10` | variable | Versions other than `1` only: the whole rule serialized in this file format (a RuleHeader and its elements, [Rules §5](Rules.md#5-rule)), in the layout of that version. Which rules have it is below. |
 | `0x18` | 4 | The rule's Flags, only when they are non-zero and no rule is embedded at `0x10`. The property is then `0x1C` bytes. |
 
@@ -271,20 +285,29 @@ Every later version, up to Outlook 2024, reads and writes the field in the same 
 
 **ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, except that this step no longer depends on the setting and always runs. So does Microsoft 365 (November 2026), where two of the step's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
 
-**Timestamp.** In Outlook 2002, each upload sets the provider-data timestamp to the current local time and then stores that same value as the footer Timestamp ([Rules §6](Rules.md#6-rulesfooter)). Outlook compares the two to notice changes made elsewhere ([§6](#6-client-and-server-rules-conflict)).
+**Timestamp.** When OK uploads the rules, every version writes the current local time into the provider data of each row, and the same value as the footer Timestamp of its own copy ([Rules §6](Rules.md#6-rulesfooter)).
+
+When Outlook 97, 98 or 2000 uploads the rules as the window opens, it writes the footer Timestamp that its own copy already has. Outlook 97 writes `0` for rules that were never saved.
+
+Outlook compares the two to notice changes made elsewhere ([§6](#6-client-and-server-rules-conflict)).
 
 ### 2.4 Keeping the server up to date
 
 The rules header records how Outlook 97–2000 keep the server up to date ([Rules §4.4](Rules.md#44-server-settings)).
 
-**ServerRulesOutOfDate** says that the server's copy needs updating. Running Outlook 97 showed:
+**ServerRulesOutOfDate** says that the server's copy needs updating. Running Outlook 97, 98 and 2000 showed:
 
 * It is set when the user clicks OK in the Options dialog, when an update can't open an Exchange mailbox's rules table, and when the upload after Create Rule fails.
 * It is cleared after an update that reaches the mailbox, even if rules failed to upload.
 * It is read only when the Rules Wizard window opens: if it is set and updates are automatic, the window updates the server then.
-* Closing the window after changing the rules doesn't set it, even with updates set to Manually.
+* Closing the window after changing the rules doesn't set it, even with updates set to Manually. Outlook 98 and 2000 even clear it when OK saves a change with Manually, though the server doesn't have the change.
 
-After Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)), Outlook 97 updates the server if updates are automatic and the profile has an Exchange mailbox, and then saves the rules. If that upload fails, Outlook 97 shows the longer message of [§7.2](#72-converting-in-outlook-97) and sets ServerRulesOutOfDate, and the new rule stays on. Without an Exchange mailbox it uploads nothing, and ServerRulesOutOfDate stays as it was.
+**Create Rule** ([Rules Wizard §9](RulesWizard.md#9-create-rule-in-outlook-97)) works in the same way in Outlook 97, 98 and 2000:
+
+* If updates are automatic and the profile has an Exchange mailbox, Outlook uploads the new rule and then saves the rules. The rules that are on the server already aren't uploaded again. This clears ServerRulesOutOfDate.
+* If that upload fails, Outlook shows the longer message of [§7.2](#72-converting-in-outlook-97) and sets ServerRulesOutOfDate. The new rule stays on.
+* With Manually it uploads nothing, and ServerRulesOutOfDate stays as it was.
+* Without an Exchange mailbox it uploads nothing. In Outlook 97, ServerRulesOutOfDate stays as it was. Outlook 98 and 2000 clear it if updates are automatic.
 
 **ServerUpdateMode** is the "Update server" setting of the Options dialog in Outlook 97–2000, which also has an Update Now button:
 
@@ -292,7 +315,7 @@ After Create Rule makes a rule ([Rules Wizard §9](RulesWizard.md#9-create-rule-
 * `2` = Automatically;
 * `0` = not set, as written by Outlook 2002 and later.
 
-Update Now uploads at once in all three versions. In Outlook 97 it can upload the wrong state of a rule ([Outlook bugs §84](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)). In Outlook 97, switching from Manually to Automatically doesn't. OK in the Options dialog then sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change.
+Update Now uploads at once in all three versions. In Outlook 97 it can upload the wrong state of a rule ([Outlook bugs §84](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar)). Switching from Manually to Automatically doesn't, in any of the three. OK in the Options dialog then sets ServerRulesOutOfDate, so the window uploads when it next opens, or when OK saves a change.
 
 **What Outlook 98 and 2000 write.** Both were run with the mailbox as the default store ([Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server), [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server)). The two numbers are ServerRulesOutOfDate and ServerUpdateMode:
 
@@ -305,7 +328,8 @@ Update Now uploads at once in all three versions. In Outlook 97 it can upload th
 * With Manually and OK, every rule had ServerRule `0`. After Update Now, Outlook 98's own copy and its export had ServerRule `1` on the rule.
 * In Outlook 98, Update Now uploaded the rules at once, and the export was made afterwards. Outlook 2000's exports were made before the window's OK.
 * With Manually, Outlook 2000's OK uploaded only the `#NET FOLDERS#` rule. New mail that the user's rule matches stayed in the Inbox.
-* With Personal Folders as the default store, Outlook 98 saved the rules with Manually and didn't upload them.
+* With Personal Folders as the default store and a mailbox as another store, all three versions saved the rules with Manually and didn't upload them. With Automatically they uploaded them to the mailbox.
+* After Update Now and Cancel, Outlook 97's own copy still has ServerRule `0` on the rules, and Outlook 98 and 2000 have `1`. In Outlook 97 this can cost the user mail ([Outlook bugs §105](OutlookBugs.md#105-outlook-97-can-delete-mail-for-good-that-the-servers-rule-only-moved)).
 
 ### 2.5 Writing the rules in one batch
 
