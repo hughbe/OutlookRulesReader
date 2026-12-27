@@ -750,6 +750,7 @@ The earlier versions' bugs were looked for in Outlook 2002, in its code or by ru
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
 | [§111 Outlook 98 and later lose a mail's rule when they can't load their own copy](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy) | Ran it |
+| [§114 Outlook 2002 can't load the rules of a damaged older file after upgrading them](OutlookBugs.md#114-outlook-2002-cant-load-the-rules-of-a-damaged-older-file-after-upgrading-them) | Ran it |
 
 ## 5. Outlook 2003
 

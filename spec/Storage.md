@@ -87,12 +87,17 @@ WriterVersion keeps the file's stamp, so the Rules Wizard's window then asks whe
 
 As part of the same load, Outlook then sets the "already migrated" setting and writes the rules into the store's rules message. The `.RWZ` file isn't changed. Outlook reads a damaged file up to the damage, and shows no message. The stamp isn't raised then, so rules from a damaged Outlook 98 file stay at 970812 in the store ([Outlook bugs §53](OutlookBugs.md#53-outlook-2002-2003-and-2007-keep-part-of-a-damaged-older-rule)).
 
+The store keeps that older format in every later save, also after the user has the rules upgraded:
+
+* Outlook 2003 and 2007 ask about the upgrade again each time the window opens, because the older format has no WriterVersion.
+* Outlook 2002 can't load the rules any more once it has upgraded them ([Outlook bugs §114](OutlookBugs.md#114-outlook-2002-cant-load-the-rules-of-a-damaged-older-file-after-upgrading-them)).
+
 In some cases the migration is tried again, or isn't done:
 
 * When the old file can't be opened, or can't be read to its end, Outlook 2002 and 2003 leave the setting clear, so they try again the next time the rules load.
 * Outlook 2007 saves what it could read, and its own "Clear categories" rule when it could read none, so it doesn't try again. This also happens when another program only has the file open ([Outlook bugs §26](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open)).
 * Once the store has a rules message, or the setting is `1`, the old file isn't read.
-* In Outlook 2002 the second step finds nothing, because its profile provider refuses to open a stream on the profile section.
+* The second step finds nothing in any of the three versions, because MAPI refuses to open a stream on the profile section. The `.RWZ` file isn't read either, so the store starts without rules.
 
 **Outlook 2010–2024 and Microsoft 365 no longer migrate older rules.** When a store has no rules message, they start with an empty rule list and don't look for the `.RWZ` file or the profile section's stream.
 
