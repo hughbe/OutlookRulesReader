@@ -432,6 +432,8 @@ Several boxes give a `RES_AND`. The whole Advanced restriction is then wrapped i
 * With Folder, the selected forms are left out.
 * With Document, the forms are the Exchange client's own Document and Post forms, in place of the selected forms. The forms' name is `Document;Post`, and the tests are on `IPM.Document` and `IPM.POST`. The dialog's box still shows the selected forms.
 
+**Names cut short.** From Outlook 2010, the dialog can read a form's property name without its end, such as "Do" for "Done". The rule then never matches ([Outlook bugs §116](OutlookBugs.md#116-a-forms-property-can-lose-the-end-of-its-name-in-the-assistants)).
+
 The choice is saved only when a box in the dialog is set. Choosing Folder or Document alone adds no Advanced restriction to the rule.
 
 ### Forms libraries

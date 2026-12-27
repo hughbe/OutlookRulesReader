@@ -342,6 +342,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.123 Two rules that match one server rule](#22123-two-rules-that-match-one-server-rule)
   * [22.124 The mark on new mail](#22124-the-mark-on-new-mail)
   * [22.125 The later builds of Outlook 2010, 2013 and 2016](#22125-the-later-builds-of-outlook-2010-2013-and-2016)
+  * [22.126 Lines of moved messages, and property names of forms](#22126-lines-of-moved-messages-and-property-names-of-forms)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13181,6 +13182,33 @@ The discs of these versions carry a later `OUTLOOK.EXE` and `OLMAPI32.DLL` in th
 * Outlook 2010's and 2013's builds compared in UTC.
 * Outlook 2016's build compared by local time. `OLMAPI32.DLL` reads the number `Disable PU.2017.02` under Outlook's `Servicing` key, and update switch `0xD` is on when the number is `0` or missing. The number's name gives the month of the update that brought the change.
 * With the number set to `1` under `HKEY_LOCAL_MACHINE`, Outlook 2016's build compared in UTC. Under `HKEY_CURRENT_USER` the number had no effect.
+
+### 22.126 Lines of moved messages, and property names of forms
+
+**A line whose message moved** (`test_rules_in_error_window.py`, `test_alerts_and_forwards_of_new_mail.py`). One rule showed the New Item Alert window. The rule below it moved the message to another folder and showed the window too.
+
+* In all 13 versions the window had two lines, each with its own rule's text, and the message was in the new folder.
+* Open was then clicked for each line in Outlook 2002 to Microsoft 365. None of them said that the message was gone. All went on to open it, and the run was stopped there.
+* In started Outlook 98 with an Exchange mailbox, Open showed the message's window.
+* Started Outlook 2000 ended at Office's licence check before a window opened. It hadn't said that the message was gone.
+* Started Outlook 97 said "That message is no longer available;  it may have been deleted."
+
+**Property names of forms** (`test_form_properties_in_every_version.py`, `test_forms_in_the_dialog.py`). A form was installed whose fields were Yes/No properties with the names below. They were ticked in the assistants' Advanced dialog, and the mailbox was asked which names the IDs in the rule belong to. Outlook 97 to 2007 gave the whole names. Outlook 2010 to Microsoft 365 gave these:
+
+| The form's properties | The rule's properties |
+|---|---|
+| Due | Due |
+| Done | Do |
+| Amount | Amo |
+| Project | Project |
+| Due, Done | Due, and one with an empty name |
+| Done, Due | Done, Due |
+| Paid, Sent | Paid, Sent |
+
+* The form's description keeps the names in one binary property (`0x68360102`), in UTF-16, each with a zero character at its end.
+* The code that reads it halves the property's length in bytes and takes away one (`0x409E21DC` to `0x409E21E6` in Outlook 2010's `OLMAPI32.DLL`). That is the number of the last character. It then clears the byte with that number (`0x409E21EF`).
+* That byte is in the middle of the names. When its number is even, it is the first byte of a character, and a Latin letter becomes the zero that ends a name. When it is odd, the byte is zero already.
+* The Rules Wizard's Document or Form Properties dialog stored the whole names of the same forms in all 13 versions.
 
 ## Appendix. Open questions
 
