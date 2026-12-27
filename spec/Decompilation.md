@@ -326,6 +326,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.107 The recipients of a forward on the server](#22107-the-recipients-of-a-forward-on-the-server)
   * [22.108 Reading server rules back in every version](#22108-reading-server-rules-back-in-every-version)
   * [22.109 Converting the Inbox Assistant's rules in Outlook 97 to 2007](#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007)
+  * [22.110 The question about the rules and Outlook's own copy](#22110-the-question-about-the-rules-and-outlooks-own-copy)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12760,6 +12761,46 @@ Each version's own functions converted rules on a model of the server's rules ta
 * **The rules window** (`tests/test_converting_in_the_window.py`), with one rule of Outlook's and one of the Inbox Assistant's on the server. It was closed with OK and with Cancel, and with a server that refused every rule. Every version listed the converted rule after Outlook's own, turned on.
 * **A sender's address without a person's name.** Clicking OK ended Outlook 97 to 2002, and Outlook 2003 and 2007 turned the rule off. Deleting the rule in the window first avoided it in all six.
 * A rule that ends Outlook. Outlook 2000 and later hadn't changed the server's rules by then. Outlook 97 had turned off the rule before it, and Outlook 98 had deleted it.
+
+### 22.110 The question about the rules and Outlook's own copy
+
+Supports [Server rules §4](ServerRules.md#running-deferred-actions) and [§6](ServerRules.md#6-client-and-server-rules-conflict), and [Outlook bugs §111](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy).
+
+**The answer Server** (`tests/test_after_server.py`, all 13 versions). The rules were uploaded, and the server then had the same rules a day newer, only one of them, or none. The window was closed with OK, with a rule turned off and OK, or with Cancel.
+
+* Nothing was written to the server before OK, and the next opening asked nothing. After Cancel, nothing had changed and the next opening asked again.
+* With a rule on the server, the Timestamp after OK was the server's in Outlook 97, 98, 2000, 2021, 2024 and Microsoft 365, and the time of the session in Outlook 2002–2019. When the only rule was turned off first, no rule was uploaded. Outlook 2002–2019 then kept the server's time, and the other versions wrote the time of the session.
+* With no rules on the server, the Timestamps were those in [Server rules §6.3](ServerRules.md#63-what-each-answer-does).
+
+**A lost rule** (same file). With equal times and only one of the uploaded rules left on the server, Outlook 97–2010 opened the window without a question, and Outlook 2013 and later asked.
+
+**When Outlook gives up** (`tests/test_outlook_rulesconflict.py`, from Outlook 2002). The comparison was called with rules older than the server's, on opening, on saving and with neither flag.
+
+* On another thread, Outlook 2003 and later returned `0x80004004` (`E_ABORT`) without asking, and wrote nothing. Outlook 2002 asked.
+* With flag `0x10`, Outlook 2007 and later did the same on the main thread. Outlook 2002 and 2003 asked.
+
+**A handed-back mail** (`tests/test_handed_back_rules_without_the_own_copy.py`, from Outlook 2002). The rule assigned a category, which needs Outlook.
+
+* The own copy was as uploaded, gone, cut to 60 bytes, or older than the server's. Every version deleted the deferred action message, and gave the same results.
+* After Cancel, Outlook 2003 and later asked a second time for the same mail.
+* The method that loads a store's rules takes flags. Outlook passes `0` or `4` here. With `8` added, the older copy was loaded without a question. For the damaged copy, Outlook 2007 and later then made two attempts, the second without `8`.
+
+| Version | Loads the rules | Each attempt |
+|---|---|---|
+| Outlook 2002 | `0x3463DE28` | `0x3463DE5D` |
+| Outlook 2003 | `0x300C1890` | `0x300C18B6` |
+| Outlook 2007 | `0x30A28A12` | `0x30A28A3F` |
+| Outlook 2010 | `0x3015A022` | `0x3015A0F8` |
+| Outlook 2013 | `0x56F491` | `0x56F4BE` |
+| Outlook 2016 | `0x14019E624` | `0x14019E6B4` |
+| Outlook 2019 | `0x14008E660` | `0x14008E6F8` |
+| Outlook 2021 | `0x1402D268C` | `0x1402D2704` |
+| Outlook 2024 | `0x14042E928` | `0x14031EBC0` |
+| Microsoft 365 | `0x1402F47A8` | `0x1402F3D6C` |
+
+**Mail that waited while Outlook 97, 98 and 2000 were closed** (`tests/test_waiting_messages_early.py`). With an older own copy the rule ran and Outlook asked nothing. With a damaged or missing one it didn't run. Outlook 97 left the deferred action message in its folder, and Outlook 98 and 2000 deleted it.
+
+**Without a mailbox** (`tests/test_after_server.py`, `tests/test_what_the_rules_say_about_the_server.py`). The uploaded rules opened without a question in all 13 versions. After a change and OK, Outlook 97, 98 and 2000 had written the time of the session, and later versions the time from before.
 
 ## Appendix. Open questions
 

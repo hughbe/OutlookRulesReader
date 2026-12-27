@@ -821,6 +821,16 @@ This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the serve
 * A rule that is off isn't run.
 * Afterwards Outlook deletes the deferred action message, also when an action failed or nothing ran. When the message or its mail can't be opened, Outlook 2007 and later can keep it ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
 
+**Outlook loads its own copy of the rules first.** What it finds decides whether the rule runs ([Decompilation §22.110](Decompilation.md#22110-the-question-about-the-rules-and-outlooks-own-copy)):
+
+| Outlook's own copy | What happens to the mail's rule |
+|---|---|
+| As it was uploaded, or none at all | It runs |
+| Older than the server's rules | Outlook asks which rules to keep ([§6](#6-client-and-server-rules-conflict)). The rule runs after Client or Server, and doesn't after Cancel |
+| Damaged | It doesn't run, and Outlook says nothing |
+
+Outlook deletes the deferred action message in all these cases, so a rule that didn't run is never tried again ([Outlook bugs §111](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy)).
+
 **When Outlook handles a message.** While Outlook runs, MAPI tells it about changes to the Deferred Action Folder's table. Every version from 2002 handles the same changes ([Decompilation §22.106](Decompilation.md#22106-changes-to-the-deferred-action-folder-from-outlook-2002)):
 
 | Change | What Outlook does |
@@ -1240,7 +1250,7 @@ When Outlook asks as it saves, Outlook 2003 and later go on to upload the rules 
 
 So from Outlook 2003, choosing Server loses every rule that exists only in Outlook, unless Outlook 2019 or later has a copy of it in the `ClientRules` message ([§6.4](#64-when-the-check-is-skipped)).
 
-After Server, OK uploads the rules again, except in Outlook 2021–2024 and Microsoft 365. The rules read back then have these values ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
+After Server, OK uploads the rules again. In Outlook 2019 and later that only updates their order. The rules read back then have these values ([Decompilation §22.42](Decompilation.md#2242-what-the-rules-say-about-the-server)):
 
 | Version | An export made before OK | Outlook's own copy after OK |
 |---|---|---|
@@ -1252,9 +1262,16 @@ After Server, OK uploads the rules again, except in Outlook 2021–2024 and Micr
 
 * When the user also changes something in the window, the own copy of Outlook 97 and 98 has the time of the session instead.
 * Outlook 97, 98 and 2000 can leave the rule on the server twice, when its table drops a removed row at once ([§2](#2-uploading-rules)).
-* The next start asks nothing. This was seen in Outlook 2000.
+* The next opening of the window asks nothing.
 
-If the server has no rules, its timestamp is invalid. In Outlook 97, OK then writes the footer Timestamp with Status `1` ([Rules §2.4](Rules.md#24-oledatetime)).
+**Server when the server has no rules** leaves Outlook with no rules of its own, except those the table above keeps. OK writes this Timestamp ([Decompilation §22.110](Decompilation.md#22110-the-question-about-the-rules-and-outlooks-own-copy)):
+
+| Version | Timestamp in Outlook's own copy |
+|---|---|
+| Outlook 97 | Status `1`, an invalid time ([Rules §2.4](Rules.md#24-oledatetime)) |
+| Outlook 98 and 2000 | The time of the session |
+| Outlook 2002–2019 | Status `2`, no time |
+| Outlook 2021–2024 and Microsoft 365 | `-109205.0`, which means "never saved" |
 
 **Cancel** keeps the rules window from opening. Everything stays as it was, and the question comes again at the next check.
 
@@ -1264,22 +1281,25 @@ The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46
 
 ### 6.4 When the check is skipped
 
-* Outlook 2003 and later ask only on their main thread. On another thread they give up.
-* From Outlook 2003 a setting can skip the check. From Outlook 2007 another makes it give up instead of asking.
-* In Outlook 2010 and later, if the first load of the rules fails, Outlook loads them again with the check on.
-* Outlook 2013 and later skip the check in a store without Exchange server rules, such as a PST.
+* **Another thread.** Outlook 2003 and later ask only on their main thread. On another thread they give up, as if the user had clicked Cancel. Outlook 2002 asks on any thread.
+* **Two flags.** The part of Outlook that loads the rules can pass flags. From Outlook 2002, one skips the check. From Outlook 2007, another makes it give up instead of asking.
+* **A second attempt.** When a load that skips the check fails, Outlook 2007 and later load the rules once more with the check on.
+* **Personal Folders.** No version asks in a profile without a mailbox, even when its rules say that they were uploaded. Outlook 2013 and later don't look for server rules there (read from the code).
+
+When Outlook gives up, its rules aren't loaded. A mail that the server has just handed back then misses its rule ([Outlook bugs §111](OutlookBugs.md#111-outlook-98-and-later-lose-a-mails-rule-when-they-cant-load-their-own-copy)).
 
 **The `ClientRules` message.** From Outlook 2019, the answer can involve this message ([Storage §1.1](Storage.md#11-the-clientrules-message)). It is on by default in Outlook 2021, and always on in Outlook 2024 and Microsoft 365. When Outlook takes the server's rules, it first loads from that message the rules that the server can't hold. When it keeps its own rules but has none, it loads that message.
 
-The points in this section were read from the code, except that Outlook 2019 and later were run with the `ClientRules` message.
+The runs are in [Decompilation §22.110](Decompilation.md#22110-the-question-about-the-rules-and-outlooks-own-copy).
 
 ### 6.5 The time in Outlook's copy
 
-* **Outlook 97** takes the footer's Timestamp from the Rules Wizard window when the window saves. Other saves write the stored value again.
+* **Without a mailbox**, OK in the rules window writes the time of the session in Outlook 97, 98 and 2000. Outlook 2002 and later write back the time that was there.
+* **When Outlook 97 saves its rules for another reason**, it writes the stored time again (read from the code).
 * **Outlook 98 and every later version** keep it in whole minutes ([Rules §6](Rules.md#6-rulesfooter)).
 * **Outlook 2002** sets it at each upload to the timestamp in the provider data ([§2.3](#23-recording-the-upload)).
 
-Outlook 97 and 98 also have the message "Your client rules have been modified more recently than your Exchange Server rules", which nothing shows.
+The files of Outlook 97 to 2002 also have the message "Your client rules have been modified more recently than your Exchange Server rules". Nothing in Outlook 97 and 98 shows it. Outlook 2003 and later don't have it.
 
 ## 7. Inbox Assistant and Out of Office rules
 
