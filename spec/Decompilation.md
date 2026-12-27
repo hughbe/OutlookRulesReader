@@ -336,6 +336,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.117 The note about rules that Outlook can't show](#22117-the-note-about-rules-that-outlook-cant-show)
   * [22.118 The import with Outlook 2003's, 2007's and 2010's own IMPMAIL.DLL](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)
   * [22.119 The rules file in a session of Outlook 97, 98 and 2000](#22119-the-rules-file-in-a-session-of-outlook-97-98-and-2000)
+  * [22.120 Failures in Run Rules Now, and the question in Download Options](#22120-failures-in-run-rules-now-and-the-question-in-download-options)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13022,6 +13023,14 @@ With the good file, the rule ran on the mail in Personal Folders in every versio
 | Personal Folders, with an Exchange mailbox in the profile | As it started | When the mail was downloaded | As it started |
 
 After the message, Outlook 97 had no file. Outlook 98 and 2000 had one with only the `#NET FOLDERS#` rule.
+
+**An export after a failure.** `test_an_export_after_an_action_failed` in the same file had a rule move new mail to a deleted folder in Outlook 97 and 98. The file kept Enabled `1` and RunError `0`. An export made then had `0` and `1`, and Flags `0`.
+
+### 22.120 Failures in Run Rules Now, and the question in Download Options
+
+**A failure in Run Rules Now.** Supports [Running §5](Running.md#5-errors). `tests/test_a_failure_in_run_rules_now.py` runs a rule that moves a message, in Outlook 2000 to Microsoft 365. The folder was deleted once the rule was ticked, because the window looks for the folder as it opens. The message stayed in the Inbox. The rule was still on, with RunError `0`, in the rules window and in an export. With the folder there, the message was moved.
+
+**Which rules to keep in Download Options.** `test_the_question_in_outlook_2002` and `test_server_in_outlook_2002` in `tests/test_download_options.py` call Outlook 2002's dialog with stored rules and a model of a server that has none ([Storage §2.4](Storage.md#24-the-download-options-rule)).
 
 ## Appendix. Open questions
 

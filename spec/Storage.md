@@ -389,6 +389,7 @@ Outlook finds the rule by its flag. A renamed rule is still found, and another r
 * **A changed setting** makes Outlook write all the elements again. The rule keeps its name and its folder, but loses an upper size and a message that the user had set ([Outlook bugs §81](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule)). OK without a change saves nothing.
 * **"Restore Default Rule"** deletes the rule and makes a new one at once. Cancel doesn't bring the old rule back.
   * When the rules had been sent to an Exchange server, Outlook 2000 first asked which rules to keep. After Client or Server it made the new rule. After Cancel the old rule was gone and there was no new one.
+  * Outlook 2002 asks as the dialog opens. After Client, "Restore Default Rule" doesn't ask again. After Server, when the server has no such rule, the button can't be used. After Cancel the dialog opens too, and the button asks once more. When the user cancels that as well, the old rule stays.
 
 ## 3. Outlook 97's rules file
 

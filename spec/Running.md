@@ -468,6 +468,7 @@ When an action fails, Outlook turns the rule off, sets its RunError ([Rules §5.
 * **The folder.** A rule whose folder is gone still names it when Outlook saves the rules after the failure. The rules window finds that the folder is lost. Outlook 97–2002 then unset the folder and turn the rule off as the window opens, and Outlook 2003 and later only mark the rule with an error.
 * **RunError.** Turning the rule on again in the rules window doesn't clear it. Neither does renaming the rule, changing another one or exporting them. It goes back to `0` when the rule next runs without an error.
 * **The stored rules.** Outlook 2002 and later save the rules at the end of a run in which an action failed. Outlook 97, 98 and 2000 leave their rules file as it was until the rules are next saved from the Rules Wizard.
+* **Run Rules Now.** A rule that fails there stays on, with RunError `0`, both in the rules window and in an export made then. The message stays where it is. This holds from Outlook 2000 to Microsoft 365 ([Decompilation §22.120](Decompilation.md#22120-failures-in-run-rules-now-and-the-question-in-download-options)).
 * **An imported rule.** When a rule's folder doesn't exist, Outlook 97–2002 import the rule with Enabled `0`, RunError `1` and the folder unset. Outlook 2003 and later don't look for the folder. The rule is on, with the folder's name from the file. OK then says that some rules don't have all their options set, and Yes saves this one with Enabled `0`, RunError `0` and the folder unset.
 
 ### 5.1 What counts as a failure
