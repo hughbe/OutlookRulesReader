@@ -390,7 +390,7 @@ From Outlook 98 on, the rules window works on a copy of the rules, and the copy 
 
 Such a recipient is allowed. A recipient row's address type can be "no type" (MS-OXCDATA 2.8.3.1), and a MIME reader sets no address type for an Internet address with no address part (MS-OXCMAIL 2.2.3.1.1).
 
-The access violation needs the error value not to be a readable address, as on Windows NT 4.0, where this was run. On Windows 95 it depends on what else is running. `0x8004010F` lies in the part of memory that all programs share there ([Microsoft Q125691](https://ftp.zx.net.nz/pub/Patches/ftp.microsoft.com/MISC/KB/en-us/125/691.HTM)), so it can be a readable address.
+The access violation needs the error value not to be a readable address, as on Windows NT 4.0, where this was run. On Windows 95 it depends on what else is running. With readable memory at that address, Outlook 97 went on and tested the condition as usual. `0x8004010F` lies in the part of memory that all programs share there ([Microsoft Q125691](https://ftp.zx.net.nz/pub/Patches/ftp.microsoft.com/MISC/KB/en-us/125/691.HTM)), so it can be a readable address.
 
 **By version.**
 
@@ -1535,7 +1535,7 @@ In Outlook 2007 and 2010, an exception that nothing catches brings up Office's c
 
 * **Outlook 97, 98 and 2000** were run with the sample installed ([`0x013F`: Microsoft's AdContac sample](Elements/0x013F.md#microsofts-adcontac-sample)).
   * Outlook 98 ended the second way in every test case, for a rule on mail that arrived in Personal Folders or in the mailbox, and for a rule on mail being sent.
-  * Outlook 2000 was run with a rule on mail that arrived in the mailbox. It ended after the sample had made the contact.
+  * All three were run with a rule on mail that arrived in the mailbox. Each ended after the sample had made the contact.
 * **Outlook 97–2010.** Each version's own functions that run the rules were run with a custom action that throws a C++ exception, once an exception of MFC's `CException` class and once one of another class. In every version Outlook ended with "Runtime Error!" and exit code 3, because only a C run-time's filter was in place. The mail was unchanged and in its folder, and no later action or rule had run.
 * **Run Rules Now** was run in Outlook 2000–2010 with the same two exceptions. Only Outlook 2010 went on, and only after the `CException`.
 

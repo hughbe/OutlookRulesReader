@@ -527,7 +527,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | A value for every element offered | Ran it | [Rules Wizard §13.1](RulesWizard.md#131-making-a-rule) |
 | Offering "through the *specified* account" (`0x00EE`, `0x0214`) with Internet Only mail support | Ran it | [Rules Wizard §3.4](RulesWizard.md#34-mail-accounts) |
 | Importing a rule with it, when no such account is found | Ran it | [AccountParameter](Parameters/AccountParameter.md#in-the-rules-wizard) |
-| Offering the relevance elements (`0x00ED`, `0x0145`) | Read the code | [Decompilation §5](Decompilation.md#5-outlook-2000) |
+| Offering the relevance elements (`0x00ED`, `0x0145`) | Ran it | [Decompilation §5](Decompilation.md#5-outlook-2000) |
 | The questions about earlier versions, no conditions and permanent deletion, and the client-only warning | Ran it | [Rules Wizard §13.2](RulesWizard.md#132-questions-and-warnings) |
 | Unset values, a rule with no action, names, Cancel, renaming and modifying | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 | What Back keeps | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
@@ -564,9 +564,9 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | Starting with the same rules on the server, with none, and with others: the client and server conflict | Ran it | [Server rules §6](ServerRules.md#6-client-and-server-rules-conflict) |
 | Building local rules from another client's server rules | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
-| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | The Exchange server going down during an upload | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
-| The Exchange server unavailable at other times | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| The Exchange server unavailable at other times | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
 | Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
 | Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
@@ -580,7 +580,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) | Ran it |
@@ -589,19 +589,19 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§18 Outlook 97 reads past the end of a rules file](OutlookBugs.md#18-outlook-97-reads-past-the-end-of-a-rules-file) (in part) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Read the code |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§20 Outlook 97, 98 and 2000 save a number they refuse](OutlookBugs.md#20-outlook-97-98-and-2000-save-a-number-they-refuse) | Ran it |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
-| [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Read the code |
+| [§38 After a failed save, Outlook 98 and 2000 give each rule the on/off state of the rule below it](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) | Ran it |
 | [§39 Outlook 2000 repeats the junk list's name in a junk-mail condition](OutlookBugs.md#39-outlook-2000-repeats-the-junk-lists-name-in-a-junk-mail-condition) | Ran it |
 | [§40 Outlook 2000 and the server disagree on words in an Exchange sender's address](OutlookBugs.md#40-outlook-2000-and-the-server-disagree-on-words-in-an-exchange-senders-address) | Ran it |
 | [§41 Outlook 2000 ends when it forwards to a contact that isn't there](OutlookBugs.md#41-outlook-2000-ends-when-it-forwards-to-a-contact-that-isnt-there) | Ran it |
@@ -657,7 +657,7 @@ These of its functions were run on their own:
 | The version of a new rule and of a new store's rules | Ran it | [Rules §9.1](Rules.md#91-version-words), [§9.2](Rules.md#92-a-rules-own-version), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Upgrade Now, and the offer to upgrade | Ran it | [Rules §9.3](Rules.md#93-upgrading-rules), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 | Damaged files | Ran it | [Decompilation §6.7](Decompilation.md#67-running-its-load-and-save-functions) |
 
 ### 4.2 Where the rules are kept
@@ -673,17 +673,17 @@ These of its functions were run on their own:
 
 | What | Checked | Where |
 |---|---|---|
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule, by calling the command | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply and print | Read the code | [Running §4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
-| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
 | Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
@@ -698,18 +698,18 @@ The earlier versions' bugs were looked for in Outlook 2002, in its code or by ru
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§12 Modify in Outlook 97 to 2002 reads an event choice it never set](OutlookBugs.md#12-modify-in-outlook-97-to-2002-reads-an-event-choice-it-never-set) | Ran it |
 | [§13 Outlook 97, 98 and 2000 can't convert the Inbox Assistant's own rules](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules) (it crashes instead) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§22 Outlook 97 to 2002 crash modifying a rule with no event](OutlookBugs.md#22-outlook-97-to-2002-crash-modifying-a-rule-with-no-event) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -774,27 +774,27 @@ These of its functions were run on their own:
 | How Outlook 2003 comes to write a file stamped 0 | Ran it | [Rules §3.5](Rules.md#35-version-0-streams-g0s), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Damaged files, and a file with an element that isn't in its tables | Ran it | [Decompilation §7.10](Decompilation.md#710-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 5.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print and Desktop Alert | Read the code | [Running §4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
 | Cached Exchange Mode: the waiting messages and the computer's ID | Ran it | [Running §1.1](Running.md#11-cached-exchange-mode), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | Cached Exchange Mode: the store provider's calls | Ran it | [Running §1.1](Running.md#11-cached-exchange-mode), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
-| The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of `0x014D` and `0x014E` | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
-| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
 | Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
@@ -809,15 +809,15 @@ The earlier versions' bugs were looked for in Outlook 2003, in its code or by ru
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) (its window turns the rule off first) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -878,24 +878,24 @@ These of its functions were run on their own:
 | Damaged files, and a file with an element that isn't in its tables | Ran it | [Decompilation §8.9](Decompilation.md#89-running-its-load-and-save-functions) |
 | The "Clear categories on mail" rule | Ran it | [Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 6.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
-| The server form of `0x014D` and `0x014E` | Read the code | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
+| The server form of `0x014D` and `0x014E` | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
-| When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
+| When the conversion starts | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
 | The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
 | Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
@@ -910,15 +910,15 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) (in part) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) (in part) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -978,19 +978,19 @@ These of its functions were run on their own:
 | Damaged files, a file with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §9.8](Decompilation.md#98-running-its-load-and-save-functions) |
 | The "Clear categories on mail" rule | Ran it | [Storage §2.2](Storage.md#22-the-clear-categories-on-mail-rule), [Decompilation §21](Decompilation.md#21-the-rules-message-older-rules-and-the-junk-filter-in-outlook-2002-to-2010) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 7.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1008,14 +1008,14 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§9 Outlook 97 to 2010 lose a custom action's export number](OutlookBugs.md#9-outlook-97-to-2010-lose-a-custom-actions-export-number) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1071,19 +1071,19 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §10.8](Decompilation.md#108-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 8.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1101,13 +1101,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1164,19 +1164,19 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §11.9](Decompilation.md#119-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 9.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1194,13 +1194,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
 | [§5 Outlook 98 to 2016 compare the date span in UTC](OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1257,19 +1257,19 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 10.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1286,13 +1286,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1347,19 +1347,19 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §13.9](Decompilation.md#139-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 11.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1376,13 +1376,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1437,19 +1437,19 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §14.9](Decompilation.md#149-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 12.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1466,13 +1466,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
@@ -1526,20 +1526,21 @@ These of its functions were run on their own:
 | Loading and saving files stamped 0 | Ran it | [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) |
 | Damaged files, files with an element that isn't in its tables, and one with an empty slot | Ran it | [Decompilation §15.9](Decompilation.md#159-running-its-load-and-save-functions) |
 | The order it keeps or writes a loaded rule's elements in | Ran it | [Rules §5.4](Rules.md#54-element-order) |
-| Export Rules and Import Rules as the user sees them | Read the code | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
+| Export Rules and Import Rules as the user sees them | Ran it | [Rules §9.4](Rules.md#94-exporting-to-older-formats) |
 
 ### 13.2 Making and running rules
 
 | What | Checked | Where |
 |---|---|---|
-| The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
-| Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
+| The Rules and Alerts window and the wizard's dialogs | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| Each condition, action and exception in the wizard | Ran it | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
-| The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
-| Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| How the actions that need a running Outlook finish: forward, reply, print, Desktop Alert and permanently delete | Read the code | [Running §4](Running.md#4-actions) |
+| Refusing to forward | Ran it | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
+| When the notice about forwarding is shown | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1556,13 +1557,13 @@ Every earlier bug was looked for, and its section says what was found. Whether �
 | Bug | Checked |
 |---|---|
 | [§4 Outlook 97 to Microsoft 365 end on an empty slot in an element list](OutlookBugs.md#4-outlook-97-to-microsoft-365-end-on-an-empty-slot-in-an-element-list) | Ran it |
-| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Read the code |
+| [§8 Outlook 97, 98 and 2000 can't test some form fields](OutlookBugs.md#8-outlook-97-98-and-2000-cant-test-some-form-fields) | Ran it |
 | [§16 Outlook 97, 98 and 2000 read an address value from outside its block](OutlookBugs.md#16-outlook-97-98-and-2000-read-an-address-value-from-outside-its-block) | Ran it |
 | [§17 Outlook 97, 98 and 2000 can't save an address list with a property type MAPI refuses](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses) | Ran it |
 | [§19 Outlook 97 to Microsoft 365 give a document property's copy another property's tag](OutlookBugs.md#19-outlook-97-to-microsoft-365-give-a-document-propertys-copy-another-propertys-tag) | Ran it |
-| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Read the code |
+| [§21 Outlook 97 to 2024 and Microsoft 365 lose an unfinished criterion they offer to finish](OutlookBugs.md#21-outlook-97-to-2024-and-microsoft-365-lose-an-unfinished-criterion-they-offer-to-finish) | Ran it |
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
-| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
+| [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |

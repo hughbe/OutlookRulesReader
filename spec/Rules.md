@@ -485,7 +485,7 @@ Outlook identifies format versions with 24-bit *version stamps*. Up to Outlook 2
 | — | 960706 | `0x0EA8C2` | The oldest version Outlook 97 accepts ([§3.2](#32-identifying-the-format)). |
 | — | 960723 | `0x0EA8D3` | Footer TemplateDirectory added. |
 | — | 960820 | `0x0EA934` | Footer Timestamp added. |
-| — | 960918 | `0x0EA996` | "Version 960918" appears in `RULESWIZ.DLL`'s About text. Never written to files. |
+| — | 960918 | `0x0EA996` | "Version 960918" is the text for the Rules Wizard's About dialog in Outlook 97. Outlook 98 and 2000 still have the text, but not the dialog. Never written to files. |
 | — | 960925 | `0x0EA99D` | Footer Unknown added. |
 | 0 | 970102 | `0x0ECD76` | **Outlook 97.** The stamp of Outlook 97's own copy of the rules (G1); its exports (G0) have none. Adds DocumentProperty MatchIfMissing ([§3.4](#34-version-dependent-fields)). Never observed in a sample. |
 | — | 970718 | `0x0ECFDE` | Folder parameter SecondaryStore added. |
