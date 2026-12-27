@@ -10,7 +10,7 @@ Outlook 98 to 2007 can import mail rules from Outlook Express. This document des
 | Outlook 2007 | Outlook Express's and Windows Mail's rules |
 | Outlook 2010–Microsoft 365 | Nothing ([§5](#5-later-versions-of-outlook)) |
 
-The import was run with the own functions and `IMPMAIL.DLL` of Outlook 98, 2000 and 2002. Outlook 2002's `IMPMAIL.DLL` was also run with the functions of Outlook 2003, 2007 and 2010 that make the rules. Where the versions made different rules, the text says so. What was only read from the code is marked.
+The import was run in Outlook 98 to 2007, each with its own `IMPMAIL.DLL`. Outlook 2010's own import was run too, and it fails. Where the versions made different rules, the text says so.
 
 Outlook Express itself wasn't run. Outlook Express 4's rules were put in the registry, and Outlook Express 5's came from a model of its rules manager ([Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import)).
 
@@ -24,18 +24,30 @@ Outlook Express itself wasn't run. Outlook Express 4's rules were put in the reg
 
 ## 1. How the import works
 
-The Import and Export Wizard has the import ("Outlook Import Tool" → "Import Rules"). Two DLLs do the work:
+The Import and Export Wizard has the import: "Outlook Import Tool" has a check box, "Import Rules". Two parts do the work:
 
-* `IMPMAIL.DLL` reads the Outlook Express rules, in its export `ImportRules`.
-* `OUTLLIB.DLL` makes the Outlook rules. Its export `HrImportRules` loads `IMPMAIL.DLL` and calls `ImportRules` with a table of callbacks. `IMPMAIL.DLL` creates a rule, its elements and their values through those callbacks, so it never writes this file format itself.
+* **`IMPMAIL.DLL`** reads the Outlook Express rules, in its export `ImportRules`.
+* **Outlook** makes the Outlook rules, in its export `HrImportRules`. That is in `OUTLLIB.DLL` up to Outlook 2003, and in `OUTLOOK.EXE` from Outlook 2007.
 
-**Imported rules are turned off.** When the import finishes, Outlook 98 to 2002 say "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." They say so even when no rule could be imported.
+When "Import Rules" is ticked, the steps are:
+
+1. `IMPMAIL.DLL` calls `HrImportRules`.
+2. `HrImportRules` loads Outlook's stored rules, and calls `ImportRules` with a table of callbacks.
+3. `ImportRules` creates each rule, its elements and their values through those callbacks, so it never writes this file format itself.
+4. Outlook saves all the rules. The imported ones come after those it already had.
+
+**Imported rules are turned off.** When the import finishes, the user gets a message that says where to turn them on. It is the same when no rule could be imported.
+
+| Version | Message |
+|---|---|
+| Outlook 98–2002 | "Rules and Filters were successfully imported. To enable and edit these rules please launch the Rules Wizard." |
+| Outlook 2003–2007 | "Rules and Filters were successfully imported. To enable and edit these rules please go to Tools \| Rules and Alerts" |
 
 **Rules that are left out.** A rule with a criterion or action that has no Outlook equivalent is left out completely, and the others are still imported. The exceptions are in [§4](#4-outlook-express-5).
 
 **Contacts.** The import makes a contact in the Contacts folder for each address in a "from" or "sent to" condition, named after the address.
 
-* An address that is in two rules gives two contacts.
+* An address that is in two rules gives two contacts. In Outlook 98 it gives one.
 * No contact is made for the addresses a rule forwards to.
 * From Outlook 2000 the address is the contact's first e-mail address, of type SMTP. In Outlook 98 it is only in the item's `PR_EMAIL_ADDRESS` (`0x3003001E`).
 
@@ -96,7 +108,7 @@ Rules are registry keys under `HKCU\Software\Microsoft\Outlook Express\Mail\Inbo
 
 * **Several bits.** Delete replaces move (`0x21`), and move comes before copy (`0x03`).
 * **A folder.** A move or copy goes to the folder that the import of mail made from Outlook Express's. When that folder wasn't imported, the action has no value. In Outlook 98 it has a value with an empty folder.
-* **A reply.** From Outlook 2000, Outlook makes a template (`.oft`) beside the reply file and stores its path, even when the reply file doesn't exist. The template has no text, and the reply file is attached to it.
+* **A reply.** From Outlook 2000, Outlook makes a template (`.oft`) beside the reply file and stores its path, even when the reply file doesn't exist. The template has no text, and the reply file is attached to it. When the rule runs, the sender gets a message without text, with Outlook Express's reply as an attached file. (The rule was run in Outlook 2000. In Outlook 2002 to 2007 only the template was checked, because a reply needs Outlook to be running.)
 * **A reply in Outlook 98.** It stores the path of the reply file itself. That file isn't a template, so the rule never sends a reply ([Outlook bugs §66](OutlookBugs.md#66-outlook-98-and-2000-lose-parts-of-the-outlook-express-rules-that-they-import)).
 
 ## 4. Outlook Express 5
@@ -154,26 +166,28 @@ Three of these are mistakes in Outlook: ending the import for another importance
 
 Outlook 2003 and 2007 map the codes exactly as Outlook 2002 does. Outlook 2010 has lost one half of the import, and Outlook 2013 and later have none of it.
 
-**Outlook 2003** ([Decompilation §7.5](Decompilation.md#75-import)):
+**What the wizard offers to import from:**
 
-* A failed import returns `0x82004005`, where Outlook 98 to 2002 return `0x80004005`.
-* Its `IMPMAIL.DLL` (23 July 2003) still reads `Software\Microsoft\Outlook Express\5.0`, and creates the Outlook Express rules manager in the same way ([Decompilation §6.6](Decompilation.md#66-outlook-express-rule-import)).
-* The completion message now points to "Tools | Rules and Alerts".
+| Version | Program |
+|---|---|
+| Outlook 98 | "Outlook Express" |
+| Outlook 2000–2002 | "Outlook Express 4.x, 5" |
+| Outlook 2003 | "Outlook Express 4.x, 5.x, 6.x" |
+| Outlook 2007–2010 | "Outlook Express 4.x, 5.x, 6.x or Windows Mail" |
+
+**Outlook 2003** ([Decompilation §7.5](Decompilation.md#75-import)). A failed import returns `0x86204005`, where the other versions return `0x80004005`. The user sees the same message.
 
 **Outlook 2007** ([Decompilation §8.6](Decompilation.md#86-import)):
 
-* The Import and Export Wizard now offers "Outlook Express 4.x, 5.x, 6.x or Windows Mail".
-* Its `IMPMAIL.DLL` (26 October 2006) no longer contains the Outlook Express 5 registry key.
-* The naming string "Outlook Express rule #*n*" is gone from the resources, and "Outlook Express or Windows Mail rule #" has taken its place.
-* Read from the code: `IMPMAIL.DLL` creates the same Outlook Express rules manager as Outlook 2003's, and the identity manager (`{A9AE6C90-1D1B-11D2-B21A-00C04FA357FA}`). **[Inferred]** Outlook Express 6 and Windows Mail provide the rules manager, which is how their rules are read.
-* Read from the code: `IMPMAIL.DLL` looks up `HrImportRules` in `outlook.exe` and calls it. `HrImportRules` then looks up `ImportRules` in `IMPMAIL.DLL` and calls it with the callbacks that make the rules.
+* A rule from Outlook Express 4 is named "Outlook Express or Windows Mail rule # 1". In earlier versions the name is "Outlook Express rule # 1".
+* It asks for the same rules manager as Outlook 2003. **[Inferred]** Outlook Express 6 and Windows Mail provide the rules manager, which is how their rules are read.
 
-**Outlook 2010** can't import Outlook Express or Windows Mail rules. It still has Outlook's part of the import, but its `IMPMAIL.DLL` no longer has the other part ([Decompilation §9.5](Decompilation.md#95-import)).
+**Outlook 2010** can't import Outlook Express or Windows Mail rules, though its wizard still offers them ([Outlook bugs §113](OutlookBugs.md#113-outlook-2010-offers-to-import-outlook-express-rules-but-imports-none)). Outlook's part of the import is still there, but its `IMPMAIL.DLL` no longer has the other part ([Decompilation §9.5](Decompilation.md#95-import)).
 
-* **`IMPMAIL.DLL`** (14.0.4760.1000) no longer exports `ImportRules` and no longer contains the CLSID of the Outlook Express rules manager. It still has the identity manager's CLSID and the names `outlook.exe` and `HrImportRules`. The update's `IMPMAIL.DLL` (14.0.7248.5000) has neither the export nor the rules manager's CLSID.
-* **`HrImportRules`** fails with `CO_E_ERRORINDLL` (`0x800401F9`) when `IMPMAIL.DLL` has no `ImportRules`, so Outlook never gets as far as mapping a code. Read from the code: `HrImportRules` loads the rules before the import and saves them after it.
+* **`IMPMAIL.DLL`** (14.0.4760.1000) no longer exports `ImportRules` and no longer contains the CLSID of the Outlook Express rules manager. The update's file (14.0.7248.5000) has neither of them.
+* **`HrImportRules`** fails with `CO_E_ERRORINDLL` (`0x800401F9`), and the stored rules stay as they were. The earlier versions do the same when their `IMPMAIL.DLL` lacks `ImportRules`.
 * **Its callbacks** map the codes exactly as Outlook 2002's do. Given Outlook 2002's `IMPMAIL.DLL`, they made the same rules as Outlook 2007's in all 87 imports.
-* **The wizard** still offers "Outlook Express 4.x, 5.x, 6.x or Windows Mail", and the resources keep the naming string "Outlook Express or Windows Mail rule #". The dialog "Importing Inbox Rules" and the message "%1 rules imported. Go to Tools | Rules and Alerts…" are gone.
+* **The texts.** The dialog "Importing Inbox Rules" and the message "%1 rules imported. Go to Tools | Rules and Alerts to activate your imported rules." are gone.
 
 **Outlook 2013** removes the import ([Decompilation §10.5](Decompilation.md#105-import)), and the Import and Export Wizard no longer offers it.
 

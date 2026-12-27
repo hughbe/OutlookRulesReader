@@ -334,6 +334,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.115 Recipients after a run, and values with a mailbox](#22115-recipients-after-a-run-and-values-with-a-mailbox)
   * [22.116 Rules made without the Rules Wizard](#22116-rules-made-without-the-rules-wizard)
   * [22.117 The note about rules that Outlook can't show](#22117-the-note-about-rules-that-outlook-cant-show)
+  * [22.118 The import with Outlook 2003's, 2007's and 2010's own IMPMAIL.DLL](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3690,7 +3691,7 @@ The dialogs are resources in `OUTLLIBR.DLL`. [Rules Wizard §3](RulesWizard.md#3
 
 How Outlook 2002 imports Outlook Express rules, and how each code maps to an element, is in [Import](Import.md). `OUTLLIB.DLL`'s `HrImportRules` export builds the table of callbacks it passes to `IMPMAIL.DLL`'s `ImportRules` at `0x34AA2E96`. For Outlook Express 5, `IMPMAIL.DLL` creates Outlook Express's rules manager, at `0x343085EE` in Outlook 2002's and `0x356BD08E` in Outlook 2003's. The class is `{626BAFE1-E5D6-11D1-B1DD-006097D503D9}` and the interface asked for is `{626BAFE0-E5D6-11D1-B1DD-006097D503D9}`.
 
-**Checked by running it.** Outlook 2002's `HrImportRules` was called by itself with its real `IMPMAIL.DLL` (10.0.2627), without starting Outlook, for 87 imports: Outlook Express 4 rules in the registry, and Outlook Express 5 rules from a model of its rules manager. The same `IMPMAIL.DLL` was then given the callbacks of Outlook 2003 (table made at `0x305FF821`), Outlook 2007 (`0x304DDF31`) and Outlook 2010 (`0x309E5D21`). Outlook Express itself, and the `IMPMAIL.DLL` of Outlook 2003, 2007 and 2010, weren't run. The results are in [Import](Import.md).
+**Checked by running it.** Outlook 2002's `HrImportRules` was called by itself with its real `IMPMAIL.DLL` (10.0.2627), without starting Outlook, for 87 imports: Outlook Express 4 rules in the registry, and Outlook Express 5 rules from a model of its rules manager. The same `IMPMAIL.DLL` was then given the callbacks of Outlook 2003 (table made at `0x305FF821`), Outlook 2007 (`0x304DDF31`) and Outlook 2010 (`0x309E5D21`). Outlook 2003, 2007 and 2010 were run with their own `IMPMAIL.DLL` as well ([§22.118](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)). Outlook Express itself wasn't run. The results are in [Import](Import.md).
 
 ### 6.7 Running its load and save functions
 
@@ -4186,7 +4187,7 @@ The message being processed collects property changes in a fixed property list (
 
 ### 7.5 Import
 
-`HrImportRules` (`0x305FF920`) maps the Outlook Express element codes exactly as Outlook 2002 does ([§6.6](#66-outlook-express-rule-import)): conditions 0–9 at `0x305FF29E`, actions 1, 2, 3, 7, 9, 10 and 100 at `0x305FF483`. `IMPMAIL.DLL` (23 July 2003) still reads `Software\Microsoft\Outlook Express\5.0`. The completion message now points to "Tools | Rules and Alerts".
+`HrImportRules` (`0x305FF920`) maps the Outlook Express element codes exactly as Outlook 2002 does ([§6.6](#66-outlook-express-rule-import)): conditions 0–9 at `0x305FF29E`, actions 1, 2, 3, 7, 9, 10 and 100 at `0x305FF483`. `IMPMAIL.DLL` (23 July 2003) still contains the key `Software\Microsoft\Outlook Express\5.0`, which the import of rules doesn't open. The import was run with this file ([§22.118](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)).
 
 ### 7.6 Rules and Alerts dialogs
 
@@ -5197,7 +5198,7 @@ Rules were also run on messages in [§18](#18-running-rules-on-messages-in-outlo
 * `HrImportRules` still passes `ImportRules` a table of 16 callbacks (built at `0x309E5D21`), and they map the import codes exactly as in Outlook 2002 ([§6.6](#66-outlook-express-rule-import)): conditions 0–9 at `0x309E57F4` and actions 1, 2, 3, 7, 9, 10 and 100 at `0x309E592E`.
   * Around the call it loads the rules (`0x3015A022`) and saves them afterwards (`0x3015DDBD`).
   * The table is built only after `ImportRules` has been found (`0x309E5E04`), so with `ImportRules` missing from `IMPMAIL.DLL` this mapping code is never reached.
-  * It was run with Outlook 2002's `IMPMAIL.DLL` ([§6.6](#66-outlook-express-rule-import)).
+  * It was run with Outlook 2002's `IMPMAIL.DLL` ([§6.6](#66-outlook-express-rule-import)), and with its own ([§22.118](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)).
 
 ### 9.6 Rules and Alerts dialogs
 
@@ -12968,6 +12969,37 @@ The rules window was opened in Outlook 2010 to Microsoft 365 with rules on the s
 | Outlook 2021 | `0x141594BCC` |
 | Outlook 2024 | `0x14174B400` |
 | Microsoft 365 | `0x141B5E630` |
+
+### 22.118 The import with Outlook 2003's, 2007's and 2010's own IMPMAIL.DLL
+
+`HrImportRules` was called in Outlook 98 to 2010, each with the `IMPMAIL.DLL` from its own disc (`tests/test_outlookexpress.py`). These are the three that [§6.6](#66-outlook-express-rule-import) and [§22.30](#2230-outlook-express-rules-in-outlook-98-and-2000) don't have:
+
+| | Outlook 2003 | Outlook 2007 | Outlook 2010 |
+|---|---|---|---|
+| Date of `IMPMAIL.DLL` | 23 July 2003 | 26 October 2006 | 22 March 2010 |
+| `ImportRules` in it | `0x356BD004` | `0x38630719` | None |
+| Does the user's import | `0x356B8E13` | `0x3862C566` | `0x3FF1C45C` |
+
+**The calls.** From Outlook 2003, `HrImportRules` and `ImportRules` also get the size of the buffer for the message, and the message is Unicode.
+
+**The rules manager.** Outlook 2007's `IMPMAIL.DLL` asks the object that it created for a second interface, `{E19C7100-9709-4DB7-9373-E7B518B47086}` (`0x386384EB`). The model of the rules manager doesn't have it, and the import goes on. When the model answered that it had it, the import failed with `E_NOINTERFACE`. What the interface is for wasn't found.
+
+**How the import starts.** The function that does the user's import was called with "Import Rules" ticked and not ticked. It called `HrImportRules` only when it was ticked. It doesn't use the result. In Outlook 2010 the result was `0x800401F9`, the message was empty, and the stored rules hadn't changed.
+
+**An `IMPMAIL.DLL` without `ImportRules`.** Outlook 98 to 2007 were also given their own file with that export taken out. `HrImportRules` returned `0x800401F9` there too, and the stored rules stayed.
+
+**The files.** `tests/test_files_of_the_import.py` looks for the exports, classes, keys and texts in the files of all 13 versions:
+
+| In `IMPMAIL.DLL` | 98 | 2000–2003 | 2007 | 2010 |
+|---|---|---|---|---|
+| Export `ImportRules` | Yes | Yes | Yes | No |
+| CLSID of the rules manager | No | Yes | Yes | No |
+| CLSID of the identity manager | No | Yes | Yes | Yes |
+| `Software\Microsoft\Outlook Express\5.0` | No | Yes | No | No |
+
+The import of rules never asked for the identity manager and never opened that key.
+
+**An imported reply.** `tests/test_imported_replies_that_are_sent.py` runs "reply using" in a started Outlook 2000 with an Exchange mailbox. With the template that the import made, Bob got "RE: Budget review" without `PR_BODY` (`0x1000001E`) and with `reply.eml` attached. With a template that Outlook saved, he got its text. With no template he got nothing.
 
 ## Appendix. Open questions
 
