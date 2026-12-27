@@ -672,7 +672,7 @@ The three actions, the wizard, the window and Import Rules were run with the fea
 The window can hold a rule that lacks a value. OK treats two cases differently:
 
 * **A value is gone.** The rule names a folder that was deleted, or an account that Outlook can't find.
-* **A value was never filled in.** An imported rule has no people or no category, for example.
+* **A value was never filled in.** A rule from another program has no people or no category, for example.
 
 | Version | A value is gone | A value was never filled in |
 |---|---|---|
@@ -681,6 +681,7 @@ The window can hold a rule that lacks a value. OK treats two cases differently:
 | Outlook 2007–2024 and Microsoft 365 | The same as Outlook 2003. | The same. |
 
 * From Outlook 98, "Rule description" is in single quotes in the first message.
+* Outlook 2003 and later don't ask about a value that was never filled in when the rule was imported since the window opened. OK then saves the rule turned on. In an Exchange mailbox it can end Outlook ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).
 * An imported rule with an account that the profile doesn't have, or a server reply that the store doesn't have, loses the value in Outlook 2000 and 2002. Later versions show its name, but count it as gone ([AccountParameter](Parameters/AccountParameter.md#an-imported-rule)).
 * With many conditions and actions, a rule that OK lets through ends Outlook when the next message arrives ([Outlook bugs §73](OutlookBugs.md#73-outlook-97-to-microsoft-365-crash-running-a-rule-that-lacks-a-value)).
 * In an Exchange mailbox, uploading such a rule ends Outlook, in some versions already as the window opens ([Outlook bugs §24](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value)).

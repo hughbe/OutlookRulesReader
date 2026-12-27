@@ -10921,7 +10921,7 @@ Outlook 2000 finds an Outlook 97 export at `0x3A498FE2`. It compares the first 4
 
 `windowsharness/anyversion.py` gives one rules file to any version from Outlook 97 to Microsoft 365, as an import and as the version's own copy, and returns what the version loaded, showed and saved. Outlook 97's `RULESWIZ.DLL` runs on its own, Outlook 98 is started with its Rules Wizard window, and the later versions' load and save functions are called.
 
-Five test files use it. Each test asks the same question of all the versions that it applies to:
+Six test files use it. Each test asks the same question of all the versions that it applies to:
 
 | Test file | What it covers |
 |---|---|
@@ -10930,6 +10930,7 @@ Five test files use it. Each test asks the same question of all the versions tha
 | `tests/test_rules_new_and_exported.py` | A new set of rules, the stamp of each file type, "Upgrade Now", files stamped 0, SecondaryStore and MatchIfMissing |
 | `tests/test_rules_huge_counts.py` | `0x20000000` in each count and size |
 | `tests/test_elements_in_files.py` | Every condition, exception and action, imported, exported in each format, and loaded and saved as Outlook's own copy |
+| `tests/test_files_that_crash_outlook.py` | The `Bug_Outlook365_*.rwz` samples of [Outlook bugs §24, §59 and §92](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value), the upload of those that lack a value, and OK after an import in the rules window, with and without an Exchange mailbox |
 
 These results differ from what the code had seemed to say:
 

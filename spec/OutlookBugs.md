@@ -904,6 +904,8 @@ Another program can write such a rule. Outlook can also make one itself, from a 
 | Outlook 2007 and 2010 | As the window opens, if they add their own "Clear categories on mail" rule, because they then upload the whole list. After that, OK turns the rule off |
 | Outlook 2021, 2024 and Microsoft 365 | At OK after a change. OK turns the rule off, but the upload includes rules that are off |
 
+**A rule that was just imported.** The table is for a rule that was already saved. OK doesn't ask about the missing value of a rule imported since the window opened. It leaves the rule on and uploads it, which ends Outlook 2002–2024 and Microsoft 365. Without an Exchange mailbox, OK saves the rule turned on, with no message. This was tried with a move that has no folder in every version from 2002, and with forward and from people in Outlook 2019 and later.
+
 **What to do.**
 
 * Write every element that has a parameter with its value ([Rules §5.3](Rules.md#53-element)).
@@ -983,6 +985,8 @@ A test with neither around it still gives the element, but with no people. The I
 * `Bugs/Bug_Outlook365_MoveWithoutFolder.rwz`: move (`0x012C`).
 * `Bugs/Bug_Outlook365_ForwardWithoutPeople.rwz`: forward (`0x012E`).
 * `Bugs/Bug_Outlook365_FromWithoutPeople.rwz`: from people (`0x00CB`).
+
+In an Exchange mailbox, Outlook 2010 and later then crash at OK. Outlook 2002–2007 don't upload a rule from a newer version ([Rules §5.5](Rules.md#55-rules-from-newer-versions)), so they turn it off. With the rule's VersionStamp changed to 1000000, they crash too.
 
 **Evidence.** [Decompilation §22.48](Decompilation.md#2248-uploading-a-rule-that-lacks-a-value) (every element), [§22.78](Decompilation.md#2278-a-server-rule-that-names-no-person) (the two conditions), [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) (the upload, in Outlook 2002–2024 and Microsoft 365), [§22.7](Decompilation.md#227-rules-with-a-missing-value) (the check and OK, in Outlook 2000–2024 and Microsoft 365).
 
@@ -2222,7 +2226,7 @@ Outlook 2019 and later multiply the number of message classes by 8 to get the si
 
 A file stamped 0 can have such a count without being damaged ([§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
-**Sample.** `Bugs/Bug_Outlook365_HugeNumberOfClasses.rwz`: a rule in version 980413 with one message class and the count `0x20000000`. Microsoft 365 closes when it imports the file.
+**Sample.** `Bugs/Bug_Outlook365_HugeNumberOfClasses.rwz`: a file in version 980413, whose first rule has one message class and the count `0x20000000`. Outlook 2019–2024 and Microsoft 365 close when they import the file.
 
 **Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).
 
@@ -2880,7 +2884,7 @@ Outlook 2007 reads the ID when a folder is chosen, so its move rules are right. 
 
 **Checked.** Each version's own functions loaded rules in its own format, with offsets of `0x7000` and `0x60000000` for the name, the address type, the address and the search key. The rules window was opened with such rules in the store. Whether a started Outlook catches the access violation wasn't seen.
 
-**Samples.** Each file has a rule for mail from one person, in version 1000000, with one offset changed to `0x7000`. Microsoft 365 crashes when it imports any of them:
+**Samples.** Each file has a rule for mail from one person, in version 1000000, with one offset changed to `0x7000`. Outlook 2019–2024 and Microsoft 365 crash when they import any of them:
 
 * `Bugs/Bug_Outlook365_NameOutsideItsBlock.rwz`: the person's name.
 * `Bugs/Bug_Outlook365_AddressTypeOutsideItsBlock.rwz`: the address type.
