@@ -301,6 +301,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§105 Outlook 97 can delete mail for good that the server's rule only moved](OutlookBugs.md#105-outlook-97-can-delete-mail-for-good-that-the-servers-rule-only-moved) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
+| [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 
 ## 2. Outlook 98
 
@@ -479,6 +480,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
 | [§107 Outlook 98 and 2000 don't upload a first rule that was made while the server was down](OutlookBugs.md#107-outlook-98-and-2000-dont-upload-a-first-rule-that-was-made-while-the-server-was-down) | Ran it |
+| [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -624,6 +626,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
 | [§107 Outlook 98 and 2000 don't upload a first rule that was made while the server was down](OutlookBugs.md#107-outlook-98-and-2000-dont-upload-a-first-rule-that-was-made-while-the-server-was-down) | Ran it |
+| [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
 
 ## 4. Outlook 2002
 

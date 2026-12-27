@@ -12732,6 +12732,12 @@ MAPI reports a change of the folder's table by calling a function of Outlook's. 
   * Outlook 97 and 98 returned the first and third rule, with no message.
   * Outlook 2000 to Microsoft 365 returned all three, the second with `0x00E4`.
 * **OK after Server.** `tests/test_ok_after_a_reading_that_stopped.py` has three rules that another computer uploaded later. The user picks Server, and then clicks OK. Outlook 97, 98 and 2000 were run with both kinds of rules table.
+* **A reply whose template is there.** `tests/test_a_server_reply_that_comes_back.py` puts a template in the Inbox, with the subject "Away", with an empty subject and without one, and a rule that replies with it.
+  * Outlook 97, 98 and 2000 were started. After Server in the conflict question, and after a conversion of an Inbox Assistant rule, the rule had `0x012F` with the path of a new compound file. OK uploaded the rule with one `OP_DEFER_ACTION`.
+  * Outlook 97 and 98 wrote the file to the folder for temporary files, as `INBOX000.OFT` and `INBOX008.OFT`. Outlook 2000 wrote `INBOX000.OFT` to the user's folder `Application Data\Microsoft\Templates`.
+  * Outlook 2002 to Microsoft 365 gave `0x0146` with the template's entry ID and subject, and wrote no file. So did the conversion in Outlook 2002, 2003 and 2007.
+* **A crash during the read-back.** `tests/test_ending_while_the_server_is_read.py` has a server rule with a `RES_BITMASK` of `PR_IMPORTANCE`. Each version was ended by the access violation after Server was picked. Its own rules and the server's were as they had been.
+* **Japanese Windows.** `tests/test_rules_on_japanese_windows.py` uploads a rule named 予算会議 with code page 932 and reads it back. The name and the word were the same afterwards in every version.
 
 ## Appendix. Open questions
 

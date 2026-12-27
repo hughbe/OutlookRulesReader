@@ -899,7 +899,9 @@ The Inbox Assistant's conversion reports such a rule as one it couldn't convert 
 * The next upload removes Outlook's old rules from the server by their position in the table ([§2](#2-uploading-rules)). So the rule that stopped the read-back can stay on the server beside the rules Outlook uploads again, while one of the rules after it is removed.
 * In the run, the server held "Bob Jones" (Outlook's own), "Empty or" (a `RuleOrganizer` rule with an empty `RES_OR`) and "Beta" in that order. Server kept only "Bob Jones". OK's upload then removed "Bob Jones" and "Beta" and added "Bob Jones" again, so "Empty or" stayed beside it.
 
-**On code page 932**, a rule's name and words come back as the same 932 bytes, and Outlook writes them unchanged. The uploaded rule's Name held the name, a tab and its wizard template, "Build as I go" ([Rules §5.1](Rules.md#51-ruleheader)). The read-back rule's held the name and a tab, with no template.
+**On code page 932**, a rule's name and words come back unchanged in every version. Outlook 97, 98 and 2000 send and save them as 932 bytes, and Outlook 2002 and later as UTF-16.
+
+In Outlook 97, the uploaded rule's Name held the name, a tab and its wizard template, "Build as I go" ([Rules §5.1](Rules.md#51-ruleheader)). The read-back rule's held the name and a tab, with no template.
 
 ### 5.2 Outlook 98 and 2000
 
@@ -918,12 +920,14 @@ These rules stop Outlook 98's read-back, with no message. It keeps the rules bef
 * one with an empty `RES_OR` or `RES_AND`, or an empty `RES_OR` inside a `RES_AND`;
 * one with a `RES_COUNT`.
 
-These rules end Outlook 98 with an access violation while the window is opening, after Server in the conflict dialog. They become elements that Outlook 98 doesn't define. Its rules file isn't changed:
+These rules end Outlook 98 with an access violation while the window is opening, after Server in the conflict dialog. They become elements that Outlook 98 doesn't define:
 
 * A rule that tests `MSGFLAG_READ` in `PR_MESSAGE_FLAGS` (`0x0E070003`) becomes the condition `0x00DD`.
 * A rule with the action `OP_MARK_AS_READ`, `OP_OOF_REPLY` or `OP_BOUNCE` becomes the action `0x013D`.
 
 A rule whose deferred action is an alert with no `;` after its number ends it too.
+
+**After such a crash**, the user's own rules and the server's are as they were, in Outlook 97 to Microsoft 365. Outlook ends before it saves anything.
 
 **The next upload** can leave old rules on the server beside the new ones. In Outlook 97, 98 and 2000 it depends on whether the server's table drops a removed row at once ([§2](#2-uploading-rules)):
 
@@ -937,7 +941,7 @@ Outlook 2002 and later leave each rule there once.
 * It takes a rule that is turned off, and keeps it off.
 * It leaves out a test of a property it has no element for, and keeps the rule on with no message. The rule then runs on more messages than it did ([Outlook bugs §51](OutlookBugs.md#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 * A test of the message class gives "uses the *form name* form" (`0x00E4`). So its own rule for Out of Office messages comes back with that condition.
-* It leaves out a rule with an `OP_REPLY` whose template it can't open.
+* An `OP_REPLY` gives "reply using *a specific template*" (`0x012F`), so the rule then needs Outlook ([Outlook bugs §109](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook)). When it can't open the template, it leaves out the rule.
 * The rules that end Outlook 98 with an access violation end Outlook 2000 too.
 
 **Which rules hold a copy.** The number at the start of the provider data decides ([§2.1](#21-provider-data)):
@@ -964,7 +968,7 @@ Outlook 2002 and later leave each rule there once.
 | Server action | Outlook 2002's element |
 |---|---|
 | `OP_MOVE`, `OP_COPY` | move or copy to folder, also when the folder is Deleted Items |
-| `OP_REPLY` | "have server reply using" |
+| `OP_REPLY` | "have server reply using", with the template's subject |
 | `OP_FORWARD` | forward, redirect or forward as attachment, depending on its flags |
 | `OP_TAG` on `PR_IMPORTANCE` (`0x00170003`) or `PR_SENSITIVITY` (`0x00360003`) | "mark it as" |
 | `OP_TAG` on any other property | nothing |
@@ -1127,7 +1131,8 @@ The tests for these forms are in [Decompilation §22.23](Decompilation.md#2223-t
 | `OP_MOVE` or `OP_COPY` with an empty FolderEID | Outlook stops reading there | Outlook stops reading there | Off, with no folder | With no folder. On in Outlook 2010 to 2016, and off in the others |
 
 * An `OP_DEFER_ACTION` with the byte `"0"` or `"1"` gives no action in any version, and the rule stays on.
-* When an `OP_REPLY` has a template that can't be opened, Outlook 2002 and later also lose the actions after it.
+* When an `OP_REPLY` has a template that can't be opened, Outlook 2002 and later also lose the actions after it. A template that has no `PR_SUBJECT` (`0x0037001F`) counts as one that can't be opened. An empty subject is read as usual.
+* When the template can be opened, Outlook 97, 98 and 2000 save it as a file and make "reply using *a specific template*" ([Outlook bugs §109](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook)). Outlook 2002 and later make "have server reply using" (`0x0146`).
 
 **A rule that lacks something:**
 
@@ -1421,7 +1426,7 @@ Around anything else, such as a person in `PR_MESSAGE_RECIPIENTS` or an Advanced
 | `OP_MOVE`, `OP_COPY` | `0x012C` ("move it to the *specified* folder"), `0x0139` ("move a copy to the *specified* folder"), with the action's folder. A move to Deleted Items stays a move, so the Inbox Assistant's Delete becomes a move to Deleted Items. |
 | `OP_DELETE` | `0x012D` ("delete it") |
 | `OP_FORWARD` | `0x012E` ("forward it to"), whatever its flags, so forwarding as an attachment and redirecting become a plain forward |
-| `OP_REPLY` | `0x012F` ("reply using *a specific template*") with an empty path |
+| `OP_REPLY` | `0x012F` ("reply using *a specific template*"). Outlook saves the template as a file and gives the action its path ([Outlook bugs §109](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook)). The path is empty when the template can't be opened |
 | `OP_DEFER_ACTION` whose data starts with `n` (an alert) | `0x0130` (the New Item Alert action), `0x0136` ("play *a sound*") or both (below) |
 | `OP_DEFER_ACTION` whose data starts with `p` (a custom action) | nothing |
 | `OP_DEFER_ACTION` `"1"` | nothing |
