@@ -332,6 +332,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.113 Writing the reply for the server](#22113-writing-the-reply-for-the-server)
   * [22.114 What a save keeps, and the dialogs of the values](#22114-what-a-save-keeps-and-the-dialogs-of-the-values)
   * [22.115 Recipients after a run, and values with a mailbox](#22115-recipients-after-a-run-and-values-with-a-mailbox)
+  * [22.116 Rules made without the Rules Wizard](#22116-rules-made-without-the-rules-wizard)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -1478,7 +1479,7 @@ Supports [Rules §9](Rules.md#9-versions-and-compatibility).
     * The fourth (`0x3066846B`, reached from `0x3079CF7E` through `0x3028A116` and `0x304F53F2`) has no counterpart in Outlook 2010, whose code has none of its trace tags.
     * It is in `0x306683E9`, which sets up an object. That routine loads a store's rules (`0x30A28A12`, at `0x3066843A`), asks (`0x3066846B`), and then records "sent to" (`0x00CC`, `0x30668483`) or "from" (`0x00CB`, `0x30668499`), depending on its fourth argument.
     * It is called at `0x304F54EC`, and its chain of callers (`0x3028A116`, `0x3079CF7E`, the latter called at `0x3080BD9B` and `0x308DB28C`) passes `VARIANT`s (`VariantInit`, `VariantClear`).
-    * **[Inferred]** It is the Organize pane's "Create a rule to always move messages from / sent to", which Outlook 2010 no longer has: Outlook 2007's resources name such rules `Move messages sent from <0w> to <1w>` and `Move messages sent to <0w> to <1w>`.
+    * `0x3028A116` makes the rule of the Organize pane's Using Folders page ([§22.116](#22116-rules-made-without-the-rules-wizard)). Outlook 2007's resources name such rules `Move messages sent from <0w> to <1w>` and `Move messages sent to <0w> to <1w>`.
   * Outlook 2010 calls it (`0x30A19FA4`) after loading the rules in three places: the folder pass of Run Rules Now (`0x309E452B`, used as a callback at `0x309E48A7`), the Rules and Alerts code that loads a store's rules (`0x30A07380`, called at `0x30A09EFD`), and code next to the Create Rule dialog (`0x309DF763`; the dialog, 3002, is created at `0x309DFA12`).
 * **[O2010]** Outlook 2010 handles the word the same way.
   * Its loader recomputes the index when the table entry is below the low 24 bits (`0x302E6770`). The index is the position of an exact match or the table's length, now 8, for an unknown stamp (`0x3015D6D2`), and the entry at index 8 is `0`.
@@ -12915,6 +12916,34 @@ Supports [AddressParameter](Parameters/AddressParameter.md#after-a-rule-has-run)
 * **Create Rule** (`tests/test_what_a_save_keeps.py`) was run in every version next to a rule whose list starts with such an address. Outlook 98's rules file was cut short, and its next session said "There was an error reading your rules: bad schema".
 * **SecondaryStore with a mailbox** (`tests/test_choosing_a_folder.py`). In Outlook 98 and 2000, choosing the mailbox's Inbox stored `0`, and choosing Personal Folders stored `1`.
 * **A reply that is gone** (`tests/test_writing_a_server_reply.py`). Outlook 2000 was started with a rule whose reply had been deleted, and with one whose entry ID belongs to no store.
+
+### 22.116 Rules made without the Rules Wizard
+
+Supports [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane), [§14.6](RulesWizard.md#146-always-move-messages) and [Rules §9.3](Rules.md#93-upgrading-rules).
+
+**The Organize pane** (`tests/test_organize_using_folders.py`). The page is a web page, which the emulator can't show.
+
+* Outlook 98 and 2000 were started, and the test gave Outlook's handler the page's command `createmoverule/` with the name, the choice of "from" or "sent to", and the folder.
+* In Outlook 2002 to 2007 the function behind the command was called with the person, the folder and the store.
+* The same rule and another folder were tried in one session, and with a rule that an earlier session had saved.
+* In Outlook 98 and 2000 the page's `ruleswizard/` opened the Rules Wizard. In Outlook 2002 to 2007 it sends a command to Outlook's main window, and that wasn't run.
+
+**Always Move Messages** (`tests/test_always_move_messages.py`). The menu wasn't shown. Outlook's functions made the menu's object for a message and took the click on a command.
+
+| Version | Function that makes the Organize pane's rule | Function that takes the click on Always Move Messages |
+|---|---|---|
+| Outlook 2002 | `0x34ACB1F3` | |
+| Outlook 2003 | `0x30632187` | |
+| Outlook 2007 | `0x3028A116` | |
+| Outlook 2010 | | `0x30A0BB64` |
+| Outlook 2013 | | `0x00F157BB` |
+| Outlook 2016 | | `0x14104DDF0` |
+| Outlook 2019 | | `0x1415AEFC0` |
+| Outlook 2021 | | `0x14159C190` |
+| Outlook 2024 | | `0x141751D50` |
+| Microsoft 365 | | `0x140CA7770` |
+
+The rules from an earlier program were a store's rules whose header has program version 0.
 
 ## Appendix. Open questions
 

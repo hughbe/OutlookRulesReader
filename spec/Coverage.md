@@ -341,7 +341,7 @@ What these runs didn't reach was read from Outlook 98's code ([Decompilation §4
 | The junk filter: the rules it makes, turning it on and off, what it marks, and when it runs | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
 | The junk filter's lists of senders, their dialogs and the Actions menu's commands | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
 | The Organize pane's Junk E-mail page (read), and the colours it gives messages | Ran it | [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002) |
-| Rules made on the Organize pane's Using Folders page | Read the code | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
+| Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Its file missing, unreadable, read-only or open in another program when Outlook starts | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | Saves that fail: a full disk, a read-only file, and a file another program has open | Ran it | [Storage §4](Storage.md#4-outlook-98s-rules-file) |
 | The rules after a failed save | Ran it | [Outlook bugs §38](OutlookBugs.md#38-after-a-failed-save-outlook-98-and-2000-give-each-rule-the-onoff-state-of-the-rule-below-it) |
@@ -532,6 +532,7 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | Unset values, a rule with no action, names, Cancel, renaming and modifying | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 | What Back keeps | Ran it | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 | Create Rule, by calling the command | Ran it | [Rules Wizard §12.10](RulesWizard.md#1210-create-rule), [§13.5](RulesWizard.md#135-the-rest-of-the-window) |
+| Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Which menu has Create Rule | Read the code | [Rules Wizard §13.5](RulesWizard.md#135-the-rest-of-the-window) |
 | The Office Assistant: messages in its balloon, its tips and the wizard's button | Ran it | [Rules Wizard §8.1](RulesWizard.md#81-with-the-office-assistant) |
 
@@ -674,6 +675,7 @@ These of its functions were run on their own:
 |---|---|---|
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule, by calling the command | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
@@ -780,6 +782,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Actions that fail, and the Rules in Error window | Ran it | [Running §5](Running.md#5-errors) |
@@ -883,6 +886,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Rules made on the Organize pane's Using Folders page | Ran it | [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element, apart from the next row | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -982,6 +986,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1071,6 +1076,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1161,6 +1167,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1251,6 +1258,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1338,6 +1346,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1424,6 +1433,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1509,6 +1519,7 @@ These of its functions were run on their own:
 | The Rules and Alerts window and the wizard's dialogs | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
+| Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |

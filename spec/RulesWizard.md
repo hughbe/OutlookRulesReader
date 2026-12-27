@@ -86,6 +86,7 @@ Unless a section says otherwise, a statement about an Outlook version was read f
   * [14.3 The rule that the dialog makes](#143-the-rule-that-the-dialog-makes)
   * [14.4 A message that isn't sent yet](#144-a-message-that-isnt-sent-yet)
   * [14.5 Before the dialog, and errors](#145-before-the-dialog-and-errors)
+  * [14.6 Always Move Messages](#146-always-move-messages)
 
 ## 1. Element definitions
 
@@ -1903,12 +1904,36 @@ The statements of §7.4 to §7.8 were tested in every version ([Decompilation §
 
 ### 12.15 Rules made on the Organize pane
 
-The Organize pane's "Using Folders" page can make a rule without the Rules Wizard. This was read from the page and the code. The page is a web page that needs Internet Explorer 4, and it wasn't shown when Outlook 98 was run.
+In Outlook 98 to 2007, the Organize pane's "Using Folders" page can make a rule without the Rules Wizard. The page has the sentence "**Create a rule** to move new messages *from* / *sent to* [name] into [folder]", with a Create button. Outlook 97 has no Organize pane, and Outlook 2010 has replaced it with the commands in [§14.6](#146-always-move-messages).
 
-* The sentence is "**Create a rule** to move new messages *from* / *sent to* [name] into [folder]", with a Create button. "Rules Wizard..." on the same page opens the Rules Wizard.
-* The rule has the condition [`0x00CB`](Elements/0x00CB.md) for "from" or [`0x00CC`](Elements/0x00CC.md) for "sent to", with the name, and the action [`0x012C`](Elements/0x012C.md) with the folder.
-* Its name is "Move messages sent from *name* to *folder*" or "Move messages sent to *name* to *folder*".
-* When such a rule already exists for the name, Outlook asks "There is already a rule to move messages sent from *name*. Would you like to have them moved to *folder* instead?", or the same with "sent to".
+The rule comes first in the list, is turned on and has these parts:
+
+| Part | What it is |
+|---|---|
+| Name | "Move messages sent from *name* to *folder*" or "Move messages sent to *name* to *folder*" |
+| Condition | [`0x00CB`](Elements/0x00CB.md) for "from" or [`0x00CC`](Elements/0x00CC.md) for "sent to", with the name |
+| Action | [`0x012C`](Elements/0x012C.md) with the folder |
+
+It doesn't have "stop processing more rules". Outlook saves it at once, and uploads it if there is an Exchange mailbox.
+
+**When there is already a rule for the name:**
+
+| New rule | What Outlook does |
+|---|---|
+| Another folder | Asks "There is already a rule to move messages sent from *name*. Would you like to have them moved to *folder* instead?", or the same with "sent to". Yes changes that rule and its name. No leaves it as it is. |
+| The same folder | Asks nothing, and still has one rule. |
+| "sent to" where the other is "from" | Makes a second rule. |
+
+**Mail that is already there.** Outlook 98 doesn't run the rule on it. Outlook 2000 to 2007 ask "This rule will be applied to new messages as they are received.  Would you also like to run this rule on the current contents of this folder?", and Yes moves the messages at once.
+
+**Rules from an earlier program.** Outlook 2002 to 2007 first ask whether to upgrade them ([Rules §9.3](Rules.md#93-upgrading-rules)). Yes raises them, No adds the new rule and leaves the others as they are, and Cancel makes no rule.
+
+**Names that Outlook can't use** were run in Outlook 98 and 2000:
+
+* A name that isn't in the address book opens Check Names. Cancel there makes no rule.
+* Without a name, Outlook 98 says "Could not complete the operation. One or more parameter values are not valid.", and Outlook 2000 "This rule could not be created. Check your folder permissions."
+
+"Rules Wizard..." on the same page opens the Rules Wizard. This was run in Outlook 98 and 2000. The page itself wasn't shown in any version, because it needs Internet Explorer ([Decompilation §22.116](Decompilation.md#22116-rules-made-without-the-rules-wizard)).
 
 ## 13. The Rules Wizard in Outlook 2000
 
@@ -2139,3 +2164,25 @@ The message about working offline:
 * Outlook 2007 and later: "One or more rules cannot be uploaded to Microsoft Exchange and have been deactivated. …" Outlook 2007 and 2010 show it twice, the second time for their own rule "Clear categories on mail (recommended)".
 
 "Success" still says that the rule has been created.
+
+### 14.6 Always Move Messages
+
+Outlook 2010 and later can make a rule from the Rules menu without the wizard or the Create Rule dialog. For the selected message, the menu has "Always Move Messages From: *name*" and a "To" command for each recipient, also those on the Cc line.
+
+Each command asks for a folder in a dialog titled "Rules and Alerts", where the Inbox is selected. Cancel makes no rule. After OK, Outlook saves the rule and uploads it if there is an Exchange mailbox. The rule comes first in the list, is turned on and has these parts:
+
+| Part | What it is |
+|---|---|
+| Name | The person's name, for example "Bob Jones" |
+| Condition | [`0x00CB`](Elements/0x00CB.md) for "From" or [`0x00CC`](Elements/0x00CC.md) for "To", with the person |
+| Actions | [`0x012C`](Elements/0x012C.md) with the folder, and [`0x0142`](Elements/0x0142.md) "stop processing more rules" |
+
+It differs from the Organize pane's rule ([§12.15](#1215-rules-made-on-the-organize-pane)) in these ways:
+
+* The rule runs at once on every message in the folder that is shown. Outlook doesn't ask first.
+* Outlook doesn't look for a rule that the person already has. A second one is named "Bob Jones (1)", even when it moves to the same folder.
+* It has "stop processing more rules".
+
+When the rules are from an earlier program, Outlook asks before the folder dialog whether to upgrade them ([Rules §9.3](Rules.md#93-upgrading-rules)). No makes the new rule and leaves the others as they are, and Cancel makes no rule.
+
+The commands were run in every version from Outlook 2010 to Microsoft 365. The menu itself wasn't shown. "Always Move Messages in This Conversation" is another command, and it wasn't checked.
