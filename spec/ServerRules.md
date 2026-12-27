@@ -612,6 +612,18 @@ A rule with client-only parts still goes to the server, which hands each message
 | `0x0141` | Net Folders, which has no text |
 | `0x0143` | "Do not search message for commercial or adult content" |
 
+Every version was run on every element. The others differ from Outlook 98 like this:
+
+| Versions | Difference from the row above |
+|---|---|
+| Outlook 97 | It has none of `0x00E9`–`0x00EC`, `0x0141` and `0x0143`. The actions `0x013C` ("Cc the message to *people or public group*") and `0x0140` are client-only |
+| Outlook 98 | The lists above. A rule whose only action is "stop processing more rules" (`0x0142`) also needs the client |
+| Outlook 2000 | Adds the condition `0x00ED` and the actions `0x0145` and `0x0148`–`0x014A`. It doesn't upload a rule with the condition `0x00EE` or its exception `0x0214` |
+| Outlook 2002 | Adds the conditions `0x00EE`–`0x00F0`, the exceptions `0x0214` and `0x0215`, and the actions `0x014B` and `0x014C` |
+| Outlook 2003 | Adds the actions `0x014F` and `0x0150` |
+| Outlook 2007 | Adds the condition `0x00F4`, its exception `0x0218` and the action `0x0151` |
+| Outlook 2010–2024 and Microsoft 365 | Adds the Net Folders condition `0x00E7` |
+
 **Outlook 97** defers every action of such a rule, even those the server could take, such as "delete it".
 
 * It puts the whole rule in its provider data, at version `2` ([§2.1](#21-provider-data)).
@@ -641,11 +653,12 @@ A rule with client-only parts still goes to the server, which hands each message
 
 **When a rule from a message fails**, Outlook 2002 and later turn off the stored rule that it was made from ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)).
 
-* This is the first enabled rule with the same ServerRuleId, whatever its name is, and Outlook marks its RunError. When no rule has the ID, none is turned off.
+* This is the first enabled rule with the same ServerRuleId, whatever its name is. When no rule has the ID, none is turned off.
+* Outlook 2010 and later also set that rule's RunError to `1`. Outlook 2002 to 2007 leave it at `0`.
 * Rules in Error shows the name from the message.
 * Outlook 2002 to 2019 then remove the rule from the server. Outlook 2021, 2024 and Microsoft 365 leave it there, turned off.
 * If two stored rules have the same ServerRuleId, Outlook 2019 turns off the second one too, because the server's rule with that ID is gone by then.
-* Outlook 2019–2024 and Microsoft 365 don't use the server sequence here ([§2.3](#23-recording-the-upload)), so they can't tell apart rules whose ServerRuleId is `0`.
+* A ServerRuleId of `0` is matched like any other. If the message's rule has `0`, Outlook turns off the first enabled rule that also has `0`, which may not be the rule that failed. An upload gives every rule a number, so this needs a message whose rule was written without one.
 
 ### Deferred action messages in Outlook 97
 

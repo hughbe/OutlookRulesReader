@@ -12613,7 +12613,7 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 
 **`test_what_an_answer_keeps.py`** has Outlook's own copy with ServerRule `0` or `1` on every rule, among them a rule for sent messages and a rule that is off. It then answers the question about the conflict with Client or Server, in every version.
 
-**`test_which_rule_is_turned_off.py`** hands a rule back in Outlook 2002 to Microsoft 365. The rule has the name of one stored rule and the ServerRuleId of another, of none, or of two. The rule fails because its folder is gone.
+**`test_which_rule_is_turned_off.py`** hands a rule back in Outlook 2002 to Microsoft 365. The rule has the name of one stored rule and the ServerRuleId of another, of none, or of two. The rule fails because its folder is gone. The test also gives the rule and some of the stored ones the ServerRuleId `0`.
 
 **`test_uploading_rules.py`** has these cases among others:
 
