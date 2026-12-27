@@ -199,7 +199,7 @@ Outlook 97 reads the null tag as an empty slot. The next time it goes through th
 **Versions.** It happens when Outlook runs the rule itself, in these versions:
 
 * Outlook 98–2013;
-* Outlook 2016 before its update 16.0.5149.1000, which fixes it when an Office update switch is on;
+* Outlook 2016 before its update of February 2017, and later if a registry value turns the fix off;
 * Outlook 2019–2024 and Microsoft 365, but only if an Office setting turns the fix off.
 
 Outlook 97 doesn't have it: it compares in local time.
@@ -210,12 +210,13 @@ Outlook 97 doesn't have it: it compares in local time.
 
 **Checked.** This was seen by running each version's own functions, with the computer in UTC, five hours behind it and five hours ahead of it.
 
-* Outlook 98–2016 matched the same messages in all three time zones. Outlook 2016 was run without the update.
+* Outlook 98–2016 matched the same messages in all three time zones. So did the later builds of Outlook 2010 (14.0.7261.5000) and 2013 (15.0.4517.1509).
+* Outlook 2016's later build (16.0.5149.1000) matched by local time. With `Disable PU.2017.02` set to `1` under `HKEY_LOCAL_MACHINE\Software\Microsoft\Office\16.0\Outlook\Servicing`, it matched the same messages as Outlook 2016 RTM.
 * Outlook 97, Outlook 2019–2024 and Microsoft 365 matched by local time in each. "After 1 January" begins at the end of that day in Outlook 97, and at its first midnight in the later versions.
 * With the setting turned off, Outlook 2019–2024 and Microsoft 365 matched the same messages as Outlook 2016 in both of the other time zones. The setting is on unless something turns it off.
 * The uploaded condition had the right time in UTC in every version.
 
-**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) and [§22.89](Decompilation.md#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte) (every version).
+**Evidence.** [`0x00E1`](Elements/0x00E1.md#running), [Decompilation §11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§20.3](Decompilation.md#203-the-bugs) (Outlook 2002 and later), [§22.40](Decompilation.md#2240-outlooks-tests-and-the-servers) and [§22.89](Decompilation.md#2289-dates-in-other-time-zones-and-deferred-action-messages-of-one-byte) (every version), [§22.125](Decompilation.md#22125-the-later-builds-of-outlook-2010-2013-and-2016) (later builds).
 
 ## 6. Outlook 97's size exception misses the bounds
 

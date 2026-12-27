@@ -341,6 +341,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.122 When the junk filter runs](#22122-when-the-junk-filter-runs)
   * [22.123 Two rules that match one server rule](#22123-two-rules-that-match-one-server-rule)
   * [22.124 The mark on new mail](#22124-the-mark-on-new-mail)
+  * [22.125 The later builds of Outlook 2010, 2013 and 2016](#22125-the-later-builds-of-outlook-2010-2013-and-2016)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13152,6 +13153,34 @@ Supports [Outlook bugs §7](OutlookBugs.md#7-outlook-97-forwards-a-message-twice
 From Outlook 2010 another function looks at a marked message first (`0x30159BEC` in 2010). In the second case the tests gave its answer. When the answer was no, no rule ran. In the third case it was run, and its own answer was no. All eight versions from Outlook 2007 gave these results.
 
 **Outlook 97, 98 and 2000.** `test_the_mail_has_no_mark` in `tests/test_delete_it_in_another_store.py` downloads a message to Personal Folders. The rule ran, and the message didn't have the flag `0x10000`.
+
+### 22.125 The later builds of Outlook 2010, 2013 and 2016
+
+The discs of these versions carry a later `OUTLOOK.EXE` and `OLMAPI32.DLL` in the patch `outlook-x-none.msp`: 14.0.7261.5000, 15.0.4517.1509 and 16.0.5149.1000. Outlook 2016's patch has `OUTLLIBR.DLL` too. All of them have a valid Microsoft signature. They were run with the other files of each version's first release.
+
+**Unsafe actions.** A rule with each action was loaded, saved, run on a message and saved again, with `EnableUnsafeClientMailRules` missing and set to `0`, `1` and `2`. The setting was the same for `1` and `2`, and for `0` and no value.
+
+| Build | Without the value | With a non-zero value |
+|---|---|---|
+| Outlook 2010 | Refuses `0x013F`, `0x0149` and `0x014B` | Refuses none of them |
+| Outlook 2013 | Refuses `0x013F` | Refuses `0x013F` |
+| Outlook 2016 | Refuses `0x013F`, `0x0149` and `0x014B` | Refuses `0x013F` |
+
+* A refused action gives the line "This action is not available in the current mode." in Rules in Error, and the rule is turned off.
+* Outlook 2010's and 2016's builds save such a rule with RunError `1` as soon as it is loaded. Outlook 2013's saves it with RunError `0` until it has run.
+* An allowed `0x0149` started the program. An allowed `0x014B` gave "The operation failed.", because there was no project with the script.
+* The value is read once. Setting it while Outlook runs changes nothing until the next start.
+* The wizard's list of actions leaves out what the build refuses, also in a rule that already has the action. The description still shows it.
+
+**The relevance elements** (`0x00ED`, `0x0145`). Outlook 2010's build saves a rule that has one with RunError `1`, and the first release with `0`. A click on the value gives "This condition is not available in the current mode." or "This action is not available in the current mode." in both.
+
+**Retention policies.** Outlook 2010's build gives the policy's GUID to a lookup function when it loads a rule with `0x0153`. Outlook 2013's build doesn't, like its first release. Outlook 2016 does in both builds.
+
+**The date span** (`0x00E1`). "After 1 January 2007" was run in UTC, five hours behind it and five hours ahead of it.
+
+* Outlook 2010's and 2013's builds compared in UTC.
+* Outlook 2016's build compared by local time. `OLMAPI32.DLL` reads the number `Disable PU.2017.02` under Outlook's `Servicing` key, and update switch `0xD` is on when the number is `0` or missing. The number's name gives the month of the update that brought the change.
+* With the number set to `1` under `HKEY_LOCAL_MACHINE`, Outlook 2016's build compared in UTC. Under `HKEY_CURRENT_USER` the number had no effect.
 
 ## Appendix. Open questions
 

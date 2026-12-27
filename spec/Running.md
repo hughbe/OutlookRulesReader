@@ -614,7 +614,7 @@ The fields written are unchanged. Which versions have the value:
 
 | Version | Has the value | Doesn't have it |
 |---|---|---|
-| Outlook 2010 | Later updates (14.0.7261.5000 was studied) | RTM |
+| Outlook 2010 | Later updates (14.0.7261.5000 was run) | RTM |
 | Outlook 2013 | Later updates, as in Outlook 2010 | RTM and the update 15.0.4517.1509 |
 | Outlook 2016 | The update 16.0.5149.1000 (March 2021) | RTM (16.0.4266.1001) |
 | Outlook 2019 | The build studied (16.0.12026.20320) | |
@@ -622,7 +622,9 @@ The fields written are unchanged. Which versions have the value:
 | Outlook 2024 | The build studied (16.0.17932) | |
 | Microsoft 365 | The build studied | |
 
-* **Outlook 2010**'s updates read the value once. They also refuse the relevance elements (`0x00ED`, `0x0145`), which Outlook 2010 RTM already refuses.
+* **Outlook 2010**'s updates read the value once.
+  * They also refuse the relevance elements (`0x00ED`, `0x0145`), whatever the value is. Outlook 2010 RTM refuses those too, but only the updates save a rule that has one with RunError `1`.
+* **"Perform a custom action"** is allowed by the value in Outlook 2010's updates, and stays refused in Outlook 2016's.
 * **Outlook 2016**'s update doesn't need to refuse relevance, because Outlook 2013 already switched those elements off. It can also tell whether a rule contains one of the three actions, but nothing in it was found to ask ([Decompilation §11.7](Decompilation.md#117-the-2021-update)).
 * **Outlook 2019–2024 and Microsoft 365** treat the value as Outlook 2016's update does.
   * One of Office's own feature settings, off by default, also allows "start application" and "run a script". "Perform a custom action" stays refused.
@@ -630,7 +632,7 @@ The fields written are unchanged. Which versions have the value:
   * Outlook 2021 and later also log an event when they run such a rule ([Decompilation §14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
   * Each event says whether the action was refused.
 
-What Outlook 2010 and 2016 do was read from the code. The setting and the events of Outlook 2019 and later were run ([Decompilation §22.70](Decompilation.md#2270-folder-runs-marked-rules-and-the-offline-state)). The RunError values were also seen by running the functions of Outlook 2019–2024 and Microsoft 365 that load and save rules ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)):
+All three later builds in the table were run, with the value missing and set to `0`, `1` and `2` ([Decompilation §22.125](Decompilation.md#22125-the-later-builds-of-outlook-2010-2013-and-2016)). The setting and the events of Outlook 2019 and later were run ([Decompilation §22.70](Decompilation.md#2270-folder-runs-marked-rules-and-the-offline-state)). The RunError values were also seen by running the functions of Outlook 2019–2024 and Microsoft 365 that load and save rules ([Decompilation §12.9](Decompilation.md#129-running-its-load-and-save-functions), [§13.9](Decompilation.md#139-running-its-load-and-save-functions), [§14.9](Decompilation.md#149-running-its-load-and-save-functions), [§15.9](Decompilation.md#159-running-its-load-and-save-functions)):
 
 * Without the value, rules with any of the three actions were saved with RunError `1`.
 * With it set to `1`, the rules with "start application" and "run a script" were saved with `0`, and the rule with "perform a custom action" still with `1`.
