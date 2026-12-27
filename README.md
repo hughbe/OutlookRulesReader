@@ -168,6 +168,14 @@ try rules.write(to: URL(fileURLWithPath: "Rules.rwz"))
 
 Like Outlook's own Export Rules, writing to an older format leaves out every rule that contains a condition, action or exception that format can't store, since that version of Outlook would fail to load the file. `unsupportedRules(in:)` lists the rules that would be left out.
 
+Give every condition, action and exception the value it needs. A move with no folder can be written, but Outlook can crash when it uploads or runs the rule. `rulesLackingValues` lists such rules, so you can check them before you save:
+
+```swift
+for rule in rules.rulesLackingValues {
+    print("\(rule.name) lacks a value for \(rule.elementsLackingValue.map { $0.identifier })")
+}
+```
+
 ### Errors
 
 A file that can't be read throws an `OutlookRulesReadError` saying why, such as `unknownElement(identifier:)` or `lengthOutOfRange`, or `DataStreamError.noSpace` if it ends early. Malformed input never crashes the library.

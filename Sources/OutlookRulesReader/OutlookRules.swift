@@ -216,6 +216,13 @@ public struct OutlookRules: CustomDebugStringConvertible {
         rules.filter { !$0.isSupported(in: version) }
     }
 
+    /// The rules with a condition, action or exception that needs a value but has none, such as a move with no folder.
+    /// `getData(version:)` writes them as they are, but Outlook can crash when it uploads or runs one (spec
+    /// OutlookBugs §24 and §73). `Rule.elementsLackingValue` gives the elements.
+    public var rulesLackingValues: [Rule] {
+        rules.filter { !$0.elementsLackingValue.isEmpty }
+    }
+
     /// Writes the rules in the format of `version`, or the format they were read from.
     /// Like Outlook's Export Rules, this leaves out every rule containing an element the format can't store, since
     /// that version of Outlook would fail to load the whole file (spec §9.4). See `unsupportedRules(in:)`.

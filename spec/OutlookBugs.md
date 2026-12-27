@@ -978,6 +978,12 @@ A test with neither around it still gives the element, but with no people. The I
 * **The two conditions in every version.** Each version's functions read back a row that tests one of the search keys. They made a rule that is on, with `0x00CB` or `0x00CC` and no people, and ended when they uploaded it. By then the old row was gone from the server.
 * **The three ways in the window.** An Inbox Assistant rule was converted and saved, a changed rule of Outlook's own was kept with Server, and another folder was chosen, in the window of every version that can do it. The server's rows and the saved rules were read at the moment of the access violation.
 
+**Samples.** Each file has one rule with one element that lacks its value, in version `0x140000`. Microsoft 365 imports all three:
+
+* `Bugs/Bug_Outlook365_MoveWithoutFolder.rwz`: move (`0x012C`).
+* `Bugs/Bug_Outlook365_ForwardWithoutPeople.rwz`: forward (`0x012E`).
+* `Bugs/Bug_Outlook365_FromWithoutPeople.rwz`: from people (`0x00CB`).
+
 **Evidence.** [Decompilation §22.48](Decompilation.md#2248-uploading-a-rule-that-lacks-a-value) (every element), [§22.78](Decompilation.md#2278-a-server-rule-that-names-no-person) (the two conditions), [Decompilation §16.7](Decompilation.md#167-outlook-97-converting-these-rules) (Outlook 97), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) and [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) (Outlook 2000), [§6.9](Decompilation.md#69-evidence-for-each-element) (Outlook 2002), [§7.11](Decompilation.md#711-evidence-for-each-element) (Outlook 2003), [§8.10](Decompilation.md#810-evidence-for-each-element) (Outlook 2007), [§9.9](Decompilation.md#99-evidence-for-each-element) (Outlook 2010), [§10.9](Decompilation.md#109-evidence-for-each-element) (Outlook 2013), [§11.10](Decompilation.md#1110-evidence-for-each-element) (Outlook 2016), [§12.10](Decompilation.md#1210-evidence-for-each-element) (Outlook 2019), [§13.10](Decompilation.md#1310-evidence-for-each-element) (Outlook 2021), [§14.10](Decompilation.md#1410-evidence-for-each-element) (Outlook 2024), [§15.10](Decompilation.md#1510-evidence-for-each-element) (Microsoft 365), [§20.3](Decompilation.md#203-the-bugs) (the upload, in Outlook 2002–2024 and Microsoft 365), [§22.7](Decompilation.md#227-rules-with-a-missing-value) (the check and OK, in Outlook 2000–2024 and Microsoft 365).
 
 ## 25. Outlook 97 empties its rules file on a full disk
@@ -2216,6 +2222,8 @@ Outlook 2019 and later multiply the number of message classes by 8 to get the si
 
 A file stamped 0 can have such a count without being damaged ([§45](#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties)).
 
+**Sample.** `Bugs/Bug_Outlook365_HugeNumberOfClasses.rwz`: a rule in version 980413 with one message class and the count `0x20000000`. Microsoft 365 closes when it imports the file.
+
 **Evidence.** [Decompilation §22.22](Decompilation.md#2222-the-same-files-in-every-version).
 
 ## 60. Outlook 97 to Microsoft 365 read "is not" in a server rule as "is"
@@ -2871,6 +2879,12 @@ Outlook 2007 reads the ID when a folder is chosen, so its move rules are right. 
 * **Outlook 2019 and later** have MAPI compare it. When a string starts outside the block, MAPI leaves the offset as it is and goes on. It returns the error only if no other property follows. Outlook sees no error and copies the string, with the offset as its address. Windows never gives a program the first 64 KB of memory, so an offset below `0x10000` always crashes.
 
 **Checked.** Each version's own functions loaded rules in its own format, with offsets of `0x7000` and `0x60000000` for the name, the address type, the address and the search key. The rules window was opened with such rules in the store. Whether a started Outlook catches the access violation wasn't seen.
+
+**Samples.** Each file has a rule for mail from one person, in version 1000000, with one offset changed to `0x7000`. Microsoft 365 crashes when it imports any of them:
+
+* `Bugs/Bug_Outlook365_NameOutsideItsBlock.rwz`: the person's name.
+* `Bugs/Bug_Outlook365_AddressTypeOutsideItsBlock.rwz`: the address type.
+* `Bugs/Bug_Outlook365_EmailAddressOutsideItsBlock.rwz`: the address.
 
 **Evidence.** [Decompilation §22.72](Decompilation.md#2272-damaged-address-lists).
 

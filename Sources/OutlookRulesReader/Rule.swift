@@ -103,6 +103,12 @@ public struct Rule: CustomDebugStringConvertible {
         unparsedElements?.reason
     }
 
+    /// The conditions, actions and exceptions that need a value but have none, such as a move with no folder. Empty if
+    /// the rule's elements couldn't be read (`unparsedReason`).
+    public var elementsLackingValue: [RuleElement] {
+        elements.filter { $0.lacksValue }
+    }
+
     /// The oldest format that can store the rule: the newest `minimumVersion` of its elements (spec §9.4).
     public var minimumVersion: OutlookRulesVersion {
         if let unparsed = unparsedElements, elements.isEmpty {

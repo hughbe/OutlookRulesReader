@@ -41,6 +41,14 @@ final class SpecTests: XCTestCase {
         }
     }
 
+    /// No sample written by Outlook has a condition, action or exception without its value (spec/OutlookBugs.md §24).
+    func testNoSampleLacksAValue() throws {
+        for url in sampleFiles() {
+            let file = try OutlookRules(contentsOf: url)
+            XCTAssertEqual([], file.rules.flatMap { $0.elementsLackingValue }.map { $0.identifier }, url.lastPathComponent)
+        }
+    }
+
     /// The size a parameter reports matches what it writes, so that the rule's Data Size field is correct.
     func testParameterDataSizeMatchesWrittenSize() throws {
         for url in sampleFiles() {
