@@ -1346,7 +1346,7 @@ Some of the cases below lose a test or end Outlook. Only one of them is in those
 * a `RES_COMMENT` with no restriction in it (RestrictionPresent `0`), which MS-OXCDATA 2.12.11 says matches every message;
 * a `RES_OR` with no restrictions in it (RestrictCount `0`), at any depth: alone, inside a `RES_AND`, a `RES_OR` or a `RES_NOT`, or in a `RES_SUBRESTRICTION`;
 * a `RES_AND` with no restrictions, alone or in a `RES_SUBRESTRICTION`;
-* a `RES_PROPERTY` or `RES_CONTENT` whose value is of type `PtypServerId` (`0x00FB`), run with `PidTagSentMailSvrEid` (`0x674000FB`);
+* a `RES_PROPERTY` or `RES_CONTENT` whose value is of type `PtypServerId` (`0x00FB`), such as `PidTagSentMailSvrEid` (`0x674000FB`), or of type `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x0012`, `0x00FD` or `0x00FE`;
 * an `OP_DEFER_ACTION` with no data;
 * an `OP_MOVE` or `OP_COPY` whose FolderEID is empty, which MS-OXORULE 2.2.5.1.2.1 allows when FolderInThisStore is `0`;
 * a `RES_COUNT` (MS-OXCDATA 2.12.12). The CD's Exchange client can't read a rule that holds one, so reading the rules table fails at that rule.
@@ -1483,7 +1483,7 @@ Which of the two Exchange 5.5's rules table did isn't known:
 * an empty `RES_AND`, alone or in a `RES_SUBRESTRICTION`;
 * a `RES_COMMENT` with no restriction or with no properties;
 * a `RES_COUNT`;
-* a `RES_PROPERTY` or `RES_CONTENT` with a `PtypServerId` value;
+* a `RES_PROPERTY` or `RES_CONTENT` with a value of the types listed for Outlook 97 ([§7.2](#72-converting-in-outlook-97));
 * an `OP_DEFER_ACTION` with no data;
 * an `OP_MOVE` or `OP_COPY` with an empty FolderEID.
 
@@ -1507,23 +1507,26 @@ Rules that can't be converted are reported one by one, with a reason: "Inbox Ass
 
 | Reason | Cause |
 |---|---|
-| Too complex | A recipient subrestriction on a property other than `PR_SENDER_NAME` or `PR_DISPLAY_NAME`. A `RES_OR` of `RES_CONTENT` tests that tests the subject twice, or the body twice, as the Inbox Assistant writes several words (`hello; world`). |
-| Type not supported | A restriction with more than one negated (`RES_NOT`) part. A `RES_NOT` around a "Sent To" test or an Advanced condition. A test of a property the converter doesn't know, such as a form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) or a `PtypGuid` property. |
+| Too complex | A `RES_OR` of `RES_CONTENT` tests that tests the subject twice, or the body twice, as the Inbox Assistant writes several words (`hello; world`). |
+| Type not supported | A restriction with more than one negated (`RES_NOT`) part. A `RES_NOT` around a "Sent To" test or an Advanced condition. A test of a property the converter doesn't know, such as a form property's test of one value ([Exchange assistants §5](ExchangeAssistants.md#form-properties)) or a `PtypGuid` property. A recipient subrestriction on a property other than the recipient's name or search key, such as `PR_EMAIL_ADDRESS` (`0x3003001E`), `PR_ADDRTYPE` (`0x3002001E`) or `PR_SMTP_ADDRESS` (`0x39FE001E`). |
 | Form conditions | A test of `PR_MESSAGE_CLASS`, which is how forms are expressed. The Advanced dialog's selected forms, several such tests in a `RES_COMMENT`, are too complex instead. |
-| Reply template | A server reply whose template can't be imported. |
-| A limitation of the import | Anything else. |
+| A limitation of the import | A `RES_OR` of people's `RES_COMMENT`s around tests of `PR_SENDER_NAME`. |
+
+Outlook 97 and 98 have a fifth message, for a reply template "that is not yet supported". It was never seen. A server reply whose template can't be opened becomes "reply using *a specific template*" with an empty path.
 
 The conversion leaves out some tests with no message, and converts the rest of the rule:
 
 * `RES_COMPAREPROPS`, `RES_SIZE` and `RES_EXIST` restrictions, also inside a `RES_NOT` ([Outlook bugs §54](OutlookBugs.md#54-outlook-97-to-2007-convert-some-server-rules-to-rules-for-every-message)).
-* A `RES_OR` of tests of a form property's several values, as in Outlook 97 (read from the code).
+* A `RES_OR` of tests of a form property's several values, as in Outlook 97.
+* A `RES_OR` of tests of different properties. When one of them is the sender's name, only the sender is kept.
+* A `RES_PROPERTY` test of the sender's or a recipient's whole name.
 
 Actions are converted by MAPI action type:
 
 * `OP_MOVE` and `OP_COPY` to move or copy;
 * `OP_REPLY` to a reply;
 * `OP_DEFER_ACTION` to an alert or sound;
-* `OP_FORWARD` to forward;
+* `OP_FORWARD` to forward, whatever its flags, so redirecting and forwarding as an attachment become a plain forward;
 * `OP_TAG` to `0x0131` ("flag message for *action in a number of days*"), whatever property it tags, as in Outlook 97;
 * `OP_DELETE` to "delete it" (`0x012D`);
 * `OP_DELEGATE` to nothing;
@@ -1567,6 +1570,7 @@ Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have
 |---|---|---|
 | An empty `RES_OR` or `RES_AND` | Stops | Leaves it out, and the rule is on. Inside a `RES_OR` the rule fails |
 | A `RES_COUNT` | Stops | Leaves it out, and the rule is on |
+| A value of a type that stops Outlook 97 ([§7.2](#72-converting-in-outlook-97)), such as `PtypServerId` | Stops | Leaves the test out, and the rule fails |
 | A `RES_COMMENT` with no properties | Stops | Converts the restriction inside it |
 | A `RES_COMMENT` with no restriction | Stops | Crashes |
 | A `RES_BITMASK` for the read flag | Crashes | Crashes |

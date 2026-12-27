@@ -325,6 +325,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.106 Changes to the Deferred Action Folder from Outlook 2002](#22106-changes-to-the-deferred-action-folder-from-outlook-2002)
   * [22.107 The recipients of a forward on the server](#22107-the-recipients-of-a-forward-on-the-server)
   * [22.108 Reading server rules back in every version](#22108-reading-server-rules-back-in-every-version)
+  * [22.109 Converting the Inbox Assistant's rules in Outlook 97 to 2007](#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12738,6 +12739,25 @@ MAPI reports a change of the folder's table by calling a function of Outlook's. 
   * Outlook 2002 to Microsoft 365 gave `0x0146` with the template's entry ID and subject, and wrote no file. So did the conversion in Outlook 2002, 2003 and 2007.
 * **A crash during the read-back.** `tests/test_ending_while_the_server_is_read.py` has a server rule with a `RES_BITMASK` of `PR_IMPORTANCE`. Each version was ended by the access violation after Server was picked. Its own rules and the server's were as they had been.
 * **Japanese Windows.** `tests/test_rules_on_japanese_windows.py` uploads a rule named 予算会議 with code page 932 and reads it back. The name and the word were the same afterwards in every version.
+
+### 22.109 Converting the Inbox Assistant's rules in Outlook 97 to 2007
+
+Each version's own functions converted rules on a model of the server's rules table. The rule under test stood between two others.
+
+**Outlook 97 and 98** (`tests/test_converting_rules_early.py`) had the 139 rules that Outlook 2000 was tried with in [§5.6](#56-running-its-functions-without-starting-outlook).
+
+* Outlook 97's results are the same as those of the started program for the 27 conditions that both were given ([§16.7](#167-outlook-97-converting-these-rules)).
+* Outlook 97's function turns a rule off only when the application's changed flag (`+0x12C`) is set (`0x10044625`). Yes sets it before the conversion.
+* In Outlook 97, provider data of 8 bytes that starts with `2` shows " has a bad format." and stops the conversion.
+* The rule named `__%FIRE%DAM__` gave "Inbox Assistant rule #2 failed to import due to a limitation of the import process." in Outlook 97.
+
+**Outlook 97 to 2007** (`tests/test_converting_more_rules.py`):
+
+* Eight unusual value types, each in a `RES_PROPERTY` and in a `RES_CONTENT`.
+* `RES_PROPERTY` and `RES_CONTENT` on five properties of a recipient.
+* Two tests of `PR_FLAG_STATUS` in a `RES_AND`. Every version made one `0x00D0`.
+* Provider data of 4 to 512 bytes. Outlook 98 copies the bytes from offset `0x18` to its stack at `0x6E77782C`, over the variables after a 4-byte one.
+* A rule that ends Outlook. Outlook 2000 and later hadn't changed the server's rules by then. Outlook 97 had turned off the rule before it, and Outlook 98 had deleted it.
 
 ## Appendix. Open questions
 

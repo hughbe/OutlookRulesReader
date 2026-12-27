@@ -1250,7 +1250,7 @@ Outlook 2000–2024 and Microsoft 365 run the rules, or from Outlook 2002 the me
 
 * an empty `RES_OR` or `RES_AND`;
 * a `RES_COMMENT` with no restriction or with no properties;
-* a value of type `PtypServerId`;
+* a value of one of these types: `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x0012`, `PtypServerId` (`0x00FB`), `0x00FD` and `0x00FE`;
 * an `OP_DEFER_ACTION` with no data;
 * an `OP_MOVE` or `OP_COPY` with an empty FolderEID;
 * an action of type `0`, or no actions at all.
@@ -2041,7 +2041,7 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 
 ## 54. Outlook 97 to 2007 convert some server rules to rules for every message
 
-**What goes wrong.** When Outlook converts the Inbox Assistant's rules, it leaves out three kinds of restriction, shows no message and turns the converted rule on. A rule that deleted some messages can become one that deletes every message.
+**What goes wrong.** When Outlook converts the Inbox Assistant's rules, it leaves out some kinds of restriction, shows no message and turns the converted rule on. A rule that deleted some messages can become one that deletes every message.
 
 **Versions.** Outlook 97 to 2007. Outlook 2002–2024 and Microsoft 365 do the same with two of the three restrictions when they read back the server's rules ([§51](#51-outlook-97-to-microsoft-365-drop-some-server-conditions-and-leave-the-rule-on)).
 
@@ -2051,14 +2051,24 @@ The `.RWZ` file isn't changed, so Import Rules can still be tried on it.
 
 * `RES_COMPAREPROPS`, which compares two properties;
 * `RES_SIZE`, which tests a property's size;
-* `RES_EXIST`, which tests that a property is there.
+* `RES_EXIST`, which tests that a property is there;
+* `RES_PROPERTY` on the name of the sender or of a recipient, which tests the whole name.
+
+Outlook 97 and 98 leave out more:
+
+| Restriction | Outlook 97 | Outlook 98 |
+|---|---|---|
+| Several words in one box, such as `hello; world` in Subject | Left out | The rule isn't converted, and a message says so |
+| A `RES_OR` of tests of different properties, such as the subject or the importance | Left out | Left out |
+| A `RES_OR` of a sender's name and another test | Only the sender is kept | Only the sender is kept |
+| A `RES_OR` of several texts in one form property | Left out | Left out |
 
 What the rule becomes depends on the rest of its condition:
 
 * A rule whose only condition was one of these has no condition left, so it runs on every message.
 * Beside another test in a `RES_AND`, only the other test is kept, so the rule runs on more messages than it did.
 
-The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of the same property, where leaving it out does no harm. So a rule that loses its condition has to come from another client that uses the Inbox Assistant's provider, `MSFT:TDX Rules`.
+The Inbox Assistant writes `RES_EXIST` only beside a test of the same property, where leaving it out does no harm. It also writes several words, and several texts in one form property. Outlook 97 and 98 only convert its rules when they have a name and provider data ([§13](#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)). The other restrictions have to come from another client that uses its provider, `MSFT:TDX Rules`.
 
 **By version.**
 
@@ -2073,7 +2083,7 @@ The Inbox Assistant itself writes only `RES_EXIST`, and always beside a test of 
 * **Outlook 2000 to 2007.** Each version's own conversion function was called on rules with each of the three restrictions, and turned each rule on without it.
 * **Every version** was run with the six rules on the server and its rules window open. After OK, Outlook 97 to 2007 had saved all six, turned on.
 
-**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) and [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007).
+**Evidence.** [Decompilation §3.6](Decompilation.md#36-checked-by-running-it) (Outlook 97), [§4.2](Decompilation.md#42-exchange-server-rules) (Outlook 98), [§5.6](Decompilation.md#56-running-its-functions-without-starting-outlook) and [§22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) (Outlook 2000 to 2007), [§22.109](Decompilation.md#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007) (Outlook 97 to 2007).
 
 ## 55. Outlook 2002 and 2003 lose a server rule when their rules came from a newer Outlook
 
@@ -2362,7 +2372,7 @@ This happens to a rule that the server can run by itself. A rule with a client-o
 
 ## 68. Outlook 98 to 2016 crash on a server rule with long provider data
 
-**What goes wrong.** Outlook ends with an access violation while it reads the server's rules, when one of them has more provider data than Outlook writes. The user sees this after choosing Server when Outlook asks which rules to keep ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)).
+**What goes wrong.** Outlook ends with an access violation while it reads the server's rules, when one of them has more provider data than Outlook writes. The user sees this after choosing Server when Outlook asks which rules to keep ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook 98, 2000 and 2002 also end when they convert such a rule of the Inbox Assistant.
 
 **Versions.** Outlook 98 to 2016.
 
@@ -2383,9 +2393,17 @@ This happens to a rule that the server can run by itself. A rule with a client-o
 
 Outlook 97 doesn't read the Flags. Outlook 2019 and later copy at most 4 bytes.
 
+**When they convert an Inbox Assistant rule**, the length matters in three versions:
+
+| Version | Up to 28 bytes | 29 to 40 bytes | 64 bytes and more |
+|---|---|---|---|
+| Outlook 97, 2003 and 2007 | Converts the rule | Converts the rule | Converts the rule |
+| Outlook 98 and 2000 | Converts the rule | Converts the rule | Ends |
+| Outlook 2002 | Converts the rule | Turns the rule off. At 40 bytes the rule has no condition and no action | Ends |
+
 **Checked.** Each version's own function that reads the server's rules was run on a model of the server's rules table.
 
-**Evidence.** [Decompilation §22.32](Decompilation.md#2232-more-server-rules-in-every-version).
+**Evidence.** [Decompilation §22.32](Decompilation.md#2232-more-server-rules-in-every-version), [§22.109](Decompilation.md#22109-converting-the-inbox-assistants-rules-in-outlook-97-to-2007).
 
 ## 69. Outlook 2000 and later lose a form that isn't installed when they read their own rule back
 
