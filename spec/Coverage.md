@@ -302,6 +302,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§105 Outlook 97 can delete mail for good that the server's rule only moved](OutlookBugs.md#105-outlook-97-can-delete-mail-for-good-that-the-servers-rule-only-moved) | Ran it |
 | [§106 Outlook 97 to 2002 lose a copied rule that was never on the server](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server) | Ran it |
 | [§109 Outlook 97, 98 and 2000 turn a server reply into one that needs Outlook](OutlookBugs.md#109-outlook-97-98-and-2000-turn-a-server-reply-into-one-that-needs-outlook) | Ran it |
+| [§110 Outlook 97 loses the Inbox Assistant's rules when the user cancels after converting them](OutlookBugs.md#110-outlook-97-loses-the-inbox-assistants-rules-when-the-user-cancels-after-converting-them) | Ran it |
 
 ## 2. Outlook 98
 

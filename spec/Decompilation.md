@@ -12757,6 +12757,8 @@ Each version's own functions converted rules on a model of the server's rules ta
 * `RES_PROPERTY` and `RES_CONTENT` on five properties of a recipient.
 * Two tests of `PR_FLAG_STATUS` in a `RES_AND`. Every version made one `0x00D0`.
 * Provider data of 4 to 512 bytes. Outlook 98 copies the bytes from offset `0x18` to its stack at `0x6E77782C`, over the variables after a 4-byte one.
+* **The rules window** (`tests/test_converting_in_the_window.py`), with one rule of Outlook's and one of the Inbox Assistant's on the server. It was closed with OK and with Cancel, and with a server that refused every rule. Every version listed the converted rule after Outlook's own, turned on.
+* **A sender's address without a person's name.** Clicking OK ended Outlook 97 to 2002, and Outlook 2003 and 2007 turned the rule off. Deleting the rule in the window first avoided it in all six.
 * A rule that ends Outlook. Outlook 2000 and later hadn't changed the server's rules by then. Outlook 97 had turned off the rule before it, and Outlook 98 had deleted it.
 
 ## Appendix. Open questions

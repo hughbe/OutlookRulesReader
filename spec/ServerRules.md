@@ -1351,7 +1351,7 @@ Some of the cases below lose a test or end Outlook. Only one of them is in those
 * an `OP_MOVE` or `OP_COPY` whose FolderEID is empty, which MS-OXORULE 2.2.5.1.2.1 allows when FolderInThisStore is `0`;
 * a `RES_COUNT` (MS-OXCDATA 2.12.12). The CD's Exchange client can't read a rule that holds one, so reading the rules table fails at that rule.
 
-Each was run, most as the second of three rules. Values of the types `0x0000`, `0x0008`, `0x0009`, `0x000D`, `0x00FD` and `0x00FE` aren't copied either, so they stop it too (read from the code).
+Each was run, most as the second of three rules.
 
 **Rules that can't be converted** are reported with a reason, as in Outlook 98 ([§7.5](#75-how-outlook-98-converts-conditions-and-actions)), and the conversion goes on:
 
@@ -1361,6 +1361,8 @@ Each was run, most as the second of three rules. Values of the types `0x0000`, `
 * A rule named `__%FIRE%DAM__` gives "Inbox Assistant rule #2 failed to import due to a limitation of the import process." when it is the second of two. Outlook 97 converted the first.
 
 **A rule with no condition** is converted with only its actions. The run had a rule whose `PR_RULE_CONDITION` (`0x667900FD`) held no restriction, which the Exchange client gives Outlook as a null restriction, and the action `OP_DELETE`. It became a rule with only "delete it" (`0x012D`). The rule after it was converted too, and all three were turned off on the server.
+
+**Cancel in the rules window after Yes** discards the converted rules. The originals stay turned off on the server, and Outlook says nothing, so the rules no longer run anywhere ([Outlook bugs §110](OutlookBugs.md#110-outlook-97-loses-the-inbox-assistants-rules-when-the-user-cancels-after-converting-them)).
 
 **When the next server update fails**, Outlook 97 shows "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant…" instead of the message in [§2.3](#23-recording-the-upload).
 
@@ -1462,7 +1464,7 @@ What follows was seen by running it ([Decompilation §4.7](Decompilation.md#47-m
 * **Provider names.** Rules under `msft:tdx rules`, in lower case, are converted and deleted like the others, where Outlook 97 leaves them on.
 * **Rule names.** A rule with an empty `PR_RULE_NAME` is converted as "Inbox Assistant rule #1", with its place in the list. A rule named `__%FIRE%DAM__`, which Outlook 97 doesn't convert, is converted like any other.
 * **No provider data.** When the server gives an error for a missing `PR_RULE_PROVIDER_DATA`, nothing is converted, nothing is shown and the rule stays on ([Outlook bugs §13](OutlookBugs.md#13-outlook-97-98-and-2000-cant-convert-the-inbox-assistants-own-rules)).
-* **When the server has no room** for the converted rules, the converted rule is saved turned off and Outlook shows the message below.
+* **When the server has no room** for the converted rules, all the rules that the server would run are saved turned off and Outlook shows the message below. The originals have been deleted from the server by then.
 
 "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant. Re-enable the Rules Wizard and activate the rules you wish to keep. The new rules will be added provided there is enough space on the server. For more information about deleting inactive rules, see Outlook Help."
 
@@ -1563,6 +1565,10 @@ Outlook 2002 to 2007 also have code that converts as Outlook starts, deletes the
 Outlook 2007 then says "Some of your rules cannot be retrieved intact. They have been marked appropriately. …" (read from the code).
 
 **OK deletes every rule of the Inbox Assistant from the server.** That includes the rules that are off and the ones that couldn't be converted. Outlook 2002 to 2007 also delete a rule whose provider is `msft:tdx rules`, in lower case, even when it is the only one.
+
+**Cancel** closes the window without a question. The converted rules are gone, and the server still has the Inbox Assistant's as they were. The next opening converts them again.
+
+**When the server refuses the converted rules**, Outlook shows its usual message ([§2.3](#23-recording-the-upload)) and saves the rules turned off. The Inbox Assistant's rules stay on the server, still on.
 
 **Some rules stop the conversion or end Outlook.** Where the table says "Stops", the rules before that one are converted, it and the rules after it aren't, and no message is shown. If OK then deletes them from the server, they are lost ([Outlook bugs §30](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy)). "Crashes" means that Outlook ends with an access violation.
 
