@@ -4264,7 +4264,7 @@ Every other condition has its own method; the switch is at `0x305FC057` (IDs `0x
 Out of Office rules are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF Rules`. [Server rules §7](ServerRules.md#7-inbox-assistant-and-out-of-office-rules) says what each version does with them. The evidence is this:
 
 * **Outlook 2003.** Neither `OUTLLIB.DLL` nor `OUTLLIBR.DLL` has the Out of Office Assistant's dialogs. `OUTLLIB.DLL` uses the provider name only for deferred action messages (`0x30601BF8`), and `EMSMDB32.DLL` in its cached-mode query ([§7.7](#77-the-rules-message-and-cached-exchange-mode)).
-* **Outlook 2007.** `OUTLOOK.EXE` has Exchange 2007's "Out of Office Assistant" dialog. Its only use of the provider name is the same deferred-action test (`0x303AA6F7`).
+* **Outlook 2007.** `OUTLOOK.EXE` has Exchange 2007's "Out of Office Assistant" dialog, which is 3662 as in later versions, with the same "Rules..." button. Its only use of the provider name is the same deferred-action test (`0x303AA6F7`).
 * **Outlook 2010.** The "Automatic Replies" dialog is 3662, and its "Rules..." button is control `0x1100`.
   * The Exchange assistants' dialogs in `MAPIR.DLL` are an older "Automatic Replies" dialog with a rule list (15110), "Inbox Assistant" (15109) and two "Edit Rule" dialogs (15105, 15106).
   * The provider names `MSFT:TDX OOF Rules` and `MSFT:TDX Rules` are in `OLMAPI32.DLL` (14.0.4760, `0x4092714C`, `0x4092713C`). `OUTLOOK.EXE` uses them only in the deferred-action test (`0x309E74A5`).
@@ -4272,10 +4272,11 @@ Out of Office rules are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF R
   * `0x307822B8` calls the same function with `0`, for the whole assistant.
   * `tests/test_automatic_reply_rules.py` opened both windows in Outlook 2007 and later. The one for the rules alone had the title "Automatic Reply Rules", or "Out of Office Rules" in Outlook 2007. It listed the same rules, had no "I am currently Out of the Office", and saved a new rule with the provider `MSFT:TDX OOF Rules` and no AutoReply rule.
   * The name `DisplayOOF` is also in `OUTLOOK.EXE` of Outlook 2007 and of each later version.
+  * `tests/test_out_of_office_dialogs.py` looks for dialog 3662 and its button in the resources of all 13 versions. Outlook 97 to 2003 have no dialog titled "Out of Office Assistant" or "Automatic Replies". All later versions have the dialog and the button.
 * **Outlook 2013.** The dialogs in `OUTLOOK.EXE` and `MAPIR.DLL` have the same numbers, conditions and actions as Outlook 2010's.
   * The provider names are in `OLMAPI32.DLL` too, and `OUTLOOK.EXE` uses them only in the deferred-action test (`0xEDFBD0`, names at `0xEDFC32` and `0xEDFC55`, next to `RuleOrganizer` at `0xEDFC0E`).
   * **[Inferred]** The "Rules..." button opens the same editor.
-* **Rule elements.** No code in Outlook 2003 or 2007 creates an element with ID `0x014D` or `0x014E`, or a rule with rule-set mask `1`, so nothing in them ties mask bit `0x1` to Out of Office rules ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)). Outlook 2010 and 2013 no longer define those elements or the mask.
+* **Rule elements.** No code in Outlook 2003 or 2007 creates an element with ID `0x014D` or `0x014E`, or a rule with rule-set mask `1`, so nothing in them ties mask bit `0x1` to Out of Office rules ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)). Outlook 2010 and later no longer define those elements or the mask (`tests/test_element_definitions.py`).
 
 ### 7.10 Running its load and save functions
 

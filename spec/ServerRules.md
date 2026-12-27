@@ -1665,7 +1665,7 @@ Out of Office rules are server rules whose `PR_RULE_PROVIDER` is `MSFT:TDX OOF R
 | Version | Outlook's own dialog | Rules |
 |---|---|---|
 | Outlook 2003 | None | |
-| Outlook 2007 | "Out of Office Assistant", for Exchange 2007. It has on and off, a time range and the reply text | It can't edit rules |
+| Outlook 2007 | "Out of Office Assistant", for Exchange 2007. It has on and off, a time range and the reply text | Its "Rules..." button opens the list of Out of Office rules |
 | Outlook 2010–2024 and Microsoft 365 | "Automatic Replies" | Its "Rules..." button opens the list of Out of Office rules |
 
 **The list behind "Rules..."** is MAPI's Out of Office Assistant without the reply. It keeps its rules on the server under the provider `MSFT:TDX OOF Rules`, not in Outlook's rules. MAPI in Outlook 2007 has this window too, titled "Out of Office Rules" ([Decompilation §7.9](Decompilation.md#79-out-of-office-rules)).
@@ -1675,7 +1675,7 @@ Apart from converting the Inbox Assistant's rules, up to Outlook 2007, Outlook u
 **Mask bit `0x1`.** Nothing in Outlook 2003 or 2007 shows that bit `0x1` of the rule-set mask marks Out of Office or other server-only rules:
 
 * Outlook 2003 and 2007 never create an element with ID `0x014D` ("have server reply using *a specific message*") or `0x014E` ("notify me using a .NET notification"), or a rule with rule-set mask `1`.
-* Outlook 2010 and 2013 no longer define those elements or the mask ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)).
+* Outlook 2010 and later no longer define those elements or the mask ([Rules Wizard §1.4](RulesWizard.md#14-the-rule-set-mask)).
 
 If those elements were meant for Out of Office rules, nothing that would use them shipped in these versions.
 
