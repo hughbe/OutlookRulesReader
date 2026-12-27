@@ -987,6 +987,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1077,6 +1078,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1168,6 +1170,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1259,6 +1262,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1347,6 +1351,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1434,6 +1439,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | The server form of each element | Ran it | [Server rules §3](ServerRules.md#3-server-forms-of-elements), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
@@ -1520,6 +1526,7 @@ These of its functions were run on their own:
 | Each condition, action and exception in the wizard | Read the code | [§14](#14-elements-and-parameters) |
 | Create Rule: its dialog, and the wizard behind it | Ran it | [Rules Wizard §14](RulesWizard.md#14-create-rule-in-outlook-2002-and-later) |
 | Always Move Messages in the Rules menu | Ran it | [Rules Wizard §14.6](RulesWizard.md#146-always-move-messages) |
+| The note about rules that Outlook can't show | Ran it | [Server rules §8](ServerRules.md#8-rules-outlook-cant-show) |
 | Running the conditions, exceptions and actions on test messages | Ran it | [Decompilation §18](Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365) |
 | The other conditions, and the actions that weren't seen to finish | Read the code | [Running §3](Running.md#3-condition-tests), [§4](Running.md#4-actions) |
 | Refusing to forward, and the notice about it | Read the code | [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) |

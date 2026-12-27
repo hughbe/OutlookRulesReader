@@ -333,6 +333,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.114 What a save keeps, and the dialogs of the values](#22114-what-a-save-keeps-and-the-dialogs-of-the-values)
   * [22.115 Recipients after a run, and values with a mailbox](#22115-recipients-after-a-run-and-values-with-a-mailbox)
   * [22.116 Rules made without the Rules Wizard](#22116-rules-made-without-the-rules-wizard)
+  * [22.117 The note about rules that Outlook can't show](#22117-the-note-about-rules-that-outlook-cant-show)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -5162,7 +5163,7 @@ Outlook 2010 reads and writes the same layout as Outlook 2007; stamp `0x140000` 
 * **ServerRule** is set by the same six callers as before ([Rules §5.1](Rules.md#51-ruleheader)); the skip path is for stamps above `0x140000`.
 * **Deferred action messages** (`0x309E85CE`). When the action's data is longer than 1 byte (`0x309E8720`), the rule is read from it (`0x309E8733` → `0x30A19DB5`) and, for versions 1000000 to `0x140000` (`0x309E8743`), run alone (`0x309E8818`). ServerRuleId is used afterwards, to find the stored rule and turn it off when the run turned this copy off (`0x309E883A`–`0x309E884E` → `0x30A04AF1`).
 * **Names of rules on the server.** `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x3023841C`). The server code also compares `PR_RULE_NAME` with `#NET FOLDERS#` (`0x30A22F65`). When Outlook 2010 reads the server's rules (`0x3016B7AF`), it removes every server rule whose `PR_RULE_NAME` is `#NET FOLDERS#` (`0x303D2C29`, compared through `MSO.DLL` ordinal 5098), with a `ROW_REMOVE` on its `PR_RULE_ID` (`0x30A0523E`). The same pass resets the ServerRuleId counter and finds the newest provider-data timestamp ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
-* **Hidden rules note.** On an Exchange server of version 14 or later, the rules window asks the server's "ExchangeMailboxRules14" interface whether the mailbox has rules Outlook can't show (`0x30A069CC`).
+* **Hidden rules note.** On an Exchange server of version 14 or later, the rules window looks for rules with the provider name `ExchangeMailboxRules14` (`0x30A069CC`, [§22.117](#22117-the-note-about-rules-that-outlook-cant-show)).
   * If so, it shows "There are rules created with a different version of Outlook or Outlook Web Access that are not shown" (dialog 2300, control `0x3F3`).
   * **[Inferred]** These are rules created by Outlook Web Access or Exchange 2010 that the RWZ format can't express.
 
@@ -5627,7 +5628,7 @@ The elements and parameters:
 * What method `+0x24` of the folder object says, which can also set SecondaryStore to `0`.
 * What the description box shows for an event with neither `0x1` nor `0x4`, and whether clicking it can set one.
 * Whether anything outside the rules code catches an access violation from an address value outside its block, or from a missing list of people (§24).
-* What the server does with an action of type 0 (`0x0140`), and which rules the `ExchangeMailboxRules14` interface reports.
+* What the server does with an action of type 0 (`0x0140`).
 * Which program calls `HrImportRules`. In Outlook 2007 it is `IMPMAIL.DLL` ([§8.6](#86-import)), and Outlook 2010's `IMPMAIL.DLL` still has that name.
 * Whether the Exchange store sets the message flag `0x10000` on mail that the server's rules have already handled (§7).
 * Whether OK refuses a rule with a missing list of people before the upload (§24).
@@ -5757,7 +5758,7 @@ Outlook 2013 reads and writes the same layout as Outlook 2010. It still writes s
   * When the data is one byte, the stored rules below 1000000 run once (`0xEE104B`–`0xEE1086`).
 * `PR_RULE_PROVIDER` is still `RuleOrganizer` (`0x6357E0`). When Outlook reads the server's rules (`0x59929E`), it still removes every rule whose `PR_RULE_NAME` is `#NET FOLDERS#` (`0x7ED9DC`).
 * **Timestamp comparison** (`0x5991AF`, slot `+0x20` of vtable `0x62D3E4`) and the ServerRuleId counter (reset `0x5992C7`, raised `0x7EDA81`) work as in Outlook 2010 ([Rules §5.1](Rules.md#51-ruleheader), [Rules §6](Rules.md#6-rulesfooter)).
-* **Hidden rules note.** The rules window still asks `ExchangeMailboxRules14` (`0xF12C46`); there is no `ExchangeMailboxRules15`.
+* **Hidden rules note.** The rules window still looks for `ExchangeMailboxRules14` (`0xF12C46`); there is no `ExchangeMailboxRules15`.
 
 ### 10.4 Running client rules
 
@@ -6215,7 +6216,7 @@ The elements and parameters:
 * Whether rules turned off by a failed upload are uploaded again later (§28).
 * Whether anything catches an access violation from an address value outside its block (§16).
 * What calls `HrEasCreateFromOLC`.
-* What sets Flags bits `0x01` and `0x02`, and which rules the `ExchangeMailboxRules14` interface reports.
+* What sets Flags bits `0x01` and `0x02`.
 
 ---
 
@@ -6354,7 +6355,7 @@ Outlook 2016 reads and writes the same layout as Outlook 2013. It still writes s
 * **Timestamp comparison** (`0x1401A0060`): the same branches as Outlook 2013's ([§2.8](#28-rulesfooter)).
 * **Stores without Exchange server rules.** When the rules table can't be opened as `IExchangeModifyTable` (`E_NOINTERFACE`, `0x14019F88D`), the rules object's state (`+0x80`) becomes `0x10` (`0x14019F983`). The wizard tests it in the same places as Outlook 2013 (for example `0x141030794`, `0x14104581F`).
 * **Flags from server rules.** The routine that rebuilds a rule from a server rule still copies `cb` − `0x18` bytes from offset `0x18` of the provider data into Flags (`0x141021517`–`0x14102152B`, stored at `0x14102188A`). Editing a rule with Flags bit `0x1` or `0x2` still clears all its Flags (`0x141049DD2`).
-* **Hidden rules note.** The rules window still asks `ExchangeMailboxRules14` (`0x141047CA2`); there is no `ExchangeMailboxRules15` or `ExchangeMailboxRules16`.
+* **Hidden rules note.** The rules window still looks for `ExchangeMailboxRules14` (`0x141047CA2`); there is no `ExchangeMailboxRules15` or `ExchangeMailboxRules16`.
 * **Server form of `0x00DC`** (`0x141022CD8`): a content restriction on `PR_MESSAGE_CLASS` that ignores case, as in Outlook 2013.
 * **Exchange assistants.** `OLMAPI32.DLL` still has the provider names `MSFT:TDX OOF Rules` and `MSFT:TDX Rules`, and `MAPIR.DLL`'s four Exchange assistant dialogs (15105, 15106, 15109, 15110) are identical to Outlook 2013's. `OUTLOOK.EXE` uses the names only in the deferred-action provider test (`0x141001A04`, names at `0x141001A8E` and `0x141001ABD`, next to `RuleOrganizer` at `0x141001A5F`).
 
@@ -6916,7 +6917,7 @@ The elements are below. A record is an element's entry in the definition tables 
 * What a running Outlook does with the access violation from a missing list of people (§24). When its functions were run without starting Outlook, the violation ended the upload ([§20.3](#203-the-bugs)).
 * Whether anything catches an access violation from an address value outside its block (§16).
 * What calls `HrEasCreateFromOLC`.
-* What sets Flags bits `0x01` and `0x02`, and which rules the `ExchangeMailboxRules14` interface reports.
+* What sets Flags bits `0x01` and `0x02`.
 * What the 2021 update changes in the parts read here, beyond [§11.7](#117-the-2021-update).
 
 ## 12. Outlook 2019
@@ -7176,7 +7177,7 @@ The routine that creates a rules message (`0x1402B2EDC`, cold part `0x1407CFCB0`
   * **Upload** (`0x1`): Outlook writes the rules to the server (method `+0x30`, `0x1407D05EB`), passes on bits `0x20` and `0x40` of the result (`0x1407D0659`), and clears the state.
 * **Stores without Exchange server rules.** The wizard still tests state `0x10` (for example `0x1415A5E23`, `0x1415A97F6`).
 * **Flags cleared on edit.** Editing a rule with Flags bit `0x1` or `0x2` still clears all its Flags (`0x1415AAA0F`, control `0x3025` at `0x1415AA9D6`).
-* **Hidden rules note.** The rules window still asks `ExchangeMailboxRules14` (`0x1415A86A6`).
+* **Hidden rules note.** The rules window still looks for `ExchangeMailboxRules14` (`0x1415A86A6`).
 * **Server form of `0x00DC`** (`0x14157F614`, called from the builder at `0x1415800EE`): a content restriction on `PR_MESSAGE_CLASS` (`0x001A001E`) with flags `0x10000` (`0x14157FA2F`, `0x141582FB2`), as before.
 * **Exchange assistants.** `OUTLOOK.EXE` still uses `MSFT:TDX OOF Rules` and `MSFT:TDX Rules` only in the deferred-action provider test (`0x14155DDCC`, `0x14155DDF4`). `MAPIR.DLL`'s dialogs 15106, 15109 and 15110 are unchanged; 15105 has two new labels of zero size, "From" and "Sent To".
 
@@ -9011,7 +9012,8 @@ Microsoft 365 was compared with Outlook 2024 ([§14](#14-outlook-2024)) in the s
 ### 15.4 Exchange server rules
 
 * **The same as Outlook 2024:** the builder (`0x14142D9D8`), the read-back (`0x140B94928`, which still turns a server action's flags into `0x012E`, `0x0144` or `0x0147`), the rebuild (`0x140B960E0`), the match (`0x14098308C`) and the provider data (`0x14142D5D0`).
-  * The strings are still there: `ExchangeMailboxRules14`, the TDX names and the `0x00DC` server form's class name (`0x141F0BD40`).
+  * The rules window looks for `ExchangeMailboxRules14` (`0x141B5E6CF`, called at `0x140FE0EDA`).
+  * The strings are still there: the TDX names and the `0x00DC` server form's class name (`0x141F0BD40`).
   * Editing a rule with Flags bit `0x1` or `0x2` still clears its Flags (control `0x3025`: `0x141B5FD24`, cleared at `0x141B5FD4E`; also `0x141B6041B`).
 * **Timestamp comparison** (`0x14015FD30`, read pass `0x140160320`/`0x1401604E0`): the same constants and calls. The conflict prompt (`0x141B59AB8`, dialog 234) is the same. The store load (`0x140160820`) still sets the comparison's bit `0x1` ([§2.8](#28-rulesfooter)), now a little later (`0x14016090B`), and passes the word to the comparison's caller (`0x140160B05`).
 * **The server write** (`0x14097C690`). It has the same steps: bit `0x20` (`0x14097C749`), bit `0x40` (`0x14097CCF4`), the step for rules being removed (`0x14097D15D`–`0x14097D1AA`, failure tag `0x1055419` at `0x14097D29D`) and the repair (failure tags `0x23698388` at `0x14097D028` and `0x23698389` at `0x14097D213`).
@@ -12944,6 +12946,25 @@ Supports [Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-p
 | Microsoft 365 | | `0x140CA7770` |
 
 The rules from an earlier program were a store's rules whose header has program version 0.
+
+### 22.117 The note about rules that Outlook can't show
+
+Supports [Server rules §8](ServerRules.md#8-rules-outlook-cant-show).
+
+The rules window was opened in Outlook 2010 to Microsoft 365 with rules on the server (`tests/test_rules_that_outlook_cannot_show.py`). Outlook's own code asked for the rules and counted them. Only the server's version was given by the test, because the emulated mailbox has none.
+
+* The note was there for one rule, two rules and a rule that is turned off, on servers of version 14 and 15.
+* It wasn't there for the same rule on servers of version 8 and 13, or for the provider names `Other` and `ExchangeMailboxRules15`.
+
+| Version | Function that decides |
+|---|---|
+| Outlook 2010 | `0x30A069CC` |
+| Outlook 2013 | `0x00F12C46` |
+| Outlook 2016 | `0x141047B90` |
+| Outlook 2019 | `0x1415A8604` |
+| Outlook 2021 | `0x141594BCC` |
+| Outlook 2024 | `0x14174B400` |
+| Microsoft 365 | `0x141B5E630` |
 
 ## Appendix. Open questions
 

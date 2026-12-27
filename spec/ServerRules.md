@@ -1681,6 +1681,14 @@ If those elements were meant for Out of Office rules, nothing that would use the
 
 ## 8. Rules Outlook can't show
 
-On an Exchange server of version 14 or later, Outlook 2010's rules window asks the server's `ExchangeMailboxRules14` interface whether the mailbox has rules Outlook can't show. If so, it shows "There are rules created with a different version of Outlook or Outlook Web Access that are not shown". **[Inferred]** These are rules created by Outlook Web Access or Exchange 2010 that this format can't express.
+Exchange 2010 and later can have rules in the Inbox that are specific to Exchange. They have the provider name `ExchangeMailboxRules14` ([MS-OXORULE](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxorule), appendix A, note 2).
 
-Outlook 2013–2024 ask the same interface, and Microsoft 365 still holds its name ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)). There is no `ExchangeMailboxRules15` or `ExchangeMailboxRules16`.
+When the server has such a rule, the rules window of Outlook 2010 to Microsoft 365 says "There are rules created with a different version of Outlook or Outlook Web Access that are not shown". The rule isn't in the list, and OK leaves it on the server.
+
+| On the server | Note |
+|---|---|
+| One or more rules with this provider name, turned on or off | Shown |
+| Only rules with other provider names, for example `ExchangeMailboxRules15` | Not shown |
+| Any rules, on a server before version 14 (Exchange 2010) | Not shown, because Outlook doesn't look for them |
+
+This was run in every version from Outlook 2010 ([Decompilation §22.117](Decompilation.md#22117-the-note-about-rules-that-outlook-cant-show)). Outlook 2007 and earlier don't have the note.
