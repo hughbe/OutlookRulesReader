@@ -11710,7 +11710,7 @@ Supports [Rules Wizard §3](RulesWizard.md#3-dialogs-by-version) and [§5.2](Rul
 
 | Test | What it does |
 |---|---|
-| `test_the_title_of_an_element_s_dialog` | Clicks the value of 34 conditions and actions and reads the title of the dialog that opens. Not opened here are Outlook 2007's folder chooser, Color Categories from Outlook 2007, and Outlook 2003's Select Flag Color. Outlook 2000 refuses `0x00EE` and `0x0144` in this profile, with "This condition is not available in the current mode." and "This action is not available in the current mode." |
+| `test_the_title_of_an_element_s_dialog` | Clicks the value of 34 conditions and actions and reads the title of the dialog that opens. Not opened here are Outlook 2007's folder chooser, Color Categories from Outlook 2007, and Outlook 2003's Select Flag Color, which `test_select_flag_color` opens. Outlook 2000 refuses `0x00EE` and `0x0144` in this profile, with "This condition is not available in the current mode." and "This action is not available in the current mode." |
 | `test_what_the_address_book_is_asked_for` | Reads the title, the box, the text above it and the names that Outlook gives to `IAddrBook::Address`. |
 | `test_what_is_kept_of_a_person`, `test_cancel_in_the_address_book`, `test_a_name_that_no_address_book_has` | Answer that call with people of the test's own, or with Cancel, and read the value that Outlook saves. |
 | `test_a_group_of_the_users_own`, `test_two_groups_of_the_users_own` | Choose groups that the address book really has. In Outlook 97 and 98 they are in the Personal Address Book, and in later versions in a Contacts folder. |
@@ -12946,7 +12946,7 @@ Supports the pages of the parameters. Everything here was run in every version t
 
 * **Add Address List** (`tests/test_choosing_an_address_list.py`). The address book had the Outlook Address Book with one contacts folder in it.
 * **RSS Feeds.** The dialog's list was empty, because its feeds come from a running Outlook. So choosing a feed wasn't run.
-* **Select Flag Color** in Outlook 2003 wasn't run.
+* **Select Flag Color** (`test_select_flag_color`) was run in Outlook 2003 and later. Outlook 2003 draws the flags in the list with Office's library, so the test starts that library first.
 
 ### 22.115 Recipients after a run, and values with a mailbox
 

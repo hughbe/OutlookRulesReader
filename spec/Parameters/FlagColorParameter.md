@@ -41,7 +41,7 @@ In Outlook 2003 the wizard fills it in from the "Select Flag Color" dialog. Late
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–2002 | Not in this version | |
-| Outlook 2003 | Read the code | The "Select Flag Color" dialog (2336) is new. "Flag message using this color" sets Color ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2003 | Ran it | The "Select Flag Color" dialog (2336) is new. "Flag message using this color" sets Color ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 | Outlook 2007–Microsoft 365 | Ran it | The wizard no longer offers the action ([`0x0150`](../Elements/0x0150.md#in-the-rules-wizard)). |
 
 ## Evidence
