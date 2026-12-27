@@ -338,6 +338,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.119 The rules file in a session of Outlook 97, 98 and 2000](#22119-the-rules-file-in-a-session-of-outlook-97-98-and-2000)
   * [22.120 Failures in Run Rules Now, and the question in Download Options](#22120-failures-in-run-rules-now-and-the-question-in-download-options)
   * [22.121 Stamps of rebuilt rules, and Create Rule with older rules](#22121-stamps-of-rebuilt-rules-and-create-rule-with-older-rules)
+  * [22.122 When the junk filter runs](#22122-when-the-junk-filter-runs)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -3194,7 +3195,7 @@ It used the same emulator, MAPI and model of an Exchange server as §4.5 to §4.
 * In `Folder_Named` the new folder was named "Spam". The own copy has the folder's entry ID with the name "Junk E-mail", and the export has "Spam" (`testFolderNamedByTheUser`).
 * `Words` sent messages with no word of the lists, with one of each list, with both and in capitals, and `Words_AdultOnly` did so with only Adult Content messages turned on. `Subject_Pairs` and `Digits` tested the pairs of words in the subject and the addresses that start with digits. `Set_Before` sent messages with the junk-mail property (`0x10830003`) already set. Each case read the property back from the message.
 * `List_` cases wrote the three text files, and `Dialog_` and `Menu_` cases had Outlook write them.
-* `No_Rules` deleted Exception List, and the filter no longer ran. `No_Exception_Rule` then added a client-only rule without a junk-mail condition, and it ran again. `List_Exception_Off` turned Exception List off, and it still ran.
+* `No_Rules` deleted Exception List, and the filter no longer ran. `No_Exception_Rule` then added a client-only rule without a junk-mail condition, and it ran again. `List_Exception_Off` turned Exception List off, and it still ran, because the server model still had the rule's row. Without that row it doesn't run ([§22.122](#22122-when-the-junk-filter-runs)).
 * `Condition_Junk_NotOn` and `Condition_Adult_NotOn` had the feature never turned on, and the filter ran for the rule's condition. In the two `_RuleOff` cases the rule was turned off, and it didn't run. Nor did it in `Other_Rule`, whose client-only rule has neither condition.
 * `Words_Disabled`, `Offered_Disabled`, `Menu_Disabled` and the `Condition_*_Disabled` cases set `Disable` under `HKCU\Software\Microsoft\Office\8.0\Outlook\JunkEmail`.
 * `Mailbox_Color`, `Mailbox_Both` and `Mailbox_Moved` had the mailbox as the default store. The three rules were `RuleOrganizer` rows with `PR_RULE_USER_FLAGS` `0`, `RES_EXIST` on `PR_MESSAGE_CLASS` and `OP_DEFER_ACTION` with the byte `"1"`. The provider data holds the rule, with its Flags.
@@ -13061,6 +13062,35 @@ In a second run the user made a rule there. The versions that were saved, with t
 | 2010–Microsoft 365 | `0x06140000` | `0x060F4240` | `0x030F4240` |
 
 After No, WriterVersion was `0` and the older rule had the stamp it came with.
+
+### 22.122 When the junk filter runs
+
+Supports [Storage §2.3](Storage.md#23-the-junk-filter-in-outlook-98-2000-and-2002). The tests are in WindowsHarness.
+
+**New mail.** `tests/test_junk_filter_on_new_mail.py` starts Outlook 98 and 2000 with Personal Folders as the default store and one rule or none. A message whose text is "extra income", a phrase of the junk list, is then downloaded. The test reads its junk-mail property (`0x10830003`). Both versions gave the same results:
+
+| Outlook's rules | Feature off | Feature on |
+|---|---|---|
+| None | Not set | Not set |
+| A rule with the condition `0x00C8`, turned on | Not set | `1` |
+| The same rule, turned off | Not set | Not set |
+| A rule for sent messages, turned on | Not set | Not set |
+| A rule with `0x00E9`, `0x00EA`, `0x00EB` or `0x00EC`, turned on | `1` | `1` |
+| A rule with `0x00EB`, turned off | Not set | Not set |
+
+With the feature on, the user also turned the only rule off, or deleted it, before the message came. The property wasn't set.
+
+**A row left on the server.** The server model can remove a deleted rule's row at once or when the table is closed. When it removes them at once, Outlook 98 leaves the row of Exception List there after the rule is turned off, and the filter still ran. With the rows kept until the table is closed, or with that row removed, it didn't run.
+
+**The functions on their own.** `test_which_rules_start_the_filter` in `tests/test_junk_filter_marks.py` calls the functions that run the rules in Outlook 98, 2000 and 2002. With the feature off, the same four conditions started the filter. With it on, the filter ran with every set of rules, and without rules. So in Outlook 98 and 2000 it is the step before these functions that leaves out mail when no rule for received messages is on.
+
+**The hidden rule.** `test_the_filter_is_a_hidden_rule` searches memory as Outlook loads the filter's DLL. The custom action's location was:
+
+| Outlook | Location |
+|---|---|
+| 98 | `4.0;C:\OFFICE\outlas.dll;1;00000101001100` |
+| 2000 | `4.0;C:\Program Files\Microsoft Office\Office\outlas9.dll;1;00000101001100` |
+| 2002 | `4.0;C:\Program Files\Microsoft Office\Office10\outlas.dll;1;00000101001100` |
 
 ## Appendix. Open questions
 

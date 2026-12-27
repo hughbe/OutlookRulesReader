@@ -316,13 +316,15 @@ Before the feature has been turned on, both menu commands refuse:
 
 Outlook 98 and 2000 run the filter on new mail in these two cases:
 
-* The feature is on, and Outlook has at least one rule. That rule can be any rule, or one that is turned off. When Exception List was the only rule and was deleted, the filter stopped, though the feature was still on.
-* The feature has never been turned on, but a rule that is turned on has the condition `0x00EB` or `0x00EC`. The code does the same for `0x00E9`. A rule that is turned off, or a client-only rule without these conditions, doesn't start it.
+* The feature is on, and a rule for received messages is turned on, whatever the rule does. Exception List is such a rule. When the user turns off or deletes the only one, the filter stops, though the feature is still on.
+* The feature is off or has never been turned on, but a rule that is turned on has the condition `0x00E9`, `0x00EA` (the older form of `0x00EB`), `0x00EB` or `0x00EC`.
+
+Rules that are turned off and rules for sent messages don't start the filter.
 
 Outlook 2002 filters a message before it runs its rules on it, in these two cases:
 
 * The feature is on. This is so even when there are no rules, or none is turned on.
-* The feature is off, but a rule that is turned on has the condition `0x00E9`, `0x00EA` (the older form of `0x00EB`), `0x00EB` or `0x00EC`.
+* The feature is off, but a rule that is turned on has one of the same four conditions.
 
 Outlook 2002 runs its rules on new mail only when a rule for received messages is turned on (read from the code). So without such a rule, it doesn't filter new mail.
 
@@ -346,7 +348,7 @@ Outlook 2002 runs its rules on new mail only when a rule for received messages i
 
 #### The filter itself
 
-What follows was read from the code. Outlook keeps the filter as a hidden rule that it builds in memory rather than saving, and runs it before the user's rules. In Outlook 98 the rule has one "perform *a custom action*" element (`0x013F`), whose location is `4.0;<Office path>\outlas.dll;1;00000101001100` and whose name is `AntiSpam`. In Outlook 2000 the location names `outlas9.dll`.
+The filter is a hidden rule that Outlook builds in memory rather than saving, and runs before the user's rules. The rule has one "perform *a custom action*" element (`0x013F`). Its location is `4.0;<Office path>\outlas.dll;1;00000101001100` in Outlook 98 and 2002, and names `outlas9.dll` in Outlook 2000. Its name is `AntiSpam` (read from the code).
 
 The DLL is an Exchange client extension that exports `ScanMessage` and `HrGetAntiSpamList`. It turns two lists of words, one for junk and one for adult content, into MAPI restrictions:
 
