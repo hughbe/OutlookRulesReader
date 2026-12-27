@@ -1367,7 +1367,7 @@ Outlook 2000 keeps a "save version" with its rules and writes that stamp, not it
 
 **Loading.** When Outlook loads its own rules file and the file's stamp is higher than 970812, the save version becomes that stamp. After a file with a lower stamp it stays at 970812.
 
-**Rules that need 980413** use an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The rest of the list was seen in exports, where Outlook 2000 leaves a rule with one of these elements out of an older format.
+**Rules that need 980413** use an element that Outlook 98 doesn't have (`0x00ED`, `0x00EE`, `0x0144`–`0x014A` and `0x0214`), or a word condition with more than one word. This was seen with `0x0144`, `0x0147`, `0x0148`, `0x0149` and `0x014A`, and with two words in each of the six elements that take several ([WordParameter](Parameters/WordParameter.md#in-the-rules-wizard)). The whole list was seen by having Outlook 2000 write a rule with each of its elements at 970812. It left these out.
 
 While the save version is below 980413, Outlook asks before the user makes such a rule:
 
