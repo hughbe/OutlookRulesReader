@@ -140,8 +140,10 @@ With both flags on:
   * The Rules Wizard's window takes the server's rules without a question. It puts the rules of the `ClientRules` message that the server can't hold before them.
   * The window stays empty when the server can't be reached ([Outlook bugs §82](OutlookBugs.md#82-outlook-2021-and-later-show-no-rules-while-the-server-cant-be-reached)).
   * Parts of Outlook that load the rules without comparing them with the server's use the `ClientRules` message, with every rule in its order.
-* **Taking the server's rules after a conflict** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds. It then adds the server's rules.
-* **Keeping Outlook's rules after a conflict, when it has none.** Outlook loads the `ClientRules` message (read from the code).
+* **Taking the server's rules after a conflict** ([Server rules §6](ServerRules.md#6-client-and-server-rules-conflict)). Outlook first loads the `ClientRules` message, keeping only the rules the server can't hold and clearing their ServerRuleIds. It then adds the server's rules. So a rule for sent messages that the user has just deleted in the window is back in the list after Server.
+* **Keeping Outlook's rules after a conflict, when it has none.** Outlook loads every rule of the `ClientRules` message. This was seen when Outlook's comparison was called on its own, and the rules window didn't get that far:
+  * With no rules, the window takes the server's without a question as it opens.
+  * When the user deletes every rule and OK asks which rules to keep, the deleted rules still count, so Outlook doesn't load the message. Client then leaves no rules at all, in Outlook, in the `ClientRules` message or on the server.
 
 So once a rule is off, the server's rules table is the main copy of every rule on received messages, and the `ClientRules` message keeps the rest. A rule on sent messages moves to the top of the list then.
 

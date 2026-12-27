@@ -7112,7 +7112,7 @@ Outlook 2021's copy (16.0.14334.21048, fetched from the CDN, [§13](#13-outlook-
 * The routine that loads a store's rules (`0x1402B2BB0`) first looks for `IPM.RuleOrganizer`. If that fails with `MAPI_E_NOT_FOUND`, both features are on and its caller passed flag `8`, it looks again for `ClientRules` (`0x1402B2E04`–`0x1402B2E81`). The Rules Wizard's window doesn't pass that flag ([§22.46](#2246-the-rules-message-in-every-version)).
 * The `ClientRules` loader (`0x141576B18`) opens the message with flags `0x21` and loads it in the mode its caller asks for.
 * When the server wins the timestamp comparison, Outlook deletes its rules, loads `ClientRules` in mode `8`, and then reads the server's rules ([§12.4](#124-exchange-server-rules)). Mode `8` keeps only the rules that fail the test above, and clears their ServerRuleIds.
-* When the local side wins and Outlook has no rules, it loads `ClientRules` in mode `0` (`0x1407D0587`).
+* When the local side wins and Outlook has no rules, it loads `ClientRules` in mode `0` (`0x1407D0587`). [§22.46](#2246-the-rules-message-in-every-version) has the runs.
 
 **[Inferred]** This is so with both features on (not the default). The server's rules table holds every rule that applies to received messages, enabled or not. The `ClientRules` message holds a full copy, from which Outlook takes back only the rules the server can't hold. Once a disabled rule has gone to the server, Outlook no longer needs the `IPM.RuleOrganizer` message and deletes it.
 
@@ -11522,6 +11522,26 @@ The function that loads a store's rules takes flags. The window passes `0`. With
 | Microsoft 365 | `0x1402F47A8` |
 
 In Microsoft 365, two callers pass constants with that bit: `0x14069009B` (`0x3C`) and `0x140B993A7` (`0x1C`). What they are for wasn't traced. The function was run with both values.
+
+**The two features** (`tests/test_features_of_the_client_rules.py` in WindowsHarness). `FIsFeatureEnabled` in `OLMAPI32.DLL` was asked for each version's two numbers:
+
+| Outlook | Numbers | Without a setting | With Office's setting off |
+|---|---|---|---|
+| 2019 | `0x45`, `0x46` | On, off | Off, off |
+| 2021 | `0x4E`, `0x4F` | On, on | Off, off |
+| 2024 | `0x1000003E`, `0x1000003F` | On, on | No setting is asked for |
+| Microsoft 365 | `0x10000035`, `0x10000036` | On, on | No setting is asked for |
+
+Outlook 2019 and 2021 ask ordinal 2477 of `Mso20Win32Client.dll` for the setting. Outlook 2024 and Microsoft 365 call nothing in that DLL, and their `OLMAPI32.DLL` doesn't contain the two names.
+
+**No rules in Outlook, and a `ClientRules` message.** `test_keeping_outlook_s_rules_when_it_has_none` in `tests/test_client_rules_message.py` calls the comparison with an empty set of rules, two rules on the server and two in the message. The question is answered with Client:
+
+| When | Asked | Outlook's rules afterwards |
+|---|---|---|
+| A store opens (flag `0x1`) | No | The server's |
+| The rules are shown (no flag) or saved (flag `0x2`) | Yes | The message's, or none with the second feature off |
+
+`test_every_rule_deleted_while_another_computer_changed_them` does the same in the rules window. The three rules were deleted, the server's rows got another time, and OK asked. After Client both messages and the server had no rules.
 
 ### 22.47 The rules file of Outlook 97, 98 and 2000
 
