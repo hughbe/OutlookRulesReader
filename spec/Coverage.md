@@ -297,6 +297,8 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§84 Update Now in Outlook 97 uploads a rule's state from before the space bar](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar) | Ran it |
 | [§87 Outlook 97 can store another action's DLL for a custom action](OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 2. Outlook 98
 
@@ -415,6 +417,9 @@ What these runs didn't reach was read from Outlook 98's code ([Decompilation §4
 | The Exchange server unavailable: when Outlook starts, when the window opens, at OK, during the upload, and as a client-only rule runs | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | Rules of another provider, left alone | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules) |
 | Rules another client wrote under Outlook's provider name, read back | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 
 ### 2.7 Bugs
 
@@ -440,6 +445,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Ran it |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§35 Outlook 97 and 98 can split a double-byte character in their rules file's name](OutlookBugs.md#35-outlook-97-and-98-can-split-a-double-byte-character-in-their-rules-files-name) | Ran it |
@@ -465,6 +471,10 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§88 Outlook 98 does nothing with an export or import path of 130 characters or more](OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more) | Ran it |
 | [§91 Outlook 98 doesn't forward a message that has no text](OutlookBugs.md#91-outlook-98-doesnt-forward-a-message-that-has-no-text) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§102 Outlook 98 says it can't forward meeting messages when nothing is wrong](OutlookBugs.md#102-outlook-98-says-it-cant-forward-meeting-messages-when-nothing-is-wrong) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -546,6 +556,9 @@ Outlook 2000's rules are in `OUTLLIB.DLL` 9.0. The English build was run, with C
 | When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | The Exchange server going down during an upload | Ran it | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
 | The Exchange server unavailable at other times | Read the code | [Server rules §2.6](ServerRules.md#26-when-the-server-cant-be-reached) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 3.6 Bugs
@@ -573,6 +586,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
 | [§30 Outlook 97, 98 and 2000 stop converting and reading back server rules at one they can't copy](OutlookBugs.md#30-outlook-97-98-and-2000-stop-converting-and-reading-back-server-rules-at-one-they-cant-copy) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§34 Outlook 97, 98 and 2000 don't save their rules file when they can't write their profile section](OutlookBugs.md#34-outlook-97-98-and-2000-dont-save-their-rules-file-when-they-cant-write-their-profile-section) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
@@ -601,6 +615,9 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -651,11 +668,14 @@ These of its functions were run on their own:
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 4.4 Bugs
 
-The earlier versions' bugs except §31 were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs were looked for in Outlook 2002, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -674,6 +694,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§42 Outlook 2002 writes Outlook 97's rules so that nothing can read them](OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them) | Ran it |
@@ -707,6 +728,9 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§93 Outlook 2002 loses a rule that was turned on or off with the space bar](OutlookBugs.md#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar) | Ran it |
 | [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -751,11 +775,14 @@ These of its functions were run on their own:
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 5.3 Bugs
 
-The earlier versions' bugs except §31 were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
+The earlier versions' bugs were looked for in Outlook 2003, in its code or by running its load and save functions, and their sections say what was found. The code has §41's fault, but a Personal Folders file didn't produce it. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -771,6 +798,7 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
@@ -801,6 +829,10 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§100 Outlook 2003's Advanced dialog has no boxes for a form's texts and numbers](OutlookBugs.md#100-outlook-2003s-advanced-dialog-has-no-boxes-for-a-forms-texts-and-numbers) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -842,11 +874,14 @@ These of its functions were run on their own:
 | Converting the Inbox Assistant's rules, and deleting them from the server at OK | Ran it | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | When the conversion starts | Read the code | [Server rules §7.6](ServerRules.md#76-converting-in-outlook-2000-to-2007), [Decompilation §22.25](Decompilation.md#2225-converting-the-inbox-assistants-rules-in-outlook-2000-to-2007) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 6.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. It has §41's fault, seen by running its address book and Personal Folders provider on their own. These are the ones it has.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. It has §41's fault, seen by running its address book and Personal Folders provider on their own. These are the ones it has.
 
 | Bug | Checked |
 |---|---|
@@ -862,6 +897,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§26 Outlook 97 to 2007 start with no rules when another program has their rules file open](OutlookBugs.md#26-outlook-97-to-2007-start-with-no-rules-when-another-program-has-their-rules-file-open) (only for an older version's file) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) (in part) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
@@ -892,6 +928,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
 | [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
+| [§103 Choosing a form with its own kind of list field ends Outlook 97 to 2007](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007) | Ran it |
 
 ## 7. Outlook 2010
 
@@ -930,11 +969,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 7.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. Part of §32 wasn't settled. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. Part of §32 wasn't settled. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -949,6 +991,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§37 A custom action that raises an exception ends Outlook 97 to 2010](OutlookBugs.md#37-a-custom-action-that-raises-an-exception-ends-outlook-97-to-2010) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
@@ -973,6 +1016,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 8. Outlook 2013
 
@@ -1010,11 +1055,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 8.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1028,6 +1076,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1053,6 +1102,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 9. Outlook 2016
 
@@ -1090,11 +1142,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 9.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1108,6 +1163,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1133,6 +1189,9 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§99 The Exchange assistants of Outlook 2013 and 2016 lose people's names](OutlookBugs.md#99-the-exchange-assistants-of-outlook-2013-and-2016-lose-peoples-names) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 10. Outlook 2019
 
@@ -1170,11 +1229,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 10.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1187,6 +1249,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1211,6 +1274,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 11. Outlook 2021
 
@@ -1248,11 +1313,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 11.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1265,6 +1333,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1289,6 +1358,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 12. Outlook 2024
 
@@ -1326,11 +1397,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 12.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1343,6 +1417,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1366,6 +1441,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 13. Microsoft 365
 
@@ -1404,11 +1481,14 @@ These of its functions were run on their own:
 | Which rules are uploaded, and their provider and state | Ran it | [Server rules §2](ServerRules.md#2-uploading-rules), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Reading the server's rules back, also ones another client wrote under Outlook's provider name | Ran it | [Server rules §5](ServerRules.md#5-reading-server-rules-back), [Decompilation §19](Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365) |
 | Client-only parts, and rules the server hands back in deferred action messages | Ran it | [Server rules §4](ServerRules.md#4-client-only-parts-and-deferred-actions), [Decompilation §20](Decompilation.md#20-bugs-and-handed-back-rules-in-outlook-2002-to-microsoft-365) |
+| The Exchange assistants' windows, dialogs and deferred action messages | Ran it | [Exchange assistants](ExchangeAssistants.md) |
+| Delegates: the page, the rule, the folders' rights and the free/busy settings | Ran it | [Exchange assistants §11](ExchangeAssistants.md#11-the-delegate-rule) |
+| Forms libraries: Select Forms, installing a form and the Forms Manager | Ran it | [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) |
 | Mail that forwards and replies leave out: reports, senders such as Postmaster, and repeats | Ran it | [Running §4.2](Running.md#42-mail-that-isnt-answered-or-forwarded) |
 
 ### 13.3 Bugs
 
-Every earlier bug except §31 was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
+Every earlier bug was looked for, and its section says what was found. Whether §7 happens depends on the Exchange server, which wasn't available. The table lists the ones it has. It has §8, §16, §17, §24, §27 and §28 only in part.
 
 | Bug | Checked |
 |---|---|
@@ -1421,6 +1501,7 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§24 Outlook 97 to 2024 and Microsoft 365 crash uploading a rule that lacks a value](OutlookBugs.md#24-outlook-97-to-2024-and-microsoft-365-crash-uploading-a-rule-that-lacks-a-value) | Ran it |
 | [§27 Export Rules and Import Rules misreport file errors](OutlookBugs.md#27-export-rules-and-import-rules-misreport-file-errors) | Read the code |
 | [§28 Outlook 97 to 2016 turn rules off when the server goes down during an upload](OutlookBugs.md#28-outlook-97-to-2016-turn-rules-off-when-the-server-goes-down-during-an-upload) | Ran it |
+| [§31 The Exchange assistants write an unset reply template GUID](OutlookBugs.md#31-the-exchange-assistants-write-an-unset-reply-template-guid) | Ran it |
 | [§32 Outlook 97 to Microsoft 365 lose a category when a message can't be saved](OutlookBugs.md#32-outlook-97-to-microsoft-365-lose-a-category-when-a-message-cant-be-saved) | Ran it |
 | [§44 Outlook 2002 to 2024 and Microsoft 365 can't load some Outlook 97 files](OutlookBugs.md#44-outlook-2002-to-2024-and-microsoft-365-cant-load-some-outlook-97-files) | Ran it |
 | [§45 Outlook 2007 to 2024 and Microsoft 365 can't import a version 0 file with document properties](OutlookBugs.md#45-outlook-2007-to-2024-and-microsoft-365-cant-import-a-version-0-file-with-document-properties) | Ran it |
@@ -1444,6 +1525,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
 | [§95 Outlook 2013 and later turn off a reply rule when they close during a run](OutlookBugs.md#95-outlook-2013-and-later-turn-off-a-reply-rule-when-they-close-during-a-run) | Ran it |
+| [§98 The Exchange assistants delete rules they can't show](OutlookBugs.md#98-the-exchange-assistants-delete-rules-they-cant-show) | Ran it |
+| [§101 "Custom" gives a new delegate every right](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right) | Ran it |
 
 ## 14. Elements and parameters
 

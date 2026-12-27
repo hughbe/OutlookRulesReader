@@ -316,6 +316,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.97 Mail collected by Internet Mail](#2297-mail-collected-by-internet-mail)
   * [22.98 The folder pages and moderated folders](#2298-the-folder-pages-and-moderated-folders)
   * [22.99 The Exchange assistants in every version](#2299-the-exchange-assistants-in-every-version)
+  * [22.100 Forms libraries in every version](#22100-forms-libraries-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -9749,9 +9750,9 @@ Each routine gets this thread's context (`0x6C786F17`), with the MAPI session at
     * Installing Vacation Request with Hidden ticked gave `0x6803000B` true, the flags `0` and `0x6808000B` false.
     * Copying from Personal Forms to the organization's library, and from the organization's library to a public folder's (its Forms page's Manage..., `4011`), also gave `2` through `0x6C748429`.
   * Copy sends the description to the server as a FastTransfer stream: `RopFastTransferDestinationConfigure` (CopyTo) on a new associated message, `RopTellVersion` on both contexts, then `RopFastTransferDestinationPutBuffer` with the source's `RopFastTransferSourceGetBuffer` data.
-  * Run: the list of libraries had the Inbox, the public folders' forms library for the user's locale, Personal Forms and Application Forms. A form picked from the Inbox and one from the public library gave the forms' name `Leave Request;Expense Report`, the last added first, and a `RES_OR` of `RES_CONTENT` (`0x40002`) on each form's class. The panel showed the form's comment, version and contact; "Form Number" stayed empty.
+  * Run: the list of libraries had the Inbox, the public folders' forms library for the user's locale, Personal Forms and Application Forms. A form picked from the Inbox and one from the public library gave the forms' name `Leave Request;Expense Report`, the last added first, and a `RES_OR` of `RES_CONTENT` (`0x40002`) on each form's class. The box shows a space after the `;`. The panel showed the form's comment, version and contact; "Form Number" stayed empty.
 * **A form's property definitions** (`0x6C75B700`). On Close the description is opened again, and `0x68340102`, `0x6835001E`, `0x68360102` and `0x68370102` are read. `0x6C75B540` (record, names, rest, named properties' names, GUID cursor) turns each `0x30`-byte record's offsets into pointers:
-  * `pszDisplayName` (`+0x14`) into `0x6837`;
+  * `pszDisplayName` (`+0x14`) into `0x6835` ([§22.100](#22100-forms-libraries-in-every-version));
   * `lpguid` (`+0x08`) `-2` for `PS_MAPI` and `-3` for `PS_PUBLIC_STRINGS`, else into `0x6837`;
   * for `MNID_STRING` (`+0x0C`), `+0x10` in characters into `0x6836`;
   * for `FPST_ENUM_PROP` (`+0x18`), `pfpev` (`+0x2C`) into `0x6837`, whose 8-byte entries' names point into `0x6835`, and `nmidIdx` the same way.
@@ -12537,7 +12538,38 @@ These modules of WindowsHarness support [Exchange assistants](ExchangeAssistants
 
 **Deferred action messages from Outlook 2016.** A move or a copy asks for an object that Outlook's start makes, so they were run only in Outlook 2002 to 2013.
 
+**The Delegates page.** `test_delegate_settings.py` ran it in every version, with one test for each setting that OK writes. `test_delegates_in_outlook_98_and_2000.py` sent and answered meeting requests in Outlook 98 and 2000.
+
+**Newer servers.** `test_the_servers_whose_mailbox_opens` opened a mailbox with ten server versions, from 5.0.1457 to Exchange 2010, in Outlook 97, 98 and 2000. The Exchange client writes its requests for the older of its own version and the server's. Outlook 98 and 2000 end RopOpenFolder with OpenModeFlags from server version 5.0.1659, and Outlook 2000 sends two bytes of NotificationTypes in RopRegisterNotification from 5.0.2365.
+
 **Outlook 2000's menu.** `test_outlook_2000_always_has_the_rules_wizard` read the Tools menu through Outlook's object model, which also lists hidden commands. Outlook 98 keeps its choice in bit `0x4000` of the DWORD at offset 12 of the registry value `Settings`. Outlook 2000 has the same value under `Office\9.0\Outlook`, and the menu was the same with the bit set and clear.
+
+### 22.100 Forms libraries in every version
+
+These modules of WindowsHarness ran forms libraries in Outlook 97 to Microsoft 365. They support [Exchange assistants §5](ExchangeAssistants.md#forms-libraries) and the "uses form" condition ([0x00DF](Elements/0x00DF.md)):
+
+| Module | What it runs |
+|---|---|
+| `test_forms_libraries.py` | Installing a form in a folder, reading it back, Select Forms, loading a message's form and the local cache |
+| `test_forms_manager.py` | The Forms Manager's Copy, Update, Delete and Install... |
+| `test_choosing_forms.py` | Choosing forms in the Rules Wizard's Select Forms |
+
+**The fields' names.** `test_how_the_fields_are_kept` installed a form with a number and a list of two values. Every version kept `Days`, `Kind of leave`, `Paid` and `Unpaid` in `0x6835001E`, with a line feed between them. `0x68370102` had the GUID, two pairs of a name's offset and a number, and the GUID again. The records are 48 bytes in the 64-bit versions too.
+
+**The index property's GUID.** `CalcFormPropSet` turns the offsets into pointers. In Outlook 97 to 2007 the pointer to the GUID of `nmidIdx` is wrong when it is an offset: it is twice the address of the first GUID. Outlook then reads address `4`:
+
+| Version | Where the read is |
+|---|---|
+| Outlook 97 | `RULESWIZ.DLL` `+0x22B32` |
+| Outlook 98 | `OUTLLIB.DLL` `+0x3984BA` |
+| Outlook 2000 | `OUTLLIB.DLL` `+0x4722F8` |
+| Outlook 2002 | `OUTLLIB.DLL` `+0x4BC2B8` |
+| Outlook 2003 | `OUTLLIB.DLL` `+0x5C9A52` |
+| Outlook 2007 | `OUTLOOK.EXE` `+0x3ABFAC` |
+
+**Platforms.** `0x682C1014` in a description lists which platform uses another's file. Each value is 8 bytes: the platform with the file in the low half, and the one that uses it in the high half.
+
+**Not found out.** The cache's folder in Outlook 2007 couldn't be confirmed. Clear Cache, on the Forms Manager from Outlook 2002, wasn't followed.
 
 ## Appendix. Open questions
 

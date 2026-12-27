@@ -24,7 +24,7 @@ FormParameter holds the names and message classes of forms, and the document pro
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Forms | variable | String. The forms' display names, separated by `;`. Outlook 97 puts a space after each `;`. |
+| Forms | variable | String. The forms' display names, separated by `;`. Outlook puts a space after each `;`. |
 | NumberOfProperties | 2 (or 6) | Number of DocumentProperty records that follow, as a Count ([Rules §2.1](../Rules.md#21-count)). It is narrower than NumberOfClasses because Outlook 97 writes it as an MFC count. |
 | Properties | variable | [DocumentProperty](#documentproperty) records. |
 | NumberOfClasses | 4 | Number of message classes that follow, as a `u32`. |

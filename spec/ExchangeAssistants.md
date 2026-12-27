@@ -443,7 +443,9 @@ Each form is an associated message in the library's folder. The list shows those
 * flags (`0x68060003`) don't have `0x4`;
 * list of form hosts (`0x68051003`, multivalued) holds `0x00010005`.
 
-A row can be picked only if it is a plain row of the table (`PR_ROW_TYPE` (`0x0FF50003`) `TBL_LEAF_ROW`). Picking it shows its comment, version and contact. Add adds the form. The forms' name in the Advanced dialog lists them separated by `;`, the last one added first.
+A row can be picked only if it is a plain row of the table (`PR_ROW_TYPE` (`0x0FF50003`) `TBL_LEAF_ROW`). Picking it shows its comment, version and contact. Add adds the form. The forms' name in the Advanced dialog lists them separated by `; `, the last one added first, as in `Leave Request; Expense Report`.
+
+This section was run in Outlook 97 to Microsoft 365 ([Decompilation §22.100](Decompilation.md#22100-forms-libraries-in-every-version)).
 
 The description message keeps the form's properties (`IMAPIFormInfo`) in properties of its own:
 
@@ -491,12 +493,12 @@ A form installed with this property as `Type=3`, `Value=1` had the flag true, an
 
 The form manager reads the flag back:
 
-* `IsInConflict` treats a form without it as not handling conflicts;
-* `LoadForm` on a message whose `PR_MSG_STATUS` (`0x0E170003`) has `0x800` (msInConflict, MS-OXCMSG) does the same.
+* `IsInConflict` looks at the form only when the message status it is given has `0x800` (msInConflict, MS-OXCMSG). It then says that the message is in conflict, unless the form handles conflicts.
+* `LoadForm` reads the message's `PR_MSG_STATUS` (`0x0E170003`). For a message in conflict whose form doesn't handle conflicts, it loads the form for `IPM.Conflict.Resolution.Message` instead. Outlook 97, 98 and 2000 install one. Without one, `LoadForm` returns `MAPI_E_NOT_FOUND`.
 
 Installing writes the form's flags (`0x68060003`) as `0`.
 
-**The Forms Manager.** It opens from Manage Forms... on the Exchange Server page of Tools, Options, and from Manage... on a folder's Forms page. It shows two libraries side by side:
+**The Forms Manager.** It opens from Manage Forms... in Tools, Options, on the Exchange Server page in Outlook 97 and 98 and on Custom Forms from Outlook 2000. In Outlook 97 to 2007 it also opens from Manage... on a folder's Forms page, which later versions don't have. It shows two libraries side by side:
 
 * **From Tools, Options,** they are the organization's library for the user's locale on the left and Personal Forms on the right. Personal Forms is kept in the mailbox's Common Views folder.
 * **From a folder,** the folder's own library is on the right.
@@ -506,36 +508,48 @@ Its buttons:
 * **Copy** copies the selected form's description to the other library, with `0x2` added to the flags. The other list shows the copy at once.
   * It did this from the organization's library to Personal Forms, from Personal Forms to the organization's library, and to a folder's library.
   * The copy also gets a record of where it came from (`0x68280102`): the original's store entry ID, then the original's own entry ID, each after its size in 4 bytes.
-* **Update** is enabled only when every selected form's flags have `0x2` and the library they are in can be changed. It opens the original by the copy's record and copies it over the copy again, so the copy gets the original's properties and flags with `0x2` added.
+* **Update** is enabled only when every selected form's flags have `0x2` and the library they are in can be changed. It opens the original by the copy's record. If the original was changed after the copy was made, Update copies it over the copy again, so the copy gets the original's properties and flags with `0x2` added.
 
   If the copy's flags have `0x1`, Update works differently:
-  * it doesn't copy the original's attachments, or the original's own record;
-  * it leaves only one host in the form's host map (`0x68051003`): the one Outlook itself runs on (`0x00010005` in the run);
+  * of the original's attachments, it copies only the file for the platform that Outlook itself runs on (`0x00010005`). Each attachment has its platform's number in `0x69000003`;
+  * it keeps the copy's record;
+  * it leaves only that platform in the form's host map (`0x68051003`);
   * the flags become the original's with `0x1` added, and `0x2` isn't added.
 
-  So a form with `0x1` is kept as a copy for this computer's host only. Update keeps `0x1` on a form that has it, and nothing on the Outlook 97 CD adds it to a form that doesn't.
+  If the original wasn't made for this platform, Outlook says "The form or forms could not be updated." and leaves the copy as it was.
+
+  So a form with `0x1` is kept as a copy for this computer's platform only. Update keeps `0x1` on a form that has it, and nothing on the Outlook 97 CD adds it to a form that doesn't.
 * **Delete** asks "Do you want to delete the selected form(s)?", and with Yes deletes the selected forms' descriptions.
 * **Install...** installs a form from its `.cfg` into the library on the right, with the flags `0`. Its Form Properties dialog has a Hidden box, which sets whether the form is hidden (`0x6803000B`) and leaves the flags alone.
 
-**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache (`FRMCACHE.DAT` in the Windows `FORMS` folder). The description in the library keeps its own flags. In the copy:
+**The local forms cache.** Opening an item whose class is a form in a server library puts a copy of the form's description in the local forms cache. The description in the library keeps its own flags. In the copy:
 
 * the host map has only the host Outlook runs on;
 * the flags have `0x4` added. Select Forms leaves out such forms, so it never lists these cached copies;
 * the library's hidden (`0x6803000B`) and conflict (`0x6808000B`) flags are kept.
 
+| Versions | The cache's file |
+|---|---|
+| Outlook 97 and 98 | `FORMS\FRMCACHE.DAT` in the Windows folder |
+| Outlook 2000–2003, 2010 and 2013 | `FORMS\FRMCACHE.DAT` in the user's `Local Settings\Application Data\Microsoft` |
+| Outlook 2016 and 2019, 64-bit | `FORMS\FRMDATA64.DAT` in the same folder |
+| Outlook 2021–Microsoft 365, 64-bit | `FRMDATA64.DAT` in a folder with a random name under `FORMS2` |
+
+A form in this computer's own registry comes before the same form in a folder's library.
+
 **The form's properties.** The properties a form defines (its `SMAPIFormPropArray`) are kept in four binary or text properties:
 
 * the property records (`0x68340102`): one 48-byte `SMAPIFormProp` for each property, with its pointers stored as offsets;
-* the names (`0x6835001E`): text, each name ending in a line feed;
-* the named properties' names (`0x68360102`): UTF-16 text, each name ending in a line feed;
-* the rest (`0x68370102`): the display names, GUIDs and lists of values.
+* the names (`0x6835001E`): text, the display names of the properties and of the values in their lists, with a line feed between them;
+* the named properties' names (`0x68360102`): UTF-16 text, with a line feed between them;
+* the rest (`0x68370102`): GUIDs and lists of values.
 
 In each record:
 
-* the display name is an offset into the rest;
+* the display name is an offset into the names;
 * the GUID of a named property is `-2` for `PS_MAPI`, `-3` for `PS_PUBLIC_STRINGS`, or else an offset into the rest;
 * a named property with a string name (`MNID_STRING`) has its name as an offset, in characters, into the named properties' names;
-* a property with a list of values (`FPST_ENUM_PROP`) has its list as an offset into the rest. Each value is 8 bytes, with its name as an offset into the names.
+* a property with a list of values (`FPST_ENUM_PROP`) has its list as an offset into the rest. Each value is 8 bytes: its name's offset into the names, and its number. The index property that holds the number has a GUID in the same form as the property's. Outlook 97 to 2007 misread it when it is an offset, and end ([Outlook bugs §103](OutlookBugs.md#103-choosing-a-form-with-its-own-kind-of-list-field-ends-outlook-97-to-2007)).
 
 Each line feed is turned into a NUL when the record is read.
 
@@ -852,15 +866,19 @@ They are joined with `; ` in this order: `REPLY; CUSTOM:Act; COPY TO:Archive; MO
 
 ## 11. The delegate rule
 
-Outlook 97's Delegate Access extension (`DLGSETP.DLL`) adds a Delegates page to Tools, Options. It isn't one of the assistants, but it keeps a rule in the same rules table.
+Outlook's Delegate Access extension (`DLGSETP.DLL`) lets the user name delegates. It isn't one of the assistants, but it keeps a rule in the same rules table. Its settings are on the Delegates page of Tools, Options in Outlook 97 to 2007, and in a Delegates dialog from Outlook 2010 (File, Account Settings, Delegate Access). Both are called the page here.
+
+It was run in Outlook 97 to Microsoft 365 ([what differs](#differences-between-versions-of-the-delegates-page)).
 
 **The page.** Add... picks names from the address book ("Add Delegates"). Each new delegate then gets the Delegate Permissions dialog:
 
-* a role for each of Calendar, Tasks, Inbox, Contacts, Notes and Journal: None, Reviewer (can read items), Author (can read and create items) or Editor (can read, create, and modify items);
+* a role for each of Calendar, Tasks, Inbox, Contacts, Notes and Journal: None, Reviewer (can read items), Author (can read and create items), Editor (can read, create, and modify items) or Custom;
 * "Delegate receives copies of meeting-related messages sent to me";
 * "Automatically send a message to delegate summarizing these permissions".
 
-A new delegate starts with Editor on Calendar and Tasks, None on the rest, and the first box ticked. The page itself has Remove, Permissions..., Properties... and "Send meeting requests and responses only to my delegates, not to me".
+A new delegate starts with Editor on Calendar and Tasks, None on the rest, and the first box ticked. That box needs the Editor or Custom role for the Calendar. Another role clears and disables it, and going back to Editor enables it without ticking it.
+
+The page itself has Remove, Permissions..., Properties... and "Send meeting requests and responses only to my delegates, not to me".
 
 * **Permissions...** opens Delegate Permissions ("Delegate Permissions: " and the name) for the selected delegate, with the roles as saved. A change is saved with the page.
 * **Properties...** shows the delegate's details from the address book. With Exchange, the address book builds them from the server's display template for a mail user (MS-OXOABKT), one tab for each of its tabbed pages. The fields are read-only.
@@ -870,7 +888,7 @@ A new delegate starts with Editor on Calendar and Tasks, None on the rest, and t
 
 **Saving.** OK writes four things, and may send a message.
 
-* **Permissions.** The permissions table (`PR_ACL_TABLE`, `0x3FE0000D`) of each of the six folders is written again with the delegates' rights. The Freebusy Data folder gets the Calendar's rights. A removed delegate is left out.
+* **Permissions.** The permissions table (`PR_ACL_TABLE`, `0x3FE0000D`) of each of the six folders is written again with the delegates' rights. A removed delegate is left out. The Freebusy Data folder gets the Calendar's rights, with some of them raised to Editor ([below](#differences-between-versions-of-the-delegates-page)).
 
   | Role | `PidTagMemberRights` (`0x66730003`) |
   |---|---|
@@ -879,7 +897,7 @@ A new delegate starts with Editor on Calendar and Tasks, None on the rest, and t
   | Author | `0x1B` (ReadAny, Create, EditOwned, DeleteOwned) |
   | Editor | `0x7B` (Author's, with EditAny and DeleteAny) |
 
-  None of them has FolderVisible (`0x400`).
+  None of them has FolderVisible (`0x400`). Custom keeps the rights that a saved delegate had. For a new delegate it writes `0xFFFFFFFF`, which is every right ([Outlook bugs §101](OutlookBugs.md#101-custom-gives-a-new-delegate-every-right)).
 * **The delegates.** The user's `PR_EMS_AB_PUBLIC_DELEGATES` (`0x8015000D`) in the address book lists the delegates: the people who may send on the user's behalf. Added delegates are copied into it (`IABContainer::CopyEntries`), and removed ones deleted from it (`DeleteEntries`). The page lists the delegates from it when it opens.
 * **The rule.** The Inbox's rules are written with one `IExchangeModifyTable::ModifyTable` with `ROWLIST_REPLACE`.
   * It holds every rule the page read when it opened, other providers' rules included, as `ROW_ADD`s, with the delegate rule added, changed or left out. So the other rules are kept, but the server gives each a new `PR_RULE_ID`.
@@ -912,7 +930,7 @@ The condition's three tests are:
 * `PidTagDelegatedByRule` (`0x3FE3000B`) isn't there (`RES_NOT` of `RES_EXIST`);
 * either `PR_SENSITIVITY` (`0x00360003`) isn't there or it isn't `2`, Private (`RES_OR` of `RES_NOT` `RES_EXIST` and `RELOP_NE`).
 
-The rule has no `PR_RULE_NAME` (`0x6682001E`) or `PR_RULE_PROVIDER_DATA` (`0x66840102`). When no delegate has "receives copies" ticked, there is no delegate rule.
+The rule has no `PR_RULE_PROVIDER_DATA` (`0x66840102`), and in Outlook 97 no `PR_RULE_NAME` (`0x6682001E`). When no delegate has "receives copies" ticked, there is no delegate rule.
 
 Each delegate in the `OP_DELEGATE` is a recipient block. Two delegates make one `OP_DELEGATE` with two blocks. Each block has 11 properties, which are what the address book's `PrepareRecips` gives for the seven properties the page asks for:
 
@@ -930,15 +948,49 @@ Each delegate in the `OP_DELEGATE` is a recipient block. Two delegates make one 
 | `PR_SEARCH_KEY` (`0x300B0102`) | `EX:` and the DN in capitals |
 | `PR_RECIPIENT_TYPE` (`0x0C150003`) | `MAPI_TO` |
 
-**Finding its rule.** The page finds its rule again by `PR_RULE_PROVIDER` and an empty `PR_RULE_NAME`, although it saves no name. Removing a delegate then rewrites the rule without them. MS-OXORULE leaves a missing property's value to the server ("a default value or an error"). **[Inferred]** Exchange 5.0 returned an empty name for a rule saved without one, since the page needs one to find its rule.
+**Finding its rule.** The page finds its rule again by `PR_RULE_PROVIDER` and an empty `PR_RULE_NAME`, although Outlook 97 saves no name. Removing a delegate then rewrites the rule without them. MS-OXORULE leaves a missing property's value to the server ("a default value or an error"). **[Inferred]** Exchange 5.0 returned an empty name for a rule saved without one, since the page needs one to find its rule.
 
-This was seen by running Outlook 97 with the CD's Exchange client. The runs covered:
+The runs covered:
 
 * one delegate, two delegates, and removing one;
 * the two meeting options;
 * the page opened again;
 * the summary message;
 * Permissions... and Properties....
+
+### Differences between versions of the Delegates page
+
+**The dialogs.**
+
+| What differs | Versions |
+|---|---|
+| Delegate Permissions has "Delegate can see my private items". It starts cleared, and OK writes `PidTagDelegateFlags` (`0x686B1003`) with a number for each delegate, `1` when ticked. | Outlook 2000 and later |
+| The Journal has no role, and its permissions aren't written. | Outlook 2013 and later |
+| The hidden resource box is disabled too, so it can't be cleared. | Outlook 98 and later |
+| `PidTagScheduleInfoResourceType` is neither read nor written. | Outlook 2013 and later |
+| A box "Delegate can create and modify meeting workspaces for me" is there, but hidden. In Microsoft 365 a "Learn more" link opens a web page. | Outlook 2003 and later |
+
+**The rights.** From Outlook 2013, Reviewer, Author and Editor of the Calendar also get `0x1800` (free/busy times and details), and None is `0x800` (free/busy times). The Freebusy Data folder gets:
+
+| Versions | Rights on the Freebusy Data folder |
+|---|---|
+| Outlook 97–2003 | The Calendar's, but Editor (`0x7B`) for an Author |
+| Outlook 2007 and 2010 | The Calendar's, but Editor for an Author or a Reviewer |
+| Outlook 2013–Microsoft 365 | Editor for a Reviewer, Author or Editor, and none for None |
+
+**The free/busy settings.**
+
+| Property | Outlook 97–2003 | Outlook 2007–Microsoft 365 |
+|---|---|---|
+| The delegates' names | `PidTagScheduleInfoDelegateNames` (`0x6844101E`) | `PidTagScheduleInfoDelegateNamesW` (`0x684A101E`) |
+| `PidTagScheduleInfoDontMailDelegates` (`0x6843000B`) | true | false |
+| `PidTagScheduleInfoDelegatorWantsInfo` (`0x684B000B`) | Not written | true |
+
+**The rule.** Outlook 98 and later write `PR_RULE_NAME` as an empty text, and find the rule again by it. When no delegate gets copies, Outlook 98 can show an error although nothing is wrong ([Outlook bugs §102](OutlookBugs.md#102-outlook-98-says-it-cant-forward-meeting-messages-when-nothing-is-wrong)).
+
+**The summary message** calls the program Microsoft Office Outlook in Outlook 2003 and 2007. From Outlook 2007 it ends with a sentence on Meeting Workspaces.
+
+### Copies that the sender sends
 
 **Sending to someone with delegates.** When Outlook 97 sends a meeting request, it can send the recipient's delegates their own copies, but only for a sender whose address type isn't `EX`:
 
@@ -964,6 +1016,16 @@ This was run with the CD's Exchange client. Sam sent Kim a request, and Kim's fr
 
 The server, not the assistants, runs these rules, and MS-OXORULE says what a server does with each action. This section says what happened when the rules were run on a server written from MS-OXORULE, with mail sent to the mailbox or public folder once Outlook 97 had saved them.
 
+Unless the text names other versions, these runs were made with Outlook 97. Outlook opens the mailbox only of a server that is new enough:
+
+| Versions | Oldest Exchange server |
+|---|---|
+| Outlook 97–2003 | Exchange 5.0 |
+| Outlook 2007 | Exchange 2000 (6.0.4417) |
+| Outlook 2010 | Exchange 2003 (6.5.6944.3) |
+| Outlook 2013 | Exchange 2007 (8.0) |
+| Outlook 2016–Microsoft 365 | Exchange 2010 (14.0) |
+
 ### Replies and reports
 
 **Replies.** MS-OXORULE makes a reply from the template's properties, sent to the message's sender and the template's recipients.
@@ -979,7 +1041,7 @@ The server, not the assistants, runs these rules, and MS-OXORULE says what a ser
 * `ST_KEEP_OOF_HIST` is what makes it "only once to each sender". MS-OXORULE keeps a list of senders for such a rule: a sender is added whenever the rule's condition holds, even if no reply is sent. MS-OXCSTOR clears the lists whenever `PidTagOutOfOfficeState` (`0x661D000B`) is set.
 * Each sender got one reply. A sender whose first message suppressed the reply got none for the second. Both got another after "In the Office", OK, "Out of the Office", OK.
 
-**Opening the replies.** Both replies opened in Outlook 97's message form, from the mailbox's owner, with the template's text. The AutoReply template has no subject, so its reply showed as "Untitled".
+**Opening the replies.** Both replies opened in the message form of Outlook 97, 98 and 2000, from the mailbox's owner, with the template's text. The AutoReply template has no subject, so its reply showed as "Untitled".
 
 **Reports.** MS-OXORULE asks only for "a reply message to the sender detailing why". The server's report for Return to Sender was written in the form of MAPI's own non-delivery reports, as Outlook 97's MAPI writes them:
 
@@ -989,8 +1051,8 @@ The server, not the assistants, runs these rules, and MS-OXORULE says what a ser
 
 **Return to Sender.** The item didn't stay in the public folder. The sender got a report whose one recipient row is the folder, with "The message delivery was denied for other reasons".
 
-* Outlook 97 opened such a report in its report form: "Your message did not reach some or all of the intended recipients", with the original subject and the recipient not reached.
-* A message Outlook 97 sends has `PR_SUBJECT_PREFIX` (`0x003D001E`) and `PR_NORMALIZED_SUBJECT` (`0x0E1D001E`) but no `PR_SUBJECT` (`0x0037001E`). MS-OXCMSG makes `PidTagSubject` the two joined, and that is the report's original subject.
+* Outlook 97, 98 and 2000 opened such a report in their report form: "Your message did not reach some or all of the intended recipients", with the original subject and the recipient not reached.
+* A message that Outlook 97, 98 or 2000 sends has `PR_SUBJECT_PREFIX` (`0x003D001E`) and `PR_NORMALIZED_SUBJECT` (`0x0E1D001E`) but no `PR_SUBJECT` (`0x0037001E`). MS-OXCMSG makes `PidTagSubject` the two joined, and that is the report's original subject.
 
 ### The Folder Assistant's rules
 
