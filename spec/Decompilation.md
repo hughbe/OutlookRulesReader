@@ -7068,7 +7068,7 @@ Outlook 2021's copy (16.0.14334.21048, fetched from the CDN, [§13](#13-outlook-
     * renaming a rule (`0x1415AC269`);
     * its check box (`0x1415AC653`, with bit `0x1`);
     * a command of the Rules and Alerts dialog that adds an action (`0x1415A9FE9`);
-    * with the change gate `Microsoft.Office.Outlook.RipCord.VSTS.2028757` on, clicking a value in the description (`0x1415B19C9`).
+    * OK in the dialog of a value in the description (`0x1415B19C9`), if the change gate `Microsoft.Office.Outlook.RipCord.VSTS.2028757` is on. It is on by default.
 
   **Compared with the old routine.** The old routine also removes the server copies of deleted and disabled rules first (`0x141584EF6`–`0x141584F36`).
 
@@ -8163,7 +8163,7 @@ The elements are below. A record is an element's entry in the definition tables.
   * Modify (`0x141596DBE`) and Rename (`0x1415986B7`);
   * the check box (`0x141598A83`);
   * the commands that change one action (`0x141596495`);
-  * editing a value in the description box (`0x14159E8F9`). Outlook 2019 set it for this one only when the change gate `Microsoft.Office.Outlook.RipCord.VSTS.2028757` was on, and Outlook 2021 doesn't have that name.
+  * editing a value in the description box (`0x14159E8F9`). Outlook 2019 set it for this one only when the change gate `Microsoft.Office.Outlook.RipCord.VSTS.2028757` was on, which it is by default. Outlook 2021 doesn't have that name.
 
   In the batch way, a rule with a server copy and without the bit gets only its new order and refreshed provider data (`0x1415BC4C8` → `0x1415BAE48`).
 
@@ -12617,6 +12617,7 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 **`test_uploading_rules.py`** has these cases among others:
 
 * **A refused rule.** The server refuses a rule that is above or below "Clear categories on mail". In one case it has room again once Outlook has removed its own rule.
+* **An upload without a message.** The server refuses the rule, and the flags of the upload have bit `0x10`. Outlook 2007 and later return `0x8007000E` and show nothing. Outlook 2002 and 2003 show the message.
 * **Outlook 2021's settings.** Three numbers were set to 1 under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Ripcord`. The tests ran in Outlook 2002 to Microsoft 365, and only Outlook 2021 did anything else with them.
 
 | Setting | What Outlook 2021 does with it set to 1 |
@@ -12626,6 +12627,8 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 | `4049676` | It keeps its own time when the server has a newer one |
 
 **`test_client_rules_message.py`** loads a rule with a ServerRuleId that no server rule has, once from each of the two messages.
+
+**`test_which_rules_are_built_again.py`** changes a rule in the Rules and Alerts window in each way, in Outlook 2019 to Microsoft 365, and looks at what OK writes to the server. In Outlook 2019 it also turns the feature setting for a value off, at the place where Outlook asks Office for it.
 
 **Mail after Client.** `test_when_rules_are_uploaded.py` chooses Client, clicks OK with nothing changed, and then delivers mail for a "delete it" rule.
 

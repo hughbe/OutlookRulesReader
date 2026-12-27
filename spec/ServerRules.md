@@ -366,8 +366,13 @@ So with the batch way, rules that only the server has keep their place in the or
 
 **Which rules count as edited.** Outlook keeps a mark in memory for each rule, and never writes it to the file. Loading the rules doesn't set it. A rule gets the mark:
 
-* when it is changed with the wizard, when it is renamed, when its check box is used and when an action is added to it in the Rules and Alerts window ([Decompilation §12.10](Decompilation.md#1210-evidence-for-each-element));
-* in Outlook 2021, 2024 and Microsoft 365, also whenever the user clicks an underlined value in the description box. Outlook 2019 does that only when one of Office's own feature settings is on ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element), [§14.10](Decompilation.md#1410-evidence-for-each-element), [§15.10](Decompilation.md#1510-evidence-for-each-element)).
+* when the wizard is closed with Finish, even if nothing was changed;
+* when it is renamed. Outlook then removes the server's copy and adds a new one;
+* when its check box is used, also when it ends up as it was;
+* when the Change Rule menu adds an action to it;
+* when the user clicks an underlined value in the description box and closes the value's dialog with OK. Cancel doesn't mark the rule. In Outlook 2019, one of Office's own feature settings can turn this off. It is on by default.
+
+The evidence is in [Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules).
 
 **Timestamps in the batch way:**
 
@@ -382,7 +387,7 @@ So with the batch way, rules that only the server has keep their place in the or
 * When the server can't be reached, the next step fails too. That ends the upload and turns no rule off.
 * When only the write fails, the rules it should have added aren't in the table when Outlook reads it back, and those with a ServerRuleId are turned off.
 
-An upload that fails can return an error instead of showing the message. The part of Outlook that starts the upload chooses which.
+From Outlook 2007, an upload that fails can return an error instead of showing the message. The part of Outlook that starts the upload chooses which.
 
 ### 2.6 When the server can't be reached
 
