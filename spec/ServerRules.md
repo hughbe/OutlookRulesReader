@@ -883,7 +883,14 @@ The address from a comment has the entry ID, the display name, the search key an
 
 A test of `PR_MESSAGE_TO_ME` (`0x0057000B`) gives `0x00CA` when it looks for `0` and `0x00C8` otherwise, whatever the relation. So "not equal to `1`" becomes `0x00C8`. In an Inbox Assistant's rule Outlook ignores the value, so the test gives `0x00C8` even for `0` ([§7.3](#73-how-outlook-97-converts-conditions-and-actions)).
 
-**What doesn't come back.** Outlook passes over a server rule that is turned off (`ST_ENABLED` clear), unless it holds a copy ([§5.5](#55-the-same-rules-in-each-version)). A rule that tests the message class on its own, such as one with "which is an Out of Office message" (`0x00DC`), doesn't come back at all, whether the test is for equality or contains the class. Outlook drops it without a message. The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
+**What doesn't come back.** Outlook passes over a server rule that is turned off (`ST_ENABLED` clear), unless it holds a copy ([§5.5](#55-the-same-rules-in-each-version)).
+
+**A test of the message class** needs the name of the form beside it, as in Outlook's own server form of `0x00E4`. Without it:
+
+* Outlook 97 and 98 drop the whole rule, without a message. This happens to a rule with "which is an Out of Office message" (`0x00DC`), and to a rule from another program that tests the class, even if it has other tests too.
+* Outlook 2000 and later read the test as "uses the *form name* form" (`0x00E4`) and keep the rule.
+
+The Inbox Assistant's conversion reports such a rule as one it couldn't convert ([§7.2](#72-converting-in-outlook-97)).
 
 **A damaged copy.** When the provider data has the copy of a rule and it is cut short, Outlook 97 shows a message and lists no rules ([Outlook bugs §72](OutlookBugs.md#72-a-damaged-copy-in-a-server-rule-stops-outlook-97-and-outlook-2002-and-later-reading-the-rules)).
 
@@ -918,7 +925,12 @@ These rules end Outlook 98 with an access violation while the window is opening,
 
 A rule whose deferred action is an alert with no `;` after its number ends it too.
 
-What the next upload leaves on the server depends on whether the server's table drops a removed row at once ([§2](#2-uploading-rules)). Against a table that does, one of the old rules stayed beside the uploaded ones in each of these runs. Against one that keeps its rows, each rule was there once.
+**The next upload** can leave old rules on the server beside the new ones. In Outlook 97, 98 and 2000 it depends on whether the server's table drops a removed row at once ([§2](#2-uploading-rules)):
+
+* Against a table that does, every other old rule stays. With A, B and C on the server, Outlook 97 left B. Outlook 98 and 2000 left A and C, because their own rule `#NET FOLDERS#` is the first in the table.
+* Against a table that keeps its rows, each rule is there once.
+
+Outlook 2002 and later leave each rule there once.
 
 **What Outlook 2000 makes of a rule** that another client wrote:
 

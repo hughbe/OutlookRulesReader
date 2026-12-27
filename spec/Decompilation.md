@@ -324,6 +324,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.105 Deferred action messages in Outlook 97, 98 and 2000](#22105-deferred-action-messages-in-outlook-97-98-and-2000)
   * [22.106 Changes to the Deferred Action Folder from Outlook 2002](#22106-changes-to-the-deferred-action-folder-from-outlook-2002)
   * [22.107 The recipients of a forward on the server](#22107-the-recipients-of-a-forward-on-the-server)
+  * [22.108 Reading server rules back in every version](#22108-reading-server-rules-back-in-every-version)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12724,6 +12725,13 @@ MAPI reports a change of the folder's table by calling a function of Outlook's. 
   * When it was asked only for properties that the person already had, it changed nothing.
 * **New entry IDs.** `IAddrBook::ResolveName` made a one-off entry ID with UTF-16 strings (flags `0x9001`) for a typed address in every version from Outlook 2002.
 * **Entry IDs in files.** The Outlook 97 sample files have one-off entry IDs with 8-bit strings (flags `0`).
+
+### 22.108 Reading server rules back in every version
+
+* **A test of the message class.** `tests/test_server_rules_for_a_message_class.py` gives each version three server rules, of which the second tests `PR_MESSAGE_CLASS` without a form's name. Seven tests were tried (`RES_PROPERTY` and the three kinds of `RES_CONTENT`), and one of them together with a test of the subject.
+  * Outlook 97 and 98 returned the first and third rule, with no message.
+  * Outlook 2000 to Microsoft 365 returned all three, the second with `0x00E4`.
+* **OK after Server.** `tests/test_ok_after_a_reading_that_stopped.py` has three rules that another computer uploaded later. The user picks Server, and then clicks OK. Outlook 97, 98 and 2000 were run with both kinds of rules table.
 
 ## Appendix. Open questions
 
