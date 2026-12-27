@@ -1050,7 +1050,7 @@ Unless the text names other versions, these runs were made with Outlook 97. Outl
 
 * They have the class `REPORT.IPM.Note.NDR` and the subject "Undeliverable: " and the original subject, and come from "System Administrator".
 * They have one recipient row for each recipient not reached, with the reason in `PR_REPORT_TEXT` (`0x1001001E`), and hold the message as an embedded attachment.
-* MAPI also copies the message's `PR_REPORT_TAG` (`0x00310102`) when it has one (read from the code).
+* MAPI also copies the message's `PR_REPORT_TAG` (`0x00310102`) when it has one. Outlook 97, 98 and 2000 were run with a message to a fax number and only Internet Mail to send it.
 
 **Return to Sender.** The item didn't stay in the public folder. The sender got a report whose one recipient row is the folder, with "The message delivery was denied for other reasons".
 
