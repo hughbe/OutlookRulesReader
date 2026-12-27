@@ -70,38 +70,54 @@ Outlook starts the extension when it logs on. The extension then makes the New I
 * On a public folder that the user owns, the first rule got the sequence `100`, and later rules were numbered as in the other assistants ([§3](#3-rule-properties)).
 * What the server does with its rules is in [§12](#12-on-the-server).
 
-**A folder's tabs.** Which tabs the extension adds to a folder's Properties depends on the folder and the user:
+**A folder's tabs.** The tabs that the extension adds to a folder's Properties depend on the folder, the user and the version:
 
-* **A public folder.** An owner gets Administration, Form, Permissions and Internet News. A user who is neither an owner nor a contact of the folder gets Summary and Internet News, and no Administration tab. Summary reads the folder's permissions and names the user's role, such as Reviewer.
-* **A mailbox folder or personal folder** has the Administration tab too, but only "Initial view on folder" can be changed there, and only by an owner.
-* **A folder in another user's mailbox**, opened with File, Open, Exchange Server Folder. Its owner gets Administration, Form and Permissions, with Folder Assistant... off, and no Internet News. A Reviewer or Editor of it gets only Summary, which names the role.
+| Folder and user | Outlook 97 and 98 | Outlook 2000–2007 | Outlook 2010–Microsoft 365 |
+|---|---|---|---|
+| Public folder, for an owner or a contact | Administration, Form, Permissions, Internet News | Administration, Forms, Permissions | Permissions |
+| Public folder, for anyone else | Summary, Internet News | Summary | Summary |
+| The user's own mailbox folder | Administration, Form, Permissions, Synchronization | Administration, Forms, Permissions; also Synchronization in Outlook 2000 and 2002 | Permissions |
+| Another user's mailbox folder, for an owner | Administration, Form, Permissions | Administration, Forms, Permissions | Permissions |
+| Another user's mailbox folder, for a Reviewer or an Editor | Summary | Summary | Summary |
+
+* **Summary** reads the folder's permissions and names the user's role, such as Reviewer.
+* **Administration** can be used in full only by an owner of a public folder. A contact can use only the folder path. In a mailbox folder or a personal folder only "Initial view on folder" can be changed, and only by an owner, so Folder Assistant... is off.
+* **Another user's folder** is opened with File, Open, Exchange Server Folder in Outlook 97.
+* **From Outlook 2010** there is no Administration tab, so there is no Folder Assistant... or Moderated Folder... button.
 
 **The Administration tab** reads the folder's details the first time it is drawn: `PR_ADDRESS_BOOK_ENTRYID` (`0x663B0102`, the folder's directory entry), `PR_DEFAULT_VIEW_ENTRYID` (`0x36160102`), and two true/false properties that Microsoft's documents don't name:
 
 * The drag/drop posting flag (`0x3FE5000B`) sets "Drag/Drop posting is a". False picks the first choice, Move/Copy, and true the second.
 * The owners-only flag (`0x3FE4000B`) applies to a public folder. True picks "Owners only", and false "All users with access permission".
 
-If the folder has no directory entry, the tab shows "Information on the Administration tab could not be displayed." and leaves every control off, including Folder Assistant....
+A folder can have no directory entry. Outlook 97, 98 and 2000 then show "Information on the Administration tab could not be displayed." and leave every control off, including Folder Assistant.... In Outlook 2002, 2003 and 2007 the tab works as usual.
 
-The Folder Assistant, the tabs and the Administration tab were seen by running Outlook 97 with the CD's Exchange client, as a public folder's owner and as a user with only the folder's Reviewer rights.
+The tabs were opened in every version with a server written for these tests ([Decompilation §22.98](Decompilation.md#2298-the-folder-pages-and-moderated-folders)).
 
 ### Moderated folders
 
-The Administration tab's Moderated Folder... button, on for an owner, opens a dialog with these controls:
+Outlook 97 to 2007 can set a public folder up as a moderated folder. The Administration tab's Moderated Folder... button, on for an owner, opens a dialog with these controls:
 
 * "Set folder up as a moderated folder";
 * "Forward new items to": an address, picked with To... or typed and checked with Check Names;
 * "Reply to new items with": Standard Response or Custom Response, whose Template... writes the reply;
 * Moderators: a list, with Add..., Remove and Properties.
 
-OK checks what was entered:
+OK checks what was entered. When something is missing, the message starts with "Unable to save the Moderated Folder changes." ("Cannot save…" in Outlook 2007), and then says what is wrong:
 
-* It needs at least one moderator. Without one it says "Unable to save the Moderated Folder changes. You must specify moderators for this folder."
-* It needs an address in "Forward new items to". With moderators and no address, it says "Unable to save the Moderated Folder changes. You must specify a location for new items."
-* Each address must be one the server can send to by SMTP:
-  * An Exchange address (`EX`) needs an entry starting `SMTP:` in its `PR_EMS_AB_PROXY_ADDRESSES` (`0x800F101E`).
-  * An `SMTP` address needs `PR_EMAIL_ADDRESS` (`0x3003001E`).
-  * Other addresses are dropped. With none left, it says "Unable to save the Moderated Folder changes. The selected location is not a valid recipient for this feature."
+| Problem | The rest of the message |
+|---|---|
+| No moderator | "You must specify moderators for this folder." |
+| Nothing in "Forward new items to" | "You must specify a location for new items." |
+| Custom Response without a template | "You must specify a custom template." |
+| No address that the server can use | "The selected location is not a valid recipient for this feature." |
+| Some addresses that the server can't use | "Some of the selected locations are not valid recipients for this feature and have been removed." The rules are saved with the other addresses. |
+
+The server must be able to send to each address by SMTP:
+
+* An Exchange address (`EX`) needs an entry starting `SMTP:` in its `PR_EMS_AB_PROXY_ADDRESSES` (`0x800F101E`). If its only SMTP entry starts with `smtp:` in small letters, Outlook ends ([Outlook bugs §97](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook)).
+* An `SMTP` address needs `PR_EMAIL_ADDRESS` (`0x3003001E`).
+* Other addresses are dropped.
 
 Then it writes two rules to the folder, both with provider `MSFT:MR` and state `ST_ENABLED`. It also writes an associated message in the folder, the reply template, of class `IPM.Note.Rules.ReplyTemplate.Microsoft`:
 
@@ -123,10 +139,10 @@ Exchange's own headers name `PR_ACTIVE_USER_ENTRYID`, but MS-OXPROPS doesn't lis
 
 **Check Names.** A name typed in "Forward new items to" and checked with Check Names is looked up in the address book, and the entry found is put in the box. OK then saves the folder as if the entry had been picked with To....
 
-**Custom Response.** With Custom Response, Template... makes the reply template in the folder and opens it in Outlook 97's message window, "Untitled - Message", as for the Inbox Assistant's templates ([§6](#reply-templates)).
+**Custom Response.** With Custom Response, Template... makes the reply template in the folder and opens it in Outlook's message window, "Untitled - Message", as for the Inbox Assistant's templates ([§6](#reply-templates)).
 
 * Closing the window asks "Do you want to save changes?", and Yes saves the subject and text.
-* The template is marked read (`MSGFLAG_READ` in `PR_MESSAGE_FLAGS` (`0x0E070003`)).
+* Outlook 97 and 98 mark the template read (`MSGFLAG_READ` in `PR_MESSAGE_FLAGS` (`0x0E070003`)). Outlook 2000 to 2007 don't.
 * The first rule's `OP_REPLY` then has flavor `0`, not `2`. It names the template by its folder and message, with a GUID of all zeros.
 
 **In the Folder Assistant.** It lists both rules as "Moderated Folder Rule", with the actions "Moderate Message" and "Forward to moderator". It doesn't change or remove them:
@@ -134,11 +150,11 @@ Exchange's own headers name `PR_ACTIVE_USER_ENTRYID`, but MS-OXPROPS doesn't lis
 * Editing one says "To edit this rule, select 'Moderated Folder...' on the Administration tab."
 * Delete Rule on one says "To remove this rule, select 'Moderated Folder...' on the Administration tab and uncheck the 'Set folder up as a moderated folder' option."
 
-Unticking "Set folder up as a moderated folder" and OK removes both rules and the template.
+**Turning it off.** Unticking "Set folder up as a moderated folder" and OK removes both rules and the template. In Outlook 2002, 2003 and 2007 the rules stay if the folder was set up in the same visit to Properties ([Outlook bugs §96](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules)).
 
 A rule added in the Folder Assistant while the moderator rules are listed goes to the top of the list. In the run it got the sequence `2`, and the Folder Assistant numbered the two moderator rules again, as `7` and `12` ([§3](#3-rule-properties)). So the new rule runs before the moderator rules.
 
-**Posting in the folder.** Outlook 97 posts in a folder with Compose, New Post in This Folder (Ctrl+Shift+S), and Post (Alt+S). The Exchange client creates the post in the public folder, sets its properties in one call and saves it. It doesn't submit the post and gives it no recipients. The post had these properties:
+**Posting in the folder.** Outlook 97, 98 and 2000 make the same kind of post. In Outlook 97 the user posts with Compose, New Post in This Folder (Ctrl+Shift+S), and Post (Alt+S). The Exchange client creates the post in the public folder, sets its properties in one call and saves it. It doesn't submit the post and gives it no recipients. The post had these properties:
 
 * `PR_MESSAGE_CLASS` (`0x001A001E`) `IPM.Post`, `PR_SUBJECT_PREFIX` (`0x003D001E`) empty, and `PR_NORMALIZED_SUBJECT` (`0x0E1D001E`);
 * the conversation topic and index, the flags and times, and some named properties;
@@ -147,7 +163,7 @@ A rule added in the Folder Assistant while the moderator rules are listed goes t
 
 Both senders were the user who posted. The post had no email address property and no `PR_ACTIVE_USER_ENTRYID`.
 
-What this section says about moderated folders was seen by running Outlook 97 with the CD's Exchange client, as the folder's owner. Addresses were picked from the address book, or typed and checked with Check Names.
+The dialog was used in Outlook 97, 98, 2000, 2002, 2003 and 2007 as the folder's owner. Addresses were picked from the address book, or typed and checked with Check Names. The message window of a custom response and the post were tested in Outlook 97, 98 and 2000 only ([Decompilation §22.98](Decompilation.md#2298-the-folder-pages-and-moderated-folders)).
 
 ## 2. Which rules belong to which assistant
 

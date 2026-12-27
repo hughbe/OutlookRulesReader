@@ -211,7 +211,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | Other clients' rules the Out of Office Assistant and the Folder Assistant call too complex | Ran it | [Exchange assistants §4](ExchangeAssistants.md#reading-a-rule-back) |
 | The Folder Assistant's actions, states and numbering, and the moderator rules in its list | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders), [§3](ExchangeAssistants.md#3-rule-properties) |
 | The Folder Assistant's rules on mail sent to a public folder: Delete, Return to Sender, Forward and Reply with | Ran it | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
-| A post made in a moderated folder by Outlook 97 | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
+| A post made in a public folder by Outlook 97, 98 and 2000 | Ran it | [Exchange assistants §1](ExchangeAssistants.md#moderated-folders) |
 | Which posts a moderated folder's rules match (taken from Microsoft's articles) | Not checked | [Exchange assistants §12](ExchangeAssistants.md#12-on-the-server) |
 | The assistants on Windows 95 | Ran it | [Decompilation §16.9](Decompilation.md#169-the-assistants-windows-in-outlook-97) |
 
@@ -296,6 +296,7 @@ What the remaining stand-ins replace, such as Windows' Open dialog, wasn't seen.
 | [§83 Outlook 97 ends when a long export doesn't fit on the disk](OutlookBugs.md#83-outlook-97-ends-when-a-long-export-doesnt-fit-on-the-disk) | Ran it |
 | [§84 Update Now in Outlook 97 uploads a rule's state from before the space bar](OutlookBugs.md#84-update-now-in-outlook-97-uploads-a-rules-state-from-before-the-space-bar) | Ran it |
 | [§87 Outlook 97 can store another action's DLL for a custom action](OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 2. Outlook 98
 
@@ -463,6 +464,7 @@ Each of Outlook 97's bugs in §1.9 was tried in Outlook 98 too, except [§31](Ou
 | [§75 Outlook 97 to Microsoft 365 misjudge a message's recipients when the address book fails](OutlookBugs.md#75-outlook-97-to-microsoft-365-misjudge-a-messages-recipients-when-the-address-book-fails) | Ran it |
 | [§88 Outlook 98 does nothing with an export or import path of 130 characters or more](OutlookBugs.md#88-outlook-98-does-nothing-with-an-export-or-import-path-of-130-characters-or-more) | Ran it |
 | [§91 Outlook 98 doesn't forward a message that has no text](OutlookBugs.md#91-outlook-98-doesnt-forward-a-message-that-has-no-text) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 3. Outlook 2000
 
@@ -598,6 +600,7 @@ Outlook 97's and 98's bugs were looked for in Outlook 2000, by running it or its
 | [§80 Outlook 2000 to Microsoft 365 take a reply template that isn't there](OutlookBugs.md#80-outlook-2000-to-microsoft-365-take-a-reply-template-that-isnt-there) | Ran it |
 | [§81 Outlook 2000 and 2002 undo changes to the Large Message Rule](OutlookBugs.md#81-outlook-2000-and-2002-undo-changes-to-the-large-message-rule) | Ran it |
 | [§85 Outlook 2000 to Microsoft 365 drop a rule's form that isn't installed](OutlookBugs.md#85-outlook-2000-to-microsoft-365-drop-a-rules-form-that-isnt-installed) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 4. Outlook 2002
 
@@ -702,6 +705,8 @@ The earlier versions' bugs except §31 were looked for in Outlook 2002, in its c
 | [§86 Outlook 2002 garbles the names of custom actions and can end](OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§93 Outlook 2002 loses a rule that was turned on or off with the space bar](OutlookBugs.md#93-outlook-2002-loses-a-rule-that-was-turned-on-or-off-with-the-space-bar) | Ran it |
+| [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 5. Outlook 2003
 
@@ -794,6 +799,8 @@ The earlier versions' bugs except §31 were looked for in Outlook 2003, in its c
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
+| [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 6. Outlook 2007
 
@@ -883,6 +890,8 @@ Every earlier bug except §31 was looked for, and its section says what was foun
 | [§90 Create Rule can make a rule that never runs](OutlookBugs.md#90-create-rule-can-make-a-rule-that-never-runs) | Ran it |
 | [§92 Outlook 2002 and later crash on an address value far outside its block](OutlookBugs.md#92-outlook-2002-and-later-crash-on-an-address-value-far-outside-its-block) | Ran it |
 | [§94 Outlook 2003 and later crash after Server when the server has fewer rules](OutlookBugs.md#94-outlook-2003-and-later-crash-after-server-when-the-server-has-fewer-rules) | Ran it |
+| [§96 Turning a moderated folder off can leave its rules](OutlookBugs.md#96-turning-a-moderated-folder-off-can-leave-its-rules) | Ran it |
+| [§97 An address with smtp: in small letters ends Outlook](OutlookBugs.md#97-an-address-with-smtp-in-small-letters-ends-outlook) | Ran it |
 
 ## 7. Outlook 2010
 

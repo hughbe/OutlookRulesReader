@@ -314,6 +314,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.95 Actions on the main thread](#2295-actions-on-the-main-thread)
   * [22.96 Which mail starts a run](#2296-which-mail-starts-a-run)
   * [22.97 Mail collected by Internet Mail](#2297-mail-collected-by-internet-mail)
+  * [22.98 The folder pages and moderated folders](#2298-the-folder-pages-and-moderated-folders)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12473,6 +12474,40 @@ With "move a copy to the specified folder", the copy was in the folder when the 
 Every exception applied exactly when its condition matched.
 
 **When the mail came.** In Outlook 97 and 98 the user pressed Check for New Mail (F5). In Outlook 2000, Internet Mail's first check collected the mail just after Outlook had asked for new-mail notifications (`0x3A4952B0`), 5 seconds after its window opened.
+
+### 22.98 The folder pages and moderated folders
+
+`tests/test_folder_properties.py` in WindowsHarness supports [Exchange assistants §1](ExchangeAssistants.md#1-the-assistants-and-their-dialogs) and [Moderated folders](ExchangeAssistants.md#moderated-folders). It opens the Exchange pages of a public folder, of the user's Inbox and of Bob's Inbox in every version. The user, Kim, has an owner's, a contact's or a Reviewer's rights.
+
+**How the pages were opened.** Outlook 97, 98 and 2000 were started. In Outlook 2002, 2003 and 2007 the pages came from the Exchange extension's `IExchExtPropertySheets::GetPages`, and from Outlook 2010 from `HrInitPFPropPage`, which `OLMAPI32.DLL` exports. They were shown in a property sheet without the rest of Outlook.
+
+**The Administration tab from Outlook 2010.** `HrInitPFPropPage` gives one page. None of the files that were loaded has a dialog with the title "Administration" or "Moderated Folder". The files of Outlook 2002, 2003 and 2007 have both.
+
+**A folder without a directory entry.** Every version gets the same answer from the server for `PR_ADDRESS_BOOK_ENTRYID` (`0x663B0102`). Outlook 97, 98 and 2000 report an error, and the later versions show the page. Outlook 2002 to 2007 also ask for `PR_FOLDER_PATHNAME` (`0x66B5001F`).
+
+**The two rules.** They were the same in Outlook 97 to 2007, with and without a reply, and with a person or a distribution list as the moderator.
+
+**Turning it off.** The rules and associated messages in the folder were counted after each OK:
+
+| Visit to Properties | Outlook 97, 98 and 2000 | Outlook 2002, 2003 and 2007 |
+|---|---|---|
+| The one that set the folder up | No rules, no template | Two rules, no template |
+| A later one | No rules | No rules |
+
+In the first row, Outlook 2002 to 2007 sent no `RopModifyRules` for the second OK.
+
+**`smtp:` in small letters.** The Exchange entry's proxy addresses were `X400:c=US` and `smtp:b@example.com`. Every version from Outlook 97 to 2007 ended with an access violation as it read address 0. With `smtp:a@example.com` and `SMTP:b@example.com`, each used the second.
+
+**A custom response.** The flags are the template's `PR_MESSAGE_FLAGS` after OK. Outlook 97 and 98 sent `RopSetMessageReadFlag` for the template as they made it.
+
+| Version | `PR_MESSAGE_FLAGS` |
+|---|---|
+| Outlook 97 and 98 | `9` (`MSGFLAG_READ`, `MSGFLAG_UNSENT`) |
+| Outlook 2000–2007 | `8` (`MSGFLAG_UNSENT`) |
+
+In Outlook 2002, 2003 and 2007 the template was made, and the first rule named it with flavor `0`. Its message window needs a running Outlook, so it didn't open.
+
+**A post.** In Outlook 98 and 2000 a program made the post through Outlook's object model. It had the properties of Outlook 97's post.
 
 ## Appendix. Open questions
 
