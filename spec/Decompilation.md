@@ -337,6 +337,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.118 The import with Outlook 2003's, 2007's and 2010's own IMPMAIL.DLL](#22118-the-import-with-outlook-2003s-2007s-and-2010s-own-impmaildll)
   * [22.119 The rules file in a session of Outlook 97, 98 and 2000](#22119-the-rules-file-in-a-session-of-outlook-97-98-and-2000)
   * [22.120 Failures in Run Rules Now, and the question in Download Options](#22120-failures-in-run-rules-now-and-the-question-in-download-options)
+  * [22.121 Stamps of rebuilt rules, and Create Rule with older rules](#22121-stamps-of-rebuilt-rules-and-create-rule-with-older-rules)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -13031,6 +13032,32 @@ After the message, Outlook 97 had no file. Outlook 98 and 2000 had one with only
 **A failure in Run Rules Now.** Supports [Running §5](Running.md#5-errors). `tests/test_a_failure_in_run_rules_now.py` runs a rule that moves a message, in Outlook 2000 to Microsoft 365. The folder was deleted once the rule was ticked, because the window looks for the folder as it opens. The message stayed in the Inbox. The rule was still on, with RunError `0`, in the rules window and in an export. With the folder there, the message was moved.
 
 **Which rules to keep in Download Options.** `test_the_question_in_outlook_2002` and `test_server_in_outlook_2002` in `tests/test_download_options.py` call Outlook 2002's dialog with stored rules and a model of a server that has none ([Storage §2.4](Storage.md#24-the-download-options-rule)).
+
+### 22.121 Stamps of rebuilt rules, and Create Rule with older rules
+
+Supports [Rules §9.2](Rules.md#92-a-rules-own-version) and [§9.3](Rules.md#93-upgrading-rules). Outlook 2002 to Microsoft 365 were run, without starting Outlook.
+
+**Stamps.** `tests/test_stamps_of_rebuilt_rules.py` in WindowsHarness uploads a rule stamped 1000000, reads the row back and saves Outlook's own copy:
+
+| Action | The rule's stamp | From |
+|---|---|---|
+| "move it to" | `0x030F4240` | Outlook 2002 |
+| "assign it to the *category* category", which the server hands back to Outlook | 1000000, as uploaded | Outlook 2002 |
+| "clear message's categories" | `0x05124F80` | Outlook 2007 |
+| "apply retention policy" | `0x06140000` | Outlook 2010 |
+
+**Create Rule.** `tests/test_create_rule_and_older_rules.py` gives each version stored rules whose WriterVersion is `0`, and chooses Create Rule for a message. The question whether to upgrade came first in all ten versions. After Yes and No, Create Rule opened, and in Outlook 2002 the wizard. After Cancel it didn't open. Create Rule was then cancelled, and WriterVersion was still `0`.
+
+In a second run the user made a rule there. The versions that were saved, with the index in the high byte:
+
+| Outlook | WriterVersion and the older rule after Yes | The new rule after Yes | The new rule after No |
+|---|---|---|---|
+| 2002 | `0x030F4240` | `0x030F4240` | `0` |
+| 2003 | `0x0410C8E0` | `0x0410C8E0` | `0` |
+| 2007 | `0x05124F80` | `0x050F4240` | `0x030F4240` |
+| 2010–Microsoft 365 | `0x06140000` | `0x060F4240` | `0x030F4240` |
+
+After No, WriterVersion was `0` and the older rule had the stamp it came with.
 
 ## Appendix. Open questions
 

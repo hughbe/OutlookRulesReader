@@ -1252,8 +1252,13 @@ In G2, each rule carries its own version, and the rest of the rule is laid out f
   * In a store with no rules message yet, that word has index 0, and the rule still has it after Outlook has saved and loaded it.
   * Outlook 2002 takes such a rule for one of 970102. When an element that needs 980413 or 1000000 is added to it, Outlook asks about earlier versions, though the rule is already stamped 1000000. Outlook 2003 goes by the stamp and doesn't ask.
 * **Outlook 2007–2024 and Microsoft 365** give a new rule `0x030F4240`, which is 1000000 with its index. They raise the store's WriterVersion to that too when it is lower, even if the user has just said No to upgrading the rules.
+  * Next to rules of an earlier program, a rule made with Create Rule is different. After Yes to the upgrade, the new rule has 1000000 with the index of the program's own version (`0x050F4240` in Outlook 2007, `0x060F4240` later). After No it has `0x030F4240`, and WriterVersion stays as it was.
 * **The Clear categories rule** that Outlook 2007 and 2010 make themselves gets 1200000 ([§4.3](#43-clearcategoriesrulecreated)). Later versions don't make it.
-* **A rule rebuilt from a server rule** gets the version its actions need in Outlook 2010 and later: 1200000 for "clear message's categories" and `0x140000` for a retention policy ([Server rules §5](ServerRules.md#5-reading-server-rules-back)).
+* **A rule rebuilt from a server rule** gets the version its actions need ([Server rules §5](ServerRules.md#5-reading-server-rules-back)):
+  * `0x030F4240`, which is 1000000 with its index, for "move it to" and other actions that the server has too (Outlook 2002 and later);
+  * `0x05124F80`, which is 1200000 with its index, for "clear message's categories" (Outlook 2007 and later);
+  * `0x06140000`, which is `0x140000` with its index, for a retention policy (Outlook 2010 and later).
+  * A rule that the server holds with a copy of Outlook's own rule keeps the stamp in that copy.
 
 **When a rule's version goes up.** This is the same in every version from Outlook 2002, except where the table says otherwise:
 
@@ -1302,7 +1307,8 @@ Outlook doesn't move rules to its own version by itself. The user does it with "
 | Cancel | The window doesn't open. |
 
 * A store without rules is raised without a question. So is one that holds only the hidden rule `#NET FOLDERS#`.
-* Outlook 2007 and later also ask next to the Create Rule dialog and in Run Rules Now.
+* Outlook 2002 and later also ask when the user chooses Create Rule. After Cancel, Create Rule doesn't open. After Yes, the rules are raised once the new rule is saved, and cancelling Create Rule leaves them as they were. After No, Outlook 2003 and later ask again at Advanced Options.
+* Outlook 2007 and later also ask in Run Rules Now. That was read from the code.
 * Two commands that make a rule without the Rules Wizard ask too: the Organize pane in Outlook 2002 to 2007 ([Rules Wizard §12.15](RulesWizard.md#1215-rules-made-on-the-organize-pane)) and Always Move Messages from Outlook 2010 ([Rules Wizard §14.6](RulesWizard.md#146-always-move-messages)). After No they add the new rule and leave the others as they are.
 
 ### 9.4 Exporting to older formats
