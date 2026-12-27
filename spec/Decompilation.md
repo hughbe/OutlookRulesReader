@@ -319,6 +319,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.100 Forms libraries in every version](#22100-forms-libraries-in-every-version)
   * [22.101 The alert window, Rules in Error and full disks](#22101-the-alert-window-rules-in-error-and-full-disks)
   * [22.102 When the rules are uploaded](#22102-when-the-rules-are-uploaded)
+  * [22.103 The server's numbers in Outlook's rules](#22103-the-servers-numbers-in-outlooks-rules)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12604,6 +12605,29 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules). They u
 **`test_what_the_rules_say_about_the_server.py`** compares the time in the rows with the footer Timestamp of Outlook's own copy in every version. It also has the `#NET FOLDERS#` row.
 
 **A message that is in the folder already.** `test_run_modes.py` runs "delete it", "move it" and "move a copy" on messages in the Inbox, in Deleted Items and in the folder that the action names, in every version. From Outlook 2000 on, Outlook calls no MAPI method to copy a message to the folder it is in.
+
+### 22.103 The server's numbers in Outlook's rules
+
+These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§4](ServerRules.md#4-client-only-parts-and-deferred-actions). They use a model of an Exchange server.
+
+**`test_what_an_answer_keeps.py`** has Outlook's own copy with ServerRule `0` or `1` on every rule, among them a rule for sent messages and a rule that is off. It then answers the question about the conflict with Client or Server, in every version.
+
+**`test_which_rule_is_turned_off.py`** hands a rule back in Outlook 2002 to Microsoft 365. The rule has the name of one stored rule and the ServerRuleId of another, of none, or of two. The rule fails because its folder is gone.
+
+**`test_uploading_rules.py`** has these cases among others:
+
+* **A refused rule.** The server refuses a rule that is above or below "Clear categories on mail". In one case it has room again once Outlook has removed its own rule.
+* **Outlook 2021's settings.** Three numbers were set to 1 under `HKEY_CURRENT_USER\Software\Microsoft\Office\16.0\Outlook\Ripcord`. The tests ran in Outlook 2002 to Microsoft 365, and only Outlook 2021 did anything else with them.
+
+| Setting | What Outlook 2021 does with it set to 1 |
+|---|---|
+| `3764877` ("Rules conflict server bug fix") | It changes a server rule that has no ServerRuleId, and doesn't write it again |
+| `3757794` | An upload that only changes the order writes the current time |
+| `4049676` | It keeps its own time when the server has a newer one |
+
+**`test_client_rules_message.py`** loads a rule with a ServerRuleId that no server rule has, once from each of the two messages.
+
+**Mail after Client.** `test_when_rules_are_uploaded.py` chooses Client, clicks OK with nothing changed, and then delivers mail for a "delete it" rule.
 
 ## Appendix. Open questions
 

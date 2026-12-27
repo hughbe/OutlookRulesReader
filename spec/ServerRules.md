@@ -180,9 +180,10 @@ After "Client" was chosen in a conflict ([§6](#6-client-and-server-rules-confli
 **When the server refuses a rule:**
 
 * **Outlook 97 and 98** are described in [§2.3](#23-recording-the-upload).
-* **Outlook 2007 and 2010** try a second time (read from the code, [Decompilation §9.9](Decompilation.md#99-evidence-for-each-element)):
+* **Outlook 2007 and 2010** try a second time ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)):
   * Outlook first removes its own "Clear categories on mail" rule from the server and turns it off, if that rule is above the refused one. Then it sends the refused rule again.
-  * If the server refuses it again, Outlook turns it off.
+  * If the server refuses it again, Outlook turns it off. Its own rule stays off in either case, and keeps ServerRule `1`.
+  * If Outlook's own rule is below the refused one, there is no second try.
 * **Outlook 2013 and 2016** no longer make the "Clear categories on mail" rule. They turn a refused rule off at once and go on with the next one ([Decompilation §10.9](Decompilation.md#109-evidence-for-each-element), [§11.10](Decompilation.md#1110-evidence-for-each-element)).
 * **Outlook 2019–2024 and Microsoft 365** have no second try either ([§2.5](#25-writing-the-rules-in-one-batch)).
 
@@ -252,11 +253,11 @@ This was seen by running each version with rules one step and more newer than it
 
 **ServerRule** ([Rules §5.1](Rules.md#51-ruleheader)). Outlook 97 writes the rule into `PR_RULE_PROVIDER_DATA`, writes `PR_RULE_STATE` and the other server-rule properties through MAPI, and then sets this field to `1`. It clears the field again if saving fails or the server rules are reset.
 
-Every later version, up to Outlook 2024, reads and writes the field in the same place, and changes it only in the code for server rules:
+Every later version reads and writes the field in the same place, and changes it only in the code for server rules:
 
 * it sets `1` once a rule's server copy has been written;
 * it sets `0` when that fails, or when the rule isn't uploaded, for example because its version is newer than Outlook's own;
-* it resets every rule to `0` before the server rules are rebuilt;
+* after **Client** in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook 98 to 2016 set `0` on a rule that says `1` but can't be on the server, such as a rule for sent messages. Outlook 97, Outlook 2019–2024 and Microsoft 365 leave the wrong `1`;
 * from Outlook 2000, it sets `1` on a rule it rebuilds from a server rule ([§5](#5-reading-server-rules-back)). Outlook 2000 also enables the rule there when the server rule is enabled, and Outlook 2002 does so for rules it didn't create.
 
 **ServerRuleId** ([Rules §5.1](Rules.md#51-ruleheader)) matches Outlook's rules with the server's.
@@ -269,19 +270,19 @@ Every later version, up to Outlook 2024, reads and writes the field in the same 
 * **By name.** A rule without a ServerRuleId can also match a server rule with the same name, in the same capitals.
   * Outlook 2002 does this for any rule. Later versions do it only for a rule below version 1000000.
   * Outlook 2019 and later also need the rule's ServerRule to be `1`.
-* Outlook 2002, Outlook 2010–2024 and Microsoft 365 also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
+* Outlook 2002 and later also use ServerRuleId to find the stored rule that a deferred action message's rule was made from, when they have to turn that rule off ([§4](#4-client-only-parts-and-deferred-actions)).
 
 **ServerRuleId in Outlook 2019.** Outlook 2019 gives out numbers differently.
 
 * When it reads the server's rules, it notes every ID in use. A new server rule gets the lowest number that no server rule has, or the number after the highest when there is no gap. So the ID of a deleted rule goes to the next new rule.
 * A rule without a ServerRuleId (`0`) is matched to its server rule by the server's `PR_RULE_SEQUENCE` instead. Outlook keeps the sequence in memory after saving the rule, or when it rebuilds the rule from the server, and never writes it to the file.
-* Importing still clears ServerRuleId, and so does loading the `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)).
+* Importing still clears ServerRuleId, and so does loading the `ClientRules` message ([Storage §1.1](Storage.md#11-the-clientrules-message)). Later versions do the same. The rules of the usual message keep theirs.
 
 **ServerRuleId in Outlook 2021.** Outlook 2021 gives out numbers in the same way, and adds a step when it writes the rules to the server ([Decompilation §13.10](Decompilation.md#1310-evidence-for-each-element)).
 
 * A rule can match a server rule whose provider data has no ServerRuleId. This happens when the two were matched only by `PR_RULE_SEQUENCE` or, for a rule below version 1000000, by name.
 * Outlook then removes that server rule and writes the rule again as a new server rule with a new ServerRuleId, so the next match is by ServerRuleId.
-* The step also logs a diagnostic event. An Office setting named "Rules conflict server bug fix" can turn the step off, and it is on by default.
+* The step also logs a diagnostic event. An Office setting named "Rules conflict server bug fix" can turn the step off, and it is on by default. With the step off, Outlook only changes the server's copy.
 
 **ServerRuleId in Outlook 2024 and Microsoft 365.** Outlook 2024 does the same as Outlook 2021, except that this step no longer depends on the setting and always runs. So does Microsoft 365 (November 2026), where two of the step's early exits now also write a trace message ([Decompilation §15.4](Decompilation.md#154-exchange-server-rules)).
 
@@ -613,8 +614,13 @@ A rule with client-only parts still goes to the server, which hands each message
 
 **Outlook 2010–2024 and Microsoft 365** run the rule that the message's data holds, for rules from version 1000000 to `0x140000`, and don't run any other. For an older rule, whose data is one byte, they run the stored rules below version 1000000 once ([Running deferred actions](#running-deferred-actions)).
 
-* When the rule rebuilt from the message ends up disabled, Outlook turns off the first enabled local rule with the same ServerRuleId and marks its RunError.
-* In Outlook 2019–2024 and Microsoft 365 this still uses only ServerRuleId, not the server sequence ([§2.3](#23-recording-the-upload)), so it can't tell apart rules whose ServerRuleId is `0`.
+**When a rule from a message fails**, Outlook 2002 and later turn off the stored rule that it was made from ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)).
+
+* This is the first enabled rule with the same ServerRuleId, whatever its name is, and Outlook marks its RunError. When no rule has the ID, none is turned off.
+* Rules in Error shows the name from the message.
+* Outlook 2002 to 2019 then remove the rule from the server. Outlook 2021, 2024 and Microsoft 365 leave it there, turned off.
+* If two stored rules have the same ServerRuleId, Outlook 2019 turns off the second one too, because the server's rule with that ID is gone by then.
+* Outlook 2019–2024 and Microsoft 365 don't use the server sequence here ([§2.3](#23-recording-the-upload)), so they can't tell apart rules whose ServerRuleId is `0`.
 
 ### Deferred action messages in Outlook 97
 
@@ -1165,7 +1171,7 @@ If the server has no rules, its timestamp is invalid. In Outlook 97, OK then wri
 
 **Cancel** keeps the rules window from opening. Everything stays as it was, and the question comes again at the next check.
 
-**When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". No shows the first question again. Outlook 2000 and later don't ask.
+**When the chosen side has no rules**, Outlook 97 and 98 first ask "There are no rules in your current selection. Do you wish to proceed?". No shows the first question again. For Client they count only the rules with ServerRule `1`, so they also ask when none of the user's rules was ever uploaded. Outlook 2000 and later don't ask.
 
 The runs of Outlook 98 and 2000 are in [Decompilation §4.6](Decompilation.md#46-running-rules-and-the-exchange-server) and [§5.3](Decompilation.md#53-running-rules-and-the-exchange-server).
 

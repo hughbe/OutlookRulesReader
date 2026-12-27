@@ -3028,12 +3028,12 @@ One condition is worse. A `RES_OR` whose second test is `RES_EXIST` or `RES_SIZE
 
 **Versions.** Outlook 97. Outlook 98 and 2000 leave the message in Deleted Items.
 
-**What to do.** After Update Now, close the Rules Wizard window with OK. In a file, a rule that is on the server should have ServerRule `1` ([Rules §5.1](Rules.md#51-ruleheader)).
+**What to do.** After Update Now, close the Rules Wizard window with OK. After Client, change something in the list before you click OK, for example turn a rule off and on again. In a file, a rule that is on the server should have ServerRule `1` ([Rules §5.1](Rules.md#51-ruleheader)).
 
 **How it happens.**
 
 1. Outlook 97 uploads the rules, and keeps in memory that the server has them.
-2. This isn't saved when the window is closed with Cancel after Update Now. It also isn't saved when the rules were uploaded as the window opened and nothing was changed, even after OK. ServerRule stays `0`.
+2. This isn't saved when the window is closed with Cancel after Update Now. It also isn't saved when the rules were uploaded as the window opened, or by the answer Client in a conflict, and nothing was changed, even after OK. ServerRule stays `0`.
 3. New mail arrives, and the server's rule moves it to Deleted Items. The server tells Outlook about the new message there.
 4. Outlook 97 runs every rule with ServerRule `0` on new mail, so "delete it" runs again. In Outlook 97, "delete it" on a message in Deleted Items deletes it, and no copy is left ([0x012D](Elements/0x012D.md#running)).
 
@@ -3041,4 +3041,4 @@ The third step depends on the server. MS-OXCNOTIF doesn't say whether a server a
 
 **Checked.** Outlook 97, 98 and 2000 were run with a model of an Exchange server that does announce it. The same rule on a message that is in Deleted Items was also run in every version, and only Outlook 97 deleted the message for good.
 
-**Evidence.** [Decompilation §22.102](Decompilation.md#22102-when-the-rules-are-uploaded). [§7](#7-outlook-97-forwards-a-message-twice) has another effect of ServerRule `0`.
+**Evidence.** [Decompilation §22.102](Decompilation.md#22102-when-the-rules-are-uploaded) and [§22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules). [§7](#7-outlook-97-forwards-a-message-twice) has another effect of ServerRule `0`.
