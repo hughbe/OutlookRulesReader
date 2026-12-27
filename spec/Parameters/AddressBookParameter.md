@@ -40,13 +40,12 @@ Outlook 2007's samples are listed on [`0x00F0`](../Elements/0x00F0.md#samples).
 
 ## In the Rules Wizard
 
-The wizard fills it in from the Add Address List dialog.
+The wizard fills it in from the Add Address List dialog. Choosing a list stores its entry ID (`PR_ENTRYID`, `0x0FFF0102`) and its name (`PR_DISPLAY_NAME`, `0x3001001F`).
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–2000 | Not in this version | |
-| Outlook 2002 | Read the code | The dialog lists every address list of the address book, indented by its level. Choosing one stores its `PR_ENTRYID` (`0x0FFF0102`) and `PR_DISPLAY_NAME` (`0x3001001F`). |
-| Outlook 2003–Microsoft 365 | Read the code | The dialog lists the address lists of the address book. The parameter stores the chosen list's entry ID and name. |
+| Outlook 2002–Microsoft 365 | Ran it | The list "Address lists:" has every address list of the address book. A list inside another is moved to the right by three spaces. The list that the rule already has is selected as the dialog opens. |
 
 ## Evidence
 

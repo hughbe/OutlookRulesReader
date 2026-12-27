@@ -74,8 +74,7 @@ The wizard fills it in from the Search Text dialog.
 | Outlook 97 | Ran it | The dialog (2317) takes one word or phrase and keeps it as typed ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98 | Ran it | The dialog takes one word or phrase for each condition and exception, the message header ones included ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
 | Outlook 2000 | Ran it | The dialog for words in the subject or body has a list and takes several words, each stored as a parameter of its own. The dialogs for words in addresses and in the message header take one ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | The dialog (2331) takes a list of words and gives one parameter for each entry ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Read the code | The dialog has a list of words with Add and Remove, and gives one parameter for each entry. Several entries in a rule below version 980413 bring up a question. |
+| Outlook 2002–Microsoft 365 | Ran it | The dialog has a list of words with Add and Remove, and gives one parameter for each word. Several words in a rule below version 980413 bring up a question. |
 
 **Outlook 2000's two dialogs.** Several words fit `0x00CD`, `0x00CE`, `0x00CF`, `0x01F9`, `0x01FA` and `0x01FB`, and are shown as "with 'alpha' or 'beta' in the subject". `0x00E5`, `0x00E6`, `0x00E8` and their exceptions take one word. Several words need a file stamped 980413, so Outlook asks first ([Rules §9.5](../Rules.md#95-how-outlook-2000-chooses-the-stamp)).
 

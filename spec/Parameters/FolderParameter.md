@@ -46,6 +46,14 @@ Every version has this layout, except that Outlook 97's formats have no Secondar
 | Outlook 2002–2007 | Ran it | Each version's own load and save functions read and write this layout. |
 | Outlook 2010–Microsoft 365 | Ran it | Like Outlook 2007, but sets SecondaryStore to `0` when it loads a file from before version 970718. |
 
+**A folder from Outlook 97** has no SecondaryStore. What a later version does with it depends on the rule's own version ([Rules §9.2](../Rules.md#92-a-rules-own-version)):
+
+* Outlook 98 and 2000 save the rule in their own format, with SecondaryStore `0`.
+* Outlook 2002 and later keep the rule at version 970102, and save it without the field.
+* An export to an older format has `0` from Outlook 2003 on. Outlook 2002 leaves the field out there too, so its file can't be read ([Outlook bugs §42](../OutlookBugs.md#42-outlook-2002-writes-outlook-97s-rules-so-that-nothing-can-read-them)).
+
+These were run with a rule at version 970102 ([Decompilation §22.114](../Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values)).
+
 The samples from Outlook 98 and 2007 are listed on [`0x012C`](../Elements/0x012C.md#samples) and [`0x0139`](../Elements/0x0139.md#samples).
 
 ## In the Rules Wizard

@@ -48,7 +48,9 @@ Outlook 97 sets MatchAny to `1` for the conditions and exceptions (`0x00CB`, `0x
 
 * **Reserved1** varies and is often uninitialised memory. Some values are property tags such as `PR_ENTRYID` (`0x0FFF0102`).
 * **Data** holds the values in property order, with no padding between them, which is how MAPI packs a property block on x86. A 55-byte entry ID is followed directly by the next string.
-* **An entry with no properties** (NumberOfValues `0`) is allowed. Outlook 97, and Outlook 2000 and later, load it and write it back: BlockSize is `0` and there is no block. They do the same with an empty list, whose NumberOfEntries is `0` ([Decompilation §22.21](../Decompilation.md#2221-files-made-for-one-question)). The Download Options dialog of Outlook 2000 and 2002 writes such entries at the end of its list ([Storage §2.4](../Storage.md#24-the-download-options-rule)).
+* **An entry with no properties** (NumberOfValues `0`) is allowed. BlockSize is `0` and there is no block. Every version loads it and writes it back, except that Outlook 98 can't save a list that starts with one ([Outlook bugs §17](../OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)).
+* **An empty list**, whose NumberOfEntries is `0`, is also loaded and written back by every version ([Decompilation §22.114](../Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values)).
+* **The Download Options dialog** of Outlook 2000 and 2002 writes entries with no properties at the end of its list ([Storage §2.4](../Storage.md#24-the-download-options-rule)).
 
 When Outlook 97 uploads a rule to an Exchange server, it leaves out entries with no properties. A list whose first entry is empty uploads the same restriction as the list without it ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)).
 

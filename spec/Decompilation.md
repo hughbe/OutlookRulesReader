@@ -330,6 +330,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.111 "Delete it" and the default store](#22111-delete-it-and-the-default-store)
   * [22.112 Comparing document properties](#22112-comparing-document-properties)
   * [22.113 Writing the reply for the server](#22113-writing-the-reply-for-the-server)
+  * [22.114 What a save keeps, and the dialogs of the values](#22114-what-a-save-keeps-and-the-dialogs-of-the-values)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12877,6 +12878,31 @@ Supports [ServerReplyParameter](Parameters/ServerReplyParameter.md#in-the-rules-
 | Another store | A message, and the value was cleared | "You don't have appropriate permission to perform this operation.", and the value stayed |
 
 The message was "The message you specified cannot be found." for the deleted one and "Could not open the item. Try again." for the other. Outlook 2002 then also said "The operation failed."
+
+### 22.114 What a save keeps, and the dialogs of the values
+
+Supports the pages of the parameters. Everything here was run in every version that has the element, from Outlook 97 to Microsoft 365.
+
+**Loading and saving** (`tests/test_what_a_save_keeps.py`):
+
+* **Unused bytes of an address.** Each property's AlignPad, the upper half of a `PT_LONG` and the last 4 bytes of a string's entry were filled with known bytes. [AddressParameter](Parameters/AddressParameter.md#versions) has what each version wrote.
+* **Addresses with no properties.** Outlook 97, 98 and 2000 were started with rules that have an empty list, one empty address, and an empty address before and after "Bob".
+  * Outlook 98 failed when the empty address came first ([Outlook bugs §17](OutlookBugs.md#17-outlook-97-98-and-2000-cant-save-an-address-list-with-a-property-type-mapi-refuses)).
+  * MAPI's `ScDupPropset` returns `0x80070057` for 0 properties in all three versions' `MAPI32.DLL`. Outlook 98 ignores that (`0x6E7788D6`), and copies from a pointer that still holds the number of entries.
+* **A folder at version 970102** and **a senders list's name** in rules of older versions were saved as [FolderParameter](Parameters/FolderParameter.md#versions) and [SendersListParameter](Parameters/SendersListParameter.md) describe.
+* **The pair of records** that Outlook 97 writes for a document property came back as it was in every version.
+
+**Running rules:**
+
+* **Follow-up dates** (`tests/test_follow_up_dates.py`). FollowUp `1`–`6` were run on 25 days of 1996 in Outlook 2007 to Microsoft 365. The common start and end dates and the task's start and due dates were always the same pair. `7` was run on a message that already had dates.
+* **Unknown1** (`tests/test_document_property_comparisons.py`). The values `0`, `1`, `2`, `0x100` and `0xFFFFFFFF` matched the same messages.
+* **Date bounds** (`tests/test_date_conditions.py`). Rules with After, Before, both or neither were run on messages from before and after 1 January 2007. The bound that didn't apply had a date that would have changed the result.
+
+**Dialogs** (`tests/test_value_dialogs.py`). Each dialog was opened through the function that edits a value, and its buttons, lists and boxes were used.
+
+* **Add Address List** (`tests/test_choosing_an_address_list.py`). The address book had the Outlook Address Book with one contacts folder in it.
+* **RSS Feeds.** The dialog's list was empty, because its feeds come from a running Outlook. So choosing a feed wasn't run.
+* **Select Flag Color** in Outlook 2003 wasn't run.
 
 ## Appendix. Open questions
 

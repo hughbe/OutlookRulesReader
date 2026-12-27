@@ -44,11 +44,10 @@ The wizard fills it in from the Relevance dialog (2332), in the versions that of
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–98 | Not in this version | |
-| Outlook 2000 | Ran it | Doesn't offer the action ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). Read from the code: it needs the registry key, which wasn't there. |
-| Outlook 2002 | Read the code | The dialog takes one number, and counts an empty box as `1`. |
-| Outlook 2003–2007 | Read the code | Like Outlook 2002, but OK refuses an empty box with "Please enter an integer." |
-| Outlook 2010 | Read the code | Doesn't offer the action in RTM ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
-| Outlook 2013–Microsoft 365 | Read the code | Never offers the action. |
+| Outlook 2000 | Ran it | Doesn't offer the action ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). With the registry key, the dialog takes the number, and an empty box counts as `0`. |
+| Outlook 2002–2007 | Ran it | With the registry key, the dialog takes one number under "Add this number to the relevance". OK refuses an empty box with "Please enter an integer." |
+| Outlook 2010 | Ran it | Doesn't offer the action in RTM ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). A click on the value of a rule that has it says "This action is not available in the current mode." |
+| Outlook 2013–Microsoft 365 | Ran it | Never offers the action. |
 
 **The dialog's box** starts at `1`. Its arrows go from -99,999 to 999,999, and typing takes at most 6 characters. In Outlook 2003 the arrows count an empty box as `1`.
 

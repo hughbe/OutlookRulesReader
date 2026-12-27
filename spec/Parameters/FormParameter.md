@@ -61,7 +61,7 @@ FormParameter holds the names and message classes of forms, and the document pro
 
 **MatchIfMissing** is present only when the stream's version is 970102 or later, which is every format except G0s (version 0). G0 streams count as 970102.
 
-**Unknown1.** Every version writes `1` in the records it creates in the Document or Form Properties dialog ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)), and no version reads it. So Outlook's behaviour can't show what it means ([Appendix A](../Rules.md#appendix-a-open-questions)).
+**Unknown1.** Every version writes `1` in the records it creates in the Document or Form Properties dialog ([Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)). With `0`, `2` and larger numbers, every version matched the same messages ([Decompilation §22.114](../Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values)). So Outlook's behaviour can't show what it means ([Appendix A](../Rules.md#appendix-a-open-questions)).
 
 ### PropTag
 

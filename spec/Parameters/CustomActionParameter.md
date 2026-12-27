@@ -25,7 +25,7 @@ CustomActionParameter holds the DLL, the name, the command and the display text 
 | Options | variable | String. The command the action gets when it runs. |
 | Value | variable | String. The display name shown in the rule's description. |
 
-In Outlook 97, Options and Value come from the action's DLL, when the user clicks the dialog's Change button. Each is up to 255 characters, and both can be empty.
+Options and Value come from the action's DLL, when the user clicks the dialog's Change button. Each is up to 255 characters in every version that has the dialog. Both can be empty, and the wizard still accepts the rule.
 
 ## Versions
 

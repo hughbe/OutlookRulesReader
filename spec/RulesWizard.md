@@ -488,7 +488,7 @@ The evidence is in [Decompilation §8.10](Decompilation.md#810-evidence-for-each
 **The RSS question.** Unless the setting is already on, using an RSS condition asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?" Yes turns the setting on. Any other answer leaves the condition unticked, or doesn't open its dialog. The question comes when the user:
 
 * ticks "from any RSS Feed" (`0x00F7` or `0x021B`);
-* sets the words of `0x00F5` or `0x0219`;
+* chooses the feeds of `0x00F5` or `0x0219`;
 * uses Create Rule on an RSS item ([§14.5](#145-before-the-dialog-and-errors)). There the dialog opens after any answer.
 
 **Templates.** The wizard has ten templates, all for received messages, and two blank rules:

@@ -42,9 +42,7 @@ The wizard fills it in from the Sensitivity dialog (2314).
 |---|---|---|
 | Outlook 97 | Ran it | The dialog fills it in ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | Confidential is stored as `3` and shown as "confidential" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002 | Read the code | The dialog fills it in ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | The dialog offers the sensitivity values. |
-| Outlook 2007–Microsoft 365 | Read the code | Like Outlook 2003. The dialog's label is "Specify the sensitivity to look for:". |
+| Outlook 2002–Microsoft 365 | Ran it | The dialog offers Normal, Personal, Private and Confidential under "Specify the sensitivity to look for:". |
 
 ## Evidence
 

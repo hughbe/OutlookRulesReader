@@ -599,6 +599,7 @@ A change to the rules and OK stop the question in every version, except in Outlo
 * Outlook 97, 98 and 2000.
 * In Outlook 2002–2016 this happens only with `PT_NULL`, and only in a file that is imported. Other such types stop the rules from loading.
 * Outlook 2019–2024 and Microsoft 365 don't load any of them.
+* Outlook 98 has the same trouble with a list whose first address has no properties at all.
 
 **What to do.** Writers MUST NOT write a property type that MAPI's helpers refuse. Readers SHOULD reject one.
 
@@ -624,6 +625,7 @@ A change to the rules and OK stop the question in every version, except in Outlo
   * Outlook 2002 stores that rule with no conditions or actions, turned on.
   * Outlook 2003–2016 store nothing, so everything that was changed in the window is lost.
 * **From Outlook 2002, the rules window doesn't open** when the stored rules have such a type. Outlook 2003 shows "Could not complete the operation. One or more parameter values are not valid.", and Outlook 2007 and later write a message to the event log.
+* **In Outlook 98, a first address with no properties** also breaks the save. OK says "The operation failed.", the rules file is cut short inside this rule, and the next session has no rules. An address with no properties later in the list is saved, and so is an empty list. The other versions save all of these.
 * **A property with the tag `0x00000001`**, which is `PT_NULL` with the property number 0, loaded and was saved in Outlook 2000–2024 and Microsoft 365.
 
 **Checked.** The type of `PR_RECIPIENT_TYPE` (`0x0C150003`) was changed to `0`, `1`, `9` or `0x1000` in `Outlook97_SentTo.rwz`.
@@ -647,7 +649,7 @@ A change to the rules and OK stop the question in every version, except in Outlo
 
 **Sample.** `Bugs/Bug_Outlook97_RecipientTypeUnspecified.rwz`: `Outlook97_SentTo.rwz` with `PR_RECIPIENT_TYPE` made `PT_UNSPECIFIED`.
 
-**Evidence.** [Decompilation §3.6.3](Decompilation.md#363-rules-files-built-to-test-the-format) (Outlook 97, "Address lists"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007–2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365).
+**Evidence.** [Decompilation §3.6.3](Decompilation.md#363-rules-files-built-to-test-the-format) (Outlook 97, "Address lists"), [§4.7](Decompilation.md#47-making-rules-files-conversion-and-failures) (Outlook 98), [§5.5](Decompilation.md#55-the-rules-file-errors-and-the-junk-filter) (Outlook 2000), [§6.7](Decompilation.md#67-running-its-load-and-save-functions) (Outlook 2002), [§7.10](Decompilation.md#710-running-its-load-and-save-functions) (Outlook 2003), [§12.9](Decompilation.md#129-running-its-load-and-save-functions) (Outlook 2007–2019), [§13.9](Decompilation.md#139-running-its-load-and-save-functions) (Outlook 2021), [§14.9](Decompilation.md#149-running-its-load-and-save-functions) (Outlook 2024), [§15.9](Decompilation.md#159-running-its-load-and-save-functions) (Microsoft 365), [§22.114](Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values) (addresses with no properties).
 
 ## 18. Outlook 97 reads past the end of a rules file
 

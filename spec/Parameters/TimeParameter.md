@@ -32,7 +32,7 @@ The parameter is 36 bytes in every format.
 
 **The dates are days.** Outlook 97's dialog writes both chosen days at midnight. Outlook 98 and later write After at 23:59 on its day and Before at midnight ([below](#in-the-rules-wizard)). Outlook 97 matches a message received after the end of the After day and no later than the start of the Before day, whatever time of day is stored ([`0x00E1`](../Elements/0x00E1.md#running)).
 
-**A bound that doesn't apply** still has a date stored, which is ignored.
+**A bound that doesn't apply** still has a date stored, which is ignored. With neither bound, every message matches ([Decompilation §22.114](../Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values)).
 
 **Dates that Outlook doesn't write** load without a message in every version. What a version saves and shows for them differs ([Decompilation §22.38](../Decompilation.md#2238-what-the-rules-window-saves)):
 

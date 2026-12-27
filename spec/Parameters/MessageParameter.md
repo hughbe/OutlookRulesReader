@@ -42,9 +42,8 @@ The wizard fills it in from a dialog for the alert's text (2313).
 |---|---|---|
 | Outlook 97 | Ran it | The Notification Message dialog takes the text ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | The dialog takes the text, shown as in "notify me using New mail from the boss" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002 | Read the code | The Notification Message dialog takes the text ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | The dialog is renamed "Alert Message" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2007–Microsoft 365 | Read the code | The "Alert Message" dialog takes the text, under "Specify an alert message". |
+| Outlook 2002 | Ran it | The Notification Message dialog takes the text, under "Specify a notification message". OK with no text leaves the value unset. |
+| Outlook 2003–Microsoft 365 | Ran it | The dialog is "Alert Message", with "Specify an alert message". OK is off until the text is changed, and whenever there is no text. |
 
 ## Evidence
 

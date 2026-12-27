@@ -41,14 +41,13 @@ Outlook 2007's samples are listed on [`0x00F5`](../Elements/0x00F5.md#samples).
 
 ## In the Rules Wizard
 
-The wizard fills it in from the Search Text dialog for `0x00F5`, and never offers `0x014D`.
+The wizard fills it in from the RSS Feeds dialog for `0x00F5`, and never offers `0x014D`.
 
 | Versions | Checked | What it does |
 |---|---|---|
 | Outlook 97–2002 | Not in this version | |
-| Outlook 2003 | Read the code | Never offers `0x014D`, because its rule-set mask is `1` ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
-| Outlook 2007 | Read the code | For `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook can ask a question first. It never offers `0x014D`. |
-| Outlook 2010–Microsoft 365 | Read the code | Like Outlook 2007 for `0x00F5` and its exception. |
+| Outlook 2003 | Ran it | Never offers `0x014D` ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
+| Outlook 2007–Microsoft 365 | Ran it | For `0x00F5` and its exception, the dialog "RSS Feeds" has the list "Select RSS Feeds:". There is no box to type in. OK with no feed chosen leaves the value empty. It never offers `0x014D`. |
 
 **The question** is "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?" Outlook 2007 and later ask it unless a setting is already on. Yes turns the setting on, and any other answer doesn't open the dialog. The setting is:
 

@@ -44,8 +44,9 @@ The wizard fills it in from the Importance dialog.
 |---|---|---|
 | Outlook 97 | Ran it | The Importance dialog (2312) fills it in ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
 | Outlook 98–2000 | Ran it | High importance is stored as `2` and shown as "high importance" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2002 | Read the code | The Importance dialog (2312) fills it in ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003–Microsoft 365 | Read the code | The dialog offers low, normal and high importance. Its label is "Specify the importance to set:" for the action "mark it as *importance*" (`0x0137`) and "Specify the importance to look for:" for the condition and exception. |
+| Outlook 2002 | Ran it | The dialog offers Low, Normal and High under "Specify the importance to look for:", also for the action. |
+| Outlook 2003–2016 | Ran it | The label for the action "mark it as *importance*" (`0x0137`) is "Specify the importance to set:". |
+| Outlook 2019–Microsoft 365 | Ran it | The label is "Specify the importance to look for:" again for the action of a rule that was loaded. |
 
 Outlook 2013–2024 and Microsoft 365 don't offer the action for some stores ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)).
 
