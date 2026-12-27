@@ -260,6 +260,8 @@ Every later version reads and writes the field in the same place, and changes it
 * after **Client** in a conflict ([§6](#6-client-and-server-rules-conflict)), Outlook 98 to 2016 set `0` on a rule that says `1` but can't be on the server, such as a rule for sent messages. Outlook 97, Outlook 2019–2024 and Microsoft 365 leave the wrong `1`;
 * from Outlook 2000, it sets `1` on a rule it rebuilds from a server rule ([§5](#5-reading-server-rules-back)). Outlook 2000 also enables the rule there when the server rule is enabled, and Outlook 2002 does so for rules it didn't create.
 
+A copied rule keeps the ServerRule of the original up to Outlook 2016, although the copy isn't on the server ([Outlook bugs §106](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server)). Outlook 2019–2024 and Microsoft 365 set it to `0`. The copy's ServerRuleId is `0` in every version.
+
 **ServerRuleId** ([Rules §5.1](Rules.md#51-ruleheader)) matches Outlook's rules with the server's.
 
 * When Outlook 2002 first saves a rule to the server, it gives the rule the next number from a counter.
@@ -413,9 +415,17 @@ What each choice does:
   * The update fails with no message, ServerRulesOutOfDate is set to `1`, and the new rule's ServerRule stays `0`.
   * Each later opening of the window tries the update again and fails in the same way, and the server keeps the rules it had.
 
-**Starting Outlook again after Work Offline.** With the server up, the Rules Wizard finds the mailbox and sets up its handling of deferred action messages. Nothing is uploaded as Outlook starts, because ServerRulesOutOfDate is read only when the Rules Wizard window opens.
+**Starting Outlook again when the server is back.** Outlook 97, 98 and 2000 upload nothing as they start. Opening the window asks about the conflict ([§6](#6-client-and-server-rules-conflict)), because the rules that were saved without the server have a new footer Timestamp ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)).
 
-Opening the window asks about the conflict ([§6](#6-client-and-server-rules-conflict)). The window's offline save wrote a new footer Timestamp while the update failed, so the Timestamp no longer equals the server's newest.
+| Version | After Client | After Server |
+|---|---|---|
+| Outlook 97 | All the rules are uploaded at once. OK with nothing changed doesn't write the file | The rule made offline stays and is uploaded at once |
+| Outlook 98 | All the rules are uploaded at once, and OK saves that | The rule made offline stays, and OK uploads it |
+| Outlook 2000 | OK uploads all the rules | The rule made offline stays, and OK uploads it |
+
+Server also removes a rule that was copied offline from one on the server ([Outlook bugs §106](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server)).
+
+**The same in Outlook 97, step by step.** The Rules Wizard finds the mailbox as Outlook starts and sets up its handling of deferred action messages. ServerRulesOutOfDate is read only when the window opens.
 
 In the run, the rules file held two rules, and ServerRulesOutOfDate was `1`. "Two exceptions" had been uploaded before the server went down and had ServerRule `1`. "First" was made while the server was down and had ServerRule `0`.
 
@@ -466,7 +476,8 @@ The same happens when the server goes down as the upload looks up the named prop
 
 * **Down when the window opens.** The window opens with no message, and doesn't look for a conflict.
 * **Down when OK is clicked.** No message is shown. The file is saved with ServerRulesOutOfDate `1`, and the next time the window opens it uploads the rules.
-* **Down when Outlook starts.** ServerRulesOutOfDate stays as it was in the file, so the window still uploads the rules when it next opens with the server up. Outlook 98 was started this way, and Outlook 2000's function was called by itself:
+* **Down when Outlook starts.** Outlook shows "The information store could not be opened." The Rules Wizard window still opens, and OK saves the rules with ServerRulesOutOfDate `1` ([Decompilation §22.103](Decompilation.md#22103-the-servers-numbers-in-outlooks-rules)).
+* **ServerRulesOutOfDate after such a start.** It stays as it was in the file, so the window still uploads the rules when it next opens with the server up. Outlook 98 was started this way, and Outlook 2000's function was called by itself:
   * When Outlook first loads its rules, it changes the rule `#NET FOLDERS#` if that rule's ServerRule doesn't match what the store can do. With the server down, a store whose rules had been uploaded counts as one that takes no server rules, so this always happens.
   * Outlook can't open the server's rules, and shows no message.
   * It sets ServerRulesOutOfDate to `0` in memory and tries to save the file. The save fails, because Outlook still has the file open for reading, so the file doesn't change. A `1` left by an earlier OK is therefore kept.
@@ -1153,7 +1164,7 @@ When Outlook asks as it saves, Outlook 2003 and later go on to upload the rules 
 | Outlook's own rules | Outlook 97–2002 | Outlook 2003–2024 and Microsoft 365 |
 |---|---|---|
 | Uploaded before | Removed | Removed |
-| Never uploaded | Kept | Removed |
+| Never uploaded | Kept, except a copy of a rule that was uploaded ([Outlook bugs §106](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server)) | Removed |
 | Rules the server can't hold, such as rules for sent messages | Kept | Removed |
 
 So from Outlook 2003, choosing Server loses every rule that exists only in Outlook, unless Outlook 2019 or later has a copy of it in the `ClientRules` message ([§6.4](#64-when-the-check-is-skipped)).

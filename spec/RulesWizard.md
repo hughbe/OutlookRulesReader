@@ -1285,7 +1285,7 @@ Modify also saves `0x0064` ("for each *message*") with ItemTypes `1`, whatever i
 What follows was seen by running Outlook 97's Rules Wizard window ([Decompilation §3.6](Decompilation.md#36-checked-by-running-it)).
 
 * **New** puts the new rule at the top of the list.
-* **Copy** adds a copy named "Copy of *name*" at the end of the list. The copy keeps the rule's elements and template, and starts turned off, with ServerRule `0` ([Rules §5.1](Rules.md#51-ruleheader)).
+* **Copy** adds a copy named "Copy of *name*" at the end of the list. The copy keeps the rule's elements and template, and starts turned off. It also keeps the rule's ServerRule, so a copy of a rule that is on the server has `1` ([Rules §5.1](Rules.md#51-ruleheader), [Outlook bugs §106](OutlookBugs.md#106-outlook-97-to-2002-lose-a-copied-rule-that-was-never-on-the-server)).
 * **Delete** asks 'Delete rule "*name*"?', with a long name shortened to its first 22 characters and " ...", for example "Alexandra Montgomery-S ...", and deletes only on Yes.
 * **Move Up** and **Move Down** move the selected rule, and so the order in which the rules run.
 * **Options** (2322) shows the header's "Update server" and "Prompt to convert Inbox Assistant rules" settings, and OK writes them back and sets ServerRulesOutOfDate ([Rules §4.4](Rules.md#44-server-settings), [§4.5](Rules.md#45-inbox-assistant-settings)). A change of options alone doesn't make the window's OK save the rules file. The options are written with the next save.

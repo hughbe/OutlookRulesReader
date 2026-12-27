@@ -12630,6 +12630,10 @@ These tests support [Server rules §2](ServerRules.md#2-uploading-rules) and [§
 
 **`test_which_rules_are_built_again.py`** changes a rule in the Rules and Alerts window in each way, in Outlook 2019 to Microsoft 365, and looks at what OK writes to the server. In Outlook 2019 it also turns the feature setting for a value off, at the place where Outlook asks Office for it.
 
+**`test_starting_without_the_server.py`** runs three sessions of Outlook 97, 98 and 2000. The first uploads the rules. The second starts with the server down. The user makes one rule, copies another and clicks OK. The third starts with the server up, and answers the question with Client or Server.
+
+**`test_rules_window.py`** copies a rule that has ServerRule `1` in every version, and reads the numbers of the copy.
+
 **Mail after Client.** `test_when_rules_are_uploaded.py` chooses Client, clicks OK with nothing changed, and then delivers mail for a "delete it" rule.
 
 ## Appendix. Open questions
