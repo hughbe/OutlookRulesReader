@@ -322,6 +322,7 @@ This document keeps the evidence for those statements that comes from Outlook's 
   * [22.103 The server's numbers in Outlook's rules](#22103-the-servers-numbers-in-outlooks-rules)
   * [22.104 When the server goes down in Outlook 97, 98 and 2000](#22104-when-the-server-goes-down-in-outlook-97-98-and-2000)
   * [22.105 Deferred action messages in Outlook 97, 98 and 2000](#22105-deferred-action-messages-in-outlook-97-98-and-2000)
+  * [22.106 Changes to the Deferred Action Folder from Outlook 2002](#22106-changes-to-the-deferred-action-folder-from-outlook-2002)
 * [Appendix. Open questions](#appendix-open-questions)
 
 ## 1. Sources and method
@@ -12677,6 +12678,31 @@ The three versions were started with a rule that Outlook itself had uploaded, an
 * **A forward** (`test_a_forward_for_a_message_that_waits`). `RopSubmitMessage` had SubmitFlags `0`, and the forward reached the recipient.
 * **Another user's Inbox** (`test_another_users_mailbox`). The same mail went to both mailboxes. The rule ran only on the profile's own.
 * **An assistant's message** (`test_an_assistants_message_while_outlook_runs`). Outlook left it in the folder. In Outlook 97 Exchange's extension deleted it a few seconds later.
+
+### 22.106 Changes to the Deferred Action Folder from Outlook 2002
+
+MAPI reports a change of the folder's table by calling a function of Outlook's. `tests/test_table_events_in_later_versions.py` calls each version's own function with a notification for one deferred action message. The message is for a rule that assigns two categories.
+
+| Version | The function | Reads the whole folder |
+|---|---|---|
+| Outlook 2002 | `0x34AA4B0B` | `0x34AA4A69` |
+| Outlook 2003 | `0x30601E70` | `0x30601D30` |
+| Outlook 2007 | `0x303293DF` | `0x303294CB` |
+| Outlook 2010 | `0x309E937E` | `0x309E8F34` |
+| Outlook 2013 | `0xEE03B8` | `0xEDFCB4` |
+| Outlook 2016 | `0x1410017C4` | `0x141002234` |
+| Outlook 2019 | `0x14155DB20` | `0x14155E54C` |
+| Outlook 2021 | `0x141565C40` | `0x1415665C0` |
+| Outlook 2024 | `0x14172B370` | `0x14172B804` |
+| Microsoft 365 | `0x141B49390` | `0x141056838` |
+
+* **Which events count.** All eight table events were tried. `TABLE_CHANGED` (1), `TABLE_ROW_ADDED` (3) and `TABLE_RELOAD` (9) gave the mail its categories and deleted the message. The other five did nothing.
+* **The row.** The function uses a notification for a row only when the row has all the columns that Outlook asked for: 10 in Outlook 2002 and 2003, and 11 from Outlook 2007.
+* **Downloaded mail.** Outlook 2002 to 2007 were run with `TRANSPORT_DOWNLOAD` in the profile's `PR_PROFILE_TRANSPORT_FLAGS`. The later versions keep the answer in the object for the folder (bit `0x2` at `+0x28`, or `+0x50` in 64-bit versions), which the test set.
+  * With `PR_DAM_BACK_PATCHED` false, the three events and `TABLE_ROW_MODIFIED` left the message in the folder.
+  * With it true, all four deleted the message. The mail got its categories in Outlook 2003 and later, and not in Outlook 2002.
+* **Error messages.** Each was listed in Rules in Error and deleted after the same events, with `PR_DAM_BACK_PATCHED` false in both kinds of profile. In a profile that downloads mail, `TABLE_ROW_MODIFIED` did the same.
+* **Closing.** Outlook 2007 and later read the folder only while the event that Outlook sets as it closes exists, as it does in a running Outlook.
 
 ## Appendix. Open questions
 

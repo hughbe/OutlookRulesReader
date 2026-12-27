@@ -713,7 +713,7 @@ The Exchange client reads the server's own properties in place of `PR_DAM_ORIGIN
 
 **Only back-patched messages.** When the profile downloads mail and its default store isn't the mailbox, Outlook handles only deferred action messages whose `PR_DAM_BACK_PATCHED` (`0x6647000B`) is true. It handles error messages at once. Outlook 98 to Microsoft 365 do the same. A profile downloads mail when it has `TRANSPORT_DOWNLOAD` in `PR_PROFILE_TRANSPORT_FLAGS` (`0x66050003`) of the global profile section.
 
-* The others stay in the folder. Outlook then also handles a message whose row changes (`TABLE_ROW_MODIFIED`), so it handles each message once it has been back-patched. It deletes such a message without running any rules, like one that arrives.
+* The others stay in the folder. Outlook then also handles a message whose row changes (`TABLE_ROW_MODIFIED`), so it handles each message once it has been back-patched. Outlook 97 to 2002 delete such a message without running any rules. Outlook 2003 and later run its rule first.
 * In any other profile `PR_DAM_BACK_PATCHED` makes no difference, and a changed row does nothing.
 
 Running it showed where back-patching starts:
@@ -820,6 +820,19 @@ This is what Outlook 2002–2024 and Microsoft 365 do with a rule that the serve
 * An action that failed, such as "play *a sound*" with a missing file, was listed in Rules in Error.
 * A rule that is off isn't run.
 * Afterwards Outlook deletes the deferred action message, also when an action failed or nothing ran. When the message or its mail can't be opened, Outlook 2007 and later can keep it ([Outlook bugs §29](OutlookBugs.md#29-outlook-97-deletes-a-deferred-action-message-after-a-server-outage-without-running-it)).
+
+**When Outlook handles a message.** While Outlook runs, MAPI tells it about changes to the Deferred Action Folder's table. Every version from 2002 handles the same changes ([Decompilation §22.106](Decompilation.md#22106-changes-to-the-deferred-action-folder-from-outlook-2002)):
+
+| Change | What Outlook does |
+|---|---|
+| A new row (`TABLE_ROW_ADDED`) | Handles that message |
+| `TABLE_CHANGED` or `TABLE_RELOAD` | Reads the whole folder and handles every message in it |
+| A changed row (`TABLE_ROW_MODIFIED`) | Nothing, except in a profile that downloads mail |
+| Any other change, such as a deleted row | Nothing |
+
+* **A profile that downloads mail.** Outlook leaves a deferred action message in the folder until it has been back-patched, and also handles a changed row. Outlook 2002 then deletes the message without running its rule. Outlook 2003 and later run the rule first.
+* **A deferred error message** is listed in Rules in Error after the same changes, whether or not it has been back-patched.
+* **A message that another client has deleted** by the time Outlook opens it runs no rule, and Outlook shows nothing.
 
 **An assistant's name with one of Outlook's own rules.** A message with `MSFT:TDX Rules`, whose data was one of Outlook's own rules, stayed in the folder in Outlook 2002 and 2003. Outlook 2007–2024 and Microsoft 365 deleted it without running the rule.
 
