@@ -1,10 +1,10 @@
 # StringParameter
 
-StringParameter holds one string, in the plain String class that Outlook's other one-String parameters build on. Outlook 2003 and later make it for the elements below.
+StringParameter holds one string, for two elements that Outlook 2003 and 2007 added. Its layout is the same as that of the other parameters with one String ([Parameters](README.md)).
 
 | | |
 |---|---|
-| Used by | [`0x00F5`](../Elements/0x00F5.md) ("from RSS feeds with *specified text* in the title") and its exception `0x0219`, one per word or phrase; [`0x014D`](../Elements/0x014D.md) ("have server reply using *a specific message*") |
+| Used by | [`0x00F5`](../Elements/0x00F5.md) ("from RSS Feeds with *specified text* in the title") and its exception `0x0219`, with one parameter for each feed, and [`0x014D`](../Elements/0x014D.md) ("have server reply using *a specific message*") |
 | Fields after Reserved | String |
 | In this library | `StringParameter` |
 
@@ -20,37 +20,39 @@ StringParameter holds one string, in the plain String class that Outlook's other
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Value | variable | String: a word or phrase of an RSS feed's title (`0x00F5`), or, for `0x014D`, the string Outlook hands to the handler of "reply using *a specific template*" ([`0x014D`](../Elements/0x014D.md#running)). |
+| Value | variable | String. Its meaning depends on the element. |
+
+* For `0x00F5`, it is the whole name of an RSS feed ([`0x00F5`](../Elements/0x00F5.md#running)).
+* For `0x014D`, it is the string Outlook would reply with, as it does with the template's path of "reply using *a specific template*" (`0x012F`) ([`0x014D`](../Elements/0x014D.md#running)).
 
 ## Versions
 
-Outlook 2003 added it, and the layout is the same in every version since. Outlook 2010 renumbers `0x00F5`'s kind to `0x29` and drops `0x014D` ([Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). Its strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+Outlook 2003 added it for `0x014D`, and every version since has this layout. Outlook 2007 uses it for `0x00F5` too, and Outlook 2010 no longer has `0x014D` ([Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)).
 
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97–2002 | Not in this version | — | — |  |
-| Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | `0x014D` has parameter kind `0x24`, which makes the plain String class ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | `0x00F5` has parameter kind `0x2A`, the plain String class, and `0x014D` keeps kind `0x24` ([Decompilation §2.7](../Decompilation.md#27-elements), [§2.9](../Decompilation.md#29-parameters)). Outlook 2007's samples have this layout: [`0x00F5`](../Elements/0x00F5.md#samples). |
-| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
-
-## In the Rules Wizard
-
-The wizard never offers `0x014D`.
+Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at 1200000 for `0x00F5` and above ([Rules §9.4](../Rules.md#94-exporting-to-older-formats)), so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97–2002 | Not in this version |  |
-| Outlook 2003 | Read the code | Never offers `0x014D`: its rule-set mask is `1`, so loading discards it ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
-| Outlook 2007 | Read the code | Never offers `0x014D`: its rule-set mask is `1`. For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
-| Outlook 2013 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
-| Outlook 2019 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
-| Outlook 2024 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Read the code | For the condition `0x00F5` and its exception, the Search Text dialog has a list of words with Add and Remove, and gives one parameter for each entry. Outlook first asks "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?", unless "Enable rules on all messages downloaded from RSS Feeds" is already on. Yes turns that setting on, and any other answer doesn't open the dialog ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
+| Outlook 97–2002 | Not in this version | |
+| Outlook 2003 | Ran it | Reads `0x014D` as Reserved and one String. It then drops the element, so a rule is saved without it. |
+| Outlook 2007–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout for `0x00F5`. |
+
+Outlook 2007's samples are listed on [`0x00F5`](../Elements/0x00F5.md#samples).
+
+## In the Rules Wizard
+
+The wizard fills it in from the RSS Feeds dialog for `0x00F5`, and never offers `0x014D`.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97–2002 | Not in this version | |
+| Outlook 2003 | Ran it | Never offers `0x014D` ([Rules Wizard §1.4](../RulesWizard.md#14-the-rule-set-mask)). |
+| Outlook 2007–Microsoft 365 | Ran it | For `0x00F5` and its exception, the dialog "RSS Feeds" has the list "Select RSS Feeds:". There is no box to type in. OK with no feed chosen leaves the value empty. It never offers `0x014D`. |
+
+**The question** is "Do you want to apply all existing and future rules to messages downloaded from RSS Feeds?" Outlook 2007 and later ask it unless a setting is already on. Yes turns the setting on, and any other answer doesn't open the dialog. The setting is:
+
+* "Enable rules on all RSS Feeds" in Outlook 2007;
+* "Enable rules on all messages downloaded from RSS Feeds" in Outlook 2010–2024 and Microsoft 365.
 
 ## Evidence
 

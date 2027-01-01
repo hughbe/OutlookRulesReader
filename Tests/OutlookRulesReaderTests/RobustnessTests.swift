@@ -332,6 +332,97 @@ final class RobustnessTests: XCTestCase {
         }
     }
 
+    // MARK: - Files that crash Microsoft 365
+
+    /// `data` with the only occurrence of the number `old` changed to `new`.
+    private func replacing(_ old: UInt32, with new: UInt32, in data: Data) throws -> Data {
+        func bytes(_ number: UInt32) -> [UInt8] { withUnsafeBytes(of: number.littleEndian) { Array($0) } }
+        return try replacing(bytes(old), with: bytes(new), in: data)
+    }
+
+    /// An address whose name, type or email address starts outside its block crashes Outlook 2019 and later as they
+    /// import it (spec/OutlookBugs.md §92). The offset is the only thing wrong with each file.
+    func testAddressTextOutsideItsBlockIsRefused() throws {
+        for name in ["NameOutsideItsBlock", "AddressTypeOutsideItsBlock", "EmailAddressOutsideItsBlock"] {
+            let data = try getData(name: "Bug_Outlook365_" + name, fileExtension: "rwz")
+            XCTAssertEqual(.lengthOutOfRange, readError(data), name)
+            for offset: UInt32 in [0x6000_0000, 0x7FFF_FFFF, 0xFFFF_FFFF] {
+                XCTAssertEqual(.lengthOutOfRange, readError(try replacing(0x7000, with: offset, in: data)), "\(name) \(offset)")
+            }
+
+            // 0x60 is where the name starts.
+            let mended = try OutlookRules(data: try replacing(0x7000, with: 0x60, in: data))
+            let person = try XCTUnwrap((mended.rules[0].conditions[0].parameter as? AddressParameter)?.recipients.first, name)
+            XCTAssertEqual("Ann", person.displayName, name)
+        }
+    }
+
+    /// The same offsets in every format, for a text and for a binary value.
+    func testAddressValuesOutsideTheirBlockAreRefusedInEveryFormat() throws {
+        let person: [UInt16: Any] = [PropertyId.tagDisplayName.rawValue: "Ann", PropertyId.tagSearchKey.rawValue: [1, 2, 3, 4] as [UInt8]]
+        let rule = Rule(eventFlags: .afterReceived, name: "R", conditions: [
+            RuleElement(identifier: .fromCondition, parameter: AddressParameter(values: [person]))
+        ])
+        for version in [OutlookRulesVersion.outlook97, .outlook98, .outlook2000, .outlook2002, .outlook2003, .outlook2007, .outlook2010] {
+            let original = OutlookRules(rules: [rule]).getData(version: version)
+            XCTAssertNil(readError(original), "\(version)")
+            // Each property is its tag, 4 unused bytes, then a text's offset, or a binary value's length and offset.
+            let name = try XCTUnwrap(original.range(of: Data([version < .outlook2002 ? 0x1E : 0x1F, 0x00, 0x01, 0x30])))
+            let searchKey = try XCTUnwrap(original.range(of: Data([0x02, 0x01, 0x0B, 0x30])))
+            for start in [name.lowerBound + 8, searchKey.lowerBound + 12] {
+                for offset: UInt32 in [0x7000, 0x6000_0000, 0xFFFF_FFFF] {
+                    var data = original
+                    data.replaceSubrange(start..<start + 4, with: withUnsafeBytes(of: offset.littleEndian) { Data($0) })
+                    XCTAssertEqual(.lengthOutOfRange, readError(data), "\(version) \(offset)")
+                }
+            }
+        }
+    }
+
+    /// A huge number of message classes ends Outlook 2019 and later as they import it (spec/OutlookBugs.md §59).
+    func testHugeNumberOfClassesIsRefused() throws {
+        let data = try getData(name: "Bug_Outlook365_HugeNumberOfClasses", fileExtension: "rwz")
+        XCTAssertEqual(.lengthOutOfRange, readError(data))
+        for count: UInt32 in [0x1FFF_FFFF, 0x7FFF_FFFF, 0xFFFF_FFFF] {
+            XCTAssertThrowsError(try OutlookRules(data: try replacing(0x2000_0000, with: count, in: data)), "\(count)")
+        }
+
+        let mended = try OutlookRules(data: try replacing(0x2000_0000, with: 1, in: data))
+        let forms = mended.rules[0].conditions.compactMap { $0.parameter as? FormParameter }
+        XCTAssertEqual([["IPM.Note"]], forms.map { $0.classes })
+    }
+
+    /// Microsoft 365 imports a rule that lacks a value, and crashes when it uploads the rule (spec/OutlookBugs.md §24).
+    func testRulesLackingAValueAreReported() throws {
+        let samples: [(name: String, element: RuleElementIdentifier)] = [
+            ("MoveWithoutFolder", .moveToFolderAction), ("ForwardWithoutPeople", .forwardAction), ("FromWithoutPeople", .fromCondition),
+        ]
+        for sample in samples {
+            let data = try getData(name: "Bug_Outlook365_" + sample.name, fileExtension: "rwz")
+            let file = try OutlookRules(data: data)
+            XCTAssertEqual(file.rules, file.rulesLackingValues, sample.name)
+            XCTAssertEqual([sample.element], file.rules[0].elementsLackingValue.map { $0.identifier }, sample.name)
+            XCTAssertFalse(file.rules[0].text.isEmpty, sample.name)
+            XCTAssertEqual(data, file.getData(), sample.name)
+        }
+    }
+
+    /// Every element that needs a value is reported without it, in every format that has the element. "From any RSS Feed"
+    /// can hold a parameter but doesn't need one.
+    func testEveryElementLackingItsValueIsReported() throws {
+        let identifiers = (0...0x400).compactMap { RuleElementIdentifier(rawValue: $0) }.filter { $0 != .eventFlags && $0 != .itemType }
+        let complete = Rule(eventFlags: .afterReceived, name: "Complete", actions: [RuleElement(identifier: .deleteAction)])
+        for version in [OutlookRulesVersion.outlook97, .outlook98, .outlook2000, .outlook2002, .outlook2003, .outlook2007, .outlook2010] {
+            for identifier in identifiers where identifier.isSupported(in: version) {
+                var rule = Rule(eventFlags: .afterReceived, name: "Bare")
+                rule.elements.append(RuleElement(identifier: identifier))
+                let file = try OutlookRules(data: OutlookRules(rules: [complete, rule]).getData(version: version))
+                let needsValue = identifier.parameterType != nil && identifier.parameterType != ReservedParameter.self
+                XCTAssertEqual(needsValue ? ["Bare"] : [], file.rulesLackingValues.map { $0.name }, "\(identifier) \(version)")
+            }
+        }
+    }
+
     /// In Outlook 2002 and later formats, a rule with elements this library can't read is kept, using its DataSize,
     /// instead of failing the whole file (spec §5.1).
     func testRuleWithUnknownElementIsKept() throws {

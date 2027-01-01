@@ -1,13 +1,20 @@
 # TimeParameter
 
-Two optional dates: after and before.
+TimeParameter holds two optional dates, After and Before.
 
 | | |
 |---|---|
-| Used by | [`0x00E1`](../Elements/0x00E1.md) received *in a specific date span*, and its exception `0x020D` |
+| Used by | [`0x00E1`](../Elements/0x00E1.md) ("received *in a specific date span*") and `0x020D` ("except if received *in a specific date span*") |
 | Fields after Reserved | HasAfter, After, HasBefore, Before |
-| Size | 36 bytes, in every generation |
 | In this library | `TimeParameter` |
+
+## Contents
+
+* [Layout](#layout)
+* [Values](#values)
+* [Versions](#versions)
+* [In the Rules Wizard](#in-the-rules-wizard)
+* [Evidence](#evidence)
 
 ## Layout
 
@@ -17,49 +24,71 @@ Two optional dates: after and before.
 | HasAfter | 4 | Non-zero if the After bound applies. |
 | After | 12 | [OleDateTime](../Rules.md#24-oledatetime). |
 | HasBefore | 4 | Non-zero if the Before bound applies. |
-| Before | 12 | OleDateTime. |
+| Before | 12 | [OleDateTime](../Rules.md#24-oledatetime). |
+
+The parameter is 36 bytes in every format.
 
 ## Values
 
-* **The dates are days.** Outlook 97 tests "after the end of the After day" and "no later than the start of the Before day", whatever time of day is stored ([0x00E1](../Elements/0x00E1.md#running)). Outlook 97's dialog writes the chosen day at midnight ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). Outlook 98 writes After at 23:59 on the chosen day and Before at midnight. Outlook 98's wizard did this when run, with After ticked and Before not ticked ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)).
-* **Time zone.** After and Before are local times, and carry no time zone. The condition that Outlook 2016 uploads to an Exchange server converts them from local time to UTC. From Outlook 2016's later updates, and in Outlook 2019–2024 and Microsoft 365, Outlook converts the message's received time from UTC to this computer's local time before comparing it with them.
-* **A bound that doesn't apply** still has a date stored; it is ignored.
+**The dates are days.** Outlook 97's dialog writes both chosen days at midnight. Outlook 98 and later write After at 23:59 on its day and Before at midnight ([below](#in-the-rules-wizard)). Outlook 97 matches a message received after the end of the After day and no later than the start of the Before day, whatever time of day is stored ([`0x00E1`](../Elements/0x00E1.md#running)).
+
+**A bound that doesn't apply** still has a date stored, which is ignored. With neither bound, every message matches ([Decompilation §22.114](../Decompilation.md#22114-what-a-save-keeps-and-the-dialogs-of-the-values)).
+
+**Dates that Outlook doesn't write** load without a message in every version. What a version saves and shows for them differs ([Decompilation §22.38](../Decompilation.md#2238-what-the-rules-window-saves)):
+
+| After | Outlook 97 saves | Outlook 98 and later save |
+|---|---|---|
+| Status `1` (invalid) | The same | Status `0` and the date `0`, 30 December 1899 |
+| Status `2` (null) | The same | The same |
+| `3000000.0`, after the year 9999 | The same | `17383.82`, 4 August 1947 |
+| `-700000.0`, before the year 100 | The same | The same date, to within a minute |
+
+* From Outlook 98, a date is kept as a number of minutes in 32 bits, and a later date starts again from 1899.
+* Writers MUST write a valid date for a bound that applies.
+
+The rule's description shows these dates as follows:
+
+| After | Outlook 97 | Outlook 98 | Outlook 2000 and later |
+|---|---|---|---|
+| Status `1` (invalid) | Whatever was in its memory | 12/30/99 | Saturday, December 30, 1899 |
+| Status `2` (null) | Whatever was in its memory | 1/1/01 | None |
+| `3000000.0`, after the year 9999 | Whatever was in its memory | 8/4/47 | Monday, August 04, 1947 |
+| `-700000.0`, before the year 100 | Whatever was in its memory | 8/2/49 | See below |
+
+For the year before 100, Outlook 2000 to 2003 show "Sunday", a date without a month, and the year 65520. Outlook 2007 and 2010 show "Sunday, January 01, 1601", and Outlook 2013 and later "Thursday, January 01, 1601". That day was a Monday.
+
+**Time zone.** After and Before are local times, and the file doesn't say in which time zone:
+
+* **Uploading to an Exchange server.** Every version converts them to UTC ([`0x00E1`](../Elements/0x00E1.md#on-the-exchange-server)).
+* **Running the rule in Outlook.** Outlook 2016's later updates, Outlook 2019–2024 and Microsoft 365 first convert the message's received time to this computer's local time. Outlook 97 does too. Outlook 98–2013 and Outlook 2016 before those updates compare it in UTC ([Outlook bugs §5](../OutlookBugs.md#5-outlook-98-to-2016-compare-the-date-span-in-utc)).
 
 ## Versions
 
-The layout is the same in every version. It has no strings, so its bytes are the same in every format. Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
-
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | — | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x00E1`](../Elements/0x00E1.md#samples). |
-| Outlook 98 | Ran it | G1, 970812 | — | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 98's samples have this layout: [`0x00E1`](../Elements/0x00E1.md#samples). |
-| Outlook 2000 | Ran it | G1, 970812 or 980413 | — | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | Read the code | G2, 1000000 | — | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | Read the code | G2, 1100000 | — | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Sample | G2, 1200000 | — | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00E1`](../Elements/0x00E1.md#samples). |
-| Outlook 2010 | Read the code | G2, `0x140000` | — | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | — | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
-
-## In the Rules Wizard
-
-The wizard fills it in from the Date Received dialog.
+Every version has this layout. It has no strings, so its bytes are the same in every format. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The Date Received dialog (2318) has After and Before, each with a box to tick. It writes the chosen day at midnight, and keeps the date of a bound whose box isn't ticked ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98 | Ran it | With After ticked at 15 March 1997, the wizard stored After at 23:59 of that day (`35504.9993`) and Before, not ticked, at midnight, and showed "received after 3/15/97" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Ran it | Stores the same values as Outlook 98: After at 23:59 of the day chosen. It shows the date in full, "received after Saturday, March 15, 1997" ([Rules Wizard §13.3](../RulesWizard.md#133-how-outlook-2000-describes-a-rule)). |
-| Outlook 2002 | Read the code | The Date Received dialog (2318) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. A Before date that isn't after the After date is refused ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)) |
-| Outlook 2010 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)) |
-| Outlook 2013 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
-| Outlook 2019 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
-| Outlook 2024 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Read the code | The Date Received dialog has a check box and a date for After and for Before. OK stores the After date at 23:59 and the Before date at 0:00, so the span begins with the last minute of the After day and ends with the first minute of the Before day. When both are ticked, a Before date that isn't later than the After date is refused with "Enter a date in the 'Before' box that is after *date*." ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
+| Outlook 97 | Ran it | Reads every Outlook 97 sample and writes it back byte for byte. |
+| Outlook 98–2000 | Ran it | Each version, when run, wrote files with this layout, which this library reads and writes back byte for byte. |
+| Outlook 2002–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout. |
+
+The samples from Outlook 97, 98 and 2007 are listed on [`0x00E1`](../Elements/0x00E1.md#samples).
+
+## In the Rules Wizard
+
+The wizard fills it in from the Date Received dialog (2318), which has After and Before, each with a box to tick.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | Stores both days at midnight. A bound whose box isn't ticked keeps its date ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
+| Outlook 98 | Ran it | Stores After at 23:59 of its day and Before at midnight. The rule's description shows the date as in "received after 3/15/97" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
+| Outlook 2000 | Ran it | Like Outlook 98, but the description shows the date in full, as in "received after Saturday, March 15, 1997" ([Rules Wizard §13.3](../RulesWizard.md#133-how-outlook-2000-describes-a-rule)). |
+| Outlook 2002 | Ran it | OK stores After at 23:59 and Before at 0:00 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version), [Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs)). |
+| Outlook 2003–Microsoft 365 | Ran it | Like Outlook 2002. |
+
+When both dates are ticked and Before isn't later than After, every version refuses them. It says "Enter a date in the 'Before' box that is after *date*."
+
+From Outlook 98 the span begins with the last minute of the After day and ends with the first minute of the Before day. An After of 15 March 1997 is stored as `35504.9993`.
 
 ## Evidence
 

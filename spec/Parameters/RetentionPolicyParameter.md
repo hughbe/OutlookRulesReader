@@ -1,11 +1,11 @@
 # RetentionPolicyParameter
 
-RetentionPolicyParameter holds a GUID and a name.
+RetentionPolicyParameter holds the GUID and the name of an Exchange retention policy.
 
 | | |
 |---|---|
 | Used by | [`0x0153`](../Elements/0x0153.md) ("apply retention policy: *retention policy*") |
-| Fields after Reserved | GUID, StringW |
+| Fields after Reserved | GUID, String |
 | In this library | `RetentionPolicyParameter` |
 
 ## Contents
@@ -20,21 +20,22 @@ RetentionPolicyParameter holds a GUID and a name.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| PolicyId | 16 | GUID of the retention tag. |
-| Name | variable | StringW. |
+| PolicyId | 16 | The GUID of the policy's retention tag. |
+| Name | variable | String. The policy's name. |
 
-New in Outlook 2010. Outlook writes Reserved, the 16-byte GUID and then Name as a String (so String8 below version 1000000, though `0x0153` itself needs `0x140000`). The policy's retention period isn't written: Outlook takes it from the policy. The UI text is "apply retention policy: %s", with the placeholder "retention policy". Outlook 2010's later updates also look the policy up by its GUID when loading. Outlook 2013–2024 are the same as Outlook 2010. What the action does is in [`0x0153`](../Elements/0x0153.md#running).
+The policy's retention period isn't written, because Outlook takes it from the policy. Outlook 2016 and later look the policy up by its GUID when they load a rule. Outlook 2010 and 2013 as first released don't, and Outlook 2010's later updates do (14.0.7261.5000 was run). What the action does is in [`0x0153`](../Elements/0x0153.md#running).
 
 ## Versions
 
-Outlook 2010 added it, and the layout is the same in every version since. Its string is UTF-16 in every format that can hold it ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+Outlook 2010 added it, and every version since has this layout. Its string is ANSI below version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). Outlook writes the element only at `0x140000` and above, so only a file from another program can have the ANSI form. Outlook reads that too. [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97–2007 | Not in this version | — | — |  |
-| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | Reads and writes this layout, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97–2007 | Not in this version | |
+| Outlook 2010 | Ran it | Its own load and save functions read and write this layout, in files made with this library. |
+| Outlook 2013–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout. |
+
+The runs of Outlook 2013 and later are in [Decompilation §22.17](../Decompilation.md#2217-values-and-dialogs). Their rules code also used the policy ([§18](../Decompilation.md#18-running-rules-on-messages-in-outlook-2002-to-microsoft-365), [§19](../Decompilation.md#19-server-rules-in-outlook-2002-to-microsoft-365)).
 
 ## In the Rules Wizard
 
@@ -42,11 +43,9 @@ The policies come from Outlook's retention dialogs, outside the wizard.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97–2007 | Not in this version |  |
-| Outlook 2010 | Read the code | The rule's parameter text is "retention policy". The new dialogs "Retention Policies" (3663) and "Add or Remove Retention Policies" (1361) are used outside the Rules Wizard ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2013 | Read the code | The retention dialogs (3663, 1361) are unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2016–2019 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2021–Microsoft 365 | Read the code | No change from Outlook 2019: every rules dialog is byte for byte the same ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 97–2007 | Not in this version | |
+| Outlook 2010 | Read the code | The rule's text is "apply retention policy: %s", with the placeholder "retention policy". The dialogs "Retention Policies" (3663) and "Add or Remove Retention Policies" (1361) are new ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 2013–Microsoft 365 | Read the code | The retention dialogs are unchanged ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
 
 ## Evidence
 

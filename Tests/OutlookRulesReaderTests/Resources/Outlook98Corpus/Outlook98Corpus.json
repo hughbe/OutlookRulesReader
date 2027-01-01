@@ -1094,8 +1094,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Element 0x012F,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -1951,7 +1950,6 @@
   "covers": "Tools > Inbox Assistant...: Move to Personal Folders' Archive, which needs this computer",
   "descriptions": [],
   "messages": [
-   "The operation failed.",
    "There are no rules defined for export."
   ],
   "problems": [],
@@ -1990,7 +1988,7 @@
   "section": "Assistants"
  },
  "Outlook98_Assistants_Instead": {
-  "covers": "an Inbox Assistant rule on the server: No, \"I want to use the Inbox Assistant instead\" and OK, and the Rules Wizard window's OK; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again",
+  "covers": "an Inbox Assistant rule on the server: No, \"I want to use the Inbox Assistant instead\" and OK, which closes the Rules Wizard; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again",
   "descriptions": [],
   "messages": [
    "There are no rules defined for export."
@@ -4933,9 +4931,7 @@
     " move it to the Projects folder"
    ]
   ],
-  "messages": [
-   "The operation failed."
-  ],
+  "messages": [],
   "problems": [],
   "rules": [
    {
@@ -7044,7 +7040,7 @@
    ]
   ],
   "messages": [
-   "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant. Re-enable the Rules Wizard and activate the rules you wish to keep. The new rules will be added provided there is enough space on the server. For more information about deleting inactive rules, see Outlook Help.\n"
+   "There is not enough space on the Microsoft Exchange Server to store your rules. To store more rules, unload the Rules Wizard and delete any inactive rules with the Inbox Assistant. Re-enable the Rules Wizard and activate the rules you wish to keep. The new rules will be added provided there is enough space on the server. For more information about deleting inactive rules, see Outlook Help."
   ],
   "problems": [],
   "rules": [
@@ -7418,7 +7414,7 @@
   "section": "Conversion"
  },
  "Outlook98_Conversion_UseAssistant": {
-  "covers": "No and \"I want to use the Inbox Assistant instead\", and OK; the Rules Wizard window opens all the same, a rule is made and OK: the Tools menu then has Inbox Assistant... in place of Rules Wizard...",
+  "covers": "No and \"I want to use the Inbox Assistant instead\", and OK: the Rules Wizard closes without showing its window, and the Tools menu has Inbox Assistant... in place of Rules Wizard...; the Rules Wizard chosen again in the Add-In Manager, and a rule made with No to the question",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -9617,8 +9613,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Element 0x0208,' is a client-only rule, and will process only when Outlook is running.",
-   "The custom form could not be opened. Outlook will use an Outlook form instead. The object could not be found."
+   "This rule, \"Element 0x0208,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -9653,9 +9648,7 @@
     " except if it is an Out of Office message"
    ]
   ],
-  "messages": [
-   "The custom form could not be opened. Outlook will use an Outlook form instead. The object could not be found."
-  ],
+  "messages": [],
   "problems": [],
   "rules": [
    {
@@ -10169,9 +10162,7 @@
     " except if it uses the Vacation Request form"
    ]
   ],
-  "messages": [
-   "The operation failed."
-  ],
+  "messages": [],
   "problems": [],
   "rules": [
    {
@@ -13001,7 +12992,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13035,7 +13026,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13069,7 +13060,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13103,7 +13094,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13137,7 +13128,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13171,7 +13162,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13205,7 +13196,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13239,7 +13230,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13273,7 +13264,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13306,7 +13297,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n",
+   "There are no rules in your current selection. Do you wish to proceed?",
    "The operation failed. An object could not be found."
   ],
   "ownRules": [
@@ -13366,7 +13357,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n",
+   "There are no rules in your current selection. Do you wish to proceed?",
    "The operation failed. An object could not be found."
   ],
   "ownRules": [
@@ -13426,7 +13417,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13695,7 +13686,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13729,7 +13720,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13763,7 +13754,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13797,7 +13788,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13831,7 +13822,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13865,7 +13856,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -13899,7 +13890,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -14796,7 +14787,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -14890,7 +14881,7 @@
   "messages": [
    "Delete rule \"Adult Content Rule\"?",
    "Delete rule \"Junk E-mail Rule\"?",
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?"
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?"
   ],
   "problems": [],
   "rules": [
@@ -14987,8 +14978,8 @@
    ]
   ],
   "messages": [
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?",
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -15288,7 +15279,7 @@
   "section": "JunkFilter"
  },
  "Outlook98_JunkFilter_Menu_Junk": {
-  "covers": "Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones: Sender with his address, OK, and OK in Edit Junk Senders; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4)",
+  "covers": "Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones, and OK in the message that says it was done; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4)",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -15468,8 +15459,8 @@
    ]
   ],
   "messages": [
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?",
-   "There are no rules in your current selection. Do you wish to proceed?\n",
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?",
+   "There are no rules in your current selection. Do you wish to proceed?",
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
@@ -15498,8 +15489,8 @@
   "covers": "Junk messages turned on, and Exception List, Outlook's only rule, deleted in the Rules Wizard: with no rules, the filter doesn't run, though it is still switched on (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4)",
   "descriptions": [],
   "messages": [
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?",
-   "There are no rules in your current selection. Do you wish to proceed?\n",
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?",
+   "There are no rules in your current selection. Do you wish to proceed?",
    "There are no rules defined for export."
   ],
   "problems": [],
@@ -15870,7 +15861,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -15962,7 +15953,7 @@
    ]
   ],
   "messages": [
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?"
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?"
   ],
   "problems": [],
   "rules": [
@@ -15999,7 +15990,7 @@
    ]
   ],
   "messages": [
-   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly.  Would you like to continue anyway?"
+   "Deleting or disabling this rule may cause junk e-mail coloring not to work properly. Would you like to continue anyway?"
   ],
   "problems": [],
   "rules": [
@@ -16111,7 +16102,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -16138,7 +16129,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -17083,7 +17074,7 @@
   ],
   "messages": [
    "There was an error reading your rules: bad schema",
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "problems": [],
   "rules": [
@@ -17755,7 +17746,7 @@
    ]
   ],
   "messages": [
-   "There are no rules in your current selection. Do you wish to proceed?\n"
+   "There are no rules in your current selection. Do you wish to proceed?"
   ],
   "ownRules": [
    {
@@ -19005,13 +18996,22 @@
   "section": "OtherClients"
  },
  "Outlook98_OtherClients_ReadBack_Exist": {
-  "covers": "the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read",
+  "covers": "the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: that rule comes back without its condition, so it is for every message",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
     " sent directly to me",
     " move it to the Deleted Items folder",
     "   and stop processing more rules"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " delete it"
+   ],
+   [
+    " Apply this rule after the message arrives",
+    " with beta in the subject",
+    " delete it"
    ]
   ],
   "messages": [],
@@ -19029,6 +19029,29 @@
     "values": {
      "0x012C": {
       "folderName": "Deleted Items"
+     }
+    }
+   },
+   {
+    "elements": [
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Exist",
+    "values": {}
+   },
+   {
+    "elements": [
+     "0x00CD",
+     "0x012D"
+    ],
+    "enabled": true,
+    "event": "received",
+    "name": "Beta",
+    "values": {
+     "0x00CD": {
+      "value": "beta"
      }
     }
    }
@@ -19196,7 +19219,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -19230,7 +19253,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -20155,7 +20178,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -20262,9 +20285,9 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard.",
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard.",
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -20300,7 +20323,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -20327,7 +20350,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard.",
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard.",
    "This rule, \"sent directly to me,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
@@ -20868,7 +20891,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -20900,7 +20923,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [
@@ -22158,7 +22181,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -22211,7 +22234,7 @@
    ]
   ],
   "messages": [
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -22266,7 +22289,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -22322,7 +22345,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -22477,7 +22500,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -22540,7 +22563,7 @@
   ],
   "messages": [
    "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "ownRules": [
    {
@@ -24083,7 +24106,7 @@
   "section": "SizeBounds"
  },
  "Outlook98_Unavailable_ClientRule": {
-  "covers": "the client-only \"with Budget in the subject, assign it to the Business category\"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions: \"The operation failed.\"; then it is back, and the mail gets its category",
+  "covers": "the client-only \"with Budget in the subject, assign it to the Business category\"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions; then it is back, and the mail gets its category",
   "descriptions": [
    [
     " Apply this rule after the message arrives",
@@ -24092,8 +24115,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -24127,8 +24149,7 @@
    ]
   ],
   "messages": [
-   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running.",
-   "The operation failed."
+   "This rule, \"Budget,' is a client-only rule, and will process only when Outlook is running."
   ],
   "problems": [],
   "rules": [
@@ -26516,7 +26537,7 @@
   ],
   "messages": [
    "This rule, \"Category,' is a client-only rule, and will process only when Outlook is running.",
-   "A value in the 'Rule description' box has not been set.\nTo set a value, click underlined words at the bottom of the Rules Wizard."
+   "A value in the 'Rule description' box has not been set. To set a value, click underlined words at the bottom of the Rules Wizard."
   ],
   "problems": [],
   "rules": [

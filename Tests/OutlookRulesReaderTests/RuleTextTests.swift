@@ -25,6 +25,53 @@ final class RuleTextTests: XCTestCase {
         }
     }
 
+    /// The library's wording is the one in the specification's tables (spec/Rules.md §7.3 to §7.5), which is from
+    /// Outlook's string tables.
+    func testWordingMatchesSpecification() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("spec/Rules.md")
+        var checked = 0
+        for line in try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n") {
+            let cells = line.components(separatedBy: " | ")
+            let isException = line.hasPrefix("| `0x02") || line.hasPrefix("| `0x01F")
+            guard cells.count >= 3, isException || line.hasPrefix("| [`0x0"),
+                  let start = line.range(of: "`0x")?.upperBound,
+                  let raw = UInt32(line[start...].prefix(4), radix: 16),
+                  let identifier = RuleElementIdentifier(rawValue: raw),
+                  ![0x0064, 0x0190].contains(raw), !cells[1].hasPrefix("*none*"), !cells[1].hasPrefix("*older form") else {
+                continue
+            }
+
+            // Earlier versions' wording follows in parentheses: which is an automatic reply ("which is …" before …)
+            let wording = cells[1].components(separatedBy: " (\"")[0]
+            XCTAssertEqual(wording, isException ? identifier.exceptionTextTemplate : identifier.textTemplate, line)
+            checked += 1
+        }
+        XCTAssertGreaterThan(checked, 90)
+    }
+
+    /// Exceptions, and nothing else, have an exception's wording.
+    func testExceptionWording() {
+        for raw in UInt32(0)...0x300 {
+            guard let identifier = RuleElementIdentifier(rawValue: raw) else {
+                continue
+            }
+
+            XCTAssertEqual((500..<600).contains(raw), identifier.exceptionTextTemplate != nil, "\(identifier)")
+            XCTAssertEqual(identifier.exceptionTextTemplate?.hasPrefix("except "), (500..<600).contains(raw) ? true : nil)
+        }
+
+        let rule = Rule(eventFlags: .afterReceived, name: "Exceptions", exceptions: [
+            RuleElement(identifier: .assignedToCategoryException, parameter: CategoryParameter(categories: ["Finance"])),
+            RuleElement(identifier: .specificWordsInSendersAddressException, parameter: WordParameter(value: "example.com")),
+        ])
+        XCTAssertTrue(rule.text.hasSuffix("""
+        except with 'example.com' in the sender's address
+        or except if assigned to Finance category
+        """), rule.text)
+    }
+
     func testRuleText() {
         let rule = Rule(eventFlags: .afterReceived, name: "Invoices", conditions: [
             RuleElement(identifier: .fromCondition, parameter: AddressParameter(values: [
@@ -92,7 +139,7 @@ final class RuleTextTests: XCTestCase {
         except if it is marked as high importance
         or except if assigned to A and B
         or except with selected properties of documents or forms
-        or except from RSS feeds with specified text in the title
+        or except if it is from RSS Feeds with specified text in the title
         """, rule.outlook97Text)
         XCTAssertNotEqual(rule.outlook97Text, rule.text)
         XCTAssertEqual("Apply this rule after arrival", Rule(eventFlags: [], name: "None").outlook97Text)

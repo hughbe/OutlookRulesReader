@@ -26,6 +26,17 @@ public struct RuleElement: CustomDebugStringConvertible {
         parameters.first
     }
 
+    /// Whether the element needs a value but has none, such as a move with no folder. Outlook can crash when it uploads
+    /// or runs a rule with such an element (spec OutlookBugs §24 and §73).
+    public var lacksValue: Bool {
+        /// "From any RSS Feed" can hold a parameter, but Outlook normally writes it without one.
+        guard let type = identifier.parameterType, type != ReservedParameter.self else {
+            return false
+        }
+
+        return parameters.isEmpty
+    }
+
     public init(identifier: RuleElementIdentifier, parameter: RuleParameter) {
         self.init(identifier: identifier, parameters: [parameter])
     }

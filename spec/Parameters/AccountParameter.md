@@ -1,6 +1,6 @@
 # AccountParameter
 
-AccountParameter holds an account name and an account stamp.
+AccountParameter holds the name of a mail account and the account's stamp, which identifies it.
 
 | | |
 |---|---|
@@ -21,24 +21,23 @@ AccountParameter holds an account name and an account stamp.
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
 | AccountName | variable | String. The account's name. |
-| AccountStamp | variable | String8. An account identifier written as a signed decimal number, for example `1285009305` or `-458008816`. Outlook 2002, 2003, 2007 and 2010 read it as a number and write the number again: they saved an imported `0001` as `1`. |
+| AccountStamp | variable | String8. An account identifier. Outlook 2002 and later write it as a signed decimal number, for example `1285009305` or `-458008816`. Outlook 2000 writes the account's ID in the Internet Account Manager, for example `00000002`. |
 
-Outlook matches accounts by this number, not by name ([`0x00EE`](../Elements/0x00EE.md#accounts)).
+Outlook matches accounts by AccountStamp and not by name ([`0x00EE`](../Elements/0x00EE.md#accounts)).
+
+Outlook 2002–2024 and Microsoft 365 read AccountStamp as a number and write the number again, so they save an imported `0001` as `1`. Outlook 2000 keeps `0001` ([Decompilation §22.21](../Decompilation.md#2221-files-made-for-one-question)).
 
 ## Versions
 
-Outlook 2000 added it, and the layout is the same in every version since. Its Strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), and its String8 is ANSI in every format ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
+Outlook 2000 added it, and every version since has this layout. AccountName is ANSI before version 1000000 and UTF-16 from it, and AccountStamp is ANSI in every format ([Rules §2.2](../Rules.md#22-string)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97–98 | Not in this version | — | — |  |
-| Outlook 2000 | Read the code | G1, 970812 or 980413 | ANSI | Reads and writes this layout ([Rules §8](../Rules.md#8-parameters)). When run, it read a file with this layout ([below](#in-the-rules-wizard)). |
-| Outlook 2002 | Read the code | G2, 1000000 | UTF-16, and ANSI for the String8 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | Read the code | G2, 1100000 | UTF-16, and ANSI for the String8 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Sample | G2, 1200000 | UTF-16, and ANSI for the String8 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x00EE`](../Elements/0x00EE.md#samples). |
-| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16, and ANSI for the String8 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16, and ANSI for the String8 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16, and ANSI for the String8 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97–98 | Not in this version | |
+| Outlook 2000 | Ran it | Its own load and save functions read and write this layout, in files made with this library. |
+| Outlook 2002–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout. |
+
+Outlook 2007's samples are listed on [`0x00EE`](../Elements/0x00EE.md#samples).
 
 ## In the Rules Wizard
 
@@ -46,18 +45,29 @@ The wizard fills it in from the Account dialog.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97–98 | Not in this version |  |
-| Outlook 2000 | Ran it | Not offered in the runs, which had Corporate or Workgroup mail support ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). A rule with both strings filled in was imported. It came in with neither, and the window's OK refused it as a rule with a value that isn't set ([Rules Wizard §13.2](../RulesWizard.md#132-questions-and-warnings)). Read from the code: Outlook looks AccountStamp up as an account ID in the Internet Account Manager. If it finds the account, it takes the account's current name, and if it doesn't, it clears both strings. In the runs it found none ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). |
-| Outlook 2002 | Read the code | The Account dialog (2333) ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | A dialog lists the profile's mail accounts, without the HTTP (Hotmail) ones. The parameter stores the chosen account's name and account number ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007 | Read the code | A dialog lists the profile's mail accounts, without the HTTP (Hotmail) ones. The parameter stores the chosen account's name and account number ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §9.9](../Decompilation.md#99-evidence-for-each-element)). |
-| Outlook 2013 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §10.9](../Decompilation.md#109-evidence-for-each-element)). |
-| Outlook 2016 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §11.10](../Decompilation.md#1110-evidence-for-each-element)). |
-| Outlook 2019 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §12.10](../Decompilation.md#1210-evidence-for-each-element)). |
-| Outlook 2021 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §13.10](../Decompilation.md#1310-evidence-for-each-element)). |
-| Outlook 2024 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §14.10](../Decompilation.md#1410-evidence-for-each-element)). |
-| Microsoft 365 | Read the code | A dialog lists the profile's mail accounts. The parameter stores the chosen account's name and account number ([Decompilation §15.10](../Decompilation.md#1510-evidence-for-each-element)). |
+| Outlook 97–98 | Not in this version | |
+| Outlook 2000 | Ran it | With Internet Only mail support, the dialog lists every account of the Internet Account Manager. With Corporate or Workgroup mail support, the wizard doesn't offer the elements that use it. |
+| Outlook 2002–2007 | Ran it | The dialog (2333) lists the profile's mail accounts, without HTTP accounts such as Hotmail's. |
+| Outlook 2010–Microsoft 365 | Ran it | The dialog lists all of the profile's mail accounts. |
+
+The dialog starts at the rule's account, or at the first one when that isn't there. The parameter gets the chosen account's name and its number or ID ([Rules Wizard §3.4](../RulesWizard.md#34-mail-accounts)).
+
+### An imported rule
+
+Outlook looks the account up by AccountStamp. AccountName doesn't matter.
+
+| Versions | The profile has the account | The profile doesn't have it |
+|---|---|---|
+| Outlook 2000 | The window shows the account's current name | The rule comes in turned off, without its value |
+| Outlook 2002 | The rule gets the account's current name as it is imported | The same as Outlook 2000 |
+| Outlook 2003–Microsoft 365 | The window shows the name from the file, and saves the account's current name | The window shows the name from the file, and the rule is turned on |
+
+When the account isn't there, the value isn't set, and OK says so ([Rules Wizard §3.1](../RulesWizard.md#31-missing-values-and-run-rules-now)):
+
+* **Outlook 2000 and 2002** show the message about a value that isn't set, and keep the window open.
+* **Outlook 2003 and later** ask whether to save the rules. After Yes the rule is saved turned off, with an empty AccountName and the AccountStamp `0`.
+
+This was run in every version ([Decompilation §22.52](../Decompilation.md#2252-files-accounts-and-clicks-in-the-window), and [§22.62](../Decompilation.md#2262-marks-in-the-list-and-mail-accounts) for Outlook 2000).
 
 ## Evidence
 

@@ -53,16 +53,16 @@ public extension RuleElementIdentifier {
         case .whichIsAMeetingInvitationOrInviteCondition: return "which is a meeting invitation or update"
         case .alertCondition: return "which is an *Alert E-mail*"
         case .specificInfoPathFormCondition: return "of the *specific* form type (InfoPath)"
-        case .fromRSSFeedsWithSpecifiedTextInTitleCondition: return "from RSS feeds with *specified text* in the title"
+        case .fromRSSFeedsWithSpecifiedTextInTitleCondition: return "from RSS Feeds with *specified text* in the title"
         case .assignedToAnyCategoryCondition: return "assigned to any category"
-        case .fromAnyRSSFeedCondition: return "from any RSS feed"
+        case .fromAnyRSSFeedCondition: return "from any RSS Feed"
         case .moveToFolderAction: return "move it to the *specified* folder"
         case .deleteAction: return "delete it"
         case .forwardAction: return "forward it to *people or public group*"
         case .replyUsingTemplateAction: return "reply using *a specific template*"
         case .displayMessageInNewItemAlertWindowAction: return "display *a specific message* in the New Item Alert window"
         case .flagAction: return "flag message for *action in a number of days*"
-        case .clearFlagAction: return "clear the Message flag"
+        case .clearFlagAction: return "clear the Message Flag"
         case .assignToCategoryAction: return "assign it to the *category* category"
         case .playSoundAction: return "play *a sound*"
         case .markImportanceAction: return "mark it as *importance*"
@@ -76,7 +76,7 @@ public extension RuleElementIdentifier {
         case .netFoldersAction: return "use Net Folders"
         case .unusedAction: return "unused"
         case .stopProcessingMoreRulesAction: return "stop processing more rules"
-        case .doNotSearchForCommercialOrAdultContentAction: return "do not search message for commercial or adult content"
+        case .doNotSearchForCommercialOrAdultContentAction: return "Do not search message for commercial or adult content"
         case .redirectAction: return "redirect it to *people or public group*"
         case .addToRelevanceAction: return "add *number* to relevance"
         case .serverReplyAction: return "have server reply using *a specific message*"
@@ -124,9 +124,54 @@ public extension RuleElementIdentifier {
         case .senderInSpecifiedAddressBookException: return "sender is in *specified* Address Book"
         case .whichIsAMeetingInvitationOrInviteException: return "which is a meeting invitation or update"
         case .specificInfoPathFormException: return "of the *specific* form type (InfoPath)"
-        case .fromRSSFeedsWithSpecifiedTextInTitleException: return "from RSS feeds with *specified text* in the title"
+        case .fromRSSFeedsWithSpecifiedTextInTitleException: return "from RSS Feeds with *specified text* in the title"
         case .assignedToAnyCategoryException: return "assigned to any category"
-        case .fromAnyRSSFeedException: return "from any RSS feed"
+        case .fromAnyRSSFeedException: return "from any RSS Feed"
+        }
+    }
+}
+
+extension RuleElementIdentifier {
+    /// How Outlook's Rules Wizard words an exception, "except" included, such as "except if the subject contains
+    /// *specific words*" (spec §7), or nil for a condition or an action. No version of Outlook has wording for the
+    /// four exceptions that are marked below, so theirs follows their condition's.
+    var exceptionTextTemplate: String? {
+        switch self {
+        case .nameInToBoxException: return "except where my name is in the To box"
+        case .sentOnlyToMeException: return "except if sent only to me"
+        case .nameNotInToBoxException: return "except where my name is not in the To box"
+        case .fromException: return "except if from *people or public group*"
+        case .sentToException: return "except if sent to *people or public group*"
+        case .specificWordsInSubjectException: return "except if the subject contains *specific words*"
+        case .specificWordsInBodyException: return "except if the body contains *specific words*"
+        case .specificWordsInSubjectOrBodyException: return "except if the subject or body contains *specific words*"
+        case .flaggedForActionException: return "except if it is flagged for *action*"
+        case .importanceException: return "except if it is marked as *importance*"
+        case .sensitivityException: return "except if it is marked as *sensitivity*"
+        case .nameInToBoxMeetingException: return "except where my name is in the To box and it is a meeting" // not Outlook's
+        case .nameNotInToBoxMeetingException: return "except where my name is not in the To box and it is a meeting" // not Outlook's
+        case .assignedToCategoryException: return "except if assigned to *category* category"
+        case .sentToAsCcException: return "except if sent to *people or public group* as Cc" // not Outlook's
+        case .sentToAlternateException: return "except if sent to *people or public group*" // not Outlook's
+        case .automaticReplyException: return "except if it is an automatic reply"
+        case .hasAttachmentException: return "except if it has an attachment"
+        case .withSelectedPropertiesOfDocumentOrFormsException: return "except with *selected properties* of documents or forms"
+        case .sizeInSpecificRangeException: return "except with a size *in a specific range*"
+        case .receivedInSpecificDateSpanException: return "except if received *in a specific date span*"
+        case .nameInCcBoxException: return "except where my name is in the Cc box"
+        case .nameInToOrCcBoxException: return "except if my name is in the To or Cc box"
+        case .usesFormException: return "except if it uses the *form name* form"
+        case .specificWordsInRecipientsAddressException: return "except with *specific words* in the recipient's address"
+        case .specificWordsInSendersAddressException: return "except with *specific words* in the sender's address"
+        case .specificWordsInMessageHeaderException: return "except if the message header contains *specific words*"
+        case .throughSpecifiedAccountException: return "except through the *specified* account"
+        case .senderInSpecifiedAddressBookException: return "except if sender is in *specified* Address Book"
+        case .whichIsAMeetingInvitationOrInviteException: return "except if it is a meeting invitation or update"
+        case .specificInfoPathFormException: return "except if it is of the *specific* form type (InfoPath)"
+        case .fromRSSFeedsWithSpecifiedTextInTitleException: return "except if it is from RSS Feeds with *specified text* in the title"
+        case .assignedToAnyCategoryException: return "except if assigned to any category"
+        case .fromAnyRSSFeedException: return "except if from any RSS Feed"
+        default: return nil
         }
     }
 }
@@ -208,16 +253,15 @@ public extension RuleElementIdentifier {
 
 public extension RuleElement {
     /// The element as Outlook's Rules Wizard words it, with its value filled in, such as "from Hugh Bellamy" or
-    /// "move it to the Invoices folder". Exceptions are worded as their condition; `Rule.text` adds "except".
+    /// "move it to the Invoices folder". Exceptions are worded as their condition; `Rule.text` words them as exceptions.
     var text: String {
-        let template = identifier.textTemplate
-        guard let start = template.firstIndex(of: "*"),
-              let end = template[template.index(after: start)...].firstIndex(of: "*") else {
-            return template
-        }
+        RuleElement.fill(identifier.textTemplate, with: valueText)
+    }
 
-        let placeholder = String(template[template.index(after: start)..<end])
-        return String(template[..<start]) + (valueText ?? placeholder) + String(template[template.index(after: end)...])
+    /// An exception as Outlook's Rules Wizard words it, with its value filled in, such as "except if the subject
+    /// contains 'invoice'".
+    internal var exceptionText: String {
+        RuleElement.fill(identifier.exceptionTextTemplate ?? "except if " + identifier.textTemplate, with: valueText)
     }
 
     /// The element as Outlook 97's Rules Wizard words it, with its value filled in as Outlook 97 shows it, such as
@@ -440,7 +484,7 @@ public extension Rule {
             lines.append((index == 0 ? "" : "and ") + action.text)
         }
         for (index, exception) in exceptions.enumerated() {
-            lines.append((index == 0 ? "except " : "or except ") + Rule.exceptionText(exception.text))
+            lines.append((index == 0 ? "" : "or ") + exception.exceptionText)
         }
         if let reason = unparsedReason {
             lines.append("(elements not read: \(reason))")
@@ -476,11 +520,8 @@ public extension Rule {
             }
         }
         for (index, exception) in exceptions.enumerated() {
-            if exception.identifier.outlook97TextTemplate == nil {
-                lines.append((index == 0 ? "except " : "or except ") + exception.text)
-            } else {
-                lines.append((index == 0 ? "" : "or ") + exception.outlook97Text)
-            }
+            let known = exception.identifier.outlook97TextTemplate != nil
+            lines.append((index == 0 ? "" : "or ") + (known ? exception.outlook97Text : exception.exceptionText))
         }
         if let reason = unparsedReason {
             lines.append("(elements not read: \(reason))")
@@ -489,39 +530,6 @@ public extension Rule {
         return lines.joined(separator: "\n")
     }
 
-    /// Turns a condition's wording into an exception's: "which has an attachment" becomes "if it has an attachment",
-    /// "with 'x' in the subject" becomes "if the subject contains 'x'", and "from A" becomes "if from A".
-    private static func exceptionText(_ condition: String) -> String {
-        if condition.hasPrefix("which ") {
-            return "if it " + condition.dropFirst("which ".count)
-        }
-        if condition.hasPrefix("marked as ") || condition.hasPrefix("assigned to ") || condition.hasPrefix("flagged for ") {
-            return "if it is " + condition
-        }
-        if condition.hasPrefix("received ") {
-            return "if it was " + condition
-        }
-        if condition.hasPrefix("uses ") {
-            return "if it " + condition
-        }
-        if condition.hasPrefix("with a size ") {
-            return "if it has a size " + condition.dropFirst("with a size ".count)
-        }
-        if condition.hasPrefix("with "), let range = condition.range(of: " in the ", options: .backwards) {
-            let words = condition[condition.index(condition.startIndex, offsetBy: "with ".count)..<range.lowerBound]
-            return "if the \(condition[range.upperBound...]) contains \(words)"
-        }
-        if condition.hasPrefix("with ") {
-            return "if it has " + condition.dropFirst("with ".count)
-        }
-        if condition.hasPrefix("of the ") {
-            return "if it is " + condition
-        }
-        if condition.hasPrefix("where ") || condition.hasPrefix("through ") {
-            return condition
-        }
-        return "if " + condition
-    }
 }
 
 private extension Array {

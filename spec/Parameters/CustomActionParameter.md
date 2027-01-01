@@ -1,6 +1,6 @@
 # CustomActionParameter
 
-CustomActionParameter holds four strings.
+CustomActionParameter holds the DLL, the name, the command and the display text of a custom action.
 
 | | |
 |---|---|
@@ -20,47 +20,46 @@ CustomActionParameter holds four strings.
 | Field | Size | Description |
 |---|---|---|
 | Reserved | 4 | MUST be `0` ([Rules §8](../Rules.md#8-parameters)). |
-| Location | variable | String. The DLL implementing the action. |
-| Name | variable | String. |
-| Options | variable | String. |
-| Value | variable | String. |
+| Location | variable | String. The registry data of the action as it is, which names the DLL that implements it, for example `4.0;C:\TOOLS\ARCH.DLL;3`. |
+| Name | variable | String. The action's name. |
+| Options | variable | String. The command the action gets when it runs. |
+| Value | variable | String. The display name shown in the rule's description. |
 
-Outlook 97's dialog lists the custom actions registered on the computer, and choosing one sets Name to the action's name and Location to its registry data as it is, for example `4.0;C:\TOOLS\ARCH.DLL;3`. Options and Value stay empty, and Finish accepts them so. The dialog's Change button asks the action's DLL for them: Options is the command the action gets when it runs, and Value is the display name shown in the rule's description ([0x013F: The custom action interface](../Elements/0x013F.md#the-custom-action-interface)). Each is up to 255 characters.
-
-Outlook 2013–2024 still read and write this layout, but no longer run the action ([Rules §7.4](../Rules.md#74-actions)).
+Options and Value come from the action's DLL, when the user clicks the dialog's Change button. Each is up to 255 characters in every version that has the dialog. Both can be empty, and the wizard still accepts the rule.
 
 ## Versions
 
-The layout is the same in every version. Its strings are ANSI in the formats up to Outlook 2000's and UTF-16 from Outlook 2002's (version 1000000), so the bytes differ between those formats ([Rules §2.2](../Rules.md#22-string)). Outlook 2013 and later, and Microsoft 365, write Outlook 2010's format.
-
-| Versions | Checked | Format it writes | Strings | This layout |
-|---|---|---|---|---|
-| Outlook 97 | Ran it | Its exports (G0, no stamp) and its own copy (G1, 970102) | ANSI | Outlook 97's own code read and wrote every Outlook 97 sample back byte for byte ([Decompilation §3.6](../Decompilation.md#36-checked-by-running-it)). Samples: [`0x013F`](../Elements/0x013F.md#samples). |
-| Outlook 98 | Ran it | G1, 970812 | ANSI | Outlook 98's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook98Corpus/Outlook98Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §4.5](../Decompilation.md#45-checked-by-running-it)). Outlook 2000's code keeps every older layout as Outlook 98 had it ([Decompilation §5](../Decompilation.md#5-outlook-2000)). |
-| Outlook 2000 | Ran it | G1, 970812 or 980413 | ANSI | Outlook 2000's own code wrote this layout in its corpus ([list](../../Tests/OutlookRulesReaderTests/Resources/Outlook2000Corpus/Outlook2000Corpus.md)), which this library reads and writes back byte for byte ([Decompilation §5.2](../Decompilation.md#52-checked-by-running-it)). No change from Outlook 98 ([Rules §8](../Rules.md#8-parameters)). |
-| Outlook 2002 | Read the code | G2, 1000000 | UTF-16 | No change from Outlook 2000 ([Rules §8](../Rules.md#8-parameters), [Decompilation §6.2](../Decompilation.md#62-definitions-and-parameters)). |
-| Outlook 2003 | Read the code | G2, 1100000 | UTF-16 | No change from Outlook 2002: its code keeps every older layout ([Decompilation §7.2](../Decompilation.md#72-definitions-and-parameters)). |
-| Outlook 2007 | Sample | G2, 1200000 | UTF-16 | No change from Outlook 2003: Outlook 2007's samples have this layout: [`0x013F`](../Elements/0x013F.md#samples). |
-| Outlook 2010 | Read the code | G2, `0x140000` | UTF-16 | No change from Outlook 2007, checked field by field ([Rules §8](../Rules.md#8-parameters), [Decompilation §9.2](../Decompilation.md#92-definitions-and-parameters)). |
-| Outlook 2013–2024 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2010, checked field by field in each ([Rules §8](../Rules.md#8-parameters)). Outlook no longer runs the action ([`0x013F`](../Elements/0x013F.md#running)). |
-| Microsoft 365 | Read the code | Outlook 2010's format (G2, `0x140000`) | UTF-16 | No change from Outlook 2024 in its parameter classes, which weren't compared field by field ([Decompilation §15.3](../Decompilation.md#153-definitions-and-parameters)). |
-
-## In the Rules Wizard
-
-The wizard fills it in from the "Select Custom Action" dialog.
+Every version has this layout. Its strings are ANSI before version 1000000 and UTF-16 from it ([Rules §2.2](../Rules.md#22-string)). [Parameters](README.md#how-the-versions-were-checked) has the format each version writes and the evidence for each row.
 
 | Versions | Checked | What it does |
 |---|---|---|
-| Outlook 97 | Ran it | The "Select Custom Action" dialog (2309) lists the actions installed on this computer. Choosing one sets Name and Location, and its Change button lets the action fill in Options and Value ([`0x013F`](../Elements/0x013F.md#the-custom-action-interface)) ([Rules Wizard §5](../RulesWizard.md#5-making-a-rule-in-outlook-97)). |
-| Outlook 98 | Ran it | "Select Custom Action" offered Microsoft's AdContac action, stored with the name `AddSenderToContacts` and shown as "perform AddSenderToContacts" ([Rules Wizard §12.1](../RulesWizard.md#121-making-a-rule)). |
-| Outlook 2000 | Ran it | The "Select Custom Action" dialog took Microsoft's AdContac action, shown as "perform AddSenderToContacts" ([Rules Wizard §13.1](../RulesWizard.md#131-making-a-rule)). |
-| Outlook 2002 | Read the code | The "Select Custom Action" dialog (2309), with the action and "Action value" ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2003 | Read the code | A dialog lists the custom actions that are installed, and a button lets the action's own DLL set the action value. Choosing another action clears the value. Cancel puts back what the parameter had ([Decompilation §7.11](../Decompilation.md#711-evidence-for-each-element)). |
-| Outlook 2007 | Read the code | The "Select Custom Action" dialog lists the custom actions that are installed, and its Change button lets the action's own DLL set the action value. Choosing another action clears the value. Cancel puts back what the parameter had ([Decompilation §8.10](../Decompilation.md#810-evidence-for-each-element)). |
-| Outlook 2010 | Read the code | The "Select Custom Action" dialog (2309) is still there ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2013 | Read the code | The dialog is gone, with the action ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
-| Outlook 2016–Microsoft 365 | Read the code | No change from Outlook 2013 ([Rules Wizard §3](../RulesWizard.md#3-dialogs-by-version)). |
+| Outlook 97 | Ran it | Reads every Outlook 97 sample and writes it back byte for byte. |
+| Outlook 98–2000 | Ran it | Each version, when run, wrote files with this layout, which this library reads and writes back byte for byte. |
+| Outlook 2002–Microsoft 365 | Ran it | Each version's own load and save functions read and write this layout. |
+
+Outlook 2013–2024 and Microsoft 365 no longer run the action ([`0x013F`](../Elements/0x013F.md#running)). The samples from Outlook 97 and 2007 are listed on [`0x013F`](../Elements/0x013F.md#samples).
+
+## In the Rules Wizard
+
+The wizard fills it in from the "Select Custom Action" dialog (2309), in the versions that offer the action.
+
+| Versions | Checked | What it does |
+|---|---|---|
+| Outlook 97 | Ran it | The dialog lists the custom actions registered on the computer. Setup registers one, AddSenderToContacts, whose DLL is `AdContac.DLL`. With several actions, OK can store the DLL of another one ([Outlook bugs §87](../OutlookBugs.md#87-outlook-97-can-store-another-actions-dll-for-a-custom-action)). |
+| Outlook 98–2000 | Ran it | The dialog lists the custom actions, AddSenderToContacts among them. |
+| Outlook 2002 | Ran it | The dialog lists the actions with wrong names, and Outlook can end ([Outlook bugs §86](../OutlookBugs.md#86-outlook-2002-garbles-the-names-of-custom-actions-and-can-end)). |
+| Outlook 2003–2010 | Ran it | The dialog lists the actions. From Outlook 2010's later updates the wizard doesn't offer the action unless unsafe actions are allowed ([Rules Wizard §1.3](../RulesWizard.md#13-hidden-and-refused-elements)). |
+| Outlook 2013–Microsoft 365 | Ran it | There is no dialog. A click on the value of a rule that has the action says "This action is not available in the current mode." |
+
+These parts of the dialog work alike in every version that has it:
+
+* **The list** is in the order of the names. Choosing an action empties "Action value:".
+* **Change...** asks the action's own DLL for Options and Value ([`0x013F`](../Elements/0x013F.md#the-custom-action-interface)). It does nothing, and says nothing, when the DLL can't be used. That is so when the DLL or its export isn't there, when the version in the registration isn't 4.0, or when the first `;` is missing.
+* **OK** stores the action's name and registration as Name and Location. Options and Value stay empty until the action's DLL fills them in.
+* **Cancel** leaves the parameter as it was.
+
+**OK with no action chosen** closes the dialog without a message. Outlook 97, 98 and 2000 leave the value unset. Outlook 2002 to 2010 store a value whose four texts are empty.
 
 ## Evidence
 
-Decompilation notes: [§2.9](../Decompilation.md#29-parameters).
+Decompilation notes: [§2.9](../Decompilation.md#29-parameters), [§22.52](../Decompilation.md#2252-files-accounts-and-clicks-in-the-window) (OK with nothing chosen).

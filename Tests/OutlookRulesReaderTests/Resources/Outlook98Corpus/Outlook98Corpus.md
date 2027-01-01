@@ -609,7 +609,7 @@ The Exchange server unavailable when Outlook starts, when the Rules Wizard opens
 | `Open_Window` | the server goes down while Outlook runs, before the Rules Wizard opens; a rule made and OK; the server back, and the window again |
 | `OK` | the server goes down while the window is open; OK; the server back, and the window again |
 | `Upload` | the server goes down as OK uploads the first rule; then it is back, and the window again |
-| `ClientRule` | the client-only "with Budget in the subject, assign it to the Business category"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions: "The operation failed."; then it is back, and the mail gets its category |
+| `ClientRule` | the client-only "with Budget in the subject, assign it to the Business category"; Budget mail arrives, and the server goes down as Outlook starts on the rule's actions; then it is back, and the mail gets its category |
 | `DeferredAction` | the same rule; Budget mail arrives and the server goes down before Outlook has had the notification; then it is back, and the mail gets its category |
 
 ## OtherClients
@@ -621,7 +621,7 @@ Rules other clients wrote on the server: read back under Outlook's own provider,
 | `ReadBack_EmptyOr` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an OrRestriction with no restrictions, and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read |
 | `ReadBack_EmptyAnd` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an AndRestriction with no restrictions, and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read |
 | `ReadBack_AndEmptyOr` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an AndRestriction of the subject test and an empty OrRestriction, and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read |
-| `ReadBack_Exist` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read |
+| `ReadBack_Exist` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with an ExistRestriction (PR_BODY), and one with the subject test: Server, which reads the server's rules back: that rule comes back without its condition, so it is for every message |
 | `ReadBack_Count` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with a CountRestriction of the subject test, and one with the subject test: Server, which reads the server's rules back: the rules before it are kept, and it and the rules after it aren't read |
 | `ReadBack_OtherProperty` | the server has, beside Outlook's rule, a rule under its provider that another client wrote later with a test of PR_CONVERSATION_TOPIC, which Outlook 98 has no element for, and one with the subject test: Server, which reads the server's rules back: that rule is left out |
 | `ReadBack_LowerCase` | the server has, beside Outlook's rule, another client's under the provider "ruleorganizer": Server reads it back too |
@@ -675,7 +675,7 @@ The Inbox Assistant's rules on the server when the Rules Wizard opens: its quest
 | `Yes_Cancel_Yes` | two Inbox Assistant rules converted, then the Rules Wizard window's Cancel, and Yes to its question: the converted rules are gone from Outlook; then the window again |
 | `Yes_Cancel_No` | the same with No to the question: the window stays open, and OK keeps the rules |
 | `Yes_OK` | two Inbox Assistant rules converted and OK; the window again |
-| `UseAssistant` | No and "I want to use the Inbox Assistant instead", and OK; the Rules Wizard window opens all the same, a rule is made and OK: the Tools menu then has Inbox Assistant... in place of Rules Wizard... |
+| `UseAssistant` | No and "I want to use the Inbox Assistant instead", and OK: the Rules Wizard closes without showing its window, and the Tools menu has Inbox Assistant... in place of Rules Wizard...; the Rules Wizard chosen again in the Add-In Manager, and a rule made with No to the question |
 | `No_Prompt` | No and "Do not prompt me again"; a rule, OK and the window again: nothing is asked, and the header says so |
 | `Yes_Prompt` | Yes, with which "Do not prompt me again" and the Inbox Assistant's box are greyed: a click on the first does nothing |
 | `Yes_Beside` | a rule made and saved with No to the conversion; the window again and Yes: the converted rules beside it |
@@ -796,7 +796,7 @@ Outlook 98's junk filter (OUTLAS.DLL): the rules Outlook makes when Junk E-mail 
 | `Set_Before` | Junk messages turned on, and messages that arrive with 0x1083 already set (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Menu_Junk_NotOn` | Actions > Junk E-mail > Add to Junk Senders list before the feature is turned on |
 | `Menu_Adult_NotOn` | Actions > Junk E-mail > Add to Adult Content Senders list before the feature is turned on |
-| `Menu_Junk` | Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones: Sender with his address, OK, and OK in Edit Junk Senders; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
+| `Menu_Junk` | Junk messages turned on, and Actions > Junk E-mail > Add to Junk Senders list on a message from Bob Jones, and OK in the message that says it was done; his next message is marked (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Menu_Adult` | the same with Add to Adult Content Senders list: his next message is marked 2 (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Dialog_Junk` | the page's link to Edit Junk Senders: two entries added, the first edited, a third added and deleted, OK (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
 | `Dialog_Cancel` | Edit Junk Senders: an entry added and Cancel: no file is written (turned on with the command the Organize pane's Turn on button sends Outlook; the pane isn't shown, as the harness has no Internet Explorer 4) |
@@ -865,7 +865,7 @@ The Exchange client's Inbox Assistant and Out of Office Assistant opened from Ou
 | `Wizard_No` | the same, with No: the rule stays on the server |
 | `Wizard_Off` | the same, with the rule turned off in the Inbox Assistant |
 | `Wizard_OutOfOffice` | a rule and an AutoReply text made in the Out of Office Assistant, and the Rules Wizard: nothing is asked, and OK leaves both on the server |
-| `Instead` | an Inbox Assistant rule on the server: No, "I want to use the Inbox Assistant instead" and OK, and the Rules Wizard window's OK; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again |
+| `Instead` | an Inbox Assistant rule on the server: No, "I want to use the Inbox Assistant instead" and OK, which closes the Rules Wizard; the Tools menu; the Add-In Manager, where the box beside Rules Wizard is empty, and is ticked; the Rules Wizard asks again |
 | `Instead_Edit` | the same choice, and the Inbox Assistant opened: it lists the rule, whose OP_DELETE isn't one of its actions; its subject is changed and Delete ticked. The row keeps its name and provider data, and Yes in the Rules Wizard converts it |
 | `Own_Rules` | a client-only rule made in the Rules Wizard and saved; the Inbox Assistant chosen in the Add-In Manager and opened, which lists nothing; Budget mail arrives; then the Rules Wizard chosen and opened: its rules are still there |
 

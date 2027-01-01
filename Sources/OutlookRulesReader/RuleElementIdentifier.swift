@@ -65,7 +65,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “which is an automatic reply”
     case automaticReplyCondition = 0x000000DC
     
-    /// “which has attachment”
+    /// “which has an attachment”
     case hasAttachmentCondition = 0x000000DE
     
     /// “with <selected properties> of documents or forms”
@@ -87,10 +87,10 @@ public enum RuleElementIdentifier: UInt32 {
     /// Note: not functional in Outlook 2019
     case usesFormCondition = 0x000000E4
     
-    /// “with <specific words> in the recipient’s address”
+    /// “with <specific words> in the recipient's address”
     case specificWordsInRecipientsAddressCondition = 0x000000E5
     
-    /// “with <specific words> in the sender’s address”
+    /// “with <specific words> in the sender's address”
     case specificWordsInSendersAddressCondition = 0x000000E6
     
     /// "the subject begins with #NET FOLDERS#". Used by the hidden "#NET FOLDERS#" rule that Outlook 98/2000's
@@ -144,13 +144,13 @@ public enum RuleElementIdentifier: UInt32 {
     /// Note: this requires Microsoft InfoPath to be installed to be creatable
     case specificInfoPathFormCondition = 0x000000F4
     
-    /// “from RSS feeds with <specified text> in the title”
+    /// “from RSS Feeds with <specified text> in the title”
     case fromRSSFeedsWithSpecifiedTextInTitleCondition = 0x000000F5
     
     /// “assigned to any category”
     case assignedToAnyCategoryCondition = 0x000000F6
     
-    /// “from any RSS feed”
+    /// “from any RSS Feed”
     case fromAnyRSSFeedCondition = 0x000000F7
 
     /// “move it to the <specified> folder”
@@ -172,7 +172,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// "flag message for <action in a number of days>"
     case flagAction = 0x00000131
     
-    /// “clear the Message flag”
+    /// “clear the Message Flag”
     case clearFlagAction = 0x00000132
     
     /// “assign it to the <category> category”
@@ -233,7 +233,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “have server reply using <a specific message>”
     case serverReplyAction = 0x00000146
     
-    /// “forward it to <people or public group> as attachment”
+    /// “forward it to <people or public group> as an attachment”
     case forwardAsAttachmentAction = 0x00000147
     
     /// “print it”
@@ -250,7 +250,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// Note: this has been hidden in Outlook 2016
     case runScriptAction = 0x0000014B
 
-    /// “mark as read”
+    /// “mark it as read”
     case markAsReadAction = 0x0000014C
 
     /// “have server reply using <a specific message>”: a hidden variant of 0x0146 that Outlook 2003 defines for
@@ -260,7 +260,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “notify me using a .NET notification”: hidden in Outlook 2003, which drops it when it loads a rule (spec §7.4).
     case dotNetNotificationAction = 0x0000014E
 
-    /// “display a Desktop alert”
+    /// “display a Desktop Alert”
     case displayDesktopAlertAction = 0x0000014F
 
     /// “flag message with <a colored flag>” (Outlook 2003)
@@ -269,7 +269,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “flag message for <follow up at this time>”
     case flagForFollowUpAction = 0x00000151
 
-    /// “clear message’s categories”
+    /// “clear message's categories”
     case clearCategoriesAction = 0x00000152
     
     /// "apply retention policy: <retention policy>"
@@ -282,7 +282,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “except if sent only to me”
     case sentOnlyToMeException = 0x000001F5
     
-    /// “except where my name is not in the To Box”
+    /// “except where my name is not in the To box”
     case nameNotInToBoxException = 0x000001F6
     
     /// “except if from <people or public group>”
@@ -315,7 +315,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// Exception form of `nameNotInToBoxMeetingCondition`.
     case nameNotInToBoxMeetingException = 0x00000201
     
-    /// “except if it is assigned to <category> category”
+    /// “except if assigned to <category> category”
     case assignedToCategoryException = 0x00000203
     
     /// Exception form of `sentToAsCcCondition`.
@@ -352,7 +352,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “except with <specific words> in the recipient's address”
     case specificWordsInRecipientsAddressException = 0x00000211
     
-    /// “except with <specific words> in the sender’s address”
+    /// “except with <specific words> in the sender's address”
     case specificWordsInSendersAddressException = 0x00000212
     
     /// “except if the message header contains <specific words>”
@@ -361,7 +361,7 @@ public enum RuleElementIdentifier: UInt32 {
     /// “except through the <specified> account”
     case throughSpecifiedAccountException = 0x00000214
     
-    /// “except if sender is <specified> Address Book”
+    /// “except if sender is in <specified> Address Book”
     case senderInSpecifiedAddressBookException = 0x00000215
     
     /// “except if it is a meeting invitation or update”
@@ -374,10 +374,10 @@ public enum RuleElementIdentifier: UInt32 {
     /// “except if it is from RSS Feeds with <specified text> in the title”
     case fromRSSFeedsWithSpecifiedTextInTitleException = 0x00000219
     
-    /// “except if it is assigned to any category”
+    /// “except if assigned to any category”
     case assignedToAnyCategoryException = 0x0000021A
     
-    /// “except from any RSS Feed”
+    /// “except if from any RSS Feed”
     case fromAnyRSSFeedException = 0x0000021B
 
     /// The type of the element's parameters, or nil if the element takes none (spec §7 and §8).

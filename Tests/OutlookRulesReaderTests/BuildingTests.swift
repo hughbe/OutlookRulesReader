@@ -113,6 +113,22 @@ final class BuildingTests: XCTestCase {
         }
     }
 
+    /// Outlook 2007 and later read these strings as ANSI in a file stamped below 1000000, though Outlook never writes the
+    /// elements there (spec Decompilation §22.22).
+    func testStringsOfLaterElementsAreAnsiBelow1000000() throws {
+        let policy = GUID(0x13121110, 0x1514, 0x1716, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F)
+        for (parameter, before) in [(FlagForFollowUpParameter(action: "news", followUp: .today) as RuleParameter, 8),
+                                    (RetentionPolicyParameter(policyId: policy, name: "news"), 20),
+                                    (AlertParameter(name: "news"), 4)] {
+            for version in Self.versions {
+                var output = OutputDataStream()
+                parameter.write(to: &output, version: version)
+                XCTAssertEqual(before + 1 + 4 * (version >= .outlook2002 ? 2 : 1), output.data.count, "\(version)")
+                try roundTrip(parameter, version)
+            }
+        }
+    }
+
     /// Outlook 2000 and earlier read only ANSI strings, so an address from a later format is converted, as Outlook 2002
     /// and later do when they export to an older format (spec §8.4, §8.9). An address read from an older format is kept.
     func testAddressesAndPropertiesAreAnsiUpToOutlook2000() throws {

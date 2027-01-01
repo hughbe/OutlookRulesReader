@@ -50,7 +50,7 @@ public struct FlagForFollowUpParameter: RuleParameter {
         self.rawFollowUp = try dataStream.read(endianess: .littleEndian)
 
         /// Action Name (variable)
-        self.action = try UTF16String(dataStream: &dataStream).value
+        self.action = try VersionedString.read(from: &dataStream, version: version)
     }
     
     public func write(to dataStream: inout OutputDataStream, version: OutlookRulesVersion) {
@@ -61,6 +61,6 @@ public struct FlagForFollowUpParameter: RuleParameter {
         dataStream.write(rawFollowUp, endianess: .littleEndian)
         
         /// Action Name (variable)
-        UTF16String(value: action).write(to: &dataStream)
+        VersionedString.write(action, to: &dataStream, version: version)
     }
 }
